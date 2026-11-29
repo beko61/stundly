@@ -1,3 +1,13 @@
+## 2026-11-29 (222) – v0.103.8: Notdienst-Bericht „gesendet" ✉️
+
+Kullanıcı: "mail gönderildi diye onay ya da amblem koyar mısın" → Notdienst – Bericht teilen, kalıcı + tarihli; "yazı yazmasın sadece sembol".
+- NEU Migration 045: `notdienst_entries.bericht_gesendet_am` (timestamptz, NULL = gönderilmedi).
+- NotdienstBerichtPanel: Teilen-Menü "shared" dönünce tarih kaydedilir → pencerede ✉️✓ (tarih sadece tooltip/aria-label).
+  Masaüstü (indirildi) → ✉️✓ düğmesi "Als gesendet markieren". Tagesliste (DayEntry): Nd etiketinin yanında ✉️.
+- Not: Teilen-Menü "shared" = hedef uygulama seçildi; mailin gerçekten gönderildiğini uygulama bilemez.
+  Onaylanmış (kilitli) ayda kayıt trigger'a takılır → sessiz, ✉️ sadece o oturumda görünür.
+- Test: NotdienstBerichtPanel +3; vitest 860 ✓, tsc, lint. E2E çalışmadı: test projesi `ietbprersdujtydzrppv` DNS'te yok (duraklatılmış olabilir).
+
 ## 2026-11-22 (221) – v0.103.7: Monatsbericht-PDF zeigt die Notdienst-Adresse
 
 Kullanıcı: "Monatsbericht'te adres neden yazmıyor" → Notdienst-Details tablosu (ekran görüntüsü).

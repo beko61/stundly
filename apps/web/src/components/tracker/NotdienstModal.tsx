@@ -36,6 +36,8 @@ export interface NotdienstEntry {
   erledigt: boolean;
   /** Firma hat überwiesen; bezahlt (erledigt) erst nach Bestätigung des Mitarbeiters (Migration 041) */
   ueberwiesen_am?: string | null;
+  /** Bericht zuletzt geteilt (Migration 045) → ✉️ */
+  bericht_gesendet_am?: string | null;
 }
 
 interface Props {
@@ -540,6 +542,7 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
           <NotdienstBerichtPanel
             notdienstId={savedId}
             offline={!online || notSynced}
+            gesendetAm={entry?.bericht_gesendet_am ?? null}
             bericht={{ date, start, end, duration, kunde, telefon: kundeTelefon, adresse, problem, ergebnis, note }}
           />
 

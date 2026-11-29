@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   nextId: 1,
   inserts: [] as Array<Record<string, unknown>>,
   deletes: [] as Array<Array<[string, unknown]>>,
+  updates: [] as Array<{ table: string; row: Record<string, unknown>; id: unknown }>,
 }));
 
 vi.mock("@/lib/supabase/client", () => ({
@@ -35,6 +36,9 @@ vi.mock("@/lib/supabase/client", () => ({
             : { data: h.rows.filter(r => filters.every(([k, v]) => r[k] === v)), error: null };
           return Promise.resolve(out).then(res);
         },
+        update: (row: Record<string, unknown>) => ({
+          eq: async (_k: string, id: unknown) => { h.updates.push({ table, row, id }); return { error: null }; },
+        }),
         insert: async (row: Record<string, unknown>) => {
           h.inserts.push(row);
           h.rows.push({ id: `a${h.nextId++}`, created_at: "2026-09-27T17:45:00.000Z", unterzeichner: null, ...row });
@@ -96,13 +100,14 @@ const BERICHT: BerichtDaten = {
   problem: "WC undicht", ergebnis: "Dichtung getauscht", note: "",
 };
 
-function renderPanel(id: string | null = "nd-1", bericht = BERICHT) {
+function renderPanel(id: string | null = "nd-1", bericht = BERICHT, gesendetAm: string | null = null) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={qc}><NotdienstBerichtPanel notdienstId={id} bericht={bericht} /></QueryClientProvider>);
+  return render(<QueryClientProvider client={qc}><NotdienstBerichtPanel notdienstId={id} bericht={bericht} gesendetAm={gesendetAm} /></QueryClientProvider>);
 }
 
 beforeEach(() => {
-  h.rows = []; h.inserts = []; h.deletes = []; h.failSelect = false; h.nextId = 1;
+  h.rows = []; h.inserts = []; h.deletes = []; h.updates = []; h.failSelect = false; h.nextId = 1;
+  shareMock.mockImplementation(async () => "shared" as const);
   padState.empty = false;
   compressMock.mockClear(); pdfMock.mockClear(); shareMock.mockClear();
 });
@@ -203,6 +208,38 @@ describe("NotdienstBerichtPanel", () => {
     const qc = new QueryClient();
     rerender(<QueryClientProvider client={qc}><NotdienstBerichtPanel notdienstId="nd-1" bericht={{ ...BERICHT, ergebnis: "Neu" }} /></QueryClientProvider>);
     expect(await screen.findByRole("button", { name: /PDF-Bericht erstellen/ })).toBeInTheDocument();
+  });
+
+  it("geteilt → Zeitpunkt gespeichert, nur Symbol ✉️ (kein Text)", async () => {
+    renderPanel();
+    const create = await screen.findByRole("button", { name: /PDF-Bericht erstellen/ });
+    await waitFor(() => expect(create).not.toBeDisabled());
+    expect(screen.queryByRole("img", { name: /Bericht gesendet/ })).not.toBeInTheDocument();
+    fireEvent.click(create);
+    fireEvent.click(await screen.findByRole("button", { name: /Bericht teilen/ }));
+
+    const badge = await screen.findByRole("img", { name: /Bericht gesendet am/ });
+    expect(badge.textContent).toBe("✉️✓");
+    expect(h.updates).toEqual([{ table: "notdienst_entries", row: { bericht_gesendet_am: expect.any(String) }, id: "nd-1" }]);
+  });
+
+  it("schon gesendet (aus DB) → ✉️ sichtbar", async () => {
+    renderPanel("nd-1", BERICHT, "2026-11-29T13:05:00.000Z");
+    expect(await screen.findByRole("img", { name: /Bericht gesendet am 29\.11\./ })).toBeInTheDocument();
+  });
+
+  it("Desktop (heruntergeladen) → ✉️✓-Knopf markiert als gesendet", async () => {
+    shareMock.mockImplementation(async () => "downloaded" as never);
+    renderPanel();
+    const create = await screen.findByRole("button", { name: /PDF-Bericht erstellen/ });
+    await waitFor(() => expect(create).not.toBeDisabled());
+    fireEvent.click(create);
+    fireEvent.click(await screen.findByRole("button", { name: /Bericht teilen/ }));
+    expect(h.updates).toHaveLength(0);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Als gesendet markieren" }));
+    expect(await screen.findByRole("img", { name: /Bericht gesendet am/ })).toBeInTheDocument();
+    expect(h.updates).toHaveLength(1);
   });
 
   it("Tabelle fehlt (Migration 029 noch nicht ausgeführt) → verständlicher Hinweis, Bericht geht trotzdem", async () => {

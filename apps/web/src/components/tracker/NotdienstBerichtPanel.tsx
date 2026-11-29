@@ -18,6 +18,9 @@ import {
   MAX_FOTOS, useAddFoto, useDeleteAnhang, useNotdienstAnhaenge, useSaveUnterschrift,
 } from "@/hooks/queries/useNotdienstAnhaenge";
 import { nameParts } from "@/lib/utils/personName";
+import { useQueryClient } from "@tanstack/react-query";
+import { useSessionUserId } from "@/hooks/useSessionUserId";
+import { notdienstEntriesPrefix } from "@/hooks/queries/useNotdienstEntries";
 
 /** Formularwerte des Einsatzes, die in den Bericht gehen. */
 export type BerichtDaten = Pick<NotdienstReportInput,
@@ -29,6 +32,16 @@ interface Props {
   bericht: BerichtDaten;
   /** Kein Netz oder Einsatz noch nicht übertragen → Anhänge/Bericht vorübergehend aus */
   offline?: boolean;
+  /** Wann der Bericht zuletzt geteilt wurde (Migration 045) — null = noch nicht */
+  gesendetAm?: string | null;
+}
+
+/** "29.11., 14:05" */
+function gesendetText(iso: string): string {
+  const d = new Date(iso);
+  const dd = String(d.getDate()).padStart(2, "0"), mm = String(d.getMonth() + 1).padStart(2, "0");
+  const hh = String(d.getHours()).padStart(2, "0"), mi = String(d.getMinutes()).padStart(2, "0");
+  return `${dd}.${mm}., ${hh}:${mi}`;
 }
 
 const box: React.CSSProperties = {
@@ -71,7 +84,7 @@ function trimmedSignature(canvas: HTMLCanvasElement): string {
   return out.toDataURL("image/png");
 }
 
-export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = false }: Props) {
+export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = false, gesendetAm = null }: Props) {
   // Offline: Anhänge nicht laden/speichern (Einsatz evtl. noch nicht auf dem Server)
   const notdienstId = offline ? null : id;
   const anhaenge = useNotdienstAnhaenge(notdienstId);
@@ -104,8 +117,12 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
   const [report, setReport] = useState<File[] | null>(null);
   const [generating, setGenerating] = useState(false);
   const [shareInfo, setShareInfo] = useState<string | null>(null);
+  const [gesendet, setGesendet] = useState<string | null>(gesendetAm);
+  const [downloaded, setDownloaded] = useState(false);
+  const qc = useQueryClient();
+  const userId = useSessionUserId();
   const stamp = JSON.stringify([bericht, (anhaenge.data ?? []).map(a => a.id)]);
-  useEffect(() => { setReport(null); setShareInfo(null); }, [stamp]);
+  useEffect(() => { setReport(null); setShareInfo(null); setDownloaded(false); }, [stamp]);
 
   if (offline && id) {
     return (
@@ -205,12 +222,23 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
     // Betreff + kompletter Bericht als Mail-Text (Outlook/Mail übernehmen ihn), PDF + Fotos als Anhänge
     const { subject, body } = buildBerichtText({ ...bericht, fotoAnzahl: report.length - 1 });
     void shareOrDownload(report, { title: subject, text: body }).then(r => {
+      if (r === "shared") void markGesendet();
       if (r === "downloaded") {
+        setDownloaded(true);
         setShareInfo(report.length > 1
           ? `📥 PDF + ${report.length - 1} Fotos heruntergeladen — im Mail-Programm als Anhänge hinzufügen.`
           : "📥 PDF heruntergeladen — im Mail-Programm als Anhang hinzufügen.");
       }
     });
+  }
+
+  /** Zeitpunkt merken → "✉️ Gesendet" hier und in der Tagesliste. Fehler (z.B. Monat abgeschlossen) still. */
+  async function markGesendet() {
+    const now = new Date().toISOString();
+    setGesendet(now);
+    const { error: e } = await createClient().from("notdienst_entries")
+      .update({ bericht_gesendet_am: now }).eq("id", notdienstId!);
+    if (!e) void qc.invalidateQueries({ queryKey: notdienstEntriesPrefix(userId) });
   }
 
   const dbFehler = anhaenge.isError;
@@ -327,6 +355,12 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
           <div style={{ fontSize: 11, color: "var(--muted)", textAlign: "center" }}>
             {shareInfo ?? `PDF${report.length > 1 ? ` + ${report.length - 1} Foto${report.length > 2 ? "s" : ""} als einzelne Dateien` : ""} · per Mail, WhatsApp … senden`}
           </div>
+          {downloaded && !gesendet && (
+            <button type="button" onClick={() => void markGesendet()} aria-label="Als gesendet markieren"
+              title="Als gesendet markieren" style={{ ...smallBtn, alignSelf: "center" }}>
+              ✉️✓
+            </button>
+          )}
         </>
       ) : (
         <button type="button" onClick={() => void handleGenerate()} disabled={generating || anhaenge.isLoading} style={{
@@ -334,6 +368,15 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
         }}>
           {generating ? "Bericht wird erstellt…" : "📄 PDF-Bericht erstellen"}
         </button>
+      )}
+
+      {/* Nur Symbol (Handy: wenig Platz) — Datum im Tooltip / für Screenreader */}
+      {gesendet && (
+        <span role="img" aria-label={`Bericht gesendet am ${gesendetText(gesendet)}`}
+          title={`Gesendet am ${gesendetText(gesendet)}`}
+          style={{ alignSelf: "center", fontSize: 18, lineHeight: 1 }}>
+          ✉️✓
+        </span>
       )}
     </div>
   );

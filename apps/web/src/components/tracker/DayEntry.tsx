@@ -284,6 +284,7 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
                   onClick={e => { e.stopPropagation(); if (!ndLocked) setNdModal(nd); }}>
                   <span style={{ fontSize:11, color:"var(--orange)", fontWeight:700, flexShrink:0 }}>
                     Nd {idx+1}{isPendingRow(nd) && <span title="Offline gespeichert — noch nicht übertragen"> 📤</span>}
+                    {nd.bericht_gesendet_am && <span role="img" aria-label="Bericht gesendet" title="Bericht gesendet"> ✉️</span>}
                   </span>
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ display:"flex", gap:5, flexWrap:"wrap" }}>

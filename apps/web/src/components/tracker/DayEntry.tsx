@@ -284,7 +284,6 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
                   onClick={e => { e.stopPropagation(); if (!ndLocked) setNdModal(nd); }}>
                   <span style={{ fontSize:11, color:"var(--orange)", fontWeight:700, flexShrink:0 }}>
                     Nd {idx+1}{isPendingRow(nd) && <span title="Offline gespeichert — noch nicht übertragen"> 📤</span>}
-                    {nd.bericht_gesendet_am && <span role="img" aria-label="Bericht gesendet" title="Bericht gesendet"> ✉️</span>}
                   </span>
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ display:"flex", gap:5, flexWrap:"wrap" }}>
@@ -302,6 +301,11 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
                     {nd.kunde && <NoteLine icon="📋" text={nd.kunde} />}
                     {nd.adresse && <NoteLine icon="📍" text={nd.adresse} />}
                   </div>
+                  {/* Bericht geteilt (Migration 045) — klein, direkt neben dem Bezahlt-Symbol */}
+                  {nd.bericht_gesendet_am && (
+                    <span role="img" aria-label="Bericht gesendet" title="Bericht gesendet"
+                      style={{ fontSize: 15, lineHeight: 1, flexShrink: 0, marginRight: -10 }}>✉️</span>
+                  )}
                   {paidByCompany && nd.ueberwiesen_am && !nd.erledigt ? (
                     // Firma hat überwiesen → Mitarbeiter bestätigt den Eingang (auch im abgeschlossenen Monat)
                     <button
@@ -335,7 +339,7 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
                       aria-label={nd.erledigt ? "Bezahlt — von dir bestätigt" : "Noch nicht überwiesen — markiert deine Firma"}
                       title={nd.erledigt ? "Bezahlt — von dir bestätigt" : "Noch nicht überwiesen — markiert deine Firma"}
                       style={{
-                        fontSize: 20, lineHeight: 1, minWidth: 44, minHeight: 44,
+                        fontSize: 15, lineHeight: 1, minWidth: 44, minHeight: 44,
                         display: "inline-flex", alignItems: "center", justifyContent: "center",
                       }}
                     >
@@ -368,7 +372,7 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
                       background: "transparent",
                       border: "none",
                       color: nd.erledigt ? "var(--green)" : "var(--muted)",
-                      fontSize: 20,
+                      fontSize: 15,
                       lineHeight: 1,
                       cursor: "pointer",
                       // 44×44 tap-target (WCAG)

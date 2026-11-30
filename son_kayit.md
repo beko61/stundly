@@ -1,3 +1,9 @@
+## 2026-11-30 (223) – v0.103.9: ✉️ Bezahlt-Symbolün yanına, semboller küçüldü
+
+Kullanıcı: "Nd'nin yanına değil, para sembolü var ya oraya gelsin; ikisi de çok büyük olmasın". Migration 045 canlıda (kontrol edildi).
+- DayEntry: ✉️ Nd etiketinden sağdaki ✅/⏳ yanına taşındı; ✅/⏳ ve ✉️ 20px → 15px (dokunma alanı 44px aynı).
+- Test: tracker vitest 36 ✓, tsc, lint. Telefonda görsel olarak bakılmadı.
+
 ## 2026-11-29 (222) – v0.103.8: Notdienst-Bericht „gesendet" ✉️
 
 Kullanıcı: "mail gönderildi diye onay ya da amblem koyar mısın" → Notdienst – Bericht teilen, kalıcı + tarihli; "yazı yazmasın sadece sembol".

@@ -36,9 +36,9 @@ export function MonthNav() {
     background:        "var(--surface2)",
     border:            "1px solid var(--border)",
     color:             "var(--text)",
-    padding:           "10px 28px 10px 14px",
+    padding:           "8px 26px 8px 12px",
     borderRadius:      10,
-    minHeight:         44,
+    minHeight:         36,
     cursor:            "pointer",
     fontFamily:        "var(--font-dm-mono),monospace",
     fontSize:          14,
@@ -52,13 +52,13 @@ export function MonthNav() {
     backgroundSize:    "10px",
   };
 
-  // WCAG 2.5.5 Target Size — min 44×44 CSS px
+  // 36×36 (vorher 44 — wirkte zu groß; WCAG 2.5.8 AA verlangt ≥ 24 px)
   const arrowBtnStyle: React.CSSProperties = {
     background:     "var(--surface2)",
     border:         "1px solid var(--border)",
     color:          "var(--text)",
-    width:          44,
-    height:         44,
+    width:          36,
+    height:         36,
     borderRadius:   10,
     cursor:         "pointer",
     fontSize:       18,
@@ -81,7 +81,7 @@ export function MonthNav() {
         <h1>Zeiterfassung</h1>
 
         {/* Jahr + Monat in einer Zeile, rechtsbündig */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" }}>
+        <div className="monthnav-controls" style={{ display: "flex", alignItems: "center", gap: 6, justifyContent: "flex-end" }}>
           <select
             value={year}
             onChange={(e) => setMonth(Number(e.target.value), month)}
@@ -93,32 +93,37 @@ export function MonthNav() {
             ))}
           </select>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
             <button onClick={prev} aria-label="Vorheriger Monat" style={arrowBtnStyle}>‹</button>
+            {/* Feste Breite: Monatsnamen sind 44–145 px breit → vorher sprangen die Pfeile beim Monatswechsel */}
             <span style={{
-              fontSize:    16,
+              fontSize:    15,
               fontWeight:  800,
-              minWidth:    100,
+              width:       140,
+              flexShrink:  0,
+              whiteSpace:  "nowrap",
               textAlign:   "center",
               letterSpacing: "-0.01em",
             }}>
               {MONTHS[month - 1]}
             </span>
             <button onClick={next} aria-label="Nächster Monat" style={arrowBtnStyle}>›</button>
-            {!isCurrentMonth && (
-              <button
-                onClick={goToday}
-                aria-label="Heute"
-                title="Heute"
-                style={{
-                  ...arrowBtnStyle,
-                  background:  "var(--surface2)",
-                  borderColor: "var(--accent)",
-                  color:       "var(--accent2)",
-                  marginLeft:  2,
-                }}
-              >📍</button>
-            )}
+            {/* Platz immer reserviert (nur unsichtbar im aktuellen Monat) — sonst rückte die Leiste beim Monatswechsel */}
+            <button
+              onClick={goToday}
+              aria-label="Heute"
+              title="Heute"
+              aria-hidden={isCurrentMonth}
+              tabIndex={isCurrentMonth ? -1 : 0}
+              disabled={isCurrentMonth}
+              style={{
+                ...arrowBtnStyle,
+                background:  "var(--surface2)",
+                borderColor: "var(--accent)",
+                color:       "var(--accent2)",
+                visibility:  isCurrentMonth ? "hidden" : "visible",
+              }}
+            >📍</button>
           </div>
         </div>
       </div>

@@ -1,3 +1,12 @@
+## 2026-12-01 (228) – v0.106.1: Ay geçişinde kayan oklar
+
+Kullanıcı: "oklar büyük mü, aylar arası geçiş, mobilde yazı/buton kayıyor".
+- Sebep (ölçüldü): ay adları 44–145px (Syne 16/800), ayrılan alan 100px (Lohn: 163px'e karşı 90px) → oklar ay değiştikçe oynuyordu; 📍/"Heute" sadece başka ayda çıkıp grubu itiyor, telefonda alt satıra düşürüyordu.
+- MonthNav (Zeiterfassung): ay adı sabit 140px/15px, oklar 44 → 36px, 📍 yeri hep ayrılır (görünmez + disabled), telefonda kontrol satırı tam genişlik, yıl solda/oklar sağda, kırılmaz.
+- SalaryHeader (Lohn): oklar 36px, ay adı sabit 168px. Dashboard ay seçici: etiket sabit 132px, "Heute" yeri hep ayrılır.
+- Firma ekranları (Lohn/Notdienst/Mitarbeiter): ay alanı zaten yeterli (≥ en uzun ay), dokunulmadı.
+- Test: vitest 863 ✓, tsc, lint. Giriş gerektiği için görsel olarak bakılmadı (Chrome eklentisi bağlı değildi).
+
 ## 2026-12-01 (227) – v0.106.0: Tasarım denetimi – kalan dört madde (3, 4, 7, 8)
 
 Kullanıcı: "Hepsini başla bakalım" (sunumdaki 3, 4, 7, 8).

@@ -890,6 +890,11 @@ body:has(.floating-scan) .scroll-top-fab {
   .landing-nav-link { display: none !important; }
 }
 
+/* Zeiterfassung-Monatsleiste: auf dem Handy eigene volle Zeile (Jahr links, Pfeile rechts) — nie umbrechen */
+@media (max-width: 767px) {
+  .monthnav-controls { flex-basis: 100%; justify-content: space-between !important; }
+}
+
 /* SiteNav — eine Kopfleiste für alle öffentlichen Seiten (components/marketing/SiteNav.tsx) */
 .site-nav {
   position: sticky; top: 0; z-index: 100;
@@ -1232,6 +1237,10 @@ body:has(.cookie-banner) .auth-shell { padding-bottom: 300px; } /* gleiches Prob
   font-weight: 700;
   color: var(--text);
   letter-spacing: 0.02em;
+  /* feste Breite: „September 2026“ ≈ 127 px, „Mai 2026“ viel schmaler → Pfeile sprangen */
+  width: 132px;
+  text-align: center;
+  white-space: nowrap;
 }
 .dash-month-today {
   font-size: 10px;

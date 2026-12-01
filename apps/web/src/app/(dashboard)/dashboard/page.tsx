@@ -506,14 +506,17 @@ export default function DashboardPage() {
         <button onClick={() => shiftMonth(-1)} className="dash-month-arrow" aria-label="Vorheriger Monat">‹</button>
         <div className="dash-month-current">
           <span className="dash-month-label">{MONTHS[selectedMonth - 1]} {selectedYear}</span>
-          {!isCurrentMonth && (
-            <button
-              onClick={() => { setSelectedYear(todayYear); setSelectedMonth(todayMonth); }}
-              className="dash-month-today"
-            >
-              Heute
-            </button>
-          )}
+          {/* Platz immer reserviert, im aktuellen Monat nur unsichtbar — sonst rückte der rechte Pfeil */}
+          <button
+            onClick={() => { setSelectedYear(todayYear); setSelectedMonth(todayMonth); }}
+            className="dash-month-today"
+            aria-hidden={isCurrentMonth}
+            tabIndex={isCurrentMonth ? -1 : 0}
+            disabled={isCurrentMonth}
+            style={{ visibility: isCurrentMonth ? "hidden" : "visible" }}
+          >
+            Heute
+          </button>
         </div>
         <button onClick={() => shiftMonth(1)} className="dash-month-arrow" aria-label="Nächster Monat">›</button>
       </div>

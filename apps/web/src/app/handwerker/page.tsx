@@ -4,6 +4,7 @@ import { FREE_UNTIL_TEXT } from "@/lib/beta";
 import { BETA_PRICE_LINE } from "@/lib/pricing";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { LineIcon, type LineIconName } from "@/components/marketing/LineIcon";
 export const metadata: Metadata = {
   title: "Zeiterfassung für Handwerker",
   description: "Zeiterfassung speziell für deutsche Handwerksbetriebe: Notdienst-Verwaltung, Brutto→Netto live, ArbZG-Warnungen, DATEV-Export. Solo & KMU.",
@@ -45,18 +46,18 @@ const painPoints = [
   },
 ];
 
-const features = [
-  { icon: "🚨", title: "Notdienst mit Wochen-Zuordnung",
+const features: { icon: LineIconName; title: string; desc: string }[] = [
+  { icon: "siren", title: "Notdienst mit Wochen-Zuordnung",
     desc: "Sa-So Einsatz? Die ganze Woche zählt automatisch zum Monat ihres Sonntags. Kein manuelles Verschieben." },
-  { icon: "📷", title: "Foto-Scan (KI)",
+  { icon: "camera", title: "Foto-Scan (KI)",
     desc: "Papier-Stundenzettel abfotografiert, KI liest Datum + Uhrzeiten. Bei Kunden vor Ort ideal." },
-  { icon: "🏖", title: "Urlaub PDF mit Unterschrift",
+  { icon: "sun", title: "Urlaub PDF mit Unterschrift",
     desc: "Antrag ausfüllen, Unterschrift auf dem Handy, PDF wird direkt an Vorgesetzten gemailt." },
-  { icon: "💶", title: "Brutto → Netto live",
+  { icon: "euro", title: "Brutto → Netto live",
     desc: "Alle 6 Steuerklassen, aktueller Grundfreibetrag, Kirchensteuer, Pflegeversicherung mit/ohne Kind." },
-  { icon: "📊", title: "DATEV-Export für Steuerberater",
+  { icon: "chart", title: "DATEV-Export für Steuerberater",
     desc: "Monatliche CSV im Lohnjournal-Format. Personalnummer, Sollstunden, Bruttolohn — direkt import­fähig." },
-  { icon: "⚖", title: "Deutsches Arbeitsrecht ready",
+  { icon: "scale", title: "Deutsches Arbeitsrecht ready",
     desc: "ArbZG, EntgFG, BUrlG — automatische Warnungen im Tracker und im Wochen-Bericht." },
 ];
 
@@ -131,7 +132,7 @@ export default function HandwerkerLandingPage() {
         <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}>
           {features.map((f) => (
             <div key={f.title} className="card" style={{ padding: 20 }}>
-              <div style={{ fontSize: 28, marginBottom: 10 }}>{f.icon}</div>
+              <div style={{ marginBottom: 12 }}><LineIcon name={f.icon} /></div>
               <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6 }}>{f.title}</h3>
               <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.6 }}>{f.desc}</p>
             </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SiteNav } from "@/components/marketing/SiteNav";
 import { BETA_END_DATE_LABEL } from "@/lib/beta";
 
 export const metadata: Metadata = {
@@ -72,20 +73,9 @@ const SECTIONS: { title: string; content: string }[] = [
 
 export default function AgbPage() {
   return (
-    <div style={{ background: "var(--bg)", minHeight: "100dvh", padding: "40px 24px" }}>
-      <div style={{ maxWidth: 760, margin: "0 auto" }}>
-        <Link
-          href="/"
-          style={{
-            color: "var(--accent2)",
-            fontWeight: 800,
-            fontSize: 14,
-            letterSpacing: 2,
-            textDecoration: "none",
-          }}
-        >
-          ← STUNDLY
-        </Link>
+    <div style={{ background: "var(--bg)", minHeight: "100dvh" }}>
+      <SiteNav />
+      <div style={{ maxWidth: 760, margin: "0 auto", padding: "0 24px 40px" }}>
 
         <h1 style={{ fontSize: 32, fontWeight: 800, margin: "28px 0 8px" }}>
           Allgemeine Geschäftsbedingungen

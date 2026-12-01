@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "Kostenlose Stundenzettel-Vorlage als PDF: Monat wählen, Feiertage deines Bundeslands automatisch eingetragen, Summen- und Unterschriftsfeld. Sofort herunterladen, ohne Anmeldung.",
   keywords: [
-    "Stundenzettel Vorlage", "Stundenzettel PDF", "Stundenzettel kostenlos", "Stundenzettel 2026",
+    "Stundenzettel Vorlage", "Stundenzettel PDF", "Stundenzettel kostenlos", "Stundenzettel 2026", "Stundenzettel 2027",
     "Arbeitszeitnachweis Vorlage", "Stundennachweis Vorlage", "Stundenzettel zum Ausdrucken",
   ],
   alternates: { canonical: "/stundenzettel-vorlage" },

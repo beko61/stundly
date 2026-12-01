@@ -10,6 +10,7 @@ import { ND_BASIC_PER_MONTH, PLUS_BENEFITS, TRIAL_DAYS } from "@/lib/plan/entitl
 import { startCheckout } from "@/lib/stripe/checkoutClient";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { LineIcon } from "@/components/marketing/LineIcon";
 type PlanId  = "individual" | "team" | "business";
 type Interval = "monthly" | "yearly";
 
@@ -260,7 +261,7 @@ export default function PricingPage() {
           gap: 14,
           flexWrap: "wrap",
         }}>
-          <div style={{ fontSize: 28 }}>🎁</div>
+          <LineIcon name="gift" />
           <div style={{ flex: 1, minWidth: 200 }}>
             <div style={{ fontSize: 14, fontWeight: 800, color: "var(--text)", marginBottom: 2 }}>
               {EARLY_NAME}: dauerhaft {BETA_DISCOUNT_PCT} % Rabatt

@@ -22,6 +22,7 @@ export function StundenzettelVorlageForm() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const pdfCtor = useRef<typeof JsPDF | null>(null);
+  const formRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     import("jspdf")
@@ -42,9 +43,18 @@ export function StundenzettelVorlageForm() {
   }
 
   const years = calendarYears(now.getFullYear() - 1);
+  const overviewYears = [now.getFullYear(), now.getFullYear() + 1];
+
+  function pick(y: number, m: number) {
+    setYear(y);
+    setMonth(m);
+    setDone(false);
+    formRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }
 
   return (
-    <div className="card" style={{ padding: "clamp(14px, 3vw, 22px)" }}>
+    <>
+    <div ref={formRef} className="card" style={{ padding: "clamp(14px, 3vw, 22px)", scrollMarginTop: 80 }}>
       <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", marginBottom: 12 }}>
         <div>
           <label className="label" htmlFor="sz-monat">Monat</label>
@@ -95,5 +105,37 @@ export function StundenzettelVorlageForm() {
         </div>
       )}
     </div>
+
+    {overviewYears.map((y) => (
+      <div key={y} style={{ marginTop: 28 }}>
+        <h2 style={{ fontSize: 20, fontWeight: 800, marginBottom: 6 }}>Stundenzettel {y} – alle Monate als PDF</h2>
+        <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 12 }}>
+          Monat antippen, Bundesland wählen, herunterladen — mit den Feiertagen {y}.
+        </p>
+        <div style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))" }}>
+          {MONATE.map((m, i) => {
+            const active = year === y && month === i + 1;
+            return (
+              <button
+                key={m}
+                type="button"
+                className="btn"
+                aria-pressed={active}
+                onClick={() => pick(y, i + 1)}
+                style={{
+                  justifyContent: "center", fontSize: 14, padding: "10px 8px",
+                  background: active ? "color-mix(in srgb, var(--accent2) 14%, var(--surface))" : "var(--surface)",
+                  border: `1px solid ${active ? "var(--accent2)" : "var(--border)"}`,
+                  color: "var(--text)",
+                }}
+              >
+                {m} {y}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    ))}
+    </>
   );
 }

@@ -4,6 +4,7 @@ import { BETA_END_DATE_LABEL } from "@/lib/beta";
 import { BETA_PRICE_LINE } from "@/lib/pricing";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { LineIcon, type LineIconName } from "@/components/marketing/LineIcon";
 const REGISTER_HREF = "/register?as=company&utm_source=seo&utm_campaign=stundenzettel-genehmigen";
 
 export const metadata: Metadata = {
@@ -22,11 +23,11 @@ export const metadata: Metadata = {
   },
 };
 
-const checks = [
-  { icon: "⏱", title: "Höchstens 10 Stunden am Tag", desc: "Mehr als 10 Stunden Arbeitszeit pro Werktag sind nach § 3 ArbZG nicht zulässig." },
-  { icon: "☕", title: "Pausen eingehalten", desc: "Mindestens 30 Minuten bei mehr als 6 Stunden, 45 Minuten bei mehr als 9 Stunden (§ 4 ArbZG)." },
-  { icon: "🌙", title: "11 Stunden Ruhezeit", desc: "Zwischen Arbeitsende und nächstem Beginn — auch nach einem nächtlichen Notdienst-Einsatz (§ 5 ArbZG)." },
-  { icon: "📅", title: "Keine Lücken", desc: "Jeder Werktag hat einen Eintrag: Arbeit, Urlaub, Krank oder frei. Fehlende Tage vor dem Lohn klären." },
+const checks: { icon: LineIconName; title: string; desc: string }[] = [
+  { icon: "clock", title: "Höchstens 10 Stunden am Tag", desc: "Mehr als 10 Stunden Arbeitszeit pro Werktag sind nach § 3 ArbZG nicht zulässig." },
+  { icon: "coffee", title: "Pausen eingehalten", desc: "Mindestens 30 Minuten bei mehr als 6 Stunden, 45 Minuten bei mehr als 9 Stunden (§ 4 ArbZG)." },
+  { icon: "moon", title: "11 Stunden Ruhezeit", desc: "Zwischen Arbeitsende und nächstem Beginn — auch nach einem nächtlichen Notdienst-Einsatz (§ 5 ArbZG)." },
+  { icon: "calendar", title: "Keine Lücken", desc: "Jeder Werktag hat einen Eintrag: Arbeit, Urlaub, Krank oder frei. Fehlende Tage vor dem Lohn klären." },
 ];
 
 const faq = [
@@ -80,7 +81,7 @@ export default function StundenzettelGenehmigenPage() {
         <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
           {checks.map((c) => (
             <div key={c.title} className="card" style={{ padding: 18 }}>
-              <div style={{ fontSize: 24, marginBottom: 6 }}>{c.icon}</div>
+              <div style={{ marginBottom: 10 }}><LineIcon name={c.icon} size={36} /></div>
               <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6 }}>{c.title}</h3>
               <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.6 }}>{c.desc}</p>
             </div>

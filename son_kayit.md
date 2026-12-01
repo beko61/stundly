@@ -1,3 +1,16 @@
+## 2026-12-01 (231) – v0.107.0: Stundenzettel alle Monate, hukuki sayfalarda SiteNav, çizgi ikonlar, fab kodu silindi, destek balonu
+
+Kullanıcı: "ec den planlamayi baslat" → plan (PROJE_OZETI sıradaki iş 5+6) → "e2e acik basla".
+- /stundenzettel-vorlage: formun altında "Stundenzettel {bu yıl} / {gelecek yıl} – alle Monate als PDF" (12+12 düğme). Tıklayınca formda ay+yıl seçilir, form üste kayar (ayrı sayfa yok). Yıllar `new Date()`'ten → her yıl kendiliğinden kayar. keywords'e "Stundenzettel 2027". Yeni test (form testi 2/2).
+- AGB/AVV/Datenschutz/Impressum: eski "← STUNDLY" yerine ortak `SiteNav`; metinlere dokunulmadı.
+- Emoji → `LineIcon`: firma (6), handwerker (6), stundenzettel-genehmigen (4), kontakt başlık, pricing Frühstarter kutusu (sadece beta bittikten sonraki görünüm). LineIcon'a 9 yeni ikon (pencil, mail, shield, camera, coffee, moon, calendar, gift, chat).
+  Bırakılanlar: pricing beta görünümündeki "🎁 STARTANGEBOT" satır içi etiket, kontakt formundaki ✅ başarı işareti.
+- `InstallPrompt` sadece kart (variant prop'u, fab kodu, DISMISS_KEY, `.install-fab` CSS silindi); settings `<InstallPrompt />`.
+- Destek balonu: mobilde `.dashboard-content` alt boşluğu 90 → 156px (tracker'da floating-scan varken 220px). Ölçüm (375px, giriş yapılmış): tracker/vacation/salary/reports/dashboard/settings'te son satır balonun 12–20px üstünde.
+- Dikkat (dokunulmadı): handwerker "Deutsches Arbeitsrecht ready" başlığı — 21.11 UWG kuralına göre kaldırılması gereken türden.
+- E2E eskimiş iki test güncellendi (tracker.e2e): 📲 yüzen düğme yerine Profil kartı; mobilde Nach-oben-Button gizli (tasarım denetimi kararı).
+- Test: vitest 864 ✓, tsc, lint. E2E 34/35: tek kalan **austritt.e2e:89** (firma, ayrılan çalışanın birlikte çalıştıkları dönemdeki kaydını göremiyor — beklenen [during], gelen []). Değişikliklerim stash'lenip HEAD (v0.106.3) üzerinde de aynı şekilde düştü → önceden var; test DB'si (restore sonrası) RLS/migration 042 durumu kontrol edilmeli. utm.e2e bir kez düştü, tekrarında geçti (kararsız).
+
 ## 2026-12-01 (230) – v0.106.3: Uygulama içi açık bulgular (5 madde)
 
 Kullanıcı: "Hepsini yap" (229'daki açık bulgular).

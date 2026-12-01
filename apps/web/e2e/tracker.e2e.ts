@@ -140,25 +140,19 @@ test("Notdienst mit Kunde und Adresse → beides steht in der Tagesliste", async
   expect(consoleErrors).toEqual([]);
 });
 
-test("Notdienste in Eingabe-Reihenfolge; Installieren-Symbol klein, verdeckt keine Fenster", async ({ page }) => {
+test("Notdienste in Eingabe-Reihenfolge; Installieren nur als Karte im Profil", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "Nur notwendige" }).click();
   await page.locator('input[type="email"]').fill(email);
   await page.locator('input[type="password"]').fill(password);
   await page.locator('button[type="submit"]').click();
   await page.waitForURL((u) => !u.pathname.startsWith("/login"));
-  await page.goto("/tracker");
 
-  // Installieren: kleines Symbol (Android-Emulation, nicht installiert), Tippen öffnet die Karte
-  const fab = page.getByRole("button", { name: "Stundly auf dem Home-Bildschirm installieren" });
-  await expect(fab).toBeVisible({ timeout: 10_000 });
-  const box = await fab.boundingBox();
-  expect(box!.width).toBeLessThanOrEqual(48);
-  await fab.click();
-  const card = page.getByRole("dialog", { name: "Stundly App installieren" });
-  await expect(card.getByRole("button", { name: "Installieren" })).toBeVisible();
-  await card.getByRole("button", { name: "Verkleinern" }).click();
-  await expect(fab).toBeVisible();
+  // Installieren: seit 01.12 kein schwebendes 📲 mehr, nur die Karte im Profil (Android-Emulation, nicht installiert)
+  await page.goto("/settings");
+  await expect(page.getByText("Stundly als App installieren")).toBeVisible({ timeout: 10_000 });
+  await page.goto("/tracker");
+  await expect(page.getByText("Stundly als App installieren")).toHaveCount(0);
 
   const day = new Date().getDate() - 1;
   const row = page.locator(".day-entry").nth(day);
@@ -166,7 +160,7 @@ test("Notdienste in Eingabe-Reihenfolge; Installieren-Symbol klein, verdeckt kei
   for (const [kunde, start, end] of [["Ahmet", "20:00", "21:00"], ["Mehmet", "08:00", "09:00"]] as const) {
     await row.getByRole("button", { name: /Notdienst hinzufügen/ }).click();
     await expect(modal).toBeVisible({ timeout: 30_000 });
-    await expect(fab).toBeHidden(); // Fenster offen → Symbol weg
+    await expect(page.locator(".support-fab").first()).toBeHidden(); // Fenster offen → schwebender Knopf weg
     await modal.getByPlaceholder(/Frau Ermakov/).fill(kunde);
     await modal.getByLabel("Start").fill(start);
     await modal.getByLabel("Ende").fill(end);
@@ -186,7 +180,7 @@ test("Notdienste in Eingabe-Reihenfolge; Installieren-Symbol klein, verdeckt kei
   }
 });
 
-test("Nach-oben-Button rechts ohne Überlappung; Urlaubsantrag: PDF geht ans Teilen-Menü", async ({ page }) => {
+test("Handy: kein Nach-oben-Button; Urlaubsantrag: PDF geht ans Teilen-Menü", async ({ page }) => {
   // Teilen-Menü mitschneiden (headless Chromium hat keins)
   await page.addInitScript(() => {
     const w = window as unknown as { __shared: unknown };
@@ -209,20 +203,10 @@ test("Nach-oben-Button rechts ohne Überlappung; Urlaubsantrag: PDF geht ans Tei
   await page.locator('button[type="submit"]').click();
   await page.waitForURL((u) => !u.pathname.startsWith("/login"));
 
-  // Nach oben: rechts, überlappt weder Support- noch Kamera-Button
+  // Nach oben: auf dem Handy ausgeblendet (Design-Audit 01.12, weniger schwebende Knöpfe)
   await page.goto("/tracker");
   await page.mouse.wheel(0, 1500);
-  const up = page.getByRole("button", { name: "Nach oben scrollen" });
-  await expect(up).toBeVisible();
-  const vw = page.viewportSize()!.width;
-  const b = (await up.boundingBox())!;
-  expect(b.x).toBeGreaterThan(vw / 2);
-  for (const sel of [".support-fab", ".floating-scan"]) {
-    const o = await page.locator(sel).first().boundingBox();
-    if (!o) continue;
-    const overlap = b.x < o.x + o.width && o.x < b.x + b.width && b.y < o.y + o.height && o.y < b.y + b.height;
-    expect(overlap, `Nach-oben überlappt ${sel}`).toBe(false);
-  }
+  await expect(page.getByRole("button", { name: "Nach oben scrollen" })).toBeHidden();
 
   // Urlaubsantrag in 3 Wochen (Mo–Di) → Fenster → "Per Mail senden" gibt das PDF ans Teilen-Menü
   const d = new Date();

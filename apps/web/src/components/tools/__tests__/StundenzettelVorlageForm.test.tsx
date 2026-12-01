@@ -26,4 +26,16 @@ describe("StundenzettelVorlageForm", () => {
     expect(h.save).toHaveBeenCalledWith(expect.stringMatching(/^Stundenzettel_Maerz_\d{4}\.pdf$/));
     expect(screen.getByRole("status").textContent).toMatch(/Heruntergeladen/);
   });
+
+  it("Monatsübersicht: dieses und nächstes Jahr, Klick wählt Monat und Jahr im Formular", () => {
+    render(<StundenzettelVorlageForm />);
+    const y = new Date().getFullYear();
+    expect(screen.getByRole("heading", { name: `Stundenzettel ${y} – alle Monate als PDF` })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: `Stundenzettel ${y + 1} – alle Monate als PDF` })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: `Juli ${y + 1}` }));
+    expect((screen.getByLabelText("Monat") as HTMLSelectElement).value).toBe("7");
+    expect((screen.getByLabelText("Jahr") as HTMLSelectElement).value).toBe(String(y + 1));
+    expect(screen.getByRole("button", { name: `Juli ${y + 1}` }).getAttribute("aria-pressed")).toBe("true");
+  });
 });

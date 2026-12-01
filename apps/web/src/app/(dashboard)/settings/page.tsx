@@ -364,7 +364,7 @@ export default function SettingsPage() {
         <AdminPanelLinks />
 
         {/* App installieren — ersetzt das schwebende 📲 (nur Handy, nicht wenn schon installiert) */}
-        <InstallPrompt variant="card" />
+        <InstallPrompt />
 
         {/* ── Firmendaten ── */}
         <div className="card">

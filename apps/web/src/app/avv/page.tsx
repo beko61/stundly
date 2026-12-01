@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SiteNav } from "@/components/marketing/SiteNav";
 
 export const metadata: Metadata = {
   title: "Auftragsverarbeitungsvereinbarung (AVV)",
@@ -8,14 +9,9 @@ export const metadata: Metadata = {
 
 export default function AvvPage() {
   return (
-    <div style={{ background: "var(--bg)", minHeight: "100dvh", padding: "40px 24px" }}>
-      <div style={{ maxWidth: 760, margin: "0 auto" }}>
-        <Link
-          href="/"
-          style={{ color: "var(--accent2)", fontWeight: 800, fontSize: 14, letterSpacing: 2, textDecoration: "none" }}
-        >
-          ← STUNDLY
-        </Link>
+    <div style={{ background: "var(--bg)", minHeight: "100dvh" }}>
+      <SiteNav />
+      <div style={{ maxWidth: 760, margin: "0 auto", padding: "0 24px 40px" }}>
         <h1 style={{ fontSize: 32, fontWeight: 800, margin: "28px 0 8px" }}>
           Auftragsverarbeitungsvereinbarung (AVV)
         </h1>

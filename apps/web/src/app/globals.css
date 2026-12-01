@@ -559,9 +559,11 @@ body {
   .mobile-bottom-nav { display: block; }
   .dashboard-content {
     margin-left: 0 !important;
-    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+    /* 156 statt 90: Support-Button sitzt bei 96–144px — letzte Listenzeile soll darüber scrollen können */
+    padding-bottom: calc(156px + env(safe-area-inset-bottom));
     min-height: 100dvh;
   }
+  body:has(.floating-scan) .dashboard-content { padding-bottom: calc(220px + env(safe-area-inset-bottom)); }
 }
 
 /* Desktop (>= 768px): show sidebar, hide bottom-nav */
@@ -593,20 +595,6 @@ body:has(.floating-scan) .support-fab {
 @media (max-width: 767px) {
   body:has(.floating-scan) .support-fab {
     bottom: calc(160px + env(safe-area-inset-bottom));
-  }
-}
-
-/* Installieren-Symbol (📲) — links unten (Desktop neben der Sidebar), mobil über der BottomNav */
-.install-fab {
-  position: fixed;
-  bottom: 24px;
-  left: calc(240px + 24px);
-  z-index: 9997;
-}
-@media (max-width: 767px) {
-  .install-fab {
-    bottom: calc(96px + env(safe-area-inset-bottom));
-    left: 16px;
   }
 }
 
@@ -932,20 +920,16 @@ body:has(.floating-scan) .scroll-top-fab {
 /* Offenes Fenster (Zeit, Notdienst, Urlaub …): Banner + schwebende Knöpfe ausblenden, sonst verdecken sie Knöpfe.
    Nach dem Schließen erscheint er wieder — die Einwilligung wird weiterhin abgefragt. */
 body:has([aria-modal="true"]) .cookie-banner,
-body:has([aria-modal="true"]) .install-fab,
 body:has([aria-modal="true"]) .support-fab,
 body:has([aria-modal="true"]) .scroll-top-fab,
 body:has([aria-modal="true"]) .floating-scan { display: none !important; } /* schwebende Knöpfe nie über einem Fenster; !important wegen inline display */
 /* Registrierung/Login/Einrichtung: keine BottomNav → schwebende Knöpfe lagen über "Registrieren"/"Weiter" */
 body:has(.auth-shell) .support-fab,
-body:has(.auth-shell) .install-fab,
 body:has(.auth-shell) .scroll-top-fab,
 body:has(.onboarding-shell) .support-fab,
-body:has(.onboarding-shell) .install-fab,
 body:has(.onboarding-shell) .scroll-top-fab { display: none !important; }
-/* Weniger schwebende Knöpfe (Design-Audit 01.12): Installieren nur in der App (mit BottomNav),
-   auf dem Handy kein Nach-oben-Pfeil; ohne BottomNav sitzt Support unten statt 96px hoch */
-body:not(:has(.sa-bottom-nav)) .install-fab { display: none !important; }
+/* Weniger schwebende Knöpfe (Design-Audit 01.12): auf dem Handy kein Nach-oben-Pfeil;
+   ohne BottomNav sitzt Support unten statt 96px hoch */
 @media (max-width: 767px) {
   .scroll-top-fab { display: none !important; }
   body:not(:has(.sa-bottom-nav)) .support-fab { bottom: calc(16px + env(safe-area-inset-bottom)); }

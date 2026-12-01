@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ContactForm } from "./form";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { LineIcon } from "@/components/marketing/LineIcon";
 export const metadata: Metadata = {
   title: "Kontakt",
   description: "Frage, Feedback oder Bug-Report? Schreib direkt an den Entwickler von Stundly — Solo-Indie, Antwort meist in 24h.",
@@ -18,7 +19,7 @@ export default function KontaktPage() {
         maxWidth: 560, margin: "0 auto", padding: "40px 16px 60px",
       }}>
         <div style={{ textAlign: "center", marginBottom: 24 }}>
-          <div style={{ fontSize: 40, marginBottom: 8 }}>💬</div>
+          <div style={{ marginBottom: 12 }}><LineIcon name="chat" size={48} /></div>
           <h1 style={{ fontSize: 28, fontWeight: 800, marginBottom: 8 }}>Sag mir, was du brauchst</h1>
           <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.6 }}>
             Frage, Feedback, Bug-Report, Feature-Wunsch — alles willkommen.<br/>

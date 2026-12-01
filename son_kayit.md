@@ -1,3 +1,13 @@
+## 2026-12-01 (229) – v0.106.2: Uygulama içi kontrol (giriş yapılmış, 375px) – kaymalar
+
+Kullanıcı: "baştan sona kontrol, eksik/gereksiz; mobilde yazı/buton kayıyor". Yerel sunucu + canlı DB, kullanıcı panelde giriş yaptı; sadece bakıldı, veri değiştirilmedi.
+- Ölçüm (CLS + yatay taşma): tracker, salary, vacation, reports, settings, company/{dashboard, employees, notdienst, lohn, reports, firmendaten} → taşma 0, CLS 0.
+- Dashboard ilk açılış CLS 0,298: (a) ad ayrı istekle sonradan geliyordu → selamlama 1→2 satır, tüm sayfa aşağı; (b) Brutto paneli maaş ayarları gelince sonradan beliriyordu. Düzeltme: ad localStorage'tan (`stundly_vorname`) hemen, profil+maaş ayarı `loading`'e dahil → ilk ziyaret simülasyonunda CLS 0.
+- Dashboard selamlama "info" (e-posta başı) gösteriyordu: vorname boş, full_name dolu → `nameParts()` (Profil/Berichte ile aynı) → "Aydin".
+- Gehalt: ay adı h1'di; mobil global kural `.page-header h1 { 21px !important }` → "Dezember" 177px > 168 → okun altına taşıyordu. div yapıldı (sayfada zaten h1 var). 12 ay boyunca oklar sabit (tracker 117/301, salary 280).
+- Açık bulgular (soruldu): Berichte ayın 1'inde "−166h" (Soll tüm ay); uygulamada 📲+💬(+📷) yüzen düğmeler içeriği kapatıyor; Urlaub "Neuer Antrag" butonu 2 satır; Gehalt başlığı 3 satır; mobil global h1 !important kuralı başlıkları büyütüyor.
+- Test: vitest 863 ✓, tsc, lint.
+
 ## 2026-12-01 (228) – v0.106.1: Ay geçişinde kayan oklar
 
 Kullanıcı: "oklar büyük mü, aylar arası geçiş, mobilde yazı/buton kayıyor".

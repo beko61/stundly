@@ -19,10 +19,12 @@ import { salarySettingsFromRow, hasHourlyRate, notdienstDaysForBilling } from "@
 import { urlaubskontoFor } from "@/lib/vacation/urlaubskonto";
 import { InviteColleaguesCard } from "@/components/ui/InviteColleaguesCard";
 import { STANDARD_TIMES_LS_KEY } from "@/lib/utils/standardTimes";
+import { nameParts } from "@/lib/utils/personName";
 
 const MONTHS       = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 const MONTHS_SHORT = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
 const TARGET_HOURS_DEFAULT = 174;
+const NAME_LS_KEY = "stundly_vorname";
 // Browser-Kopie der Gehalt-Seite gilt nur für ihr Jahr (lib/salary/byYear)
 
 // Mo-Fr = 8h, Sa/So = 0. Urlaub/Krank/Feiertag immer 8h auf Werktagen.
@@ -119,7 +121,13 @@ export default function DashboardPage() {
   const [selectedYear,  setSelectedYear]  = useState(todayYear);
   const [selectedMonth, setSelectedMonth] = useState(todayMonth);
 
-  const [name, setName] = useState("");
+  // Name aus dem letzten Besuch sofort zeigen — kam er erst nach dem Zeichnen, sprang die Begrüßung
+  // auf 2 Zeilen und schob die ganze Seite nach unten (gemessen CLS 0,29 auf dem Handy)
+  const [name, setName] = useState(() => {
+    if (typeof window === "undefined") return "";
+    try { return localStorage.getItem(NAME_LS_KEY) ?? ""; } catch { return ""; }
+  });
+  const [profileReady, setProfileReady] = useState(false);
   const [bundesland, setBundesland] = useState("NI");
   const [moneyHidden] = usePrivacyMode();
 
@@ -139,10 +147,12 @@ export default function DashboardPage() {
   const { data: yearEntriesRaw = [], isLoading: lYearEntry, status: yearStatus } = useTimeEntriesRangeQuery(yearStart, yearEnd);
   const { data: yearNdRaw      = [], isLoading: lYearNd    } = useNotdienstEntriesQuery(`${selectedYear - 1}-12-01`, yearNdEnd);
   const { data: last7Raw       = [], isLoading: lLast7     } = useTimeEntriesRangeQuery(last7Start, todayStr);
-  const { data: salaryData }                                  = useSalarySettingsQuery(selectedYear);
+  const { data: salaryData, isLoading: lSalary }              = useSalarySettingsQuery(selectedYear);
   const { data: membership }                                  = useCompanyMembership();
 
-  const loading = lMonth || lNd || lYearEntry || lYearNd || lLast7;
+  // Lohn-Einstellungen + Name mit abwarten: sonst tauchte das Brutto-Panel bzw. der Name erst nach dem
+  // Zeichnen auf und alles darunter rutschte (isLoading ist offline false → kein Dauer-„Laden…“)
+  const loading = lMonth || lNd || lYearEntry || lYearNd || lLast7 || lSalary || (!profileReady && !name);
 
   // TimeEntry (shared) → local TimeEntry interface (subset) — structural assign
   const entries     = entriesRaw     as unknown as TimeEntry[];
@@ -196,16 +206,23 @@ export default function DashboardPage() {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const supabase = createClient();
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) return;
-      const { data } = await supabase.from("profiles")
-        .select("vorname, bundesland")
-        .eq("user_id", session.user.id)
-        .maybeSingle();
-      if (cancelled) return;
-      setName(data?.vorname ?? session.user.email?.split("@")[0] ?? "");
-      if (data?.bundesland) setBundesland(data.bundesland as string);
+      try {
+        const supabase = createClient();
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.user) return;
+        const { data } = await supabase.from("profiles")
+          .select("vorname, nachname, full_name, bundesland")
+          .eq("user_id", session.user.id)
+          .maybeSingle();
+        if (cancelled) return;
+        // Wie Profil/Berichte (nameParts: leerer Vorname → Name aus der Registrierung) — vorher stand hier „info“ aus der E-Mail
+        const n = nameParts(data).vorname || session.user.email?.split("@")[0] || "";
+        setName(n);
+        try { localStorage.setItem(NAME_LS_KEY, n); } catch { /* privat */ }
+        if (data?.bundesland) setBundesland(data.bundesland as string);
+      } finally {
+        if (!cancelled) setProfileReady(true);
+      }
     })();
     return () => { cancelled = true; };
   }, []);

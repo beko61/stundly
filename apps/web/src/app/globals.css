@@ -905,8 +905,16 @@ body:has([aria-modal="true"]) .install-fab,
 body:has([aria-modal="true"]) .support-fab,
 body:has([aria-modal="true"]) .scroll-top-fab,
 body:has([aria-modal="true"]) .floating-scan { display: none !important; } /* schwebende Knöpfe nie über einem Fenster; !important wegen inline display */
+/* Registrierung/Login/Einrichtung: keine BottomNav → schwebende Knöpfe lagen über "Registrieren"/"Weiter" */
+body:has(.auth-shell) .support-fab,
+body:has(.auth-shell) .install-fab,
+body:has(.auth-shell) .scroll-top-fab,
+body:has(.onboarding-shell) .support-fab,
+body:has(.onboarding-shell) .install-fab,
+body:has(.onboarding-shell) .scroll-top-fab { display: none !important; }
 /* Einrichtung: "Weiter" ganz unten darf nicht unter dem Banner liegen → Platz zum Hochscrollen */
 body:has(.cookie-banner) .onboarding-shell { padding-bottom: 300px !important; } /* !important wegen inline padding */
+body:has(.cookie-banner) .auth-shell { padding-bottom: 300px; } /* gleiches Problem bei "Registrieren" */
 
 .cookie-banner-inner {
   max-width: 1200px;

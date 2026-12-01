@@ -1,3 +1,12 @@
+## 2026-12-01 (224) – v0.104.0: Yeni kullanıcının ilk 2 dakikası
+
+Kullanıcı: "İlk 2 dakika" (8 kişiden 4'ü kayıt olup hiç başlamamış). Kayıt testi tarayıcıda yapılmadı (canlıda şifre girilemez); bulgular koddan + yerel 375px önizlemeden.
+- Onboarding-Ende "Jetzt starten" (privat): /dashboard → /tracker — ilk giriş tek dokunuş uzakta. Beispieldaten yüklenince dashboard rehberi gizleniyordu; artık doğrudan tracker'a gidildiği için sorun ortadan kalktı.
+- Tracker WelcomeBanner: önce "bugüne dokun, kontrol et, kaydet" talimatı, sonra Monatsbefüllung ipucu.
+- Kayıt/giriş (`.auth-shell`) ve kurulum (`.onboarding-shell`) sayfalarında yüzen Support/Install/Nach-oben düğmeleri gizlendi (BottomNav yok, "Registrieren"in üstüne biniyordu).
+- Çerez bandı açıkken "Registrieren" bandın altında kalıyordu (en alta kaydırınca bile) → auth-shell'e 300px alt boşluk (onboarding ile aynı).
+- Test: vitest 860 ✓, tsc, lint; yerel 375px'te ölçüldü (buton 443 < bant 559, support-fab display:none).
+
 ## 2026-11-30 (223) – v0.103.9: ✉️ Bezahlt-Symbolün yanına, semboller küçüldü
 
 Kullanıcı: "Nd'nin yanına değil, para sembolü var ya oraya gelsin; ikisi de çok büyük olmasın". Migration 045 canlıda (kontrol edildi).

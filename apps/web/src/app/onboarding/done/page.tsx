@@ -309,7 +309,8 @@ function DoneContent() {
 
       <button
         className="btn btn-primary"
-        onClick={() => router.push(isCompany ? "/company/dashboard" : "/dashboard")}
+        // Privat direkt zur Zeiterfassung — erster Eintrag ohne Umweg über das Dashboard
+        onClick={() => router.push(isCompany ? "/company/dashboard" : "/tracker")}
         disabled={importStatus === "importing"}
         style={{ width: "100%", fontSize: 16, padding: "14px" }}
       >

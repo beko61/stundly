@@ -213,7 +213,7 @@ export default function TrackerPage() {
       <WelcomeBanner
         storageKey="stundly_tracker_welcome"
         title="Willkommen bei Stundly!"
-        text="Tipp: In Profil & Settings → 'Monatsbefüllung & Berichte' kannst du dein ganzes Jahr mit einem Klick mit Standardzeiten füllen und Monatsberichte als PDF erzeugen."
+        text="Tippe auf den heutigen Tag (hervorgehoben), prüfe die Zeiten und speichere — das ist dein erster Eintrag. Tipp: Unter Profil & Settings → 'Monatsbefüllung & Berichte' füllst du das ganze Jahr mit einem Klick."
         cta="Los geht's"
       />
 

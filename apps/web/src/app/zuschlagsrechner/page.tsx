@@ -25,6 +25,18 @@ const faq = [
     a: "Nach § 3b EStG sind Zuschläge für tatsächlich geleistete Arbeit steuerfrei bis: Nachtarbeit (20–6 Uhr) 25 %, Sonntagsarbeit 50 %, gesetzliche Feiertage und Silvester ab 14 Uhr 125 %, Heiligabend ab 14 Uhr, 1. und 2. Weihnachtstag sowie 1. Mai 150 % des Grundlohns.",
   },
   {
+    q: "Ist der Nachtzuschlag steuerfrei?",
+    a: "Ja, für Arbeit zwischen 20 und 6 Uhr bis 25 % des Grundlohns (unter Umständen 40 %, siehe unten). Beispiel: 20 € Stundenlohn, 2 Stunden Einsatz um 23 Uhr → bis zu 10 € Nachtzuschlag steuerfrei. Was der Arbeitgeber darüber hinaus zahlt, ist normal steuerpflichtig.",
+  },
+  {
+    q: "Ist der Sonntagszuschlag steuerfrei?",
+    a: "Ja, für Arbeit am Sonntag zwischen 0 und 24 Uhr bis 50 % des Grundlohns. Beispiel: 20 € Stundenlohn, 4 Stunden Notdienst am Sonntag → bis zu 40 € steuerfrei. Fällt in die Sonntagsstunden auch Nachtarbeit, kommt der Nachtzuschlag zusätzlich hinzu.",
+  },
+  {
+    q: "Ist der Feiertagszuschlag steuerfrei?",
+    a: "Ja, für Arbeit an gesetzlichen Feiertagen bis 125 % des Grundlohns, am 24. Dezember ab 14 Uhr, am 25. und 26. Dezember sowie am 1. Mai bis 150 %. Es zählen die Feiertage am Ort der Arbeitsstätte – deshalb fragt der Rechner nach dem Bundesland. Beispiel: 20 € Stundenlohn, 3 Stunden am Ostermontag → bis zu 75 € steuerfrei.",
+  },
+  {
     q: "Wann gibt es 40 % Nachtzuschlag?",
     a: "Wenn die Nachtarbeit vor 0 Uhr begonnen hat, sind für die Zeit von 0 bis 4 Uhr bis zu 40 % steuerfrei. Außerdem zählt dann die Zeit von 0 bis 4 Uhr nach einem Sonntag oder Feiertag noch als Sonntags- bzw. Feiertagsarbeit.",
   },

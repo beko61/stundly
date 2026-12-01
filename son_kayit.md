@@ -1,3 +1,10 @@
+## 2026-12-01 (225) – v0.104.1: Zuschlagsrechner – „… steuerfrei?" SSS'leri
+
+Kullanıcı: "Evet, başla" (sıradaki iş: Nacht/Sonntag/Feiertag steuerfrei SSS'leri, SEO).
+- /zuschlagsrechner FAQ'ya 3 soru (FAQPage JSON-LD'ye de otomatik girer): Nachtzuschlag (20–6 Uhr, 25 %), Sonntagszuschlag (0–24 Uhr, 50 %),
+  Feiertagszuschlag (125 % / 150 %, Arbeitsstätte-Bundesland) — her birinde 20 €/Std. örneği (10 € / 40 € / 75 €).
+- Test: tsc, lint. Sayfa görsel olarak açılmadı (sadece metin).
+
 ## 2026-12-01 (224) – v0.104.0: Yeni kullanıcının ilk 2 dakikası
 
 Kullanıcı: "İlk 2 dakika" (8 kişiden 4'ü kayıt olup hiç başlamamış). Kayıt testi tarayıcıda yapılmadı (canlıda şifre girilemez); bulgular koddan + yerel 375px önizlemeden.

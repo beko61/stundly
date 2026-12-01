@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FREE_UNTIL_TEXT } from "@/lib/beta";
 import { NotdienstNettoRechner, NOTDIENST_REGISTER_HREF } from "@/components/tools/NotdienstNettoRechner";
 
+import { SiteNav } from "@/components/marketing/SiteNav";
 export const metadata: Metadata = {
   title: "Notdienstpauschale netto – Rechner: Was bleibt übrig?",
   description:
@@ -53,17 +54,7 @@ export default function NotdienstpauschalePage() {
     <div style={{ background: "var(--bg)", minHeight: "100dvh" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
-      <nav style={{
-        display: "flex", justifyContent: "space-between", alignItems: "center",
-        padding: "18px 24px", maxWidth: 1100, margin: "0 auto",
-      }}>
-        <Link href="/" style={{ color: "var(--accent2)", fontWeight: 800, fontSize: 14, letterSpacing: 2, textDecoration: "none" }}>
-          ← STUNDLY
-        </Link>
-        <Link href={NOTDIENST_REGISTER_HREF} className="btn btn-primary" style={{ padding: "8px 16px", fontSize: 13 }}>
-          Kostenlos starten
-        </Link>
-      </nav>
+      <SiteNav registerHref={NOTDIENST_REGISTER_HREF} />
 
       <section style={{ padding: "24px 16px 8px", maxWidth: 860, margin: "0 auto", textAlign: "center" }}>
         <h1 style={{ fontSize: "clamp(22px, 5vw, 40px)", fontWeight: 800, lineHeight: 1.15, marginBottom: 14 }}>

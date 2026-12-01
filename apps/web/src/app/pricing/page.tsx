@@ -9,6 +9,7 @@ import { BETA_DISCOUNT_PCT, PAID_START_LABEL, PLAN_PRICES, euro, type PaidPlanId
 import { ND_BASIC_PER_MONTH, PLUS_BENEFITS, TRIAL_DAYS } from "@/lib/plan/entitlements";
 import { startCheckout } from "@/lib/stripe/checkoutClient";
 
+import { SiteNav } from "@/components/marketing/SiteNav";
 type PlanId  = "individual" | "team" | "business";
 type Interval = "monthly" | "yearly";
 
@@ -112,21 +113,7 @@ export default function PricingPage() {
   return (
     <div style={{ background: "var(--bg)", color: "var(--text)", fontFamily: "var(--font-syne), sans-serif", minHeight: "100dvh" }}>
       {/* NAV */}
-      <nav style={{
-        position: "sticky", top: 0, zIndex: 100,
-        background: "rgba(15,15,19,0.85)", backdropFilter: "blur(16px)",
-        borderBottom: "1px solid var(--border)",
-        padding: "0 24px", height: 60,
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-      }}>
-        <Link href="/" style={{ color: "var(--accent2)", fontWeight: 800, fontSize: 18, letterSpacing: 3, textDecoration: "none" }}>STUNDLY</Link>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <Link href="/login" style={{ color: "var(--muted)", fontSize: 13, fontWeight: 600, textDecoration: "none" }}>Anmelden</Link>
-          <Link href="/register" className="btn btn-primary" style={{ padding: "8px 16px", fontSize: 13 }}>
-            Kostenlos starten
-          </Link>
-        </div>
-      </nav>
+      <SiteNav />
 
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "60px 24px" }}>
         {/* BETA-Modus: Plan-Auswahl ist während der Beta-Phase ausgeblendet. */}

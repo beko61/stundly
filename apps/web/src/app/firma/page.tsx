@@ -4,6 +4,7 @@ import { BETA_END_DATE_LABEL } from "@/lib/beta";
 import { BETA_PRICE_LINE } from "@/lib/pricing";
 import { isReferralCode } from "@/lib/marketing/referral";
 
+import { SiteNav } from "@/components/marketing/SiteNav";
 export const metadata: Metadata = {
   title: "Für Betriebe — Stundenzettel ohne Abtippen",
   description:
@@ -38,10 +39,7 @@ export default async function FirmaPage({ searchParams }: { searchParams: Promis
 
   return (
     <div style={{ background: "var(--bg)", minHeight: "100dvh" }}>
-      <nav style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "18px 24px", maxWidth: 1100, margin: "0 auto" }}>
-        <Link href="/" style={{ color: "var(--accent2)", fontWeight: 800, fontSize: 14, letterSpacing: 2, textDecoration: "none" }}>STUNDLY</Link>
-        <Link href={registerHref} className="btn btn-primary" style={{ padding: "8px 16px", fontSize: 13 }}>Kostenlos starten</Link>
-      </nav>
+      <SiteNav registerHref={registerHref} />
 
       <section style={{ padding: "40px 24px 24px", maxWidth: 860, margin: "0 auto", textAlign: "center" }}>
         {ref && (

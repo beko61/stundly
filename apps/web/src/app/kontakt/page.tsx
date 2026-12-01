@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ContactForm } from "./form";
 
+import { SiteNav } from "@/components/marketing/SiteNav";
 export const metadata: Metadata = {
   title: "Kontakt",
   description: "Frage, Feedback oder Bug-Report? Schreib direkt an den Entwickler von Stundly — Solo-Indie, Antwort meist in 24h.",
@@ -11,22 +12,7 @@ export default function KontaktPage() {
   return (
     <div style={{ background: "var(--bg)", minHeight: "100dvh", color: "var(--text)" }}>
       {/* NAV (lite) */}
-      <nav style={{
-        position: "sticky", top: 0, zIndex: 100,
-        background: "rgba(15,15,19,0.85)", backdropFilter: "blur(16px)",
-        borderBottom: "1px solid var(--border)",
-        padding: "0 16px", height: 60,
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-      }}>
-        <Link href="/" style={{
-          color: "var(--accent2)", fontWeight: 800, fontSize: 18,
-          letterSpacing: 3, textDecoration: "none",
-        }}>STUNDLY</Link>
-        <div style={{ display: "flex", gap: 16 }}>
-          <Link href="/demo" style={{ color: "var(--muted)", fontSize: 13, fontWeight: 600, textDecoration: "none" }}>Demo</Link>
-          <Link href="/login" style={{ color: "var(--muted)", fontSize: 13, fontWeight: 600, textDecoration: "none" }}>Anmelden</Link>
-        </div>
-      </nav>
+      <SiteNav />
 
       <section style={{
         maxWidth: 560, margin: "0 auto", padding: "40px 16px 60px",

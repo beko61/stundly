@@ -1,3 +1,12 @@
+## 2026-12-01 (227) – v0.106.0: Tasarım denetimi – kalan dört madde (3, 4, 7, 8)
+
+Kullanıcı: "Hepsini başla bakalım" (sunumdaki 3, 4, 7, 8).
+- (4) NEU `components/marketing/SiteNav.tsx` + `.site-nav*` CSS: 14 herkese açık sayfada tek üst menü (landing, pricing, handwerker, 7 araç sayfası, firma, vergleich/clockodo, kontakt; sayfanın kendi registerHref'i korunur). Telefon: Logo · Anmelden · "Starten" (tek satır); masaüstü + Demo (+ Preise, Beta yoksa). Hukuki sayfalar (AGB/AVV/Datenschutz/Impressum) eski "← STUNDLY" linkiyle kaldı.
+- (8) Kayıt/Login: lacivert geçiş yerine sitenin arka planı + mor ışık, logo büyük ve "/"a link; alt başlık "Alle Funktionen kostenlos bis 31. März 2027 · keine Kreditkarte"; şifre placeholder'ı "Passwort" (kural altta bir kez).
+- (3) Landing: "Konform mit deutschem Recht" (3. tekrar) ve 2. kapanış "Bereit anzufangen?" kaldırıldı; SSS tek kapanış kutusunun önünde. DSGVO + Mindestlohn trust kartlarına taşındı. Trust kartları telefonda 2 sütun. Sayfa (375px) 8.727 → 7.274px.
+- (7) NEU `components/marketing/LineIcon.tsx` (9 çizgi ikon, mor kutu): landing trust + özellik kartlarında emoji yerine. Başlıklar telefonda küçük (h1 30px, h2 22px). Mockup: "Yusuf" → "Max", rehber sırası güncel (Heute eintragen → Standardzeiten → Lohn).
+- Test: vitest 863 ✓, tsc, lint. Tarayıcıda 375px ve 1366×800 kontrol (menü tek satır, CTA 44px; hero butonu 719 < 800; konsol temiz). Canlıda bakılmadı.
+
 ## 2026-12-01 (226) – v0.105.0: Tasarım denetimi – hızlı dört düzeltme
 
 Kullanıcı: /ecc:gan-design "Stundly'ye komple tasarım, bana sorarak, olumlu/olumsuz sunum" → denetim sunumu (Artifact, 13 slayt, 8 sorun) → "Hızlı dördü yap" (6, 2, 1, 5). Otomatik GAN döngüsü çalıştırılmadı (kullanıcı "bana sorarak" dedi).

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FREE_UNTIL_TEXT } from "@/lib/beta";
 import { BETA_PRICE_LINE } from "@/lib/pricing";
 
+import { SiteNav } from "@/components/marketing/SiteNav";
 export const metadata: Metadata = {
   title: "Notdienst-Verwaltung für Handwerker",
   description: "Notdienst-Einsätze richtig erfassen: automatische Wochen-Zuordnung zum Monat, Bonus-Berechnung, Handy-Eintrag. Speziell für Sanitär, Elektro, Heizungsbau.",
@@ -44,20 +45,7 @@ export default function NotdienstLandingPage() {
   return (
     <div style={{ background: "var(--bg)", minHeight: "100dvh" }}>
       {/* Nav */}
-      <nav style={{
-        display: "flex", justifyContent: "space-between", alignItems: "center",
-        padding: "18px 24px", maxWidth: 1100, margin: "0 auto",
-      }}>
-        <Link href="/" style={{ color: "var(--accent2)", fontWeight: 800, fontSize: 14, letterSpacing: 2, textDecoration: "none" }}>
-          ← STUNDLY
-        </Link>
-        <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-          <Link href="/demo" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Demo</Link>
-          <Link href="/register" className="btn btn-primary" style={{ padding: "8px 16px", fontSize: 13 }}>
-            Kostenlos starten
-          </Link>
-        </div>
-      </nav>
+      <SiteNav />
 
       {/* HERO */}
       <section style={{ padding: "48px 24px 32px", maxWidth: 900, margin: "0 auto", textAlign: "center" }}>

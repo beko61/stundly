@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BETA_END_DATE_LABEL, FREE_UNTIL_TEXT } from "@/lib/beta";
 import { StundenzettelExcelForm } from "@/components/tools/StundenzettelExcelForm";
 
+import { SiteNav } from "@/components/marketing/SiteNav";
 export const metadata: Metadata = {
   title: "Stundenzettel Excel-Vorlage 2026/2027 – kostenlos mit Formeln",
   description:
@@ -61,17 +62,7 @@ export default function StundenzettelExcelVorlagePage() {
     <div style={{ background: "var(--bg)", minHeight: "100dvh" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
-      <nav style={{
-        display: "flex", justifyContent: "space-between", alignItems: "center",
-        padding: "18px 24px", maxWidth: 1100, margin: "0 auto",
-      }}>
-        <Link href="/" style={{ color: "var(--accent2)", fontWeight: 800, fontSize: 14, letterSpacing: 2, textDecoration: "none" }}>
-          ← STUNDLY
-        </Link>
-        <Link href="/register" className="btn btn-primary" style={{ padding: "8px 16px", fontSize: 13 }}>
-          Kostenlos starten
-        </Link>
-      </nav>
+      <SiteNav />
 
       <section style={{ padding: "24px 16px 8px", maxWidth: 860, margin: "0 auto", textAlign: "center" }}>
         <h1 style={{ fontSize: "clamp(26px, 5vw, 40px)", fontWeight: 800, lineHeight: 1.15, marginBottom: 14 }}>

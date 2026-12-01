@@ -6,7 +6,9 @@ import { createClient } from "@/lib/supabase/server";
 import { homePathForRole } from "@/lib/auth/homePath";
 import { BETA_MODE } from "@/lib/beta";
 import { PLAN_PRICES } from "@/lib/pricing";
+import { LineIcon, type LineIconName } from "@/components/marketing/LineIcon";
 
+import { SiteNav } from "@/components/marketing/SiteNav";
 const APP_URL = process.env["NEXT_PUBLIC_APP_URL"] ?? "https://stundly.de";
 
 /** schema.org JSON-LD — Google'a "bu bir SaaS" der, fiyat + organisator info ile rich snippet üretir. */
@@ -156,13 +158,13 @@ function BrowserMock({ url, children }: { url: string; children: ReactNode }) {
   );
 }
 
-const features = [
-  { icon: "⏱️", title: "Arbeitszeiterfassung", desc: "Start, Ende, Pausen – automatische Berechnung inklusive Überstunden und Nachtschichten." },
-  { icon: "📊", title: "Monats- & Jahresübersicht", desc: "Detaillierte Auswertung mit Donut-Charts. Urlaub, Krank, Feiertage, Überstunden auf einen Blick." },
-  { icon: "💰", title: "Lohnberechnung", desc: "Automatische Gehaltsberechnung mit Überstundenzuschlag, Notdienst und Nachtbonus." },
-  { icon: "📄", title: "PDF Export", desc: "Professionelle Berichte und Urlaubsanträge als PDF – direkt per E-Mail versenden." },
-  { icon: "🏖️", title: "Urlaubsverwaltung", desc: "Urlaubsanträge erstellen, unterschreiben und als PDF exportieren. BURLG-konform." },
-  { icon: "📱", title: "Mobile App", desc: "Auf iOS & Android wie eine App installierbar – Daten sind auf Handy und PC automatisch synchron." },
+const features: { icon: LineIconName; title: string; desc: string }[] = [
+  { icon: "clock", title: "Arbeitszeiterfassung", desc: "Start, Ende, Pausen – automatische Berechnung inklusive Überstunden und Nachtschichten." },
+  { icon: "chart", title: "Monats- & Jahresübersicht", desc: "Detaillierte Auswertung mit Donut-Charts. Urlaub, Krank, Feiertage, Überstunden auf einen Blick." },
+  { icon: "euro",  title: "Lohnberechnung", desc: "Automatische Gehaltsberechnung mit Überstundenzuschlag, Notdienst und Nachtbonus." },
+  { icon: "file",  title: "PDF Export", desc: "Professionelle Berichte und Urlaubsanträge als PDF – direkt per E-Mail versenden." },
+  { icon: "sun",   title: "Urlaubsverwaltung", desc: "Urlaubsanträge erstellen, unterschreiben und als PDF exportieren. BURLG-konform." },
+  { icon: "phone", title: "Mobile App", desc: "Auf iOS & Android wie eine App installierbar – Daten sind auf Handy und PC automatisch synchron." },
 ];
 
 const faqs = [
@@ -210,26 +212,8 @@ export default async function LandingPage() {
         </div>
       )}
 
-      {/* NAV — auf engen Mobiles nur Brand + CTA, "Anmelden"/"Preise" werden ausgeblendet */}
-      <nav style={{
-        position: "sticky", top: 0, zIndex: 100,
-        background: "rgba(15,15,19,0.85)", backdropFilter: "blur(16px)",
-        borderBottom: "1px solid var(--border)",
-        padding: "0 16px", height: 60,
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        gap: 8,
-      }}>
-        <span className="landing-nav-brand" style={{ color: "var(--accent2)", fontWeight: 800, fontSize: 18, letterSpacing: 3 }}>STUNDLY</span>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          {!BETA_MODE && (
-            <Link href="/pricing" className="landing-nav-link" style={{ color: "var(--muted)", fontSize: 13, fontWeight: 600, textDecoration: "none" }}>Preise</Link>
-          )}
-          <Link href="/login" className="landing-nav-link" style={{ color: "var(--muted)", fontSize: 13, fontWeight: 600, textDecoration: "none" }}>Anmelden</Link>
-          <Link href="/register" className="btn btn-primary landing-nav-cta" style={{ padding: "8px 16px", fontSize: 13, whiteSpace: "nowrap" }}>
-            Kostenlos starten
-          </Link>
-        </div>
-      </nav>
+      {/* NAV — einheitlich für alle öffentlichen Seiten */}
+      <SiteNav />
 
       {/* HERO */}
       <section style={{
@@ -249,7 +233,7 @@ export default async function LandingPage() {
             🇩🇪 Made in Germany · Für Handwerksbetriebe
           </div>
 
-          <h1 style={{ fontSize: "clamp(36px, 5vw, 56px)", fontWeight: 800, lineHeight: 1.1, marginBottom: 24 }}>
+          <h1 style={{ fontSize: "clamp(30px, 5vw, 56px)", fontWeight: 800, lineHeight: 1.1, marginBottom: 24 }}>
             Zeiterfassung für <span style={{ color: "var(--accent2)" }}>Handwerker</span><br />
             mit Notdienst & <span style={{ color: "var(--accent2)" }}>Brutto→Netto live</span>
           </h1>
@@ -289,21 +273,21 @@ export default async function LandingPage() {
       <section style={{ padding: "0 24px 64px", maxWidth: 1100, margin: "0 auto" }}>
         <div style={{
           display: "grid", gap: 10,
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
         }}>
-          {[
-            { icon: "🔒", label: "Server in Frankfurt",   hint: "Datenbank in der EU" },
-            { icon: "⚖",  label: "Deutsches Arbeitsrecht", hint: "ArbZG · EntgFG · BUrlG" },
-            { icon: "📊", label: "DATEV-Export",           hint: "Für deinen Steuerberater" },
-            { icon: "🚨", label: "Notdienst-Verwaltung",   hint: "Wochen-Zuordnung, Bonus-Berechnung" },
-            { icon: "💶", label: "Brutto→Netto live",      hint: "Steuerklasse & SV automatisch" },
-            { icon: "📱", label: "Web + Mobile",           hint: "Ein Login, alle Geräte" },
-          ].map((b) => (
+          {([
+            { icon: "lock",  label: "Server in Frankfurt",   hint: "Datenbank in der EU · DSGVO" },
+            { icon: "scale", label: "Deutsches Arbeitsrecht", hint: "ArbZG · EntgFG · BUrlG · Mindestlohn" },
+            { icon: "chart", label: "DATEV-Export",           hint: "Für deinen Steuerberater" },
+            { icon: "siren", label: "Notdienst-Verwaltung",   hint: "Wochen-Zuordnung, Bonus-Berechnung" },
+            { icon: "euro",  label: "Brutto→Netto live",      hint: "Steuerklasse & SV automatisch" },
+            { icon: "phone", label: "Web + Mobile",           hint: "Ein Login, alle Geräte" },
+          ] as { icon: LineIconName; label: string; hint: string }[]).map((b) => (
             <div key={b.label} className="card" style={{
               padding: "12px 14px",
-              display: "flex", alignItems: "center", gap: 12,
+              display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8,
             }}>
-              <span style={{ fontSize: 22, flexShrink: 0 }}>{b.icon}</span>
+              <LineIcon name={b.icon} size={32} />
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text)" }}>{b.label}</div>
                 <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 1 }}>{b.hint}</div>
@@ -315,17 +299,17 @@ export default async function LandingPage() {
 
       {/* FEATURES */}
       <section style={{ padding: "80px 24px", maxWidth: 1100, margin: "0 auto" }}>
-        <h2 style={{ textAlign: "center", fontSize: 32, fontWeight: 800, marginBottom: 12 }}>
+        <h2 style={{ textAlign: "center", fontSize: "clamp(24px, 6vw, 32px)", fontWeight: 800, marginBottom: 12 }}>
           Alles was du brauchst
         </h2>
         <p style={{ textAlign: "center", color: "var(--muted)", marginBottom: 56, fontSize: 15 }}>
           Von der einfachen Zeiterfassung bis zur vollständigen Lohnabrechnung.
         </p>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 20 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 14 }}>
           {features.map((f) => (
-            <div key={f.title} className="card" style={{ padding: "24px" }}>
-              <div style={{ fontSize: 32, marginBottom: 14 }}>{f.icon}</div>
+            <div key={f.title} className="card" style={{ padding: "18px 20px" }}>
+              <div style={{ marginBottom: 12 }}><LineIcon name={f.icon} /></div>
               <h3 style={{ fontWeight: 700, fontSize: 16, marginBottom: 8 }}>{f.title}</h3>
               <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.6 }}>{f.desc}</p>
             </div>
@@ -335,7 +319,7 @@ export default async function LandingPage() {
 
       {/* STUNDLY IM EINSATZ — Browser-mockups */}
       <section style={{ padding: "0 24px 80px", maxWidth: 1200, margin: "0 auto" }}>
-        <h2 style={{ textAlign: "center", fontSize: 32, fontWeight: 800, marginBottom: 12 }}>
+        <h2 style={{ textAlign: "center", fontSize: "clamp(24px, 6vw, 32px)", fontWeight: 800, marginBottom: 12 }}>
           Stundly im Einsatz
         </h2>
         <p style={{ textAlign: "center", color: "var(--muted)", marginBottom: 48, fontSize: 15 }}>
@@ -480,7 +464,7 @@ export default async function LandingPage() {
             <div style={{ width: "100%", position: "relative", zIndex: 1 }}>
               <BrowserMock url="stundly.de/dashboard">
                 <div style={{ padding: "16px 16px", background: "var(--bg)" }}>
-                  <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 2 }}>Guten Morgen, Yusuf 👋</div>
+                  <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 2 }}>Guten Morgen, Max 👋</div>
                   <div style={{ fontSize: 10, color: "var(--muted)", marginBottom: 14 }}>Willkommen bei Stundly — in 3 Schritten startklar.</div>
                   <div style={{
                     background: "linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, transparent) 0%, color-mix(in srgb, var(--accent2) 10%, transparent) 100%)",
@@ -491,9 +475,9 @@ export default async function LandingPage() {
                       🚀 In 3 Schritten startklar
                     </div>
                     {[
-                      { n: 1, icon: "🕐", title: "Standardzeiten festlegen" },
-                      { n: 2, icon: "💰", title: "Stundenlohn & Steuer" },
-                      { n: 3, icon: "⏱", title: "Ersten Arbeitstag erfassen" },
+                      { n: 1, icon: "⏱", title: "Heute eintragen" },
+                      { n: 2, icon: "🕐", title: "Standardzeiten festlegen" },
+                      { n: 3, icon: "💰", title: "Stundenlohn & Steuer" },
                     ].map((s) => (
                       <div key={s.n} style={{
                         display: "flex", alignItems: "center", gap: 9,
@@ -515,12 +499,12 @@ export default async function LandingPage() {
                   <span style={{ fontSize: 10, fontWeight: 800, color: "var(--accent2)", letterSpacing: 1.5 }}>STUNDLY</span>
                   <span style={{ fontSize: 8, color: "var(--muted)" }}>🏠</span>
                 </div>
-                <div style={{ fontSize: 10, fontWeight: 800, marginBottom: 1 }}>Hi Yusuf 👋</div>
+                <div style={{ fontSize: 10, fontWeight: 800, marginBottom: 1 }}>Hi Max 👋</div>
                 <div style={{ fontSize: 7, color: "var(--muted)", marginBottom: 6 }}>3 Schritte</div>
                 {[
-                  { n: 1, icon: "🕐", title: "Standardzeiten" },
-                  { n: 2, icon: "💰", title: "Lohn" },
-                  { n: 3, icon: "⏱", title: "1. Tag" },
+                  { n: 1, icon: "⏱", title: "Heute" },
+                  { n: 2, icon: "🕐", title: "Standardzeiten" },
+                  { n: 3, icon: "💰", title: "Lohn" },
                 ].map((s) => (
                   <div key={s.n} style={{
                     display: "flex", alignItems: "center", gap: 5,
@@ -541,36 +525,19 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* COMPLIANCE BANNER */}
-      <section style={{
-        padding: "56px 24px",
-        background: "linear-gradient(135deg, rgba(124,106,247,0.08) 0%, rgba(192,132,252,0.08) 100%)",
-        borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)",
-      }}>
-        <div style={{ maxWidth: 900, margin: "0 auto", textAlign: "center" }}>
-          <h2 style={{ fontSize: 28, fontWeight: 800, marginBottom: 16 }}>
-            Konform mit deutschem Recht
-          </h2>
-          <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 40 }}>
-            Stundly wurde speziell für den deutschen Handwerksmarkt entwickelt — DSGVO, ArbZG, BUrlG, EntgFG.
-          </p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
-            {[
-              { icon: "🔒", label: "Daten in der EU", sub: "Server in Frankfurt" },
-              { icon: "⚖️", label: "ArbZG-Warnungen", sub: "Max. 8h/Tag Kontrolle" },
-              { icon: "💶", label: "Mindestlohn", sub: "Automatische Prüfung" },
-              { icon: "🏖️", label: "BUrlG", sub: "Urlaubsanspruch korrekt" },
-            ].map((item) => (
-              <div key={item.label} style={{
-                background: "var(--surface)", border: "1px solid var(--border)",
-                borderRadius: 12, padding: "20px 16px",
-              }}>
-                <div style={{ fontSize: 28, marginBottom: 8 }}>{item.icon}</div>
-                <div style={{ fontWeight: 700, fontSize: 14 }}>{item.label}</div>
-                <div style={{ color: "var(--muted)", fontSize: 12, marginTop: 4 }}>{item.sub}</div>
-              </div>
-            ))}
-          </div>
+      {/* Design-Audit 01.12: "Konform mit deutschem Recht" (3. Wiederholung der Trust-Leiste) und 2. Abschluss "Bereit anzufangen?" entfernt; FAQ vor den einen Abschluss */}
+      {/* FAQ */}
+      <section style={{ padding: "80px 24px", maxWidth: 700, margin: "0 auto" }}>
+        <h2 style={{ textAlign: "center", fontSize: "clamp(24px, 6vw, 32px)", fontWeight: 800, marginBottom: 48 }}>
+          Häufige Fragen
+        </h2>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {faqs.map((faq) => (
+            <div key={faq.q} className="card" style={{ padding: "20px 22px" }}>
+              <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 8 }}>{faq.q}</div>
+              <div style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.7 }}>{faq.a}</div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -584,7 +551,7 @@ export default async function LandingPage() {
           }}>
             {/* Kein Preis auf der Startseite — Preise nur unter /pricing (Besucher schreckten Beträge ab) */}
             <div style={{ fontSize: 44, marginBottom: 16 }}>✓</div>
-            <h2 style={{ fontSize: 28, fontWeight: 800, marginBottom: 12 }}>
+            <h2 style={{ fontSize: "clamp(22px, 5.5vw, 28px)", fontWeight: 800, marginBottom: 12 }}>
               Kostenlos starten
             </h2>
             <p style={{ color: "var(--text)", fontSize: 15, lineHeight: 1.7, marginBottom: 14 }}>
@@ -605,39 +572,6 @@ export default async function LandingPage() {
             </Link>
           </div>
         </section>
-
-      {/* FAQ */}
-      <section style={{ padding: "80px 24px", maxWidth: 700, margin: "0 auto" }}>
-        <h2 style={{ textAlign: "center", fontSize: 32, fontWeight: 800, marginBottom: 48 }}>
-          Häufige Fragen
-        </h2>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {faqs.map((faq) => (
-            <div key={faq.q} className="card" style={{ padding: "20px 22px" }}>
-              <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 8 }}>{faq.q}</div>
-              <div style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.7 }}>{faq.a}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA BANNER */}
-      <section style={{
-        padding: "80px 24px", textAlign: "center",
-        background: "radial-gradient(ellipse 60% 80% at 50% 50%, rgba(124,106,247,0.12) 0%, transparent 70%)",
-      }}>
-        <h2 style={{ fontSize: 36, fontWeight: 800, marginBottom: 16 }}>
-          Bereit anzufangen?
-        </h2>
-        <p style={{ color: "var(--muted)", fontSize: 15, marginBottom: 32 }}>
-          {BETA_MODE
-            ? "Kostenlos – keine Kreditkarte – kein Abo – sofort loslegen"
-            : "30 Tage kostenlos – keine Kreditkarte – sofort loslegen"}
-        </p>
-        <Link href="/register" className="btn btn-primary" style={{ fontSize: 16, padding: "16px 36px" }}>
-          Jetzt kostenlos starten
-        </Link>
-      </section>
 
       {/* TRUST STRIP — kleine Icons-Reihe vor Footer */}
       <section style={{

@@ -889,6 +889,28 @@ body:has(.floating-scan) .scroll-top-fab {
 @media (max-width: 380px) {
   .landing-nav-link { display: none !important; }
 }
+
+/* SiteNav — eine Kopfleiste für alle öffentlichen Seiten (components/marketing/SiteNav.tsx) */
+.site-nav {
+  position: sticky; top: 0; z-index: 100;
+  background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  height: 60px; padding: 0 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.site-nav-brand { color: var(--accent2); font-weight: 800; font-size: 18px; letter-spacing: 3px; text-decoration: none; white-space: nowrap; }
+.site-nav-right { display: flex; align-items: center; gap: 16px; }
+.site-nav-link { color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.site-nav-cta { padding: 8px 16px; font-size: 13px; white-space: nowrap; }
+.site-nav-cta-short { display: none; }
+@media (max-width: 640px) {
+  .site-nav-extra { display: none; }
+  .site-nav-cta-long { display: none; }
+  .site-nav-cta-short { display: inline; }
+}
+@media (max-width: 330px) {
+  .site-nav-login { display: none; }
+}
 /* ≤ 350px (z. B. iPhone SE 1, 320px): Brand + CTA passten nicht nebeneinander */
 @media (max-width: 350px) {
   .landing-nav-brand { font-size: 16px !important; letter-spacing: 1.5px !important; }

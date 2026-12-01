@@ -8,6 +8,7 @@ import { DemoDataBadge } from "@/components/ui/DemoDataBadge";
 import { SIGNUP_SOURCES, isReferralCode } from "@/lib/marketing/referral";
 import { afterSignupPath } from "@/lib/marketing/afterSignup";
 import { currentUtm, utmMeta } from "@/lib/marketing/utm";
+import { FREE_UNTIL_TEXT, isBetaActive } from "@/lib/beta";
 
 /**
  * Einladung per Token (E-Mail + Firmenname). Seit Migration 038 nur noch über die RPC —
@@ -210,7 +211,9 @@ function RegisterForm() {
           ? `Trete ${companyName} bei.`
           : token
             ? "Trete deinem Team auf Stundly bei."
-            : "Starte dein Stundly-Konto."}
+            : isBetaActive()
+              ? `${FREE_UNTIL_TEXT} · keine Kreditkarte`
+              : "Starte dein Stundly-Konto."}
       </p>
 
       <DemoDataBadge />
@@ -256,7 +259,7 @@ function RegisterForm() {
             type="password"
             value={password}
             onChange={e => setPassword(e.target.value)}
-            placeholder="Mindestens 10 Zeichen inkl. Zahl"
+            placeholder="Passwort"
             required
             minLength={10}
             autoComplete="new-password"

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BETA_END_DATE_LABEL, FREE_UNTIL_TEXT } from "@/lib/beta";
 import { BETA_PRICE_LINE } from "@/lib/pricing";
 
+import { SiteNav } from "@/components/marketing/SiteNav";
 export const metadata: Metadata = {
   title: "Stundly vs. Clockodo — Zeiterfassung für Handwerker",
   description: "Ehrlicher Vergleich Stundly und Clockodo für deutsche Handwerksbetriebe: Preis, Notdienst, Brutto→Netto, DATEV-Export.",
@@ -55,17 +56,7 @@ export default function VergleichClockodoPage() {
   return (
     <div style={{ background: "var(--bg)", minHeight: "100dvh" }}>
       {/* Nav */}
-      <nav style={{
-        display: "flex", justifyContent: "space-between", alignItems: "center",
-        padding: "18px 24px", maxWidth: 1100, margin: "0 auto",
-      }}>
-        <Link href="/" style={{ color: "var(--accent2)", fontWeight: 800, fontSize: 14, letterSpacing: 2, textDecoration: "none" }}>
-          ← STUNDLY
-        </Link>
-        <Link href="/register" className="btn btn-primary" style={{ padding: "8px 16px", fontSize: 13 }}>
-          Kostenlos starten
-        </Link>
-      </nav>
+      <SiteNav />
 
       {/* HERO */}
       <section style={{ padding: "40px 24px 24px", maxWidth: 900, margin: "0 auto", textAlign: "center" }}>

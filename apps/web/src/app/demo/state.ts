@@ -28,21 +28,73 @@ export interface DemoState {
 
 const STORAGE_KEY = "stundly_demo_v2";
 
-/** Default Juni 2026: 5 dolu örnek gün + 25 boş = kullanıcı tıklayıp doldurur. */
-const SEED_ENTRIES: DemoEntry[] = [
-  { date: "2026-06-01", day_type: "arbeiten", start_time: "07:45", end_time: "17:00", break_minutes: 60 },
-  { date: "2026-06-02", day_type: "arbeiten", start_time: "07:45", end_time: "17:30", break_minutes: 60 },
-  { date: "2026-06-03", day_type: "urlaub",   start_time: null,    end_time: null,    break_minutes: 0  },
-  { date: "2026-06-04", day_type: "arbeiten", start_time: "07:45", end_time: "17:00", break_minutes: 60 },
-  { date: "2026-06-05", day_type: "arbeiten", start_time: "07:45", end_time: "14:30", break_minutes: 30 },
-];
+const MONTH_NAMES = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+
+export interface DemoMonth {
+  year:       number;
+  month:      number;   // 1–12
+  label:      string;   // "Dezember 2026"
+  name:       string;   // "Dezember"
+  uptoDay:    number;   // bis zu diesem Tag sind Beispiel-Einträge gefüllt
+  sollFactor: number;   // Anteil der Arbeitstage bis uptoDay → Soll anteilig
+  prefix:     string;   // "2026-12-"
+}
+
+/**
+ * Demo zeigt den aktuellen Monat, gefüllt bis heute; in den ersten 7 Tagen den ganzen Vormonat
+ * (sonst wäre die Liste fast leer). Früher fest Juni 2026 mit 5 Tagen gegen 174 h Soll → „−134:30“ rot.
+ */
+export function demoMonthFor(now: Date): DemoMonth {
+  let year = now.getFullYear();
+  let month = now.getMonth() + 1;
+  let uptoDay = now.getDate();
+  if (uptoDay <= 7) {
+    month -= 1;
+    if (month < 1) { month = 12; year -= 1; }
+    uptoDay = new Date(year, month, 0).getDate();
+  }
+  const daysInMonth = new Date(year, month, 0).getDate();
+  let all = 0, upto = 0;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dow = new Date(year, month - 1, d).getDay();
+    if (dow === 0 || dow === 6) continue;
+    all++;
+    if (d <= uptoDay) upto++;
+  }
+  const name = MONTH_NAMES[month - 1] ?? "";
+  return {
+    year, month, name, label: `${name} ${year}`, uptoDay,
+    sollFactor: all > 0 ? upto / all : 1,
+    prefix: `${year}-${String(month).padStart(2, "0")}-`,
+  };
+}
+
+export const DEMO_MONTH = demoMonthFor(new Date());
+
+/** Beispiel-Einträge: Mo–Do 9 h, Fr 7,5 h, der 3. Arbeitstag Urlaub — bis DEMO_MONTH.uptoDay. */
+function seedEntries(m: DemoMonth): DemoEntry[] {
+  const out: DemoEntry[] = [];
+  let n = 0;
+  for (let d = 1; d <= m.uptoDay; d++) {
+    const dow = new Date(m.year, m.month - 1, d).getDay();
+    if (dow === 0 || dow === 6) continue;
+    n++;
+    const date = `${m.prefix}${String(d).padStart(2, "0")}`;
+    if (n === 3) out.push({ date, day_type: "urlaub", start_time: null, end_time: null, break_minutes: 0 });
+    else if (dow === 5) out.push({ date, day_type: "arbeiten", start_time: "07:30", end_time: "15:30", break_minutes: 30 });
+    else out.push({ date, day_type: "arbeiten", start_time: "07:30", end_time: "17:30", break_minutes: 60 });
+  }
+  return out;
+}
+
+const SEED_ENTRIES: DemoEntry[] = seedEntries(DEMO_MONTH);
 
 const SEED_SETTINGS: DemoSettings = {
   hourly_rate:          15,
   monthly_target_hours: 174,
 };
 
-const SEED_STATE: DemoState = {
+export const SEED_STATE: DemoState = {
   entries:  SEED_ENTRIES,
   settings: SEED_SETTINGS,
 };
@@ -53,8 +105,12 @@ function readStorage(): DemoState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return SEED_STATE;
     const parsed = JSON.parse(raw) as Partial<DemoState>;
+    // Gespeicherte Einträge aus einem früheren Demo-Monat zählen nicht mit (Soll/Ist wäre falsch)
+    const inMonth = Array.isArray(parsed.entries)
+      ? parsed.entries.filter((e) => e.date.startsWith(DEMO_MONTH.prefix))
+      : [];
     return {
-      entries:  Array.isArray(parsed.entries)  ? parsed.entries  : SEED_ENTRIES,
+      entries:  inMonth.length > 0 ? inMonth : SEED_ENTRIES,
       settings: { ...SEED_SETTINGS, ...(parsed.settings ?? {}) },
     };
   } catch {
@@ -202,7 +258,8 @@ export interface DemoStats {
 /** Demo için basitleştirilmiş Brutto→Netto: %32 toplam Abzug (rough but realistic for St-Kl I). */
 const NETTO_FACTOR = 0.68;
 
-export function computeStats(state: DemoState): DemoStats {
+/** sollFactor: Anteil des Monats-Solls bis heute (Demo: DEMO_MONTH.sollFactor), Standard ganzer Monat. */
+export function computeStats(state: DemoState, sollFactor = 1): DemoStats {
   let workedMin = 0;
   let arbeitenCnt = 0, urlaubCnt = 0, krankCnt = 0;
 
@@ -213,7 +270,7 @@ export function computeStats(state: DemoState): DemoStats {
     else if (e.day_type === "krank")  krankCnt++;
   }
 
-  const sollMin = state.settings.monthly_target_hours * 60;
+  const sollMin = Math.round(state.settings.monthly_target_hours * 60 * sollFactor);
   const diffMin = workedMin - sollMin;
   const brutto  = (workedMin / 60) * state.settings.hourly_rate;
   const netto   = brutto * NETTO_FACTOR;

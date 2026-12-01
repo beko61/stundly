@@ -8,9 +8,34 @@ import {
   fmtMins,
   fmtHM,
   fmtEUR,
+  demoMonthFor,
+  SEED_STATE,
   type DemoEntry,
   type DemoState,
 } from "@/app/demo/state";
+
+describe("demoMonthFor (Demo zeigt aktuellen Monat, kein festes Juni 2026)", () => {
+  it("Monatsmitte → aktueller Monat bis heute, Soll anteilig", () => {
+    const m = demoMonthFor(new Date(2026, 11, 15)); // 15.12.2026
+    expect(m.label).toBe("Dezember 2026");
+    expect(m.prefix).toBe("2026-12-");
+    expect(m.uptoDay).toBe(15);
+    expect(m.sollFactor).toBeGreaterThan(0.4);
+    expect(m.sollFactor).toBeLessThan(0.6);
+  });
+
+  it("erste 7 Tage → ganzer Vormonat (sonst fast leere Liste), auch über den Jahreswechsel", () => {
+    const m = demoMonthFor(new Date(2027, 0, 3)); // 03.01.2027
+    expect(m.label).toBe("Dezember 2026");
+    expect(m.uptoDay).toBe(31);
+    expect(m.sollFactor).toBe(1);
+  });
+
+  it("Beispieldaten ergeben kein rotes Minus (Saldo ≥ 0)", () => {
+    const s = computeStats(SEED_STATE, demoMonthFor(new Date()).sollFactor);
+    expect(s.diffMin).toBeGreaterThanOrEqual(0);
+  });
+});
 
 const STORAGE_KEY = "stundly_demo_v2";
 
@@ -123,18 +148,8 @@ describe("hasDemoEdits / localStorage", () => {
   });
 
   it("Storage'da SEED_STATE varsa → false (edit yok)", () => {
-    // SEED ile aynı içerik
-    const seed = {
-      entries: [
-        entry("2026-06-01", "arbeiten", "07:45", "17:00", 60),
-        entry("2026-06-02", "arbeiten", "07:45", "17:30", 60),
-        entry("2026-06-03", "urlaub"),
-        entry("2026-06-04", "arbeiten", "07:45", "17:00", 60),
-        entry("2026-06-05", "arbeiten", "07:45", "14:30", 30),
-      ],
-      settings: DEFAULT_SETTINGS,
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+    // Seed ist jetzt monatsabhängig (DEMO_MONTH) → direkt den exportierten Seed nehmen
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_STATE));
     expect(hasDemoEdits()).toBe(false);
   });
 

@@ -78,7 +78,7 @@ export function EntryModal({ date, initial, onSave, onDelete, onClose }: Props) 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
           <div>
             <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em" }}>
-              {WEEKDAYS[dow]} · {monthName} 2026
+              {WEEKDAYS[dow]} · {monthName} {d.getFullYear()}
             </div>
             <div style={{ fontSize: 22, fontWeight: 800, marginTop: 2 }}>
               {String(day).padStart(2, "0")}. {monthName}

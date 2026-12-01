@@ -1,7 +1,7 @@
 "use client";
 
 import type { DemoStats } from "./state";
-import { fmtMins, fmtEUR } from "./state";
+import { fmtMins, fmtEUR, DEMO_MONTH } from "./state";
 
 interface Props {
   stats:    DemoStats;
@@ -28,13 +28,13 @@ export function UebersichtTab({ stats, hasEdits }: Props) {
         <KpiHero
           label="Stundensaldo"
           value={fmtMins(stats.diffMin)}
-          sub={stats.diffMin >= 0 ? "Überstunden im Juni" : "Untertstunden im Juni"}
+          sub={`${stats.diffMin >= 0 ? "Überstunden" : "Unterstunden"} im ${DEMO_MONTH.name}`}
           color={stats.diffMin >= 0 ? "var(--green)" : "var(--red)"}
         />
         <KpiHero
           label="Brutto-Lohn (Schätzung)"
           value={`€ ${fmtEUR(stats.brutto)}`}
-          sub="Juni 2026 · live"
+          sub={`${DEMO_MONTH.label} · live`}
           color="var(--accent2)"
         />
       </div>
@@ -45,7 +45,7 @@ export function UebersichtTab({ stats, hasEdits }: Props) {
           icon="⏱"
           label="Gearbeitet"
           value={`${Math.floor(stats.workedMin / 60)}h ${stats.workedMin % 60}`}
-          sub={`von ${stats.sollMin / 60}h Soll`}
+          sub={`von ${Math.round(stats.sollMin / 60)}h Soll`}
         />
         <KpiSmall
           icon="✓"

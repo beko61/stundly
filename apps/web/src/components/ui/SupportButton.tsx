@@ -22,8 +22,8 @@ const MAIL_SUBJ = encodeURIComponent("Frage zu Stundly");
 const MAIL_BODY = encodeURIComponent("Hallo,\n\nich habe eine Frage zu Stundly:\n\n");
 
 const BTN_BASE: React.CSSProperties = {
-  width: 56,
-  height: 56,
+  width: 48, // war 56 — verdeckte Inhalte (Design-Audit 01.12)
+  height: 48,
   borderRadius: "50%",
   display: "flex",
   alignItems: "center",

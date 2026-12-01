@@ -237,7 +237,8 @@ export default async function LandingPage() {
         textAlign: "center", padding: "80px 24px",
         background: "radial-gradient(ellipse 80% 60% at 50% -10%, rgba(124,106,247,0.15) 0%, transparent 70%)",
       }}>
-        <div style={{ maxWidth: 700 }}>
+        {/* 700 → 1040: breite Schrift brach die Überschrift auf 6 Zeilen, Button lag unter dem ersten Bildschirm */}
+        <div style={{ maxWidth: 1040 }}>
           <div style={{
             display: "inline-flex", alignItems: "center", gap: 8,
             background: "color-mix(in srgb, var(--accent2) 12%, transparent)",
@@ -248,7 +249,7 @@ export default async function LandingPage() {
             🇩🇪 Made in Germany · Für Handwerksbetriebe
           </div>
 
-          <h1 style={{ fontSize: "clamp(36px, 6vw, 64px)", fontWeight: 800, lineHeight: 1.1, marginBottom: 24 }}>
+          <h1 style={{ fontSize: "clamp(36px, 5vw, 56px)", fontWeight: 800, lineHeight: 1.1, marginBottom: 24 }}>
             Zeiterfassung für <span style={{ color: "var(--accent2)" }}>Handwerker</span><br />
             mit Notdienst & <span style={{ color: "var(--accent2)" }}>Brutto→Netto live</span>
           </h1>

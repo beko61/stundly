@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { DemoStats, DemoState } from "./state";
-import { fmtEUR } from "./state";
+import { fmtEUR, DEMO_MONTH } from "./state";
 
 interface Props {
   stats: DemoStats;
@@ -20,7 +20,7 @@ export function LohnTab({ stats, state }: Props) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div>
-        <h1 style={{ fontSize: 20, fontWeight: 800, marginBottom: 4 }}>💰 Juni 2026 — Live</h1>
+        <h1 style={{ fontSize: 20, fontWeight: 800, marginBottom: 4 }}>💰 {DEMO_MONTH.label} — Live</h1>
         <p style={{ fontSize: 13, color: "var(--muted)" }}>
           Brutto → Netto auf Basis deiner Zeit-Einträge. Stundenlohn:
           <strong style={{ color: "var(--text)" }}> €{state.settings.hourly_rate}/h</strong>

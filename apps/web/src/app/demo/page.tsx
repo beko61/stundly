@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { BETA_END_DATE_LABEL, FREE_UNTIL_TEXT } from "@/lib/beta";
-import { useDemoState, computeStats } from "./state";
+import { useDemoState, computeStats, DEMO_MONTH } from "./state";
 import { UebersichtTab } from "./UebersichtTab";
 import { ZeitTab } from "./ZeitTab";
 import { LohnTab } from "./LohnTab";
@@ -71,7 +71,7 @@ function DemoPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
 
-  const stats = useMemo(() => computeStats(state), [state]);
+  const stats = useMemo(() => computeStats(state, DEMO_MONTH.sollFactor), [state]);
 
   return (
     <div style={{ background: "var(--bg)", minHeight: "100dvh", color: "var(--text)" }}>
@@ -126,7 +126,7 @@ function DemoPage() {
         }}>STUNDLY</Link>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <span style={{ fontSize: 11, color: "var(--muted)", fontWeight: 600 }}>
-            Juni 2026 · Max Mustermann
+            {DEMO_MONTH.label} · Max Mustermann
           </span>
           {hasEdits && (
             <button

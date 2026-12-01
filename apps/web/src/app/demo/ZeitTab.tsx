@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { DemoEntry, DemoState } from "./state";
-import { entryNetMinutes, fmtHM } from "./state";
+import { computeStats, DEMO_MONTH, entryNetMinutes, fmtHM } from "./state";
 import { EntryModal } from "./EntryModal";
 
 const WEEKDAYS = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
@@ -30,9 +30,9 @@ interface Props {
 export function ZeitTab({ state, onUpsert, onRemove }: Props) {
   const [modalDate, setModalDate] = useState<string | null>(null);
 
-  // Juni 2026 = 30 günlük tam liste
+  // Demo-Monat (aktuell bzw. Vormonat) = tam liste
   const days = useMemo(() => {
-    const year = 2026, month = 6;
+    const { year, month } = DEMO_MONTH;
     const daysInMonth = new Date(year, month, 0).getDate();
     const entryMap = new Map(state.entries.map((e) => [e.date, e]));
     return Array.from({ length: daysInMonth }, (_, i) => {
@@ -43,13 +43,8 @@ export function ZeitTab({ state, onUpsert, onRemove }: Props) {
     });
   }, [state.entries]);
 
-  // Live summary (Juni Soll + Ist + Diff)
-  const summary = useMemo(() => {
-    const workedMin = state.entries.reduce((s, e) => s + entryNetMinutes(e), 0);
-    const sollMin = state.settings.monthly_target_hours * 60;
-    const diffMin = workedMin - sollMin;
-    return { workedMin, sollMin, diffMin };
-  }, [state]);
+  // Live summary — gleiche Rechnung wie Übersicht/Lohn (Soll anteilig bis heute)
+  const summary = useMemo(() => computeStats(state, DEMO_MONTH.sollFactor), [state]);
 
   const modalEntry = modalDate ? (state.entries.find((e) => e.date === modalDate) ?? null) : null;
 
@@ -77,7 +72,7 @@ export function ZeitTab({ state, onUpsert, onRemove }: Props) {
         />
       </div>
 
-      {/* Day list — tüm Juni */}
+      {/* Day list — ganzer Demo-Monat */}
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         {days.map(({ dateStr, dow, day, entry }) => {
           const isWeekend = dow === 0 || dow === 6;

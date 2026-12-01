@@ -16,7 +16,7 @@
   --blue:     #60a5fa;
   --orange:   #fb923c;
   --text:     #e8e8f0;
-  --muted:    #6b6b80;
+  --muted:    #8a8a9f; /* war #6b6b80 (3,7:1) → 5,6:1 auf --bg, 4,7:1 auf --surface2 (WCAG AA) */
   --radius:   14px;
 }
 
@@ -912,6 +912,13 @@ body:has(.auth-shell) .scroll-top-fab,
 body:has(.onboarding-shell) .support-fab,
 body:has(.onboarding-shell) .install-fab,
 body:has(.onboarding-shell) .scroll-top-fab { display: none !important; }
+/* Weniger schwebende Knöpfe (Design-Audit 01.12): Installieren nur in der App (mit BottomNav),
+   auf dem Handy kein Nach-oben-Pfeil; ohne BottomNav sitzt Support unten statt 96px hoch */
+body:not(:has(.sa-bottom-nav)) .install-fab { display: none !important; }
+@media (max-width: 767px) {
+  .scroll-top-fab { display: none !important; }
+  body:not(:has(.sa-bottom-nav)) .support-fab { bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
 /* Einrichtung: "Weiter" ganz unten darf nicht unter dem Banner liegen → Platz zum Hochscrollen */
 body:has(.cookie-banner) .onboarding-shell { padding-bottom: 300px !important; } /* !important wegen inline padding */
 body:has(.cookie-banner) .auth-shell { padding-bottom: 300px; } /* gleiches Problem bei "Registrieren" */

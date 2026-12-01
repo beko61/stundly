@@ -1,3 +1,13 @@
+## 2026-12-01 (226) – v0.105.0: Tasarım denetimi – hızlı dört düzeltme
+
+Kullanıcı: /ecc:gan-design "Stundly'ye komple tasarım, bana sorarak, olumlu/olumsuz sunum" → denetim sunumu (Artifact, 13 slayt, 8 sorun) → "Hızlı dördü yap" (6, 2, 1, 5). Otomatik GAN döngüsü çalıştırılmadı (kullanıcı "bana sorarak" dedi).
+- (6) Kontrast: koyu tema `--muted` #6b6b80 (3,7:1) → #8a8a9f (bg 5,6:1, surface2 4,7:1). E-posta şablonlarındaki sabit #6b6b80'e dokunulmadı.
+- (2) Yüzen düğmeler: telefonda Nach-oben-Pfeil gizli; Installieren-📲 sadece BottomNav'lı uygulama sayfalarında; BottomNav'sız sayfalarda Support-Balonu 96px yerine 16px altta; balon 56 → 48px.
+- (1) Landing hero (masaüstü): kutu 700 → 1040px, h1 max 64 → 56px → başlık 493 → 246px, "Kostenlos starten" 911 → 719px (1366×800'de ilk ekranda).
+- (5) Demo: sabit Juni 2026 yerine güncel ay, bugüne kadar dolu (ayın ilk 7 gününde önceki ayın tamamı); Soll anteilig (`DEMO_MONTH.sollFactor`) → yeşil artı (01.12: Kasım, +08:00). ZeitTab kendi Soll hesabı yerine computeStats (tek rakam). Eski ayın localStorage kayıtları okunurken atlanır. /demo `force-dynamic`. "Untertstunden" yazım hatası düzeldi.
+- Test: demoState +3 (demoMonthFor, yılbaşı, saldo ≥ 0); vitest 863 ✓, tsc, lint. Tarayıcıda ölçüldü (1366×800 ve 375px).
+- Kalan sunum maddeleri: 3 (ana sayfa kısalt), 4 (tek üst menü), 7 (ikon seti / başlık / eski mockup "Yusuf"), 8 (kayıt sayfası rengi).
+
 ## 2026-12-01 (225) – v0.104.1: Zuschlagsrechner – „… steuerfrei?" SSS'leri
 
 Kullanıcı: "Evet, başla" (sıradaki iş: Nacht/Sonntag/Feiertag steuerfrei SSS'leri, SEO).

@@ -9,7 +9,6 @@ import { CookieBanner } from "@/components/ui/CookieBanner";
 import { SupportButton } from "@/components/ui/SupportButton";
 import { ScrollToTopButton } from "@/components/ui/ScrollToTopButton";
 import { RegisterSW } from "@/components/ui/RegisterSW";
-import { InstallPrompt } from "@/components/ui/InstallPrompt";
 import { ErrorListener } from "@/components/ui/ErrorListener";
 import { UtmCapture } from "@/components/marketing/UtmCapture";
 import { QueryProvider } from "@/providers/QueryProvider";
@@ -120,7 +119,6 @@ export default async function RootLayout({
             <SupportButton />
             <ScrollToTopButton />
             <CookieBanner />
-            <InstallPrompt />
             <RegisterSW />
             <ErrorListener />
             <UtmCapture />

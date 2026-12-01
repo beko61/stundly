@@ -102,6 +102,10 @@ body {
   .page-header h1 { font-size: clamp(18px, 5.6vw, 28px) !important; }
   h2 { font-size: clamp(22px, 5.5vw, 32px) !important; }
   h3 { font-size: clamp(16px, 4vw, 20px) !important; }
+  /* In der App (mit Tab-Leiste) sind das Landing-Maße zu groß: „Willkommen, Aydin Bektas“, „Deine freie Zeit“
+     brachen um und drückten Knöpfe in 2 Zeilen (Design-Check 01.12) */
+  body:has(.sa-bottom-nav) h1 { font-size: clamp(19px, 5.6vw, 22px) !important; }
+  body:has(.sa-bottom-nav) h2 { font-size: clamp(16px, 4.8vw, 19px) !important; }
   /* Sections with large desktop paddings → tighter on mobile */
   section { padding-left: 16px !important; padding-right: 16px !important; }
   /* Summary wrapper tighter on mobile */

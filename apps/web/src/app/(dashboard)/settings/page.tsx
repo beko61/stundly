@@ -19,6 +19,7 @@ import { resizeLogo } from "@/lib/image/resizeLogo";
 import { loadMyBriefkopf, type Briefkopf } from "@/lib/company/briefkopf";
 import { useCompanyMembership } from "@/hooks/queries/useCompanyMembership";
 import { nameParts } from "@/lib/utils/personName";
+import { InstallPrompt } from "@/components/ui/InstallPrompt";
 
 interface Profile {
   vorname:        string;
@@ -361,6 +362,9 @@ export default function SettingsPage() {
 
         {/* Firmen-/Admin-Panel — mobil sonst nicht erreichbar (Sidebar ausgeblendet) */}
         <AdminPanelLinks />
+
+        {/* App installieren — ersetzt das schwebende 📲 (nur Handy, nicht wenn schon installiert) */}
+        <InstallPrompt variant="card" />
 
         {/* ── Firmendaten ── */}
         <div className="card">

@@ -33,7 +33,11 @@ function detectPlatform(): Platform {
  *    install API; user must use the Share menu).
  *  • Desktop / standalone (already installed) → nothing shown.
  */
-export function InstallPrompt() {
+/**
+ * variant "card": feste Karte (Profil/Einstellungen) — seit dem Design-Audit 01.12 gibt es kein
+ * schwebendes 📲 mehr (lag in der App über Formularfeldern). Karte ignoriert „Nicht mehr anzeigen“.
+ */
+export function InstallPrompt({ variant = "fab" }: { variant?: "fab" | "card" } = {}) {
   const [platform, setPlatform] = useState<Platform>("other");
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [show, setShow] = useState(false);
@@ -49,8 +53,8 @@ export function InstallPrompt() {
       ("standalone" in window.navigator && (window.navigator as { standalone?: boolean }).standalone === true);
     if (isStandalone) return;
 
-    // Recently dismissed?
-    try {
+    // Recently dismissed? (nur die schwebende Variante)
+    if (variant === "fab") try {
       const dismissedAt = localStorage.getItem(DISMISS_KEY);
       if (dismissedAt) {
         const days = (Date.now() - Number(dismissedAt)) / (1000 * 60 * 60 * 24);
@@ -80,6 +84,11 @@ export function InstallPrompt() {
     };
     window.addEventListener("beforeinstallprompt", handler);
 
+    if (variant === "card") {
+      setShow(true);
+      return () => window.removeEventListener("beforeinstallprompt", handler);
+    }
+
     // Poll for cookie consent before showing install banner
     const showWhenReady = () => {
       if (checkCookieConsent()) {
@@ -96,7 +105,7 @@ export function InstallPrompt() {
       clearTimeout(t);
       window.removeEventListener("beforeinstallprompt", handler);
     };
-  }, []);
+  }, [variant]);
 
   const handleClick = async () => {
     if (platform === "ios-safari") {
@@ -134,7 +143,20 @@ export function InstallPrompt() {
 
   return (
     <>
-      {show && !howto && !expanded && (
+      {variant === "card" && show && (
+        <div className="card" style={{ padding: "14px 16px", display: "flex", alignItems: "center", gap: 12 }}>
+          <span aria-hidden="true" style={{ fontSize: 24 }}>📲</span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontWeight: 700, fontSize: 14 }}>Stundly als App installieren</div>
+            <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>Auf den Home-Bildschirm — schneller Zugriff, kein App Store.</div>
+          </div>
+          <button type="button" onClick={handleClick} className="btn btn-primary" style={{ padding: "8px 14px", fontSize: 13, whiteSpace: "nowrap" }}>
+            Installieren
+          </button>
+        </div>
+      )}
+
+      {variant === "fab" && show && !howto && !expanded && (
         // Klein: Symbol links über der Navigation (gegenüber dem Support-Button) — verdeckt keine Knöpfe
         <button
           type="button"
@@ -153,7 +175,7 @@ export function InstallPrompt() {
         </button>
       )}
 
-      {show && !howto && expanded && (
+      {variant === "fab" && show && !howto && expanded && (
         <div
           role="dialog"
           aria-label="Stundly App installieren"

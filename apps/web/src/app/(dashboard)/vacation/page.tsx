@@ -732,7 +732,7 @@ export default function VacationPage() {
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "20px 16px 60px" }}>
 
         {/* Header */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 18 }}>
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 11, color: "var(--muted)", fontWeight: 700, letterSpacing: "0.08em", fontFamily: "var(--font-syne),sans-serif" }}>
               URLAUB · <YearPicker value={year} onChange={setYear} />
@@ -747,6 +747,7 @@ export default function VacationPage() {
               padding: "10px 18px", background: "var(--accent2)", color: "#1a1a2e",
               border: "none", borderRadius: 999, fontWeight: 800, fontSize: 12,
               cursor: "pointer", display: "flex", alignItems: "center", gap: 6,
+              whiteSpace: "nowrap", flexShrink: 0, // brach auf dem Handy in 2 Zeilen
               fontFamily: "var(--font-syne),sans-serif",
               boxShadow: "0 4px 16px color-mix(in srgb, var(--accent2) 35%, transparent)",
             }}

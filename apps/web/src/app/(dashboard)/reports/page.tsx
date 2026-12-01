@@ -233,6 +233,8 @@ export default function ReportsPage() {
     };
   }, [entries, ndEntries, year, month, mode, feiertage, targetHours]);
 
+  const monthRunning = mode === "month" && todayISO.startsWith(`${year}-${String(month).padStart(2, "0")}-`);
+
   // Überstunden-Übertrag aus dem Vorjahr — zählt zu "Gesamt Überstunden" (wie Urlaub-Seite)
   const otCarry = useOvertimeCarry(year, bundesland);
 
@@ -585,8 +587,10 @@ export default function ReportsPage() {
               {[
                 { label:"GEARBEITET",  val:fmt(stats.workedMinPure), color:"green",  hint:`Soll: ${fmt(stats.targetMin)}` },
                 // Differenz = Gearbeitet + bezahlte Abwesenheit (Urlaub/Krank/Feiertag) + Notdienst − Soll
-                { label:"DIFFERENZ",   val:formatDur(stats.diffMin, true), color:stats.diffMin>=0?"blue":"red",
-                  hint:`${fmt(stats.workedMinPure)} + ${fmt(stats.paidAbsenceMin)} Urlaub/Krank/Feiertag + ${fmt(stats.ndMin)} Notdienst − ${fmt(stats.targetMin)} Soll${mode === "year" ? " (ganzes Jahr)" : ""}` },
+                // Laufender Monat: Soll ist der ganze Monat → am 1. stand rot „−166h“. Nicht rot, mit Hinweis.
+                { label:"DIFFERENZ",   val:formatDur(stats.diffMin, true),
+                  color: stats.diffMin >= 0 ? "blue" : (monthRunning ? "purple" : "red"),
+                  hint:`${monthRunning ? "Monat läuft noch · " : ""}${fmt(stats.workedMinPure)} + ${fmt(stats.paidAbsenceMin)} Urlaub/Krank/Feiertag + ${fmt(stats.ndMin)} Notdienst − ${fmt(stats.targetMin)} Soll${mode === "year" ? " (ganzes Jahr)" : ""}` },
                 { label:"ARBEITSTAGE", val:`${stats.arbeitenDays} / ${stats.workDaysInPeriod}`, color:"purple", hint:"Erfasst / Werktage" },
                 { label:"URLAUB",      val:`${stats.urlaub} T`, color:"blue", hint:mode === "year" ? `Rest ${urlaubskonto.konto.remaining}/${urlaubskonto.konto.totalEntitlement}` : "Tage" },
               ].map(c=>(

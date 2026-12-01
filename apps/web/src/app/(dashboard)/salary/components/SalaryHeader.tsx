@@ -24,7 +24,8 @@ export function SalaryHeader({
   return (
     <div className="page-header">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, gap: 8, flexWrap: "wrap" }}>
-        <h1 style={{ fontSize: 22, fontWeight: 800 }}>Gehaltsübersicht</h1>
+        {/* „Gehalt“ wie der Tab unten — „Gehaltsübersicht“ (≈ 284 px) + 🔒 + Jahr passte auf dem Handy nicht in eine Zeile */}
+        <h1 style={{ fontSize: 22, fontWeight: 800 }}>Gehalt</h1>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <button
             type="button"

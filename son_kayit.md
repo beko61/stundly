@@ -1,3 +1,13 @@
+## 2026-12-01 (230) – v0.106.3: Uygulama içi açık bulgular (5 madde)
+
+Kullanıcı: "Hepsini yap" (229'daki açık bulgular).
+- Berichte: içinde bulunulan ayda DIFFERENZ negatifse kırmızı değil mor + "Monat läuft noch · …" (rakam aynı; calcMonthStats'a dokunulmadı, ortak fonksiyon).
+- 📲 yüzen düğme kaldırıldı (root layout'tan InstallPrompt çıktı); `InstallPrompt variant="card"` Profil'de (AdminPanelLinks altı), sadece telefon ve kurulu değilse. Fab varyantı + `.install-fab` CSS artık kullanılmıyor (bilerek bırakıldı).
+- Urlaub: "Neuer Antrag" butonu tek satır (nowrap, flexShrink 0).
+- Gehalt başlığı "Gehaltsübersicht" → "Gehalt" (alt sekmeyle aynı); başlık + 🔒 + yıl tek satır.
+- Mobil global `h1/h2 !important` (landing için) uygulamada da başlıkları 26–28px yapıyordu → `body:has(.sa-bottom-nav)` h1 19–22px, h2 16–19px (uygulama, firma, superadmin).
+- Test: vitest ✓, tsc, lint; tarayıcıda 375px'te giriş yapılmış hesapla kontrol.
+
 ## 2026-12-01 (229) – v0.106.2: Uygulama içi kontrol (giriş yapılmış, 375px) – kaymalar
 
 Kullanıcı: "baştan sona kontrol, eksik/gereksiz; mobilde yazı/buton kayıyor". Yerel sunucu + canlı DB, kullanıcı panelde giriş yaptı; sadece bakıldı, veri değiştirilmedi.

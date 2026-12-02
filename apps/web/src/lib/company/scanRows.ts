@@ -2,7 +2,7 @@ import { matchEmployee, type TeamMember } from "@/lib/company/nameMatch";
 
 /** Eine Zeile der Foto-Import-Tabelle (Firma). */
 export interface ScanRow {
-  name:          string;          // wie auf dem Zettel
+  name:          string;          // wie auf dem Zettel, "" = nicht lesbar
   userId:        string | null;   // Vorschlag (eindeutiger Treffer), sonst wählt der Admin
   date:          string;          // YYYY-MM-DD oder "" (unbekannt)
   day_type:      "arbeiten" | "urlaub" | "krank";
@@ -12,13 +12,14 @@ export interface ScanRow {
 }
 
 const TYP: Record<string, ScanRow["day_type"]> = { A: "arbeiten", U: "urlaub", K: "krank" };
-const TIME = /^\d{1,2}:\d{2}$/;
+const TIME = /^([01]?\d|2[0-3]):[0-5]\d$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const hhmm = (v: unknown) => (typeof v === "string" && TIME.test(v) ? v.padStart(5, "0") : null);
 
 /**
  * KI-Antwort (kompakt: je Person eine Tagesliste ["YYYY-MM-DD","HH:MM","HH:MM",Pause,"A|U|K"])
- * → flache, geprüfte Zeilen mit Mitarbeiter-Vorschlag. Arbeitstage ohne Beginn/Ende fallen weg.
+ * → flache, geprüfte Zeilen mit Mitarbeiter-Vorschlag. Nicht lesbare Zeiten/Namen bleiben leer stehen:
+ * die Tabelle markiert sie rot, damit kein Arbeitstag still verloren geht.
  */
 export function toRows(parsed: unknown, team: TeamMember[]): ScanRow[] {
   const personen = (parsed as { personen?: unknown } | null)?.personen;
@@ -26,14 +27,13 @@ export function toRows(parsed: unknown, team: TeamMember[]): ScanRow[] {
   const rows: ScanRow[] = [];
   for (const p of personen as { name?: unknown; tage?: unknown }[]) {
     const name = typeof p?.name === "string" ? p.name.trim() : "";
-    if (!name || !Array.isArray(p.tage)) continue;
+    if (!Array.isArray(p?.tage)) continue;
     const userId = matchEmployee(name, team);
     for (const t of p.tage as unknown[]) {
       if (!Array.isArray(t)) continue;
       const [datum, beginn, ende, pause, typ] = t as unknown[];
       const day_type = TYP[String(typ ?? "A").toUpperCase()] ?? "arbeiten";
       const start_time = hhmm(beginn), end_time = hhmm(ende);
-      if (day_type === "arbeiten" && (!start_time || !end_time)) continue;
       rows.push({
         name, userId,
         date: typeof datum === "string" && DATE.test(datum) ? datum : "",

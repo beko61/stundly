@@ -130,7 +130,7 @@ export default async function LandingPage() {
       {/* FOTO-IMPORT — das Erste, was ein Chef sehen soll */}
       <section className="mkt-section mkt-band">
         <h2 className="mkt-h2">Vom Papierzettel zur Tabelle</h2>
-        <p className="mkt-lead">Foto machen, kurz prüfen, speichern. Unklare Zeilen sind rot markiert.</p>
+        <p className="mkt-lead">Foto machen, prüfen, speichern. Unklare Namen sind rot markiert, nicht lesbare Zeiten ergänzt du selbst.</p>
         <FotoTabelleMock />
         <p style={{ marginTop: 20 }}>
           <Link href="/firma" className="mkt-link">So funktioniert es im Betrieb</Link>

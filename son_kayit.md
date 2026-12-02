@@ -1,3 +1,34 @@
+## 2026-12-02 (236) – v0.110.0: Yeni tasarım
+
+Kullanıcı: "/unslop … 9 geçiş" → "Onay, başla" → "devam".
+- Kırık beyaz zemin, sakin renkler, Barlow yazı tipi, emoji yerine `components/ui/Icon`; sarı yalnızca kayıt düğmesi ve bugünün satırı. Ana sayfa yeniden yazıldı, koyu tema yenilendi.
+- Dashboard hydration hatası düzeltildi (açık tema yeniden yüklemede koyuya dönüyordu).
+- v0.108–0.109.1 ile birleştirildi (6 çakışma). Test: vitest 890, tsc, lint, E2E 39/39 (4'ü geçici ekran görüntüsü), build.
+
+## 2026-12-02 (235) – v0.109.1: Firma foto aktarımı okunamayan günleri kaybetmiyor
+
+Kullanıcı: "Evet, düzelt" → "Evet, yayınla".
+- `toRows`: saati veya ismi okunamayan satır artık atılmıyor; tabloda kırmızı kalıyor ("Zeiten prüfen" / "Mitarbeiter wählen"), kaydetme kilitli. Geçersiz saat (41:00) boş sayılıyor.
+- Firma scan talimatı: tamamen boş hücreyi atla, okunamayanı "" olarak yaz.
+- Test: vitest 890, tsc, lint; E2E company-import, scan, company-report. Gerçek yapay zekâ ile denenmedi (cevap taklit). Yapay zekânın hiç görmediği günü kod fark edemez.
+
+## 2026-12-02 (234) – v0.109.0: Demoda "Betrieb" sekmesi, foto metni düzeltmesi
+
+Kullanıcı: "Evet, demoyu yap" → "Yayinla".
+- /demo?tab=foto (`FotoTab`): örnek kâğıt → tablo → toplam saat. Sabit uydurma veri, yükleme ve yapay zekâ yok. Sekme başta, varsayılan sekme hâlâ Zeit. /firma'dan link.
+- Düzeltme: v0.108.0'daki "Unklare Zeilen sind rot markiert" yanlıştı. `toRows` saati okunamayan iş gününü kırmızı yapmıyor, atıyor; kırmızı olan örn. tanınmayan isim. Ana sayfa, /firma ve `FotoTabelleMock` düzeltildi.
+- Açık iş: okunamayan günler tabloda kırmızı boş satır olarak görünsün.
+- Test: vitest, tsc, lint. Tarayıcıda 375px baştan sona denendi; E2E çalıştırılmadı.
+
+## 2026-12-02 (233) – v0.108.0: Vitrin tek mesaja indi (foto → tablo)
+
+Kullanıcı: "tamam ilk önceyi yapmaya basla" → "E2E çalıştır" → "Evet, yayınla" (product-lens değerlendirmesi, 1–4. maddeler).
+- Ana sayfa: başlık "mit Foto-Import & Notdienst", ikinci düğme "Für Betriebe", yeni bölüm "Vom Papierzettel zur Tabelle" (`FotoTabelleMock`, uydurma veri). Netto görseli ve Unternehmen JSON-LD teklifi kalktı.
+- /firma: "Stundenzettel fotografieren. Monatstabelle fertig."; adımlar foto → kontrol → Lohnbüro; fotoğrafın Anthropic'e (ABD) gittiği yazıyor.
+- /pricing: foto ve firma paneli eklendi, JSON kalktı, Unternehmen gizlendi ("Mehr als 10 Mitarbeiter? Schreib uns"). Uygulama içi abonelik sayfasına dokunulmadı.
+- Kanıtlanamayan ifadeler kalktı: "Aus 20+ Gesprächen", "direkt importfähig"/DATEV (handwerker), "vollständige Lohnabrechnung" (ana sayfa).
+- E2E 34/35; düşen süper admin geçici şifre testi tekrarda 3/3 geçti (neden bilinmiyor). Tarayıcıda 375px: 4 sayfada yana taşma yok; masaüstünde sadece ana sayfaya bakıldı.
+
 ## 2026-12-02 (232) – v0.107.1: Firma yolu, güvenlik/maaş denetimi, hata mesajları
 
 Kullanıcı: "2 den basla" → 046'yı test + canlıda çalıştırdı → "hepsi".

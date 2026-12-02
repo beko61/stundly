@@ -52,7 +52,7 @@ test("Foto → Tabelle prüfen/korrigieren → bei allen gespeichert", async ({ 
     rows: [
       { name: "Müller", userId: max.id, date: "2026-11-03", day_type: "arbeiten", start_time: "07:00", end_time: "15:30", break_minutes: 30 },
       { name: "Müller", userId: max.id, date: "2026-11-04", day_type: "urlaub", start_time: null, end_time: null, break_minutes: 0 },
-      { name: "A. Yilmz", userId: null, date: "2026-11-03", day_type: "arbeiten", start_time: "06:00", end_time: "41:00", break_minutes: 45 },
+      { name: "A. Yilmz", userId: null, date: "2026-11-03", day_type: "arbeiten", start_time: "06:00", end_time: null, break_minutes: 45 },
     ],
   } }); });
 
@@ -81,8 +81,10 @@ test("Foto → Tabelle prüfen/korrigieren → bei allen gespeichert", async ({ 
   await expect(save).toBeDisabled();                       // Zeile 3: kein Mitarbeiter
   await expect(rows.nth(2)).toContainText("Mitarbeiter wählen");
 
-  // Korrigieren: Person zuordnen, falsch gelesene Endzeit (41:00 → ungültig) eintragen
+  // Korrigieren: Person zuordnen; nicht lesbare Endzeit bleibt rot, bis sie eingetragen ist
   await rows.nth(2).getByLabel("Mitarbeiter").selectOption({ label: "Ayşe Yılmaz" });
+  await expect(rows.nth(2)).toContainText("Zeiten prüfen");
+  await expect(save).toBeDisabled();
   await rows.nth(2).getByLabel("Ende").fill("14:00");
   await page.screenshot({ path: test.info().outputPath("foto-import-tabelle.png"), fullPage: true });
   await expect(save).toBeEnabled();

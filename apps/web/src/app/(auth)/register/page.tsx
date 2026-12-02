@@ -90,6 +90,11 @@ function RegisterForm() {
   }, [token]);
 
   async function handleRegister(e: React.FormEvent) {
+    try { await registerInner(e); }
+    catch { setError("Netzwerkfehler — bitte erneut versuchen."); setLoading(false); }
+  }
+
+  async function registerInner(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
@@ -165,7 +170,13 @@ function RegisterForm() {
         headers: { "Content-Type": "application/json" },
         body:    JSON.stringify({ token }),
       });
-      const accept = await acceptRes.json();
+      const accept = await acceptRes.json().catch(() => ({})) as { redirectTo?: string; error?: string };
+      if (!acceptRes.ok) {
+        // Konto ist angelegt, die Einladung aber nicht angewendet → Grund zeigen statt still als Einzelperson weiter
+        setError(accept.error ?? "Einladung konnte nicht angewendet werden. Bitte melde dich an und öffne den Einladungslink erneut.");
+        setLoading(false);
+        return;
+      }
       // JWT user_role claim fresh olsun (migration 028 hook)
       await supabase.auth.refreshSession();
       router.push(accept.redirectTo ?? "/tracker");

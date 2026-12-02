@@ -22,9 +22,9 @@ export default function CompanyBillingPage() {
   useEffect(() => {
     const supabase = createClient();
     supabase.auth.getUser().then(async ({ data: { user } }) => {
-      if (!user) return;
+      if (!user) { setLoading(false); return; }
       const { data: profile } = await supabase.from("profiles").select("company_id").eq("user_id", user.id).single();
-      if (!profile?.company_id) return;
+      if (!profile?.company_id) { setLoading(false); return; }
       const { data: sub } = await supabase
         .from("subscriptions")
         .select("plan, status, current_period_end, trial_end")
@@ -44,9 +44,15 @@ export default function CompanyBillingPage() {
 
   async function handlePortal() {
     setPortalLoading(true);
-    const res = await fetch("/api/stripe/portal", { method: "POST" });
-    const { url } = await res.json();
-    if (url) window.location.href = url;
+    setBuyError(null);
+    try {
+      const res = await fetch("/api/stripe/portal", { method: "POST" });
+      const { url, error } = await res.json().catch(() => ({})) as { url?: string; error?: string };
+      if (url) { window.location.href = url; return; }
+      setBuyError(error ?? "Kundenportal konnte nicht geöffnet werden.");
+    } catch {
+      setBuyError("Netzwerkfehler — Kundenportal konnte nicht geöffnet werden.");
+    }
     setPortalLoading(false);
   }
 

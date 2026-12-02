@@ -38,12 +38,14 @@ export function flushOutbox(): Promise<number> {
     if (!userId) return 0; // Token-Refresh noch nicht möglich / ausgeloggt → später
 
     let synced = 0;
+    let failedNow = 0;
     for (const op of getOutbox(userId)) {
       try {
         const { error } = await exec(supabase, userId, op);
         if (error) {
           if (isNetworkError(error)) break;
           markFailed(op, error.message);
+          failedNow++;
           continue;
         }
         removeOp(op);
@@ -51,10 +53,12 @@ export function flushOutbox(): Promise<number> {
       } catch (e) {
         if (isNetworkError(e)) break;
         markFailed(op, e instanceof Error ? e.message : String(e));
+        failedNow++;
       }
     }
 
-    if (synced > 0) {
+    // Auch bei fehlgeschlagenen Ops neu laden — sonst bleibt die optimistische _pending-Zeile im Cache stehen
+    if (synced > 0 || failedNow > 0) {
       const qc = getBrowserQueryClient();
       void qc?.invalidateQueries({ queryKey: ["time_entries", userId] });
       void qc?.invalidateQueries({ queryKey: ["time_entries_range", userId] });

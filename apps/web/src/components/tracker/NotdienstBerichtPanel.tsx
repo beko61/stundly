@@ -235,10 +235,13 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
   /** Zeitpunkt merken → "✉️ Gesendet" hier und in der Tagesliste. Fehler (z.B. Monat abgeschlossen) still. */
   async function markGesendet() {
     const now = new Date().toISOString();
-    setGesendet(now);
     const { error: e } = await createClient().from("notdienst_entries")
       .update({ bericht_gesendet_am: now }).eq("id", notdienstId!);
-    if (!e) void qc.invalidateQueries({ queryKey: notdienstEntriesPrefix(userId) });
+    // Erst nach dem DB-Erfolg anzeigen — sonst steht "✉️ gesendet" da, obwohl nichts gespeichert wurde
+    if (!e) {
+      setGesendet(now);
+      void qc.invalidateQueries({ queryKey: notdienstEntriesPrefix(userId) });
+    }
   }
 
   const dbFehler = anhaenge.isError;

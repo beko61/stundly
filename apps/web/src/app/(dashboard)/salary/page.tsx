@@ -112,7 +112,7 @@ export default function SalaryPage() {
 
   function saveSettings(p: { year: number; settings: SalarySettings }) {
     const st = p.settings;
-    localStorage.setItem(LS_KEY, JSON.stringify({ ...st, _year: p.year }));
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ ...st, _year: p.year })); } catch { /* privat/voll — DB-Speichern trotzdem */ }
     const values = {
       hourly_rate:              st.hourly_rate,
       overtime_rate_multiplier: st.overtime_rate_multiplier,
@@ -136,8 +136,21 @@ export default function SalaryPage() {
         setSettingsSaved(true);
         setTimeout(() => setSettingsSaved(false), 1500);
       },
+      onError: (err) => {
+        // Nicht verlieren: beim nächsten Änderungs-/Jahreswechsel erneut versuchen
+        if (!pending.current) pending.current = p;
+        alert("Einstellungen konnten nicht gespeichert werden: " + (err instanceof Error ? err.message : "Fehler"));
+      },
     });
   }
+
+  // Beim Verlassen der Seite: noch wartende (entprellte) Änderung nicht verwerfen
+  const saveSettingsRef = useRef(saveSettings);
+  saveSettingsRef.current = saveSettings;
+  useEffect(() => () => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    if (pending.current) { saveSettingsRef.current(pending.current); pending.current = null; }
+  }, []);
 
   /** Änderung durch den Nutzer (Karten) — wird für das angezeigte Jahr gespeichert */
   function editSettings(next: SalarySettings | ((s: SalarySettings) => SalarySettings)) {
@@ -207,7 +220,7 @@ export default function SalaryPage() {
       if (!session?.user) return;
       const { data } = await supabase
         .from("profiles").select("bundesland")
-        .eq("id", session.user.id).maybeSingle();
+        .eq("user_id", session.user.id).maybeSingle();
       if (data?.bundesland) setBundesland(data.bundesland as string);
     }
     void loadBundesland();
@@ -399,11 +412,13 @@ export default function SalaryPage() {
     };
 
     if (curRecord) {
-      await supabase.from("salary_records").update(payload).eq("id", curRecord.id);
+      const { error } = await supabase.from("salary_records").update(payload).eq("id", curRecord.id);
+      if (error) { setMSaving(false); alert("Speichern fehlgeschlagen: " + error.message); return; }
       setRecords(prev => prev.map(r => r.month === month ? { ...r, ...payload } : r));
     } else {
-      const { data } = await supabase.from("salary_records").insert(payload).select().single();
-      if (data) setRecords(prev => [...prev, data as MonthRecord].sort((a,b) => a.month - b.month));
+      const { data, error } = await supabase.from("salary_records").insert(payload).select().single();
+      if (error || !data) { setMSaving(false); alert("Speichern fehlgeschlagen: " + (error?.message ?? "Unbekannter Fehler")); return; }
+      setRecords(prev => [...prev, data as MonthRecord].sort((a,b) => a.month - b.month));
     }
 
     setMSaving(false);
@@ -413,7 +428,8 @@ export default function SalaryPage() {
   async function deleteRecord() {
     if (!curRecord) return;
     const supabase = createClient();
-    await supabase.from("salary_records").delete().eq("id", curRecord.id);
+    const { error } = await supabase.from("salary_records").delete().eq("id", curRecord.id);
+    if (error) { alert("Löschen fehlgeschlagen: " + error.message); return; }
     setRecords(prev => prev.filter(r => r.month !== month));
     setRecordModal(false);
   }

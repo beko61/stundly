@@ -123,7 +123,16 @@ describe("NotdienstModal", () => {
     expect(screen.queryByRole("button", { name: /löschen/ })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Speichern/ }));
-    fireEvent.click(await screen.findByRole("button", { name: /löschen/ }));
+    const delBtn = await screen.findByRole("button", { name: /löschen/ });
+
+    // Abbrechen im Bestätigungsdialog → nichts wird gelöscht
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValueOnce(false);
+    fireEvent.click(delBtn);
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(mockDelete).not.toHaveBeenCalled();
+
+    confirmSpy.mockReturnValue(true);
+    fireEvent.click(delBtn);
 
     await waitFor(() => expect(onDelete).toHaveBeenCalledWith("nd-1"));
     expect(mockDelete).toHaveBeenCalledWith("nd-1");

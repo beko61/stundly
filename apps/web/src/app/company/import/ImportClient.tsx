@@ -80,16 +80,21 @@ export function ImportClient({ team }: { team: Member[] }) {
 
   async function save() {
     setBusy("save"); setError(null);
-    const res = await fetch("/api/company/import", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ rows: rows.map(({ userId, date, day_type, start_time, end_time, break_minutes }) =>
-        ({ userId, date, day_type, start_time, end_time, break_minutes })) }),
-    });
-    const j = await res.json().catch(() => ({ error: `Speichern fehlgeschlagen (Fehler ${res.status}).` }));
-    setBusy(null);
-    if (!res.ok) { setError(j.error ?? "Speichern fehlgeschlagen."); return; }
-    setDone(j);
-    if (!j.failed) setRows([]);
+    try {
+      const res = await fetch("/api/company/import", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rows: rows.map(({ userId, date, day_type, start_time, end_time, break_minutes }) =>
+          ({ userId, date, day_type, start_time, end_time, break_minutes })) }),
+      });
+      const j = await res.json().catch(() => ({ error: `Speichern fehlgeschlagen (Fehler ${res.status}).` }));
+      if (!res.ok) { setError(j.error ?? "Speichern fehlgeschlagen."); return; }
+      setDone(j);
+      if (!j.failed) setRows([]);
+    } catch {
+      setError("Netzwerkfehler — Speichern fehlgeschlagen.");
+    } finally {
+      setBusy(null);
+    }
   }
 
   const inp:  React.CSSProperties = { padding: "6px 8px", fontSize: 13, minWidth: 0 };

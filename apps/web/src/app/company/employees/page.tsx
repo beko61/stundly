@@ -74,8 +74,9 @@ export default function EmployeesPage() {
   const [newLink, setNewLink]         = useState<{ email: string; url: string } | null>(null);
   const [copied, setCopied]           = useState<string | null>(null);
 
-  function copyLink(url: string) {
-    void navigator.clipboard.writeText(url);
+  async function copyLink(url: string) {
+    try { await navigator.clipboard.writeText(url); }
+    catch { setLinkError("Kopieren nicht möglich — Link bitte markieren und manuell kopieren."); return; }
     setCopied(url);
     setTimeout(() => setCopied((c) => (c === url ? null : c)), 2000);
   }
@@ -84,9 +85,9 @@ export default function EmployeesPage() {
     // 12 char: A-Z + a-z + 0-9 + special — easy to type
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789abcdefghjkmnpqrstuvwxyz";
     let pwd = "";
-    for (let i = 0; i < 12; i++) {
-      pwd += chars[Math.floor(Math.random() * chars.length)];
-    }
+    const buf = new Uint32Array(12);
+    crypto.getRandomValues(buf);
+    for (const n of buf) pwd += chars[n % chars.length];
     return pwd;
   }
 
@@ -120,6 +121,8 @@ export default function EmployeesPage() {
       setEmployees(all.filter(e => !e.deleted_at));
       setDeletedEmployees(all.filter(e => e.deleted_at));
       setFormerEmployees(summary.former ?? []);
+    } else {
+      setError("Mitarbeiterliste konnte nicht geladen werden — bitte Seite neu laden.");
     }
     setInvitations(invs ?? []);
     setLoading(false);
@@ -133,17 +136,25 @@ export default function EmployeesPage() {
     setError(null);
     setSuccess(null);
 
-    const res = await fetch("/api/company/employees/create", {
-      method:  "POST",
-      headers: { "Content-Type": "application/json" },
-      body:    JSON.stringify({
-        email:     inviteEmail,
-        password:  invitePwd,
-        full_name: inviteName,
-        role:      inviteRole,
-      }),
-    });
-    const json = await res.json();
+    let res: Response;
+    let json: { error?: string };
+    try {
+      res = await fetch("/api/company/employees/create", {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({
+          email:     inviteEmail,
+          password:  invitePwd,
+          full_name: inviteName,
+          role:      inviteRole,
+        }),
+      });
+      json = await res.json().catch(() => ({}));
+    } catch {
+      setError("Netzwerkfehler — Mitarbeiter konnte nicht erstellt werden.");
+      setInviting(false);
+      return;
+    }
 
     if (!res.ok) {
       setError(res.status === 409
@@ -186,41 +197,41 @@ export default function EmployeesPage() {
 
   async function revokeInvitation(id: string) {
     const supabase = createClient();
-    await supabase.from("invitations").update({ status: "revoked" }).eq("id", id);
+    const { error: revErr } = await supabase.from("invitations").update({ status: "revoked" }).eq("id", id);
+    if (revErr) { setLinkError("Einladung konnte nicht widerrufen werden: " + revErr.message); return; }
     load();
   }
 
-  async function toggleEmployee(userId: string) {
+  /** POST {userId} an eine Mitarbeiter-Route; Fehler (auch Netzwerk) landen in `error`. true = Erfolg. */
+  async function postUser(path: string, userId: string, failMsg: string): Promise<boolean> {
     setError(null);
-    const res = await fetch("/api/company/employees/toggle", {
-      method:  "POST",
-      headers: { "Content-Type": "application/json" },
-      body:    JSON.stringify({ userId }),
-    });
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      setError(body.error ?? "Aktion fehlgeschlagen");
-      return;
+    try {
+      const res = await fetch(path, {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ userId }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setError(body.error ?? failMsg);
+        return false;
+      }
+      return true;
+    } catch {
+      setError("Netzwerkfehler — " + failMsg);
+      return false;
     }
-    load();
+  }
+
+  async function toggleEmployee(userId: string) {
+    if (await postUser("/api/company/employees/toggle", userId, "Aktion fehlgeschlagen")) load();
   }
 
   async function deleteEmployee(userId: string, name: string) {
     if (!confirm(`„${name}" wirklich löschen?\n\nDie Zeitdaten bleiben erhalten (GoBD). Du kannst den Mitarbeiter später wiederherstellen.`)) {
       return;
     }
-    setError(null);
-    const res = await fetch("/api/company/employees/delete", {
-      method:  "POST",
-      headers: { "Content-Type": "application/json" },
-      body:    JSON.stringify({ userId }),
-    });
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      setError(body.error ?? "Löschen fehlgeschlagen");
-      return;
-    }
-    load();
+    if (await postUser("/api/company/employees/delete", userId, "Löschen fehlgeschlagen")) load();
   }
 
   async function removeEmployee(userId: string, name: string) {
@@ -230,33 +241,11 @@ export default function EmployeesPage() {
       `• Du siehst die Daten aus der Zeit der Firmenzugehörigkeit weiterhin (Ehemalige, Berichte, Lohn).\n` +
       `• Offene Notdienst-Zahlungen vorher abschließen — danach ist nur noch Ansicht möglich.`,
     )) return;
-    setError(null);
-    const res = await fetch("/api/company/employees/remove", {
-      method:  "POST",
-      headers: { "Content-Type": "application/json" },
-      body:    JSON.stringify({ userId }),
-    });
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      setError(body.error ?? "Entfernen fehlgeschlagen");
-      return;
-    }
-    load();
+    if (await postUser("/api/company/employees/remove", userId, "Entfernen fehlgeschlagen")) load();
   }
 
   async function restoreEmployee(userId: string) {
-    setError(null);
-    const res = await fetch("/api/company/employees/restore", {
-      method:  "POST",
-      headers: { "Content-Type": "application/json" },
-      body:    JSON.stringify({ userId }),
-    });
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      setError(body.error ?? "Wiederherstellen fehlgeschlagen");
-      return;
-    }
-    load();
+    if (await postUser("/api/company/employees/restore", userId, "Wiederherstellen fehlgeschlagen")) load();
   }
 
   if (loading) return <div style={{ color: "var(--muted)", padding: 32 }}>Laden...</div>;
@@ -429,8 +418,9 @@ export default function EmployeesPage() {
             <button
               onClick={() => {
                 const text = `Stundly-Zugang für ${created.name}\nE-Mail: ${created.email}\nPasswort: ${created.password}\n\nBeim ersten Login musst du ein neues Passwort setzen.`;
-                navigator.clipboard.writeText(text);
-                setSuccess("Zugangsdaten in Zwischenablage kopiert.");
+                void navigator.clipboard.writeText(text)
+                  .then(() => setSuccess("Zugangsdaten in Zwischenablage kopiert."))
+                  .catch(() => setError("Kopieren nicht möglich — Zugangsdaten bitte manuell kopieren."));
               }}
               className="btn" style={{ width: "100%", fontSize: 12, marginBottom: 8 }}
             >

@@ -344,7 +344,7 @@ export default function ReportsPage() {
     try {
       const supabase = createClient();
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) { setPdfLoading(false); return; }
+      if (!session?.user) { setPdfError("Nicht angemeldet — bitte neu anmelden."); setPdfLoading(false); return; }
       const uid = session.user.id;
 
       const startDate = `${year}-${String(month).padStart(2,"0")}-01`;
@@ -354,7 +354,7 @@ export default function ReportsPage() {
       // Notdienst: hafta-Pazar-ay-atfı için ±7 gün pay ile çek, sonra filter
       const ndRange = notdienstLoadRange(year, month);
 
-      const [{ data: ndRaw }, { data: profRaw }, briefkopf] = await Promise.all([
+      const [{ data: ndRaw, error: ndErr }, { data: profRaw }, briefkopf] = await Promise.all([
         supabase.from("notdienst_entries")
           .select("date, start_time, end_time, erledigt, kunde, adresse, note")
           .eq("user_id", uid).gte("date", ndRange.start).lte("date", ndRange.end),
@@ -363,6 +363,8 @@ export default function ReportsPage() {
           .eq("user_id", uid).maybeSingle(),
         loadMyBriefkopf(supabase),
       ]);
+      // Sonst entsteht ein PDF ohne Notdienste, ohne dass es auffällt
+      if (ndErr) throw new Error("Notdienste konnten nicht geladen werden: " + ndErr.message);
       // Firmen-Mitarbeiter: Briefkopf kommt von der Firma (Chef pflegt ihn)
       const prof = profRaw ? applyBriefkopf(profRaw, briefkopf) : profRaw;
       const nd = (ndRaw ?? []).filter(n => notdienstBelongsToMonth(n.date, year, month));
@@ -429,7 +431,7 @@ export default function ReportsPage() {
       rows.push([e.date, dow, e.day_type, e.start_time?.slice(0, 5) ?? "-", e.end_time?.slice(0, 5) ?? "-",
         String(e.break_minutes), dur, e.note??""]);
     }
-    const csv = rows.map(r=>r.map(v=>`"${v}"`).join(",")).join("\n");
+    const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
     const blob = new Blob(["\ufeff"+csv], { type:"text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -437,6 +439,7 @@ export default function ReportsPage() {
     const suffix = mode === "month" ? "_" + String(month).padStart(2, "0") : "";
     a.download = `workly_${year}${suffix}.csv`;
     a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   return (

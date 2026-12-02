@@ -43,9 +43,11 @@ interface ScanResult {
 interface Props {
   onCreate: (entry: Omit<TimeEntry, "id" | "user_id" | "created_at" | "updated_at" | "synced_at">) => Promise<{ error: string | null } | undefined>;
   onClose:  () => void;
+  /** Tage mit vorhandenem Eintrag (angezeigter Monat) — Übernehmen überschreibt sie, daher Rückfrage. */
+  existingDates?: ReadonlySet<string>;
 }
 
-export function PhotoScanModal({ onCreate, onClose }: Props) {
+export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
   const modalRef = useModalA11y<HTMLDivElement>({ onClose });
   const [preview,    setPreview]    = useState<string | null>(null);
   const [imageData,  setImageData]  = useState<string | null>(null);
@@ -121,11 +123,18 @@ export function PhotoScanModal({ onCreate, onClose }: Props) {
 
   async function handleApply() {
     if (!result?.eintraege?.length) return;
+    const overlap = result.eintraege.filter((e) => e.datum && existingDates?.has(e.datum));
+    if (overlap.length > 0 && !confirm(
+      `An ${overlap.length} Tag${overlap.length === 1 ? "" : "en"} gibt es schon Einträge ` +
+      `(${overlap.map((e) => e.datum).join(", ")}). Mit dem Scan überschreiben?`,
+    )) return;
     setApplying(true);
 
     let count = 0;
+    let skipped = 0;
+    let failed = 0;
     for (const e of result.eintraege) {
-      if (!e.datum || e.datum === "unbekannt" || !e.beginn || !e.ende) continue;
+      if (!e.datum || e.datum === "unbekannt" || !e.beginn || !e.ende) { skipped++; continue; }
       const r = await onCreate({
         date:           e.datum,
         day_type:       "arbeiten",
@@ -136,9 +145,14 @@ export function PhotoScanModal({ onCreate, onClose }: Props) {
         note:           e.notiz ?? null,
         tags:           [],
       });
-      if (!r?.error) count++;
+      if (!r?.error) count++; else failed++;
     }
 
+    if (skipped || failed) {
+      alert(`${count} Einträge übernommen` +
+        (skipped ? `, ${skipped} übersprungen (Datum/Zeiten unvollständig)` : "") +
+        (failed ? `, ${failed} fehlgeschlagen` : "") + ".");
+    }
     setApplied(count);
     setApplying(false);
     if (count > 0) setTimeout(onClose, 1500);

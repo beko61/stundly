@@ -7,6 +7,9 @@ export type MaybePending<T> = T & { _pending?: boolean };
 
 export const SYNC_REQUEST_EVENT = "stundly-sync-request";
 
+/** Outbox konnte nicht schreiben (Speicher voll/gesperrt) → Änderung ist NICHT gesichert. */
+export const OUTBOX_FULL_MSG = "Speicher voll — Änderung konnte nicht offline gesichert werden. Bitte mit Internet erneut speichern.";
+
 /** OfflineSync bitten, die Outbox jetzt zu senden (falls online). */
 export function requestSync() {
   try { window.dispatchEvent(new Event(SYNC_REQUEST_EVENT)); } catch { /* SSR */ }
@@ -40,7 +43,9 @@ function patchMonthCache(qc: QueryClient, userId: string, date: string, row: Tim
 
 /** Arbeitszeit offline speichern: Outbox + sofort im Cache sichtbar. */
 export function offlineUpsertTimeEntry(qc: QueryClient, userId: string, row: TimeEntryRow): MaybePending<TimeEntry> {
-  enqueue({ kind: "te_upsert", key: `te:${row.date}`, userId, date: row.date, row, at: Date.now() });
+  if (!enqueue({ kind: "te_upsert", key: `te:${row.date}`, userId, date: row.date, row, at: Date.now() })) {
+    throw new Error(OUTBOX_FULL_MSG);
+  }
   const [y, m] = row.date.split("-").map(Number);
   const existing = qc.getQueryData<TimeEntry[]>(["time_entries", userId, y, m])?.find((e) => e.date === row.date);
   const now = new Date().toISOString();
@@ -59,7 +64,9 @@ export function offlineUpsertTimeEntry(qc: QueryClient, userId: string, row: Tim
 }
 
 export function offlineDeleteTimeEntry(qc: QueryClient, userId: string, date: string) {
-  enqueue({ kind: "te_delete", key: `te:${date}`, userId, date, at: Date.now() });
+  if (!enqueue({ kind: "te_delete", key: `te:${date}`, userId, date, at: Date.now() })) {
+    throw new Error(OUTBOX_FULL_MSG);
+  }
   patchMonthCache(qc, userId, date, null);
   requestSync();
 }

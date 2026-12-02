@@ -18,17 +18,19 @@ export function LohnActions({ rows, year, month, monthLabel, firma, steuerberate
   const base = `Lohn-Vorbereitung_${slug(firma)}_${year}-${String(month).padStart(2, "0")}`;
   const [pdf, setPdf] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pdfFailed, setPdfFailed] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   // PDF vorab erzeugen — der Download-Klick muss synchron bleiben (iOS blockt nach await)
   useEffect(() => {
     let cancelled = false;
     setPdf(null);
+    setPdfFailed(false);
     if (rows.length === 0) return;
     void import("@/lib/pdf/lohnPdf")
       .then(({ generateLohnPdf }) => generateLohnPdf({ firma, monthLabel, rows }))
       .then((blob) => { if (!cancelled) setPdf(new File([blob], `${base}.pdf`, { type: "application/pdf" })); })
-      .catch(() => { /* PDF optional */ });
+      .catch(() => { if (!cancelled) setPdfFailed(true); }); // PDF optional — CSV bleibt nutzbar
     return () => { cancelled = true; };
   }, [rows, firma, monthLabel, base]);
 
@@ -53,7 +55,7 @@ export function LohnActions({ rows, year, month, monthLabel, firma, steuerberate
           📊 CSV
         </button>
         <button type="button" className="btn" style={{ fontSize: 13 }} disabled={!pdf} onClick={() => pdf && downloadFile(pdf)}>
-          {pdf || rows.length === 0 ? "📄 PDF" : "PDF wird erstellt…"}
+          {pdf || rows.length === 0 ? "📄 PDF" : pdfFailed ? "PDF nicht verfügbar" : "PDF wird erstellt…"}
         </button>
         {steuerberaterEmail ? (
           <button type="button" className="btn btn-primary" style={{ fontSize: 13 }} disabled={busy || rows.length === 0} onClick={() => void send()}>

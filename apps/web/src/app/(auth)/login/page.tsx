@@ -60,12 +60,20 @@ function LoginForm() {
 
     // Davet token'i ile geldiyse önce kabul akışını çalıştır
     if (token) {
-      const acceptRes = await fetch("/api/invitations/accept", {
-        method:  "POST",
-        headers: { "Content-Type": "application/json" },
-        body:    JSON.stringify({ token }),
-      });
-      const accept = await acceptRes.json();
+      let acceptRes: Response;
+      let accept: { redirectTo?: string; error?: string };
+      try {
+        acceptRes = await fetch("/api/invitations/accept", {
+          method:  "POST",
+          headers: { "Content-Type": "application/json" },
+          body:    JSON.stringify({ token }),
+        });
+        accept = await acceptRes.json().catch(() => ({}));
+      } catch {
+        setError("Netzwerkfehler — Einladung konnte nicht angewendet werden. Bitte erneut versuchen.");
+        setLoading(false);
+        return;
+      }
       if (acceptRes.ok && accept.redirectTo) {
         // JWT'de eski user_role claim var (migration 028 hook). Server-side
         // role az önce değişti — fresh claim için session refresh şart.

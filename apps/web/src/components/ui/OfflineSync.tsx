@@ -9,6 +9,7 @@ import { SYNC_REQUEST_EVENT } from "@/lib/offline/timeEntries";
 import { clearFailed, clearOutbox, type OutboxOp } from "@/lib/offline/outbox";
 import { clearPersistedCache } from "@/lib/offline/cachePersist";
 import { rememberUserId } from "@/lib/offline/network";
+import { getBrowserQueryClient } from "@/providers/QueryProvider";
 
 /** Seiten, die für den Offline-Start vorab (inkl. JS/CSS) im Service Worker landen. */
 const PRECACHE_PAGES = ["/dashboard", "/tracker", "/vacation", "/reports", "/salary", "/settings"];
@@ -103,7 +104,14 @@ export function OfflineSync() {
         </button>
         <button
           onClick={() => {
-            if (confirm("Nicht übertragene Änderungen verwerfen? Sie gehen verloren.")) clearFailed();
+            if (confirm("Nicht übertragene Änderungen verwerfen? Sie gehen verloren.")) {
+              clearFailed();
+              // Optimistische _pending-Zeilen aus dem Cache entfernen → Serverstand neu laden
+              const qc = getBrowserQueryClient();
+              void qc?.invalidateQueries({ queryKey: ["time_entries"] });
+              void qc?.invalidateQueries({ queryKey: ["time_entries_range"] });
+              void qc?.invalidateQueries({ queryKey: ["notdienst_entries"] });
+            }
           }}
           className="btn btn-ghost" style={{ padding: "2px 8px", fontSize: 11, color: "var(--red)" }}
         >

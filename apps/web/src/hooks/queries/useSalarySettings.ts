@@ -73,10 +73,12 @@ export function useUpsertSalarySettings() {
       if (!userId) throw new Error("Not authenticated");
       const supabase = createClient();
 
-      const { data: rows } = await supabase
+      const { data: rows, error: rowsErr } = await supabase
         .from("salary_settings")
         .select("id, valid_from, created_at")
         .eq("user_id", userId);
+      // Ohne gelesene Zeilen würde sonst blind eine zweite Jahreszeile eingefügt
+      if (rowsErr) throw new Error(rowsErr.message);
       const own = ownRowForYear((rows ?? []) as { id: string; valid_from: string | null; created_at: string | null }[], year);
 
       if (own) {

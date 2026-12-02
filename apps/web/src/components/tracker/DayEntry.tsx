@@ -353,7 +353,9 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
                       const newValue = !nd.erledigt;
                       const offline = () => {
                         const uid = cachedUserId();
-                        if (uid) offlineSaveNotdienst(uid, nd.id, { date: nd.date, erledigt: newValue });
+                        if (!uid) { alert("Ohne Internet gerade nicht möglich — bitte mit Netz erneut versuchen."); return; }
+                        try { offlineSaveNotdienst(uid, nd.id, { date: nd.date, erledigt: newValue }); }
+                        catch (e) { alert(e instanceof Error ? e.message : "Speichern fehlgeschlagen."); }
                       };
                       if (isOffline() || hasPending(`nd:${nd.id}`)) { offline(); return; }
                       const supabase = createClient();
@@ -365,6 +367,7 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
                         .single();
                       if (error && isNetworkError(error)) offline();
                       else if (!error && data) refreshNd();
+                      else alert("Statuswechsel fehlgeschlagen: " + (error?.message ?? "Eintrag nicht gefunden") + ".");
                     }}
                     aria-label={nd.erledigt ? "Als unbezahlt markieren" : "Als bezahlt markieren"}
                     title={nd.erledigt ? "Als unbezahlt markieren" : "Als bezahlt markieren"}

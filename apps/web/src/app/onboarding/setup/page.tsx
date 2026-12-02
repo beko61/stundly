@@ -61,6 +61,11 @@ function SetupForm() {
   }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
+    try { await submitInner(e); }
+    catch { setError("Netzwerkfehler — bitte erneut versuchen."); setLoading(false); }
+  }
+
+  async function submitInner(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);

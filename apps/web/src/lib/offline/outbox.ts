@@ -36,12 +36,15 @@ function read<T>(key: string): T[] {
   }
 }
 
-function write<T>(key: string, list: T[]) {
+/** false = Speicher voll/gesperrt — die Liste bleibt im alten Stand. */
+function write<T>(key: string, list: T[]): boolean {
+  let ok = true;
   try {
     if (list.length) localStorage.setItem(key, JSON.stringify(list));
     else localStorage.removeItem(key);
-  } catch { /* Speicher voll/gesperrt — Outbox bleibt im alten Stand */ }
+  } catch { ok = false; }
   try { window.dispatchEvent(new Event(OUTBOX_EVENT)); } catch { /* SSR */ }
+  return ok;
 }
 
 export function getOutbox(userId?: string | null): OutboxOp[] {
@@ -57,8 +60,11 @@ export function hasPending(key: string): boolean {
   return getOutbox().some((o) => o.key === key);
 }
 
-/** Op einreihen — ersetzt eine vorhandene Op mit gleichem key (letzter Stand gewinnt). */
-export function enqueue(op: OutboxOp) {
+/**
+ * Op einreihen — ersetzt eine vorhandene Op mit gleichem key (letzter Stand gewinnt).
+ * Gibt false zurück, wenn der Speicher voll/gesperrt war (Änderung NICHT gesichert).
+ */
+export function enqueue(op: OutboxOp): boolean {
   const list = getOutbox();
   const idx = list.findIndex((o) => o.key === op.key);
   const prev = idx >= 0 ? list[idx] : undefined;
@@ -78,7 +84,7 @@ export function enqueue(op: OutboxOp) {
     if (idx >= 0) rest.splice(idx, 0, next);
     else rest.push(next);
   }
-  write(OUTBOX_KEY, rest);
+  return write(OUTBOX_KEY, rest);
 }
 
 /** Nach erfolgreichem Sync entfernen — nur wenn die Op inzwischen nicht ersetzt wurde. */

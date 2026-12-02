@@ -245,6 +245,7 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
 
   async function handleDelete() {
     if (!savedId) return;
+    if (!confirm("Diesen Notdienst-Eintrag wirklich löschen?")) return;
     const deleteOffline = () => {
       const uid = cachedUserId();
       if (!uid) return false;

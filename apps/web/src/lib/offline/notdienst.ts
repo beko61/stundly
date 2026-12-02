@@ -1,7 +1,7 @@
 import { getBrowserQueryClient } from "@/providers/QueryProvider";
 import { enqueue, getOutbox, type NotdienstRow } from "./outbox";
 import { newUuid } from "./network";
-import { requestSync } from "./timeEntries";
+import { OUTBOX_FULL_MSG, requestSync } from "./timeEntries";
 
 type CachedNd = Record<string, unknown> & { id: string; date: string; _pending?: boolean };
 
@@ -29,7 +29,9 @@ function patchNdCache(userId: string, id: string, row: CachedNd | null) {
 export function offlineSaveNotdienst(userId: string, id: string | null, payload: NotdienstRow): CachedNd {
   const finalId = id ?? newUuid();
   const isNew = !id || getOutbox().some((o) => o.kind === "nd_upsert" && o.id === id && o.isNew);
-  enqueue({ kind: "nd_upsert", key: `nd:${finalId}`, userId, id: finalId, isNew, row: payload, at: Date.now() });
+  if (!enqueue({ kind: "nd_upsert", key: `nd:${finalId}`, userId, id: finalId, isNew, row: payload, at: Date.now() })) {
+    throw new Error(OUTBOX_FULL_MSG);
+  }
   const row: CachedNd = { ...payload, id: finalId, user_id: userId, _pending: true };
   patchNdCache(userId, finalId, row);
   requestSync();
@@ -37,7 +39,9 @@ export function offlineSaveNotdienst(userId: string, id: string | null, payload:
 }
 
 export function offlineDeleteNotdienst(userId: string, id: string) {
-  enqueue({ kind: "nd_delete", key: `nd:${id}`, userId, id, at: Date.now() });
+  if (!enqueue({ kind: "nd_delete", key: `nd:${id}`, userId, id, at: Date.now() })) {
+    throw new Error(OUTBOX_FULL_MSG);
+  }
   patchNdCache(userId, id, null);
   requestSync();
 }

@@ -228,14 +228,18 @@ export default function SettingsPage() {
     const { error } = await supabase
       .from("profiles")
       .upsert({ user_id: session.user.id, ...own }, { onConflict: "user_id" });
+    let remErr: string | null = null;
     if (!error && reminders !== null) {
-      await supabase.from("profiles").update({ reminder_emails_enabled: reminders }).eq("user_id", session.user.id);
+      const { error: re } = await supabase.from("profiles").update({ reminder_emails_enabled: reminders }).eq("user_id", session.user.id);
+      if (re) remErr = re.message;
     }
 
     setSaving(false);
     if (error) {
       console.error("Profile save error:", error);
       setSaveError(error.message);
+    } else if (remErr) {
+      setSaveError("Profil gespeichert, aber die Erinnerungs-Einstellung nicht: " + remErr);
     } else {
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);

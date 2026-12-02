@@ -91,7 +91,8 @@ export default function TrackerPage() {
     catch (e) { return { error: e instanceof Error ? e.message : "unknown" }; }
   }
   async function remove(id: string, date: string) {
-    try { await deleteMut.mutateAsync({ id, date }); } catch { /* ignore */ }
+    try { await deleteMut.mutateAsync({ id, date }); }
+    catch (e) { alert("Eintrag konnte nicht gelöscht werden: " + (e instanceof Error ? e.message : "Fehler")); }
   }
 
   async function handleClearSample() {
@@ -101,7 +102,11 @@ export default function TrackerPage() {
       const res = await fetch("/api/onboarding/sample-data", { method: "DELETE" });
       if (res.ok) {
         await refetch();
+      } else {
+        alert("Beispieldaten konnten nicht gelöscht werden — bitte erneut versuchen.");
       }
+    } catch {
+      alert("Beispieldaten konnten nicht gelöscht werden — Netzwerkfehler.");
     } finally {
       setClearingSample(false);
     }
@@ -271,6 +276,7 @@ export default function TrackerPage() {
       {scanOpen && (
         <PhotoScanModal
           onCreate={create}
+          existingDates={new Set(entries.map((e) => e.date))}
           onClose={() => { setScanOpen(false); void refetch(); }}
         />
       )}

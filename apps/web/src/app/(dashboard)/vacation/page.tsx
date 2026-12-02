@@ -459,6 +459,7 @@ export default function VacationPage() {
     } catch (err) {
       console.error("[vacation] create failed:", err);
       setSaving(false);
+      alert("Antrag konnte nicht gespeichert werden: " + (err instanceof Error ? err.message : "Fehler") + "\nBitte erneut versuchen.");
       return;
     }
 
@@ -471,7 +472,11 @@ export default function VacationPage() {
         start_time: null, end_time: null, break_minutes: 0,
         is_night_shift: false, note: bemerkung || null, tags,
       }));
-      await supabase.from("time_entries").upsert(rows, { onConflict: "user_id,date" });
+      const { error: teErr } = await supabase.from("time_entries").upsert(rows, { onConflict: "user_id,date" });
+      if (teErr) {
+        console.error("[vacation] time_entries upsert failed:", teErr);
+        alert("Der Antrag wurde gespeichert, aber die Urlaubstage konnten nicht im Tracker eingetragen werden: " + teErr.message);
+      }
     }
 
     // "Antrag einreichen" için beklenen davranış: kaydet + PDF indir + mail
@@ -531,7 +536,11 @@ export default function VacationPage() {
     const toDelete = requests.find(r => r.id === id);
     // vacation_requests → RQ mutation (list cache otomatik invalide)
     try { await deleteReqMut.mutateAsync({ id }); }
-    catch (err) { console.error("[vacation] delete failed:", err); return; }
+    catch (err) {
+      console.error("[vacation] delete failed:", err);
+      alert("Antrag konnte nicht gelöscht werden: " + (err instanceof Error ? err.message : "Fehler"));
+      return;
+    }
     if (toDelete && userId) {
       // Nur die Einträge dieses Antrags entfernen — keine erfundenen Arbeitszeiten eintragen
       // (früher: Standardzeiten, auch für zukünftige Tage).
@@ -542,7 +551,10 @@ export default function VacationPage() {
         .gte("date", toDelete.start_date).lte("date", toDelete.end_date)
         .in("day_type", ["urlaub", "frei"]);
       const ids = (inRange ?? []).filter((x) => gehoertZuAntrag(x, art)).map((x) => x.id);
-      if (ids.length > 0) await supabase.from("time_entries").delete().in("id", ids);
+      if (ids.length > 0) {
+        const { error: delErr } = await supabase.from("time_entries").delete().in("id", ids);
+        if (delErr) alert("Der Antrag wurde gelöscht, aber die Urlaubstage im Tracker konnten nicht entfernt werden: " + delErr.message);
+      }
     }
     void invalidateAllTimeEntries(qc); // time_entries değişti → derived state (allUrlaubDates, yearUsedDays) refresh
   }

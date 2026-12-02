@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/ui/Icon";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { calculateWorkDuration, calculateMonthlySalary } from "@workly/shared";
@@ -129,6 +129,8 @@ export default function DashboardPage() {
     try { return localStorage.getItem(NAME_LS_KEY) ?? ""; } catch { return ""; }
   });
   const [profileReady, setProfileReady] = useState(false);
+  // Server kennt weder localStorage noch Query-Cache: beim Hydrieren erst „Laden…“, sonst Hydration-Fehler (Theme kippt)
+  const hydrated = useSyncExternalStore(() => () => {}, () => true, () => false);
   const [bundesland, setBundesland] = useState("NI");
   const [moneyHidden] = usePrivacyMode();
 
@@ -153,7 +155,7 @@ export default function DashboardPage() {
 
   // Lohn-Einstellungen + Name mit abwarten: sonst tauchte das Brutto-Panel bzw. der Name erst nach dem
   // Zeichnen auf und alles darunter rutschte (isLoading ist offline false → kein Dauer-„Laden…“)
-  const loading = lMonth || lNd || lYearEntry || lYearNd || lLast7 || lSalary || (!profileReady && !name);
+  const loading = !hydrated || lMonth || lNd || lYearEntry || lYearNd || lLast7 || lSalary || (!profileReady && !name);
 
   // TimeEntry (shared) → local TimeEntry interface (subset) — structural assign
   const entries     = entriesRaw     as unknown as TimeEntry[];

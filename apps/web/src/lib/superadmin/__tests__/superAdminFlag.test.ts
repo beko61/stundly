@@ -55,6 +55,13 @@ describe("getCompanyAdminContext", () => {
     expect(await getCompanyAdminContext()).toBeNull();
   });
 
+  it("deaktivierter oder gelöschter company_admin bekommt keinen Kontext", async () => {
+    h.profile = { role: "company_admin", company_id: "co-1", is_active: false };
+    expect(await getCompanyAdminContext()).toBeNull();
+    h.profile = { role: "company_admin", company_id: "co-1", is_active: true, deleted_at: "2026-11-01T00:00:00Z" };
+    expect(await getCompanyAdminContext()).toBeNull();
+  });
+
   it("company_admin mit Firma bekommt den Kontext", async () => {
     h.profile = { role: "company_admin", company_id: "co-1" };
     expect((await getCompanyAdminContext())?.companyId).toBe("co-1");

@@ -16,6 +16,12 @@ vi.mock("@/lib/audit/logger", () => ({
   logAudit: (...args: unknown[]) => mockLogAudit(...args),
 }));
 
+const mockAccess = vi.fn();
+vi.mock("@/lib/company/membership", async (orig) => ({
+  ...(await orig<typeof import("@/lib/company/membership")>()),
+  loadMemberAccess: (...a: unknown[]) => mockAccess(...a),
+}));
+
 type Call = { table: string; op: "update" | "insert"; payload: Record<string, unknown> };
 
 /** Minimaler Supabase-Admin-Fake: zeichnet update/insert auf, liefert feste Select-Ergebnisse. */
@@ -66,6 +72,7 @@ const ndParams = (id = ND_ID) => ({ params: Promise.resolve({ id }) });
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mockAccess.mockResolvedValue(new Map());
   mockGetMember.mockResolvedValue({ user_id: UID, role: "employee", full_name: "Max" });
 });
 
@@ -145,6 +152,14 @@ describe("PATCH /api/company/notdienst/[id]", () => {
     mockGetContext.mockResolvedValue(ctx(makeAdmin({ nd: ND }).admin));
     mockGetMember.mockResolvedValue(null);
     expect((await PATCH_ND(req({ ueberwiesen: true }), ndParams())).status).toBe(404);
+  });
+
+  it("404 für einen Einsatz vor dem Firmeneintritt", async () => {
+    const { admin, calls } = makeAdmin({ nd: ND });
+    mockGetContext.mockResolvedValue(ctx(admin));
+    mockAccess.mockResolvedValue(new Map([[UID, { ranges: [{ from: "2026-10-01", to: null }], former: false, leftAt: null }]]));
+    expect((await PATCH_ND(req({ ueberwiesen: true }), ndParams())).status).toBe(404);
+    expect(calls).toHaveLength(0);
   });
 
   it("überwiesen: setzt ueberwiesen_am, bezahlt (erledigt) bleibt false bis der Mitarbeiter bestätigt", async () => {

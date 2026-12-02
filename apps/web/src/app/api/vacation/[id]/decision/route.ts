@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCompanyAdminContext } from "@/lib/company/admin";
 import { sendVacationDecisionEmail } from "@/lib/email/resend";
+import { loadMemberAccess, visibleFn } from "@/lib/company/membership";
 import { logAudit } from "@/lib/audit/logger";
 import { vacationDecisionSchema } from "@/lib/validation/schemas";
 
@@ -58,6 +59,11 @@ export async function POST(
 
   if (!target || target.company_id !== companyId) {
     return NextResponse.json({ error: "Mitarbeiter nicht in deinem Unternehmen" }, { status: 403 });
+  }
+
+  // Antrag aus der Zeit vor dem Firmeneintritt (Migration 042)
+  if (!visibleFn(await loadMemberAccess(admin, companyId, [vacation.user_id]))(vacation.user_id, vacation.start_date)) {
+    return NextResponse.json({ error: "Dieser Antrag liegt vor dem Firmeneintritt." }, { status: 403 });
   }
 
   // 3) Update

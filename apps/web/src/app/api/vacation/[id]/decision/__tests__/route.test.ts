@@ -16,6 +16,12 @@ vi.mock("@/lib/email/resend", () => ({
   sendVacationDecisionEmail: (...args: unknown[]) => mockSendEmail(...args),
 }));
 
+const mockAccess = vi.fn().mockResolvedValue(new Map());
+vi.mock("@/lib/company/membership", async (orig) => ({
+  ...(await orig<typeof import("@/lib/company/membership")>()),
+  loadMemberAccess: (...a: unknown[]) => mockAccess(...a),
+}));
+
 const mockLogAudit = vi.fn().mockResolvedValue(undefined);
 vi.mock("@/lib/audit/logger", () => ({
   logAudit: (...args: unknown[]) => mockLogAudit(...args),
@@ -141,6 +147,14 @@ describe("POST /api/vacation/[id]/decision", () => {
     }));
     const res = await POST(makeRequest({ decision: "approved" }), PARAMS);
     expect(res.status).toBe(403);
+  });
+
+  it("403 — firmaya girişten önceki antrag", async () => {
+    mockGetContext.mockResolvedValue(ctxAdmin());
+    mockAccess.mockResolvedValueOnce(new Map([[VACATION.user_id, { ranges: [{ from: "2099-01-01", to: null }], former: false, leftAt: null }]]));
+    const res = await POST(makeRequest({ decision: "approved" }), PARAMS);
+    expect(res.status).toBe(403);
+    expect(mockUpdate).not.toHaveBeenCalled();
   });
 
   it("200 — approve başarılı, email gönderilir, approved_at + approved_by set", async () => {

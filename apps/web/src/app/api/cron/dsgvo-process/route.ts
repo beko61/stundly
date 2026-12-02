@@ -69,6 +69,16 @@ export async function GET(req: Request) {
 
   for (const row of pending ?? []) {
     try {
+      // Inzwischen einer Firma beigetreten: Zeiten sind Unterlagen des Arbeitgebers → Antrag aufheben
+      const { data: prof, error: profErr } = await admin
+        .from("profiles").select("company_id").eq("user_id", row.user_id).maybeSingle();
+      if (profErr) throw new Error(profErr.message);
+      if (prof?.company_id) {
+        await admin.from("deletion_requests").update({ status: "canceled" }).eq("id", row.id);
+        results.push({ id: row.id, user_id: row.user_id, ok: false, error: "Firmenkonto — Antrag aufgehoben" });
+        continue;
+      }
+
       // 2. Auth-User löschen — CASCADE räumt Profil + verknüpfte Tabellen
       const { error: delErr } = await admin.auth.admin.deleteUser(row.user_id);
       if (delErr) throw new Error(delErr.message);

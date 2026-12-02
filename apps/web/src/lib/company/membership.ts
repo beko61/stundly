@@ -24,6 +24,11 @@ export function inRanges(date: string, ranges: MemberRange[]): boolean {
   return ranges.some((r) => (r.from === null || date >= r.from) && (r.to === null || date <= r.to));
 }
 
+/** Berührt ein Zeitraum (z. B. Monat) eine der Mitgliedschaften? */
+export function overlaps(ranges: MemberRange[], first: string, last: string): boolean {
+  return ranges.some((r) => (r.from === null || r.from <= last) && (r.to === null || r.to >= first));
+}
+
 /** (Nutzer, Datum) → für die Firma sichtbar? Ohne Mitgliedschaftsdaten (Migration fehlt) sichtbar. */
 export function visibleFn(access: Map<string, MemberAccess>): (userId: string, date: string) => boolean {
   return (userId, date) => {
@@ -65,6 +70,12 @@ export async function loadMemberAccess(admin: Admin, companyId: string, userIds:
 
 export async function getMemberAccess(admin: Admin, companyId: string, userId: string): Promise<MemberAccess | null> {
   return (await loadMemberAccess(admin, companyId, [userId])).get(userId) ?? null;
+}
+
+/** Inhaber der Firma (companies.owner_id) — darf von anderen Admins nicht gesperrt/gelöscht werden. */
+export async function isCompanyOwner(admin: Admin, companyId: string, userId: string): Promise<boolean> {
+  const { data } = await admin.from("companies").select("owner_id").eq("id", companyId).maybeSingle();
+  return (data as { owner_id: string | null } | null)?.owner_id === userId;
 }
 
 /** Ehemalige Mitarbeiter einer Firma (für Listen) — neueste zuerst. */

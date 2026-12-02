@@ -18,6 +18,8 @@ export interface RateLimitInput {
   limit:     number;
   /** Sliding window duration (saniye). */
   windowSec: number;
+  /** DB hatasında reddet (ücretli çağrılar, örn. KI-Scan). Varsayılan: izin ver. */
+  failClosed?: boolean;
 }
 
 export interface RateLimitResult {
@@ -36,8 +38,20 @@ function getAdmin() {
 }
 
 export async function checkRateLimit(input: RateLimitInput): Promise<RateLimitResult> {
-  const { bucket, limit, windowSec } = input;
+  const { bucket, limit, windowSec, failClosed = false } = input;
   const admin = getAdmin();
+
+  // Atomar (Migration 046): say + kaydet tek adımda — paralel istekler limiti aşamaz.
+  const { data: hit, error: rpcErr } = await admin.rpc("rate_limit_hit", {
+    p_bucket: bucket, p_limit: limit, p_window_sec: windowSec,
+  });
+  if (!rpcErr && typeof hit === "number") {
+    return hit < 0
+      ? { allowed: false, count: limit, limit, retryAfterSec: windowSec }
+      : { allowed: true, count: hit, limit, retryAfterSec: 0 };
+  }
+
+  // Yedek yol: Migration 046 henüz çalışmadıysa iki adımlı eski yöntem
   const windowStartIso = new Date(Date.now() - windowSec * 1000).toISOString();
 
   // Aynı bucket'ta window içi event sayısı
@@ -49,10 +63,10 @@ export async function checkRateLimit(input: RateLimitInput): Promise<RateLimitRe
 
   if (countErr) {
     // Fail-open (DB down → izin ver, ama logla). Kritik alt yapı; kullanıcıyı
-    // bir Postgres arızasında kilitlemek istemiyoruz. Anthropic maliyet
-    // patlaması riski var ama nadir + gözlenir.
-    console.error("[rateLimit] count sorgu hatası, fail-open:", countErr);
-    return { allowed: true, count: 0, limit, retryAfterSec: 0 };
+    // bir Postgres arızasında kilitlemek istemiyoruz. Ücretli çağrılar (KI-Scan)
+    // failClosed verir → reddedilir.
+    console.error("[rateLimit] count sorgu hatası:", countErr);
+    return { allowed: !failClosed, count: 0, limit, retryAfterSec: failClosed ? 60 : 0 };
   }
 
   const currentCount = count ?? 0;
@@ -73,7 +87,7 @@ export async function checkRateLimit(input: RateLimitInput): Promise<RateLimitRe
   if (insErr) {
     // Insert fail → fail-open, count'u eski değerle geri döndür
     console.error("[rateLimit] insert hatası:", insErr);
-    return { allowed: true, count: currentCount, limit, retryAfterSec: 0 };
+    return { allowed: !failClosed, count: currentCount, limit, retryAfterSec: failClosed ? 60 : 0 };
   }
 
   return {

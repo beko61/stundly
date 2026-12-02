@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCompanyAdminContext } from "@/lib/company/admin";
+import { isCompanyOwner } from "@/lib/company/membership";
 import { logAudit } from "@/lib/audit/logger";
 import { employeeIdSchema } from "@/lib/validation/schemas";
 import { checkRateLimit } from "@/lib/rateLimit/check";
@@ -63,6 +64,9 @@ export async function POST(req: NextRequest) {
   }
   if (target.user_id === ctx.user.id) {
     return NextResponse.json({ error: "Du kannst dich nicht selbst löschen." }, { status: 400 });
+  }
+  if (await isCompanyOwner(admin, companyId, userId)) {
+    return NextResponse.json({ error: "Der Inhaber der Firma kann nicht gelöscht werden." }, { status: 400 });
   }
   if (target.deleted_at) {
     return NextResponse.json({ error: "Mitarbeiter bereits gelöscht" }, { status: 409 });

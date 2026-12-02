@@ -101,6 +101,23 @@ describe("POST /api/company/month-closings", () => {
   });
 });
 
+describe("POST /api/company/month-closings — Firmengrenzen", () => {
+  it("403 für einen Monat vor dem Firmeneintritt", async () => {
+    const { admin, calls } = makeAdmin({});
+    mockGetContext.mockResolvedValue(ctx(admin));
+    mockAccess.mockResolvedValue(new Map([[UID, { ranges: [{ from: "2026-10-01", to: null }], former: false, leftAt: null }]]));
+    expect((await POST_CLOSING(req({ userId: UID, year: 2026, month: 9, action: "approve" }))).status).toBe(403);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("403, wenn eine frühere Firma den Monat freigegeben hat", async () => {
+    const { admin, calls } = makeAdmin({ month_closings: { id: "mc1", status: "approved", submitted_at: null, company_id: "co-2" } });
+    mockGetContext.mockResolvedValue(ctx(admin));
+    expect((await POST_CLOSING(req({ userId: UID, year: 2026, month: 9, action: "reopen" }))).status).toBe(403);
+    expect(calls).toHaveLength(0);
+  });
+});
+
 // ── Korrekturen ────────────────────────────────────────────────────────────
 describe("POST /api/company/corrections", () => {
   const before = { id: "te1", day_type: "arbeiten", start_time: "07:00:00", end_time: "18:00:00", break_minutes: 0 };

@@ -27,13 +27,13 @@ function requiredPauseMinutes(bruttoMinutes: number): number {
   return 0;
 }
 
-function calcBruttoMinutes(start: string, end: string, isOvernight: boolean): number {
+function calcBruttoMinutes(start: string, end: string): number {
   const [sh, sm] = start.split(":").map(Number);
   const [eh, em] = end.split(":").map(Number);
   if (sh === undefined || sm === undefined || eh === undefined || em === undefined) return 0;
   const s = sh * 60 + sm;
   const e = eh * 60 + em;
-  if (isOvernight || e < s) return 24 * 60 - s + e;
+  if (e < s) return 24 * 60 - s + e;
   return e - s;
 }
 
@@ -113,21 +113,21 @@ export function TimeEntryModal({ date, dayOfWeek, feiertag, entry, previousEntry
   // §4 ArbZG uyarısı — brutto süreye göre gerekli pause
   const pauseCheck = useMemo(() => {
     if (!needsTime) return null;
-    const brutto = calcBruttoMinutes(startTime, endTime, isNightShift);
+    const brutto = calcBruttoMinutes(startTime, endTime);
     const required = requiredPauseMinutes(brutto);
     if (required === 0) return null;
     if (breakMinutes >= required) return null;
     return { required, brutto };
-  }, [needsTime, startTime, endTime, isNightShift, breakMinutes]);
+  }, [needsTime, startTime, endTime, breakMinutes]);
 
   // §3 ArbZG uyarısı — netto (brutto - pause) > 10h ise kırmızı warn
   const dailyCapCheck = useMemo(() => {
     if (!needsTime) return null;
-    const brutto = calcBruttoMinutes(startTime, endTime, isNightShift);
+    const brutto = calcBruttoMinutes(startTime, endTime);
     const netto = Math.max(0, brutto - breakMinutes);
     if (netto <= ARBZG_MAX_DAILY_MINUTES) return null;
     return { netto };
-  }, [needsTime, startTime, endTime, isNightShift, breakMinutes]);
+  }, [needsTime, startTime, endTime, breakMinutes]);
 
   // §5 ArbZG Ruhezeit — Vortag end → heute start arası < 11h ise turuncu warn
   const ruhezeitCheck = useMemo(() => {

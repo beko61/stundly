@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCompanyAdminContext } from "@/lib/company/admin";
+import { isCompanyOwner } from "@/lib/company/membership";
 import { logAudit } from "@/lib/audit/logger";
 import { employeeIdSchema } from "@/lib/validation/schemas";
 
@@ -43,6 +44,10 @@ export async function POST(req: NextRequest) {
   // Admin kendi kendini deaktive etmesin (lockout engeli)
   if (target.user_id === ctx.user.id) {
     return NextResponse.json({ error: "Du kannst dich nicht selbst deaktivieren." }, { status: 400 });
+  }
+
+  if (await isCompanyOwner(admin, companyId, userId)) {
+    return NextResponse.json({ error: "Der Inhaber der Firma kann nicht deaktiviert werden." }, { status: 400 });
   }
 
   const newState = !target.is_active;

@@ -50,10 +50,13 @@ export function calculateMonthlySalary(
     notdienstDaysOverride?: number;
     /** SFN hesabı için gerekli — settings.sfn_enabled=true ise geçirilmeli */
     feiertage?: Record<string, string>;
+    /** Verilirse: `feiertage` içindeki girişsiz tatiller 8h sayılır (calcMonthStats ile aynı) */
+    month?: { year: number; month: number };
+    /** Unbezahlter Urlaub / Elternzeit: Soll'dan ve maaştan düşen dakika (calcMonthStats ile aynı) */
+    sollEntfallenMin?: number;
   }
 ): SalaryBreakdown {
-  const targetMinutes = settings.monthly_target_hours * 60;
-  void targetMinutes; // ileride hour-bazlı kullanım için, şimdilik sadece base_pay = targetHours × rate
+  const targetMinutes = Math.max(0, settings.monthly_target_hours * 60 - (options?.sollEntfallenMin ?? 0));
   let regularMinutes = 0;
   let overtimeMinutes = 0;
   let nightShiftMinutes = 0;
@@ -93,6 +96,15 @@ export function calculateMonthlySalary(
     }
   }
 
+  // Auto-Feiertag: girişi olmayan tatil günleri (Mo-Fr 8h)
+  if (options?.month && options.feiertage) {
+    const prefix = `${options.month.year}-${String(options.month.month).padStart(2, "0")}-`;
+    const entryDates = new Set(entries.map((e) => e.date));
+    for (const d of Object.keys(options.feiertage)) {
+      if (d.startsWith(prefix) && !entryDates.has(d)) regularMinutes += getDayStdMinutes(d);
+    }
+  }
+
   const totalWorkedMinutes = regularMinutes + nightShiftMinutes;
   const overWorkedMinutes  = Math.max(0, totalWorkedMinutes - targetMinutes);
 
@@ -100,7 +112,7 @@ export function calculateMonthlySalary(
   // - Aylık brutto = Sollstunden × Stundenlohn (sözleşmedeki sabit maaş)
   // - Eğer Mehrarbeit yapılırsa (worked > soll): zuschlag eklenir
   // - Eğer worked < soll: yine tam maaş ödenir (ay tamamlanacak varsayım, Urlaub/Krank Sollstunden'i karşılar)
-  const targetHours   = settings.monthly_target_hours;
+  const targetHours   = targetMinutes / 60;
   const workedHours   = minutesToHours(totalWorkedMinutes);
   const overtimeHours = minutesToHours(overWorkedMinutes);
   const nightHours    = minutesToHours(nightShiftMinutes);

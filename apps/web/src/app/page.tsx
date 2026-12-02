@@ -163,7 +163,7 @@ const features: { icon: LineIconName; title: string; desc: string }[] = [
   { icon: "chart", title: "Monats- & Jahresübersicht", desc: "Detaillierte Auswertung mit Donut-Charts. Urlaub, Krank, Feiertage, Überstunden auf einen Blick." },
   { icon: "euro",  title: "Lohnberechnung", desc: "Automatische Gehaltsberechnung mit Überstundenzuschlag, Notdienst und Nachtbonus." },
   { icon: "file",  title: "PDF Export", desc: "Professionelle Berichte und Urlaubsanträge als PDF – direkt per E-Mail versenden." },
-  { icon: "sun",   title: "Urlaubsverwaltung", desc: "Urlaubsanträge erstellen, unterschreiben und als PDF exportieren. BURLG-konform." },
+  { icon: "sun",   title: "Urlaubsverwaltung", desc: "Urlaubsanträge erstellen, unterschreiben und als PDF exportieren. Resturlaub wird mitgerechnet." },
   { icon: "phone", title: "Mobile App", desc: "Auf iOS & Android wie eine App installierbar – Daten sind auf Handy und PC automatisch synchron." },
 ];
 
@@ -171,7 +171,7 @@ const faqs = [
   { q: "Wo werden meine Daten gespeichert?", a: "Die Datenbank liegt auf Servern in Frankfurt (EU). Du kannst deine Daten jederzeit exportieren und dein Konto löschen." },
   { q: "Muss ich eine Kreditkarte angeben?", a: "Nein. Du startest kostenlos, ohne Zahlungsdaten und ohne Abo. Die Grundfunktionen – Zeiterfassung, Überstunden und Urlaub – bleiben kostenlos." },
   { q: "Kann ich Stundly in Deutschland nutzen?", a: "Ja. Stundly ist speziell für das deutsche Arbeitsrecht entwickelt – inklusive ArbZG-Warnungen und Mindestlohn-Kontrolle." },
-  { q: "Gibt es eine mobile App?", a: "Ja. Stundly lässt sich auf iOS und Android wie eine App auf den Startbildschirm installieren (PWA). Zum Speichern von Einträgen wird eine Internetverbindung benötigt." },
+  { q: "Gibt es eine mobile App?", a: "Ja. Stundly lässt sich auf iOS und Android wie eine App auf den Startbildschirm installieren (PWA). Zeiten und Notdienste kannst du auch ohne Netz eintragen – sie werden übertragen, sobald du wieder online bist und die App geöffnet ist." },
 ];
 
 export default async function LandingPage() {
@@ -255,6 +255,9 @@ export default async function LandingPage() {
               👀 Live-Demo ansehen
             </Link>
           </div>
+          <Link href="/firma" style={{ display: "inline-block", marginTop: 18, padding: "8px 0", fontSize: 14, color: "var(--accent2)", fontWeight: 700 }}>
+            Du führst einen Betrieb? Stundly für Betriebe →
+          </Link>
 
           {BETA_MODE ? (
             <p style={{ marginTop: 18, fontSize: 13, color: "var(--muted)", lineHeight: 1.6 }}>
@@ -589,7 +592,7 @@ export default async function LandingPage() {
             { icon: "🇩🇪", text: "Entwickelt in Hannover" },
             { icon: "🔒", text: "Server in Frankfurt (EU)" },
             { icon: "🚫", text: "0 Tracking-Cookies" },
-            { icon: "⚖️", text: "DSGVO & ArbZG-konform" },
+            { icon: "⚖️", text: "Hinweise nach ArbZG" },
             { icon: "💶", text: "Für Handwerk-Betriebe" },
           ].map((b) => (
             <div key={b.text} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
@@ -610,6 +613,7 @@ export default async function LandingPage() {
         <div style={{ display: "flex", flexWrap: "wrap", gap: 18 }}>
           <Link href="/kontakt" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Kontakt</Link>
           <Link href="/impressum" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Impressum</Link>
+          <Link href="/firma" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Für Betriebe</Link>
           <Link href="/handwerker" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Für Handwerker</Link>
           <Link href="/notdienst-verwaltung" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Notdienst</Link>
           <Link href="/ueberstundenrechner" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Überstundenrechner</Link>

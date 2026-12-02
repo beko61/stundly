@@ -87,6 +87,26 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  if (invitation.role !== "employee" && invitation.role !== "company_admin") {
+    return NextResponse.json({ error: "Einladung ist ungültig" }, { status: 400 });
+  }
+
+  // Einziger Admin einer anderen Firma → die Firma hätte danach keinen Chef mehr
+  const { data: current } = await admin
+    .from("profiles").select("company_id, role").eq("user_id", user.id).maybeSingle();
+  if (current?.company_id && current.company_id !== invitation.company_id && current.role === "company_admin") {
+    const { count, error: cntErr } = await admin
+      .from("profiles").select("user_id", { count: "exact", head: true })
+      .eq("company_id", current.company_id).eq("role", "company_admin")
+      .eq("is_active", true).is("deleted_at", null).neq("user_id", user.id);
+    if (cntErr || !count) {
+      return NextResponse.json(
+        { error: "Du bist der einzige Admin deiner Firma. Bitte bestimme zuerst einen anderen." },
+        { status: 409 },
+      );
+    }
+  }
+
   // 1. Profile'ı company'ye bağla — idempotent
   const { error: profileErr } = await admin
     .from("profiles")

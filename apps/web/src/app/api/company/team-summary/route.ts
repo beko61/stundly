@@ -76,6 +76,7 @@ export async function GET(req: NextRequest) {
     ? await admin
         .from("month_closings")
         .select("user_id, status")
+        .eq("company_id", companyId)
         .in("user_id", userIds)
         .eq("year", pm.y).eq("month", pm.m)
     : { data: [] };

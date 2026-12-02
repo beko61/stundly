@@ -1,3 +1,12 @@
+## 2026-12-02 (232) – v0.107.1: Firma yolu, güvenlik/maaş denetimi, hata mesajları
+
+Kullanıcı: "2 den basla" → 046'yı test + canlıda çalıştırdı → "hepsi".
+- Firma yolu: ana sayfa + masaüstü menü + footer "Für Betriebe"; kurulum sonu "Ersten Mitarbeiter hinzufügen"; ekipsiz panelde "Hol dein Team dazu" (patron kendisi çalışan sayılır, `noTeam`).
+- Metin: ana sayfa/demo/handwerker'daki "konform"/"ready" iddiaları kalktı; SSS internetsiz kayıt = /firma ile aynı.
+- Başka oturumun işi (okundu, birlikte yayınlandı): Migration 046 + sunucu kontrolleri (kapatılmış admin, firma sahibi, üyelik dönemi, atomik rate limit), DSGVO export/reset, 2026 vergi sabitleri, SFN'de mola ve gerçek gece saati, ücretsiz izin + tatil maaş hesabında, ay ortası giriş/çıkışta Soll. Ayrıca 956e1e0 (25 sessiz hata).
+- 046: `is_active_company_admin` iki veritabanında cevap veriyor (tek fonksiyon yoklandı).
+- Test: vitest, tsc, lint; E2E 35/35. İlk turda 3 test düştü (çerez bandı geç açılıp düğmeyi kapattı) → 3 dosyada çerez seçimi önceden ayarlandı. Panel ve kurulum ekranı göz ile bakılmadı; canlıda denenmedi.
+
 ## 2026-12-01 (231) – v0.107.0: Stundenzettel alle Monate, hukuki sayfalarda SiteNav, çizgi ikonlar, fab kodu silindi, destek balonu
 
 Kullanıcı: "ec den planlamayi baslat" → plan (PROJE_OZETI sıradaki iş 5+6) → "e2e acik basla".

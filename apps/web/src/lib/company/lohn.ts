@@ -8,6 +8,7 @@
 import type { TimeEntry } from "@workly/shared";
 import { calcMonthStats } from "@/lib/utils/monthStats";
 import { notdienstBelongsToMonth } from "@/lib/utils/weekMonth";
+import { inRanges, overlaps, type MemberRange } from "./membership";
 
 export interface LohnEmployee {
   user_id:     string;
@@ -15,6 +16,7 @@ export interface LohnEmployee {
   personal_nr: string | null;
   targetHours: number;                    // Soll pro Monat (Vertrag > Lohn-Einstellung > 174)
   feiertage:   Record<string, string>;    // Feiertage seines Bundeslands (Jahr)
+  window?:     MemberRange;               // Ein-/Austritt mitten im Monat → Soll anteilig
 }
 
 export interface LohnNd { user_id: string; date: string; start_time: string | null; end_time: string | null; erledigt: boolean | null }
@@ -38,6 +40,41 @@ export interface LohnRow {
   pauschaleSum: number | null;
 }
 
+/** Zeitraum, in dem der Mitarbeiter in diesem Monat zur Firma gehörte (null = ohne Grenze) */
+export function memberWindow(
+  ranges: MemberRange[], contractStart: string | null, first: string, last: string,
+): MemberRange {
+  const hit = ranges.filter((r) => overlaps([r], first, last));
+  const froms = hit.map((r) => r.from).sort();
+  const tos = hit.map((r) => r.to).sort();
+  let from = hit.some((r) => r.from === null) ? null : froms[0] ?? null;
+  const to = hit.some((r) => r.to === null) ? null : tos[tos.length - 1] ?? null;
+  if (contractStart && (from === null || contractStart > from)) from = contractStart;
+  return { from, to };
+}
+
+/** Ein-/Austritt mitten im Monat: Soll anteilig nach Werktagen (Mo–Fr), Feiertage nur im Zeitraum. */
+export function sollForWindow(
+  targetHours: number, feiertage: Record<string, string>, year: number, month: number, win: MemberRange,
+): { targetHours: number; feiertage: Record<string, string> } {
+  const days = new Date(year, month, 0).getDate();
+  const iso = (d: number) => `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  if ((win.from === null || win.from <= iso(1)) && (win.to === null || win.to >= iso(days))) {
+    return { targetHours, feiertage };
+  }
+  let total = 0, inside = 0;
+  for (let d = 1; d <= days; d++) {
+    const dow = new Date(year, month - 1, d).getDay();
+    if (dow === 0 || dow === 6) continue;
+    total++;
+    if (inRanges(iso(d), [win])) inside++;
+  }
+  return {
+    targetHours: targetHours * inside / total,
+    feiertage: Object.fromEntries(Object.entries(feiertage).filter(([d]) => inRanges(d, [win]))),
+  };
+}
+
 export function computeLohnRows(input: {
   employees: LohnEmployee[];
   entries:   (TimeEntry & { user_id: string })[];
@@ -52,8 +89,11 @@ export function computeLohnRows(input: {
   return employees.map((emp) => {
     const own = entries.filter((e) => e.user_id === emp.user_id && e.date.startsWith(prefix));
     const nd = ndEntries.filter((n) => n.user_id === emp.user_id && notdienstBelongsToMonth(n.date, year, month));
+    const soll = emp.window
+      ? sollForWindow(emp.targetHours, emp.feiertage, year, month, emp.window)
+      : { targetHours: emp.targetHours, feiertage: emp.feiertage };
     const s = calcMonthStats({
-      entries: own, ndEntries: nd, feiertage: emp.feiertage, year, month, targetHoursPerMonth: emp.targetHours,
+      entries: own, ndEntries: nd, feiertage: soll.feiertage, year, month, targetHoursPerMonth: soll.targetHours,
     });
     return {
       user_id: emp.user_id, name: emp.name, personal_nr: emp.personal_nr,

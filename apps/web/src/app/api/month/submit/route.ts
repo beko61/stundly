@@ -27,9 +27,12 @@ export async function POST(req: NextRequest) {
   const { year, month, action } = parsed.data;
 
   const { data: profile } = await supabase
-    .from("profiles").select("company_id").eq("user_id", user.id).maybeSingle();
+    .from("profiles").select("company_id, is_active, deleted_at").eq("user_id", user.id).maybeSingle();
   const companyId = (profile?.company_id as string | null) ?? null;
   if (!companyId) return NextResponse.json({ error: "Du gehörst zu keiner Firma" }, { status: 403 });
+  if (profile?.is_active === false || profile?.deleted_at) {
+    return NextResponse.json({ error: "Dein Konto ist deaktiviert" }, { status: 403 });
+  }
 
   const admin = createAdminClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
   const { data: existing } = await admin

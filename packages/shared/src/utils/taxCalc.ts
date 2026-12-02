@@ -12,8 +12,7 @@
  *  - Sozialversicherung yıllık Beitragssätze
  *  - Soli: SolZG §3 Freigrenze + Milderungszone
  *  - Kirchensteuer: BW/BY 8%, diğer 9%
- *  - Bilinen 2026 rakamları: Grundfreibetrag 12 348 (Bundesregierung Entwurf
- *    15.10.2025). BBG değerleri Sozialversicherungsrechengrößenverordnung.
+ *  - 2026: §32a EStG und §3 SolZG in geltender Fassung. BBG değerleri Sozialversicherungsrechengrößenverordnung.
  */
 
 import type { Steuerklasse, KirchensteuerRate } from "../types";
@@ -170,17 +169,17 @@ const TAX_CONSTANTS_BY_YEAR: Record<number, TaxConstants> = {
   },
 
   // ─────────────────────────────────────────────────────────────
-  // 2026 — Bundesregierung Entwurf 15.10.2025 + SV-Rechengrößen 2026
+  // 2026 — §32a EStG / §3 SolZG (gesetze-im-internet.de, 02.12.2026) + SV-Rechengrößen 2026
   // ─────────────────────────────────────────────────────────────
   2026: {
-    grundfreibetrag:    12348,      // Bundesregierung Entwurf
+    grundfreibetrag:    12348,
     z2Ceiling:          17799,
     z3Ceiling:          69878,
     reichensteuerStart: 277826,
-    z2Coeff: { a: 940.00, b: 1400 },
-    z3Coeff: { a: 175.00, b: 2397, c: 1025.00 },
-    z4Coeff: { rate: 0.42, offset: 11128.00 },
-    z5Coeff: { rate: 0.45, offset: 19462.00 },
+    z2Coeff: { a: 914.51, b: 1400 },
+    z3Coeff: { a: 173.10, b: 2397, c: 1034.87 },
+    z4Coeff: { rate: 0.42, offset: 11135.63 },
+    z5Coeff: { rate: 0.45, offset: 19470.38 },
 
     arbeitnehmerPB:      1230,
     sonderPB:            36,
@@ -196,8 +195,8 @@ const TAX_CONSTANTS_BY_YEAR: Record<number, TaxConstants> = {
     pvMitKindAN:         0.018,
     pvOhneKindAN:        0.024,
 
-    soliFreigrenze:      20500,
-    soliFreigrenzeIII:   41000,
+    soliFreigrenze:      20350,     // §3 Abs. 3 SolZG
+    soliFreigrenzeIII:   40700,
   },
 };
 

@@ -9,6 +9,8 @@ import { loadE2eEnv } from "./env";
  * (kein Anthropic-Aufruf im Test).
  */
 const env = loadE2eEnv();
+// Cookie-Auswahl vorab gesetzt: der Banner erschien manchmal erst nach der isVisible-Prüfung und verdeckte Buttons
+test.use({ storageState: { cookies: [], origins: [{ origin: "http://localhost:3200", localStorage: [{ name: "stundly_cookie_consent", value: "rejected" }] }] } });
 const admin = createClient(env.url, env.service, { auth: { persistSession: false } });
 
 const email = `e2e-scan-${Date.now()}@example.com`;

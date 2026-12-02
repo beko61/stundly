@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createAdmin } from "@supabase/supabase-js";
 import { checkRateLimit } from "@/lib/rateLimit/check";
+import { deletableRanges } from "@/lib/account/deletableRanges";
 
 // Destructive: tüm zaman/entry verilerini siler. Günde 3 attempt yeterli
 // (yanlışlıkla iki kere basınca 2. erişim reddedilmez; ama serial abuse önlenir).
@@ -72,27 +73,35 @@ export async function POST(req: Request) {
     );
   }
 
+  // Frühere Firmen: Einträge aus der Zeit der Zugehörigkeit und freigegebene Monate bleiben
+  // (Unterlagen des Arbeitgebers). Gelöscht wird nur in den Lücken dazwischen.
+  const gaps = await deletableRanges(admin, user.id);
+  if (!gaps) {
+    return NextResponse.json({ error: "Löschen gerade nicht möglich. Bitte später erneut." }, { status: 500 });
+  }
+
   const tables = [
-    "time_entries",
-    "notdienst_entries",
-    "vacation_requests",
-    "salary_records",
+    { t: "time_entries",      col: "date" },
+    { t: "notdienst_entries", col: "date" },
+    { t: "vacation_requests", col: "start_date" },
+    { t: "salary_records",    col: null },   // eigene Notizen ohne Datum — vollständig
   ] as const;
 
   const counts: Record<string, number> = {};
-  for (const t of tables) {
-    // Önce say ki kullanıcıya raporlayabilelim
-    const { count } = await admin
-      .from(t).select("*", { count: "exact", head: true })
-      .eq("user_id", user.id);
-    counts[t] = count ?? 0;
-
-    const { error } = await admin.from(t).delete().eq("user_id", user.id);
-    if (error) {
-      return NextResponse.json(
-        { error: `Fehler beim Löschen aus ${t}: ${error.message}`, counts },
-        { status: 500 }
-      );
+  for (const { t, col } of tables) {
+    counts[t] = 0;
+    for (const g of col ? gaps : [{ from: null, to: null }]) {
+      let q = admin.from(t).delete({ count: "exact" }).eq("user_id", user.id);
+      if (col && g.from) q = q.gte(col, g.from);
+      if (col && g.to)   q = q.lte(col, g.to);
+      const { error, count } = await q;
+      if (error) {
+        return NextResponse.json(
+          { error: `Fehler beim Löschen aus ${t}: ${error.message}`, counts },
+          { status: 500 }
+        );
+      }
+      counts[t] = (counts[t] ?? 0) + (count ?? 0);
     }
   }
 

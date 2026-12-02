@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCompanyAdminContext, getTeamMember } from "@/lib/company/admin";
+import { loadMemberAccess, overlaps } from "@/lib/company/membership";
 import { logAudit } from "@/lib/audit/logger";
 
 /**
@@ -31,12 +32,24 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Mitarbeiter nicht gefunden" }, { status: 404 });
   }
 
+  // Monat muss in die Zugehörigkeit zu dieser Firma fallen (Migration 042)
+  const access = (await loadMemberAccess(admin, companyId, [userId])).get(userId);
+  const first = `${year}-${String(month).padStart(2, "0")}-01`;
+  const last  = `${year}-${String(month).padStart(2, "0")}-${new Date(year, month, 0).getDate()}`;
+  if (access && !overlaps(access.ranges, first, last)) {
+    return NextResponse.json({ error: "Dieser Monat liegt vor dem Firmeneintritt." }, { status: 403 });
+  }
+
   const { data: existing } = await admin
     .from("month_closings")
-    .select("id, status, submitted_at")
+    .select("id, status, submitted_at, company_id")
     .eq("user_id", userId).eq("year", year).eq("month", month)
     .maybeSingle();
-  const row = existing as { id: string; status: string; submitted_at: string | null } | null;
+  const row = existing as { id: string; status: string; submitted_at: string | null; company_id?: string | null } | null;
+  // Von einer früheren Firma freigegeben: nicht anfassen
+  if (row?.status === "approved" && row.company_id && row.company_id !== companyId) {
+    return NextResponse.json({ error: "Dieser Monat wurde bei einer anderen Firma abgeschlossen." }, { status: 403 });
+  }
 
   if (action === "approve") {
     const payload = {

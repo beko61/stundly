@@ -7,7 +7,9 @@ const fromMock = vi.fn((_table: string) => ({
   select: selectMock,
   insert: insertMock,
 }));
-const createClientMock = vi.fn(() => ({ from: fromMock }));
+// Standard: Migration 046 fehlt → alter Weg
+const rpcMock = vi.fn();
+const createClientMock = vi.fn(() => ({ from: fromMock, rpc: rpcMock }));
 
 vi.mock("@supabase/supabase-js", () => ({
   createClient: (...args: unknown[]) => createClientMock(...args as []),
@@ -20,6 +22,7 @@ beforeEach(() => {
   process.env.SUPABASE_SERVICE_ROLE_KEY = "svc-key";
   selectMock.mockReset();
   insertMock.mockReset();
+  rpcMock.mockReset().mockResolvedValue({ data: null, error: { code: "PGRST202" } });
   fromMock.mockClear();
   createClientMock.mockClear();
 });
@@ -39,6 +42,24 @@ function selectChain(result: { count: number | null; error?: unknown }) {
   selectMock.mockReturnValue({ eq: eqMock });
   return { eqMock, geteMock };
 }
+
+describe("checkRateLimit — atomar (Migration 046)", () => {
+  it("nutzt die Datenbankfunktion: erlaubt und gesperrt", async () => {
+    const { checkRateLimit } = await importHelper();
+    const input = { bucket: "scan:u1", limit: 5, windowSec: 60 };
+    rpcMock.mockResolvedValueOnce({ data: 3, error: null });
+    expect(await checkRateLimit(input)).toMatchObject({ allowed: true, count: 3 });
+    rpcMock.mockResolvedValueOnce({ data: -1, error: null });
+    expect(await checkRateLimit(input)).toMatchObject({ allowed: false, retryAfterSec: 60 });
+    expect(fromMock).not.toHaveBeenCalled();
+  });
+
+  it("failClosed lehnt bei Datenbankfehler ab", async () => {
+    selectChain({ count: null, error: { message: "db down" } });
+    const { checkRateLimit } = await importHelper();
+    expect((await checkRateLimit({ bucket: "scan:u1", limit: 5, windowSec: 60, failClosed: true })).allowed).toBe(false);
+  });
+});
 
 describe("checkRateLimit", () => {
   it("Boş bucket → allowed, count=1", async () => {

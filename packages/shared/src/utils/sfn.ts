@@ -22,7 +22,7 @@
 
 import type { TimeEntry } from "../types";
 import { DAY_TYPES } from "../constants/dayTypes";
-import { parseTimeToMinutes } from "./timeCalc";
+import { calculateWorkDuration, parseTimeToMinutes } from "./timeCalc";
 
 // §3b Grundlohn-Deckelung (Cap je Stunde)
 export const SFN_LST_CAP_PER_HOUR = 50; // EUR/Std steuerfrei-Cap
@@ -61,12 +61,12 @@ export function classifyEntryMinutes(
   date: string,               // YYYY-MM-DD
   startTime: string,          // HH:mm
   endTime: string,            // HH:mm
-  isNightShift: boolean,      // end < start → next day
+  _isNightShift: boolean,     // nur Markierung — über Mitternacht entscheidet end < start
   isFeiertag: boolean,        // date bugün Feiertag mi
 ): SfnMinutes {
   const start = parseTimeToMinutes(startTime);
   const end   = parseTimeToMinutes(endTime);
-  const isOvernight = isNightShift || end < start;
+  const isOvernight = end < start;
 
   const [yStr, mStr, dStr] = date.split("-");
   const y = Number(yStr); const mo = Number(mStr); const d = Number(dStr);
@@ -110,7 +110,7 @@ export function classifyEntryMinutesWithFeiertagMap(
   date: string,
   startTime: string,
   endTime: string,
-  isNightShift: boolean,
+  _isNightShift: boolean,     // nur Markierung — über Mitternacht entscheidet end < start
   feiertage: Record<string, string>,
 ): SfnMinutes {
   const [yStr, mStr, dStr] = date.split("-");
@@ -122,7 +122,7 @@ export function classifyEntryMinutesWithFeiertagMap(
 
   const start = parseTimeToMinutes(startTime);
   const end   = parseTimeToMinutes(endTime);
-  const isOvernight = isNightShift || end < start;
+  const isOvernight = end < start;
   const day1Dow = new Date(y, mo - 1, d).getDay();
   const day2Dow = day2.getDay();
 
@@ -202,7 +202,7 @@ export function calcSfnZuschlag(mins: SfnMinutes, grundlohnPerHour: number): Sfn
  * feiertage map: `{ "2026-01-01": "Neujahr", ... }`
  */
 export function calcMonthlySfn(
-  entries: Array<Pick<TimeEntry, "date" | "day_type" | "start_time" | "end_time" | "is_night_shift">>,
+  entries: Array<Pick<TimeEntry, "date" | "day_type" | "start_time" | "end_time" | "is_night_shift"> & { break_minutes?: number | null }>,
   feiertage: Record<string, string>,
   grundlohnPerHour: number,
 ): SfnBreakdown {
@@ -216,11 +216,14 @@ export function calcMonthlySfn(
       e.date, e.start_time, e.end_time,
       e.is_night_shift, feiertage,
     );
-    total.night         += m.night;
-    total.sonntag       += m.sonntag;
-    total.feiertag      += m.feiertag;
-    total.sonntagNight  += m.sonntagNight;
-    total.feiertagNight += m.feiertagNight;
+    // Pause ist keine Arbeitszeit: wann sie lag, ist unbekannt → anteilig abziehen
+    const { total_minutes, net_minutes } = calculateWorkDuration(e.start_time, e.end_time, e.break_minutes ?? 0);
+    const f = total_minutes > 0 ? net_minutes / total_minutes : 0;
+    total.night         += m.night * f;
+    total.sonntag       += m.sonntag * f;
+    total.feiertag      += m.feiertag * f;
+    total.sonntagNight  += m.sonntagNight * f;
+    total.feiertagNight += m.feiertagNight * f;
   }
   return calcSfnZuschlag(total, grundlohnPerHour);
 }

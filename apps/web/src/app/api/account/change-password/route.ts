@@ -37,6 +37,14 @@ export async function POST(req: Request) {
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   );
 
+  // Nur für den erzwungenen ersten Wechsel (dort gibt es kein altes Passwort abzufragen). Sonst könnte
+  // jemand mit einer offenen Sitzung das Passwort übernehmen → normaler Weg: "Passwort vergessen".
+  const { data: prof } = await admin
+    .from("profiles").select("must_change_password").eq("user_id", user.id).maybeSingle();
+  if (prof?.must_change_password !== true) {
+    return NextResponse.json({ error: "Bitte nutze „Passwort vergessen“." }, { status: 403 });
+  }
+
   const { error: pwdErr } = await admin.auth.admin.updateUserById(user.id, { password });
   if (pwdErr) {
     return NextResponse.json({ error: pwdErr.message || "Passwort konnte nicht geändert werden." }, { status: 400 });

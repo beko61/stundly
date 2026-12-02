@@ -32,7 +32,7 @@ export async function GET() {
 
   // Alle personenbezogenen Tabellen des Users — inkl. Notdienst (Kunde/Adresse) und
   // Lohnaufzeichnungen, die hier früher fehlten.
-  const [profile, timeEntries, notdienst, anhaenge, salarySettings, salaryRecords, vacations, deletionRequests] = await Promise.all([
+  const [profile, timeEntries, notdienst, anhaenge, salarySettings, salaryRecords, vacations, deletionRequests, corrections, closings, memberships, auditLog] =await Promise.all([
     admin.from("profiles").select("*").eq("user_id", user.id).single(),
     admin.from("time_entries").select("*").eq("user_id", user.id).order("date"),
     admin.from("notdienst_entries").select("*").eq("user_id", user.id).order("date"),
@@ -41,6 +41,11 @@ export async function GET() {
     admin.from("salary_records").select("*").eq("user_id", user.id),
     admin.from("vacation_requests").select("*").eq("user_id", user.id),
     admin.from("deletion_requests").select("*").eq("user_id", user.id),
+    admin.from("entry_corrections").select("*").eq("user_id", user.id),
+    admin.from("month_closings").select("*").eq("user_id", user.id),
+    admin.from("company_memberships").select("*").eq("user_id", user.id),
+    // payload kann Daten anderer Personen enthalten (Chef-Aktionen) → nur Zeitpunkt und Art
+    admin.from("audit_log").select("created_at, action, resource_type").eq("actor_user_id", user.id),
   ]);
 
   const exportData = {
@@ -55,6 +60,10 @@ export async function GET() {
     salary_records: salaryRecords.data ?? [],
     vacation_requests: vacations.data ?? [],
     deletion_requests: deletionRequests.data ?? [],
+    entry_corrections: corrections.data ?? [],
+    month_closings: closings.data ?? [],
+    company_memberships: memberships.data ?? [],
+    audit_log: auditLog.data ?? [],
   };
 
   // Audit log

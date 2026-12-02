@@ -265,6 +265,7 @@ export default function DashboardPage() {
     const brutto = hasWage && salarySettings
       ? calculateMonthlySalary(entries as unknown as SharedTimeEntry[], salarySettings, {
           notdienstDaysOverride: notdienstDaysForBilling(ndDates, selectedYear, selectedMonth), feiertage: yearFeiertage,
+          month: { year: selectedYear, month: selectedMonth }, sollEntfallenMin: r.sollEntfallenMin,
         }).total_gross
       : 0;
     return {
@@ -328,6 +329,7 @@ export default function DashboardPage() {
       const brutto = hasWage && salarySettings
         ? calculateMonthlySalary(monthEntries as unknown as SharedTimeEntry[], salarySettings, {
             notdienstDaysOverride: notdienstDaysForBilling(ndDates, selectedYear, m), feiertage: yearFeiertage,
+            month: { year: selectedYear, month: m }, sollEntfallenMin: r.sollEntfallenMin,
           }).total_gross
         : 0;
       return {

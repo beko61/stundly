@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCompanyAdminContext, getTeamMember } from "@/lib/company/admin";
+import { loadMemberAccess, visibleFn } from "@/lib/company/membership";
 import { logAudit } from "@/lib/audit/logger";
 
 /**
@@ -32,6 +33,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     .maybeSingle();
   const entry = nd as { id: string; user_id: string; date: string; erledigt: boolean | null; ueberwiesen_am: string | null } | null;
   if (!entry || !(await getTeamMember(admin, companyId, entry.user_id))) {
+    return NextResponse.json({ error: "Einsatz nicht gefunden" }, { status: 404 });
+  }
+  // Einsätze vor dem Firmeneintritt gehören nicht zu dieser Firma (Migration 042)
+  if (!visibleFn(await loadMemberAccess(admin, companyId, [entry.user_id]))(entry.user_id, entry.date)) {
     return NextResponse.json({ error: "Einsatz nicht gefunden" }, { status: 404 });
   }
 

@@ -43,7 +43,7 @@ export default async function CompanyDashboardPage() {
   const ctx = await getCompanyAdminContext();
   if (!ctx) redirect("/onboarding/type");
 
-  const { admin, companyId, profile } = ctx;
+  const { admin, companyId, profile, user } = ctx;
 
   const { data: company } = await admin
     .from("companies")
@@ -68,6 +68,8 @@ export default async function CompanyDashboardPage() {
 
   const activeEmployees = (employees ?? []).filter((e) => e.is_active);
   const userIds = activeEmployees.map((e) => e.user_id);
+  // Der Chef zählt selbst als Mitarbeiter — "kein Team" heißt: niemand außer ihm
+  const noTeam = !(employees ?? []).some((e) => e.user_id !== user.id);
   // Neue Mitglieder mit Vorgeschichte: nur Daten ab Beitritt (Migration 042)
   const visible = visibleFn(await loadMemberAccess(admin, companyId, userIds));
   const vis = <T extends { user_id: string; date: string }>(rows: T[] | null | undefined): T[] => (rows ?? []).filter((r) => visible(r.user_id, r.date));
@@ -407,6 +409,15 @@ export default async function CompanyDashboardPage() {
         const C = 2 * Math.PI * 19;
         return (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 12, marginBottom: 28 }}>
+            {noTeam ? (
+              <div className="card" style={{ padding: "18px 20px" }}>
+                <div style={{ fontWeight: 800, fontSize: 15, marginBottom: 4 }}>Hol dein Team dazu</div>
+                <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.6, marginBottom: 12 }}>
+                  Lege deinen ersten Mitarbeiter an. Sobald er Zeiten einträgt, siehst du sie hier.
+                </p>
+                <Link href="/company/employees" className="btn btn-primary" style={{ display: "inline-block" }}>Ersten Mitarbeiter hinzufügen</Link>
+              </div>
+            ) : (
             <Link href="/company/employees" className="card" style={{ padding: "16px 18px", display: "flex", alignItems: "center", gap: 14, textDecoration: "none", color: "var(--text)" }}>
               <svg width="54" height="54" viewBox="0 0 46 46" role="img" aria-label={`${pmApproved} von ${total} freigegeben`}>
                 <circle cx="23" cy="23" r="19" fill="none" stroke="var(--surface2)" strokeWidth="5" />
@@ -421,7 +432,8 @@ export default async function CompanyDashboardPage() {
                 </div>
               </div>
             </Link>
-            {tasks.length === 0 ? (
+            )}
+            {tasks.length === 0 ? (noTeam ? null :
               <div className="card" style={{ padding: "16px 18px", display: "flex", alignItems: "center", gap: 10, color: "var(--green)", fontWeight: 800 }}>
                 ✅ Alles erledigt
               </div>

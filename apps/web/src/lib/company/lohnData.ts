@@ -11,7 +11,7 @@ import { notdienstLoadRange } from "@/lib/utils/weekMonth";
 import { DEFAULT_TARGET_HOURS_PER_MONTH } from "@/lib/utils/monthStats";
 import { monthlyTargetFromWeekly } from "./contract";
 import { listFormerMembers, loadMemberAccess, visibleFn } from "./membership";
-import { computeLohnRows, type LohnEmployee, type LohnNd, type LohnRow } from "./lohn";
+import { computeLohnRows, memberWindow, type LohnEmployee, type LohnNd, type LohnRow } from "./lohn";
 
 export const MONTHS_DE = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 
@@ -79,21 +79,24 @@ export async function loadLohnMonth(admin: SupabaseClient, companyId: string, ye
 
   const range = notdienstLoadRange(year, month);
   const [{ data: te }, { data: nd }, { data: cl }, { data: ss }, contractRes] = await Promise.all([
-    admin.from("time_entries").select("user_id, date, day_type, start_time, end_time, break_minutes").in("user_id", ids).gte("date", first).lte("date", last),
+    // tags: Unbezahlter Urlaub / Elternzeit / Sonderurlaub (lib/vacation/urlaubArt)
+    admin.from("time_entries").select("user_id, date, day_type, start_time, end_time, break_minutes, tags").in("user_id", ids).gte("date", first).lte("date", last),
     admin.from("notdienst_entries").select("user_id, date, start_time, end_time, erledigt").in("user_id", ids).gte("date", range.start).lte("date", range.end),
-    admin.from("month_closings").select("user_id, status").in("user_id", ids).eq("year", year).eq("month", month),
+    admin.from("month_closings").select("user_id, status").eq("company_id", companyId).in("user_id", ids).eq("year", year).eq("month", month),
     admin.from("salary_settings").select("user_id, monthly_target_hours, valid_from, created_at").in("user_id", ids),
-    admin.from("profiles").select("user_id, contract_weekly_hours").in("user_id", ids),
+    admin.from("profiles").select("user_id, contract_weekly_hours, contract_start").in("user_id", ids),
   ]);
 
   const target = new Map<string, number>();
+  const contractStart = new Map<string, string>();
   // Lohn-Einstellung des Mitarbeiters für dieses Jahr (lib/salary/byYear)
   type SsRow = { user_id: string; monthly_target_hours: number | null; valid_from: string | null; created_at: string | null };
   for (const [u, s] of rowsForYearByUser((ss ?? []) as SsRow[], year)) {
     if (Number(s.monthly_target_hours) > 0) target.set(u, Number(s.monthly_target_hours));
   }
   if (!contractRes.error) {
-    for (const c of (contractRes.data ?? []) as { user_id: string; contract_weekly_hours: number | null }[]) {
+    for (const c of (contractRes.data ?? []) as { user_id: string; contract_weekly_hours: number | null; contract_start: string | null }[]) {
+      if (c.contract_start) contractStart.set(c.user_id, c.contract_start);
       if (c.contract_weekly_hours != null) target.set(c.user_id, monthlyTargetFromWeekly(Number(c.contract_weekly_hours)));
     }
   }
@@ -110,6 +113,7 @@ export async function loadLohnMonth(admin: SupabaseClient, companyId: string, ye
         user_id: p.user_id, name: p.full_name ?? p.email ?? "—", personal_nr: p.personal_nr ?? null,
         targetHours: target.get(p.user_id) ?? DEFAULT_TARGET_HOURS_PER_MONTH,
         feiertage: feiertageCache.get(bl)!,
+        window: memberWindow(access.get(p.user_id)?.ranges ?? [], contractStart.get(p.user_id) ?? null, first, last),
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name, "de"));

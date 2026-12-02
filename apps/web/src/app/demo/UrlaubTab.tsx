@@ -90,7 +90,7 @@ export function UrlaubTab({ stats }: Props) {
       </div>
 
       <div style={{ fontSize: 12, color: "var(--muted)", textAlign: "center", marginTop: 8, padding: 12, background: "var(--surface)", borderRadius: 10, border: "1px dashed var(--border)" }}>
-        💡 In der echten App: digitale Unterschrift + PDF-Export · BUrlG-konform ·
+        💡 In der echten App: digitale Unterschrift + PDF-Export ·
         Admin-Freigabe per Klick · automatisch in der Zeiterfassung.
         <br/>
         <Link href="/register" style={{ color: "var(--accent2)", fontWeight: 700 }}>

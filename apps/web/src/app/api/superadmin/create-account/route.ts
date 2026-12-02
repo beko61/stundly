@@ -22,6 +22,12 @@ export async function POST(req: NextRequest) {
   if (!email || !password || !full_name || !role) {
     return NextResponse.json({ error: "Zorunlu alanlar eksik" }, { status: 400 });
   }
+  if (!["individual", "employee", "company_admin"].includes(role)) {
+    return NextResponse.json({ error: "Geçersiz rol" }, { status: 400 });
+  }
+  if (typeof password !== "string" || password.length < 8 || password.length > 72) {
+    return NextResponse.json({ error: "Şifre 8–72 karakter olmalı" }, { status: 400 });
+  }
 
   const admin = createAdmin(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -75,6 +81,14 @@ export async function POST(req: NextRequest) {
       trial_end: trialEnd.toISOString(),
     });
   }
+
+  await admin.from("audit_log").insert({
+    actor_user_id: caller.id,
+    action:        "superadmin.account_created",
+    resource_type: "auth_user",
+    resource_id:   userId,
+    payload:       { email, role },
+  });
 
   return NextResponse.json({ success: true, user_id: userId, email });
 }

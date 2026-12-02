@@ -57,7 +57,7 @@ const features: { icon: LineIconName; title: string; desc: string }[] = [
     desc: "Alle 6 Steuerklassen, aktueller Grundfreibetrag, Kirchensteuer, Pflegeversicherung mit/ohne Kind." },
   { icon: "chart", title: "DATEV-Export für Steuerberater",
     desc: "Monatliche CSV im Lohnjournal-Format. Personalnummer, Sollstunden, Bruttolohn — direkt import­fähig." },
-  { icon: "scale", title: "Deutsches Arbeitsrecht ready",
+  { icon: "scale", title: "Hinweise zum Arbeitsrecht",
     desc: "ArbZG, EntgFG, BUrlG — automatische Warnungen im Tracker und im Wochen-Bericht." },
 ];
 

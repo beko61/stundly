@@ -24,6 +24,20 @@ function makeEntry(overrides: Partial<TimeEntry> = {}): TimeEntry {
   };
 }
 
+describe("calculateMonthlySalary — wie calcMonthStats", () => {
+  it("Feiertag ohne Eintrag zählt 8h, mit Eintrag nicht doppelt, anderer Monat nicht", () => {
+    const feiertage = { "2024-01-01": "Neujahr", "2024-05-01": "Tag der Arbeit" };
+    const opt = { feiertage, month: { year: 2024, month: 1 } };
+    expect(calculateMonthlySalary([], BASE_SETTINGS, opt).worked_hours).toBeCloseTo(8);
+    expect(calculateMonthlySalary([makeEntry({ day_type: "feiertag" })], BASE_SETTINGS, opt).worked_hours).toBeCloseTo(8);
+  });
+
+  it("unbezahlter Urlaub senkt Soll und Grundlohn", () => {
+    const s = { ...BASE_SETTINGS, monthly_target_hours: 160 };
+    expect(calculateMonthlySalary([], s, { sollEntfallenMin: 480 }).base_pay).toBeCloseTo(152 * 20);
+  });
+});
+
 describe("calculateMonthlySalary", () => {
   it("8h target, 8h worked → no overtime", () => {
     const entries = [makeEntry()]; // 08:00–17:00 - 60min = 8h

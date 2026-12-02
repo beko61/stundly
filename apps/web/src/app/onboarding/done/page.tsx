@@ -297,25 +297,33 @@ function DoneContent() {
           textAlign: "left",
         }}>
           <p style={{ fontSize: 13, fontWeight: 700, marginBottom: 8, color: "var(--text)" }}>
-            Nächste Schritte:
+            Nächster Schritt: dein erster Mitarbeiter
           </p>
-          <ul style={{ fontSize: 13, color: "var(--muted)", lineHeight: 2, paddingLeft: 18 }}>
-            <li>Mitarbeiter über das Admin-Panel einladen</li>
-            <li>Arbeitszeitregeln konfigurieren</li>
-            <li>Berichte & Exporte einrichten</li>
-          </ul>
+          <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.6 }}>
+            Name und E-Mail eintragen, Zugangsdaten weitergeben — dann kann er seine Zeiten am Handy erfassen.
+          </p>
         </div>
       )}
 
       <button
         className="btn btn-primary"
         // Privat direkt zur Zeiterfassung — erster Eintrag ohne Umweg über das Dashboard
-        onClick={() => router.push(isCompany ? "/company/dashboard" : "/tracker")}
+        onClick={() => router.push(isCompany ? "/company/employees" : "/tracker")}
         disabled={importStatus === "importing"}
         style={{ width: "100%", fontSize: 16, padding: "14px" }}
       >
-        {isCompany ? "Zum Admin-Panel" : "Jetzt starten"}
+        {isCompany ? "Ersten Mitarbeiter hinzufügen" : "Jetzt starten"}
       </button>
+      {isCompany && (
+        <button
+          type="button"
+          className="btn"
+          onClick={() => router.push("/company/dashboard")}
+          style={{ width: "100%", marginTop: 10, background: "transparent", color: "var(--muted)", fontSize: 13 }}
+        >
+          Später — zur Übersicht
+        </button>
+      )}
     </div>
   );
 }

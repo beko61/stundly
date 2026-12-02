@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   if (!ctx) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const { admin, companyId, user } = ctx;
 
-  const rl = await checkRateLimit({ bucket: `company_scan:${user.id}`, limit: LIMIT_PER_HOUR, windowSec: 3600 });
+  const rl = await checkRateLimit({ bucket: `company_scan:${user.id}`, limit: LIMIT_PER_HOUR, windowSec: 3600, failClosed: true });
   if (!rl.allowed) {
     return NextResponse.json({ error: `Zu viele Scans. Limit ${LIMIT_PER_HOUR}/Stunde erreicht.` }, { status: 429 });
   }

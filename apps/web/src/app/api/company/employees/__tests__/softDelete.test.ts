@@ -14,6 +14,11 @@ vi.mock("@/lib/company/admin", () => ({
 vi.mock("@/lib/audit/logger", () => ({
   logAudit: (...args: unknown[]) => mockLogAudit(...args),
 }));
+const mockIsOwner = vi.fn().mockResolvedValue(false);
+vi.mock("@/lib/company/membership", async (orig) => ({
+  ...(await orig<typeof import("@/lib/company/membership")>()),
+  isCompanyOwner: (...a: unknown[]) => mockIsOwner(...a),
+}));
 // Rate limit her testte allowed:true (env yok, gerçek DB'ye gitmesin)
 vi.mock("@/lib/rateLimit/check", () => ({
   checkRateLimit: vi.fn().mockResolvedValue({ allowed: true, count: 1, limit: 100, retryAfterSec: 0 }),
@@ -107,6 +112,14 @@ describe("POST /api/company/employees/delete", () => {
     }));
     const res = await POST_DELETE(makeReq("http://l/api/company/employees/delete", { userId: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee" }));
     expect(res.status).toBe(400);
+  });
+
+  it("400 — firma sahibi silinemez", async () => {
+    mockGetContext.mockResolvedValue(ctxAdmin());
+    mockIsOwner.mockResolvedValueOnce(true);
+    const res = await POST_DELETE(makeReq("http://l/api/company/employees/delete", { userId: "11111111-2222-3333-4444-555555555555" }));
+    expect(res.status).toBe(400);
+    expect(mockUpdate).not.toHaveBeenCalled();
   });
 
   it("409 — zaten silinmiş", async () => {

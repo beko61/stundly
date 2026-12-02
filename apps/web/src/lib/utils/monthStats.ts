@@ -101,6 +101,17 @@ function getDayStdMins(year: number, monthIdx0: number, day: number): number {
   return d === 0 || d === 6 ? 0 : 8 * 60;
 }
 
+/** Soll, das durch Unbezahlten Urlaub / Elternzeit entfällt (Minuten) — auch für die Lohnrechnung. */
+export function sollEntfallenMinOf(entries: Pick<TimeEntry, "date" | "day_type" | "tags">[]): number {
+  let min = 0;
+  for (const e of entries) {
+    if (!entfaelltSoll(e)) continue;
+    const [y = 0, m = 0, d = 0] = e.date.split("-").map(Number);
+    min += getDayStdMins(y, m - 1, d);
+  }
+  return min;
+}
+
 /** Mo-Fr (Feiertag hariç) iş günü sayısı (periyot için). */
 export function countWorkDays(
   year: number,

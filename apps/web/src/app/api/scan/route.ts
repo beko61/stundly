@@ -53,6 +53,7 @@ export async function POST(req: NextRequest) {
     bucket:    `scan:${user.id}`,
     limit:     SCAN_LIMIT_PER_HOUR,
     windowSec: SCAN_WINDOW_SEC,
+    failClosed: true, // KI-Kosten
   });
   if (!rl.allowed) {
     return NextResponse.json(

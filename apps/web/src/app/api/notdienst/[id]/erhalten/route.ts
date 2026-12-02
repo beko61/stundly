@@ -31,9 +31,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const nd = row as { id: string; user_id: string; date: string; erledigt: boolean | null; ueberwiesen_am: string | null } | null;
   if (!nd || nd.user_id !== user.id) return NextResponse.json({ error: "Einsatz nicht gefunden" }, { status: 404 });
   // Einzelpersonen setzen "bezahlt" selbst; diese Bestätigung gibt es nur in einer Firma
-  const { data: prof } = await admin.from("profiles").select("company_id").eq("user_id", user.id).maybeSingle();
-  const companyId = (prof as { company_id: string | null } | null)?.company_id;
+  const { data: prof } = await admin.from("profiles").select("company_id, is_active, deleted_at").eq("user_id", user.id).maybeSingle();
+  const p = prof as { company_id: string | null; is_active?: boolean; deleted_at?: string | null } | null;
+  const companyId = p?.company_id;
   if (!companyId) return NextResponse.json({ error: "Nur für Firmen-Mitarbeiter" }, { status: 400 });
+  if (p.is_active === false || p.deleted_at) return NextResponse.json({ error: "Dein Konto ist deaktiviert" }, { status: 403 });
   if (erhalten && !nd.ueberwiesen_am) {
     return NextResponse.json({ error: "Deine Firma hat diesen Einsatz noch nicht als überwiesen markiert." }, { status: 409 });
   }

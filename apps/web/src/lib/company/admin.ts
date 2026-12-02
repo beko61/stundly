@@ -21,13 +21,15 @@ export async function getCompanyAdminContext() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, company_id, full_name")
+    .select("role, company_id, full_name, is_active, deleted_at")
     .eq("user_id", user.id)
     .single();
 
   if (!profile || profile.role !== "company_admin") {
     return null;
   }
+  // Deaktiviert/gelöscht: die Sitzung kann noch laufen, Firmenrechte gibt es keine mehr
+  if (profile.is_active === false || profile.deleted_at) return null;
   if (!profile.company_id) return null;
 
   const admin = createAdminClient(

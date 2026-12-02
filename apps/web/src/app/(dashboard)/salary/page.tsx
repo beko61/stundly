@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useTrackerStore } from "@/store/trackerStore";
 import { usePrivacyMode, maskMoney } from "@/lib/privacy";
 import { getFeiertage } from "@/lib/utils/feiertage";
+import { sollEntfallenMinOf } from "@/lib/utils/monthStats";
 import { RecordModal } from "./components/RecordModal";
 import { SalaryHeader } from "./components/SalaryHeader";
 import { YearlyCharts } from "./components/YearlyCharts";
@@ -279,8 +280,11 @@ export default function SalaryPage() {
         return d.getMonth() + 1 === m && d.getFullYear() === year;
       });
       const ndDays = notdienstDaysForBilling(year, m);
-      const bd = calculateMonthlySalary(monthEntries, settings, { notdienstDaysOverride: ndDays, feiertage });
+      const bd = calculateMonthlySalary(monthEntries, settings, {
+        notdienstDaysOverride: ndDays, feiertage, month: { year, month: m }, sollEntfallenMin: sollEntfallenMinOf(monthEntries),
+      });
       const nc = calcNettoFromBrutto({
+        year,
         monthBrutto:   bd.total_gross,
         steuerklasse:  settings.steuerklasse  ?? "I",
         kirchensteuer: settings.kirchensteuer ?? 0,
@@ -322,12 +326,15 @@ export default function SalaryPage() {
   /** Bu ay brutto = bu ay çalışma + ÖNCEKI ay Notdienst (ödeme gecikmesi). */
   const currentMonthNotdienstDays = notdienstDaysForBilling(year, month);
   const breakdown = useMemo(
-    () => calculateMonthlySalary(entries, settings, { notdienstDaysOverride: currentMonthNotdienstDays, feiertage }),
-    [entries, settings, currentMonthNotdienstDays, feiertage],
+    () => calculateMonthlySalary(entries, settings, {
+      notdienstDaysOverride: currentMonthNotdienstDays, feiertage, month: { year, month }, sollEntfallenMin: sollEntfallenMinOf(entries),
+    }),
+    [entries, settings, currentMonthNotdienstDays, feiertage, year, month],
   );
 
   // Otomatik Netto-Berechnung (Almanya 2024)
   const nettoCalc = useMemo(() => calcNettoFromBrutto({
+    year,
     monthBrutto:   breakdown.total_gross,
     steuerklasse:  settings.steuerklasse  ?? "I",
     kirchensteuer: settings.kirchensteuer ?? 0,
@@ -338,14 +345,17 @@ export default function SalaryPage() {
     sfnSvFrei:     breakdown.sfn_sv_frei,
   }), [breakdown.total_gross, breakdown.sfn_lst_frei, breakdown.sfn_sv_frei,
        settings.steuerklasse, settings.kirchensteuer,
-       settings.hat_kinder, settings.tax_mode, settings.manuell_abzug]);
+       settings.hat_kinder, settings.tax_mode, settings.manuell_abzug, year]);
 
   /** What-if simülatörü: Stundenlohn +1 € senaryosu, aylık Netto farkı.
    *  Kullanıcının pazarlık değeri için: "+1 €/h ne kazandırır?" */
   const whatIfPlusOne = useMemo(() => {
     const settingsPlus = { ...settings, hourly_rate: settings.hourly_rate + 1 };
-    const bdPlus = calculateMonthlySalary(entries, settingsPlus, { notdienstDaysOverride: currentMonthNotdienstDays, feiertage });
+    const bdPlus = calculateMonthlySalary(entries, settingsPlus, {
+      notdienstDaysOverride: currentMonthNotdienstDays, feiertage, month: { year, month }, sollEntfallenMin: sollEntfallenMinOf(entries),
+    });
     const ncPlus = calcNettoFromBrutto({
+      year,
       monthBrutto:   bdPlus.total_gross,
       steuerklasse:  settings.steuerklasse  ?? "I",
       kirchensteuer: settings.kirchensteuer ?? 0,
@@ -359,7 +369,7 @@ export default function SalaryPage() {
       bruttoDelta: bdPlus.total_gross - breakdown.total_gross,
       nettoDelta:  ncPlus.netto       - nettoCalc.netto,
     };
-  }, [entries, settings, currentMonthNotdienstDays, feiertage, breakdown.total_gross, nettoCalc.netto]);
+  }, [entries, settings, currentMonthNotdienstDays, feiertage, year, month, breakdown.total_gross, nettoCalc.netto]);
 
   // §3 EntgFG — Krank-Episoden auf yearEntries (kalenderdays)
   const krankheitEpisodes = useMemo<KrankheitEpisode[]>(

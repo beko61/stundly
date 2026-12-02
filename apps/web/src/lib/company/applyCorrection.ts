@@ -1,4 +1,5 @@
 import type { getCompanyAdminContext } from "@/lib/company/admin";
+import { AUTOFILL_TAG } from "@/lib/company/monthCheck";
 
 type Admin = NonNullable<Awaited<ReturnType<typeof getCompanyAdminContext>>>["admin"];
 
@@ -23,7 +24,7 @@ export async function applyCorrection(
   p: { companyId: string; actorId: string; userId: string; date: string; reason: string; entry: CorrectionEntry | null; skipUnchanged?: boolean },
 ): Promise<{ ok: true; result: "created" | "updated" | "deleted" | "unchanged" } | { ok: false; error: string; status: number }> {
   const { data: beforeRow } = await admin
-    .from("time_entries").select(`id, ${FIELDS}`).eq("user_id", p.userId).eq("date", p.date).maybeSingle();
+    .from("time_entries").select(`id, ${FIELDS}, tags`).eq("user_id", p.userId).eq("date", p.date).maybeSingle();
   const before = beforeRow as Record<string, unknown> | null;
 
   // Nur Arbeiten hat echte Zeiten — Urlaub/Krank/Feiertag/Frei ohne Zeiten speichern
@@ -38,12 +39,21 @@ export async function applyCorrection(
 
   if (!before && !after) return { ok: false, error: "Kein Eintrag vorhanden", status: 400 };
 
+  // Korrigierter Tag gilt nicht mehr als automatisch gefüllt — sonst überschreibt/löscht ihn "Jahr füllen".
+  // Andere Markierungen (z. B. unbezahlt) bleiben nur, wenn die Tagesart gleich bleibt.
+  const oldTags = (before?.["tags"] as string[] | null | undefined) ?? [];
+  const tags = after && before?.["day_type"] === after.day_type ? oldTags.filter((t) => t !== AUTOFILL_TAG) : [];
+
   const hhmm = (v: unknown) => (typeof v === "string" ? v.slice(0, 5) : v ?? null);
   if (p.skipUnchanged && before && after
     && before["day_type"] === after.day_type
     && hhmm(before["start_time"]) === after.start_time
     && hhmm(before["end_time"]) === after.end_time
     && Number(before["break_minutes"] ?? 0) === after.break_minutes) {
+    // Zeiten stimmen, sind jetzt aber vom Chef bestätigt
+    if (oldTags.includes(AUTOFILL_TAG)) {
+      await admin.from("time_entries").update({ tags }).eq("id", before["id"] as string);
+    }
     return { ok: true, result: "unchanged" };
   }
 
@@ -61,7 +71,7 @@ export async function applyCorrection(
   if (logErr || !logRow) return { ok: false, error: "Korrektur konnte nicht protokolliert werden", status: 500 };
 
   const { error: writeErr } = after
-    ? await admin.from("time_entries").upsert({ user_id: p.userId, date: p.date, ...after }, { onConflict: "user_id,date" })
+    ? await admin.from("time_entries").upsert({ user_id: p.userId, date: p.date, ...after, tags }, { onConflict: "user_id,date" })
     : await admin.from("time_entries").delete().eq("id", before!["id"] as string);
   if (writeErr) {
     await admin.from("entry_corrections").delete().eq("id", (logRow as { id: string }).id);

@@ -23,6 +23,7 @@ import { checkMonth, AUTOFILL_TAG, type CheckEntry, type CheckKind } from "@/lib
 import { MonthClosingCard } from "./MonthClosingCard";
 import { CorrectionButton } from "./CorrectionButton";
 import { getMemberAccess, inRanges } from "@/lib/company/membership";
+import { memberWindow, sollForWindow } from "@/lib/company/lohn";
 
 const FINDING_LABEL: Record<CheckKind, { icon: string; label: string; color: string }> = {
   over10h:  { icon: "⏱", label: "Über 10 Stunden",  color: "var(--red)" },
@@ -243,13 +244,18 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
   const targetHours = contract?.weekly_hours != null
     ? monthlyTargetFromWeekly(contract.weekly_hours)
     : Number(settings?.monthly_target_hours) || DEFAULT_TARGET_HOURS_PER_MONTH;
+  // Ein-/Austritt mitten im Monat: anteiliges Soll (wie in der Lohn-Vorbereitung)
+  const soll = sollForWindow(
+    targetHours, getFeiertage(year, (employee.bundesland as string | null) ?? "NI"), year, month,
+    memberWindow(access.ranges, contract?.start_date ?? null, firstDay, lastDay),
+  );
   const stats = calcMonthStats({
     entries:   (entries ?? []) as unknown as TimeEntry[],
     ndEntries: ndEntries,
-    feiertage: getFeiertage(year, (employee.bundesland as string | null) ?? "NI"),
+    feiertage: soll.feiertage,
     year,
     month,
-    targetHoursPerMonth: targetHours,
+    targetHoursPerMonth: soll.targetHours,
   });
   const targetMin = Math.round(stats.targetMin);
   const diffMin   = Math.round(stats.diffMin);

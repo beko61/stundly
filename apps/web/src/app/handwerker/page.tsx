@@ -7,7 +7,7 @@ import { SiteNav } from "@/components/marketing/SiteNav";
 import { LineIcon, type LineIconName } from "@/components/marketing/LineIcon";
 export const metadata: Metadata = {
   title: "Zeiterfassung für Handwerker",
-  description: "Zeiterfassung speziell für deutsche Handwerksbetriebe: Notdienst-Verwaltung, Brutto→Netto live, ArbZG-Warnungen, DATEV-Export. Solo & KMU.",
+  description: "Zeiterfassung speziell für deutsche Handwerksbetriebe: Notdienst-Verwaltung, Brutto→Netto live, ArbZG-Warnungen, CSV fürs Lohnbüro. Solo & KMU.",
   keywords: [
     "Zeiterfassung Handwerker",
     "Arbeitszeiterfassung Handwerksbetrieb",
@@ -32,7 +32,7 @@ const painPoints = [
   {
     problem: "Excel-Chaos am Monatsende",
     solution:
-      "Stundenzettel direkt aus dem Handy — Baustelle, Kunde, Notiz. Am Monatsende ein PDF + DATEV-CSV für deinen Steuerberater.",
+      "Stundenzettel direkt aus dem Handy — Baustelle, Kunde, Notiz. Am Monatsende ein PDF + eine CSV für deinen Steuerberater.",
   },
   {
     problem: "Was bleibt am Ende netto?",
@@ -55,8 +55,8 @@ const features: { icon: LineIconName; title: string; desc: string }[] = [
     desc: "Antrag ausfüllen, Unterschrift auf dem Handy, PDF wird direkt an Vorgesetzten gemailt." },
   { icon: "euro", title: "Brutto → Netto live",
     desc: "Alle 6 Steuerklassen, aktueller Grundfreibetrag, Kirchensteuer, Pflegeversicherung mit/ohne Kind." },
-  { icon: "chart", title: "DATEV-Export für Steuerberater",
-    desc: "Monatliche CSV im Lohnjournal-Format. Personalnummer, Sollstunden, Bruttolohn — direkt import­fähig." },
+  { icon: "chart", title: "CSV fürs Lohnbüro",
+    desc: "Monatliche CSV mit Stunden und Bruttolohn. Das passende Format stimmst du vorab mit deinem Lohnbüro ab." },
   { icon: "scale", title: "Hinweise zum Arbeitsrecht",
     desc: "ArbZG, EntgFG, BUrlG — automatische Warnungen im Tracker und im Wochen-Bericht." },
 ];
@@ -108,7 +108,7 @@ export default function HandwerkerLandingPage() {
           Was Handwerker wirklich brauchen
         </h2>
         <p style={{ textAlign: "center", color: "var(--muted)", marginBottom: 40, fontSize: 14 }}>
-          Aus 20+ Gesprächen mit Handwerksbetrieben in NRW und NI.
+          Typische Probleme im Arbeitsalltag.
         </p>
         <div style={{ display: "grid", gap: 14 }}>
           {painPoints.map((p) => (

@@ -1,3 +1,12 @@
+## 2026-12-02 (233) – v0.108.0: Vitrin tek mesaja indi (foto → tablo)
+
+Kullanıcı: "tamam ilk önceyi yapmaya basla" → "E2E çalıştır" → "Evet, yayınla" (product-lens değerlendirmesi, 1–4. maddeler).
+- Ana sayfa: başlık "mit Foto-Import & Notdienst", ikinci düğme "Für Betriebe", yeni bölüm "Vom Papierzettel zur Tabelle" (`FotoTabelleMock`, uydurma veri). Netto görseli ve Unternehmen JSON-LD teklifi kalktı.
+- /firma: "Stundenzettel fotografieren. Monatstabelle fertig."; adımlar foto → kontrol → Lohnbüro; fotoğrafın Anthropic'e (ABD) gittiği yazıyor.
+- /pricing: foto ve firma paneli eklendi, JSON kalktı, Unternehmen gizlendi ("Mehr als 10 Mitarbeiter? Schreib uns"). Uygulama içi abonelik sayfasına dokunulmadı.
+- Kanıtlanamayan ifadeler kalktı: "Aus 20+ Gesprächen", "direkt importfähig"/DATEV (handwerker), "vollständige Lohnabrechnung" (ana sayfa).
+- E2E 34/35; düşen süper admin geçici şifre testi tekrarda 3/3 geçti (neden bilinmiyor). Tarayıcıda 375px: 4 sayfada yana taşma yok; masaüstünde sadece ana sayfaya bakıldı.
+
 ## 2026-12-02 (232) – v0.107.1: Firma yolu, güvenlik/maaş denetimi, hata mesajları
 
 Kullanıcı: "2 den basla" → 046'yı test + canlıda çalıştırdı → "hepsi".

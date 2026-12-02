@@ -62,29 +62,23 @@ const PLANS: Plan[] = [
     features: ["Alle Mitarbeiter mit Plus", "Firmen-Panel & Team-Übersicht", "Monatsfreigabe & Korrekturen", "Lohn-Vorbereitung & Mail an Steuerberater", "Foto-Import für Stundenzettel", "Notdienst-Plan & Pauschale"],
     cta: "Team buchen",
   },
-  {
-    id: "business",
-    name: `Firma ${PLAN_PRICES.business.name}`,
-    desc: "Für Betriebe bis 50 Mitarbeiter",
-    monthlyPrice: PLAN_PRICES.business.monthly,
-    yearlyPrice:  PLAN_PRICES.business.yearly / 12,
-    features: ["Alles aus Team", "Bis zu 50 Mitarbeiter", "Persönliche Einrichtung"],
-    cta: "Unternehmen buchen",
-  },
 ];
+
+/** Unternehmen (bis 50 Mitarbeiter) wird vorerst nicht gezeigt — Anfrage über Kontakt */
+const VISIBLE_PLANS: PaidPlanId[] = ["individual", "team"];
 
 /** Nur, was im Code wirklich gesperrt bzw. enthalten ist (entitlements.ts) */
 const COMPARISON_ROWS = [
-  { feature: "Benutzer",                         basic: "1",          individual: "1",   team: "Bis 10", business: "Bis 50" },
-  { feature: "Arbeitszeit, Urlaub, Feiertage",   basic: "✓",          individual: "✓",   team: "✓",      business: "✓" },
-  { feature: "Notdienste",                       basic: `${ND_BASIC_PER_MONTH}/Monat`, individual: "Unbegrenzt", team: "Unbegrenzt", business: "Unbegrenzt" },
-  { feature: "PDF, Excel & CSV herunterladen",   basic: "Vorschau",   individual: "✓",   team: "✓",      business: "✓" },
-  { feature: "Berichte & Anträge senden",        basic: "–",          individual: "✓",   team: "✓",      business: "✓" },
-  { feature: "Lohn im Detail (Netto, Steuer)",   basic: "–",          individual: "✓",   team: "✓",      business: "✓" },
-  { feature: "Ohne Internet arbeiten",           basic: "–",          individual: "✓",   team: "✓",      business: "✓" },
-  { feature: "Foto-Scan",                        basic: "–",          individual: "✓",   team: "✓",      business: "✓" },
-  { feature: "Firmen-Panel & Lohn-Vorbereitung", basic: "–",          individual: "–",   team: "✓",      business: "✓" },
-  { feature: "Meine Daten herunterladen (DSGVO)", basic: "✓",         individual: "✓",   team: "✓",      business: "✓" },
+  { feature: "Benutzer",                         basic: "1",          individual: "1",   team: "Bis 10" },
+  { feature: "Arbeitszeit, Urlaub, Feiertage",   basic: "✓",          individual: "✓",   team: "✓" },
+  { feature: "Notdienste",                       basic: `${ND_BASIC_PER_MONTH}/Monat`, individual: "Unbegrenzt", team: "Unbegrenzt" },
+  { feature: "PDF, Excel & CSV herunterladen",   basic: "Vorschau",   individual: "✓",   team: "✓" },
+  { feature: "Berichte & Anträge senden",        basic: "–",          individual: "✓",   team: "✓" },
+  { feature: "Lohn im Detail (Netto, Steuer)",   basic: "–",          individual: "✓",   team: "✓" },
+  { feature: "Ohne Internet arbeiten",           basic: "–",          individual: "✓",   team: "✓" },
+  { feature: "Foto-Scan",                        basic: "–",          individual: "✓",   team: "✓" },
+  { feature: "Firmen-Panel & Lohn-Vorbereitung", basic: "–",          individual: "–",   team: "✓" },
+  { feature: "Meine Daten herunterladen (DSGVO)", basic: "✓",         individual: "✓",   team: "✓" },
 ];
 
 export default function PricingPage() {
@@ -154,12 +148,13 @@ export default function PricingPage() {
               </h2>
               <ul style={{ listStyle: "none", padding: 0, marginBottom: 24 }}>
                 {[
+                  "Foto-Import: vom Papierzettel in die Tabelle",
                   "Unbegrenzte Arbeitszeiterfassung",
                   "Notdienst-Verwaltung mit Kunden & Adressen",
-                  "Lohn- & Steuerberechnung (Netto/Brutto, alle Steuerklassen)",
+                  "Lohn-Schätzung (Brutto/Netto)",
                   "PDF Monatsbericht — fertig zum Versenden",
                   "Urlaubsantrag mit Signatur & PDF",
-                  "JSON / CSV Datenexport",
+                  "Firmen-Panel mit Monatsfreigabe & Lohn-Vorbereitung",
                   "Mobile App (PWA) — auf jedem Handy installierbar",
                   "EU-Server in Frankfurt",
                 ].map((f) => (
@@ -204,7 +199,7 @@ export default function PricingPage() {
               Preise ab {PAID_START_LABEL}
             </h2>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12, marginBottom: 12 }}>
-              {(Object.keys(PLAN_PRICES) as PaidPlanId[]).map((id) => {
+              {VISIBLE_PLANS.map((id) => {
                 const p = PLAN_PRICES[id];
                 const desc = PLANS.find((x) => x.id === id)?.desc ?? "";
                 return (
@@ -223,6 +218,8 @@ export default function PricingPage() {
             </div>
             <p style={{ textAlign: "center", fontSize: 12, color: "var(--muted)", marginBottom: 32, lineHeight: 1.6 }}>
               Endpreise · gemäß § 19 UStG ohne Umsatzsteuer (Kleinunternehmer) · jährliche Zahlung: 2 Monate gratis
+              <br />
+              Mehr als 10 Mitarbeiter? <Link href="/kontakt" style={{ color: "var(--accent2)" }}>Schreib uns</Link>
             </p>
 
             <div style={{ textAlign: "center", fontSize: 12, color: "var(--muted)", lineHeight: 1.8 }}>
@@ -405,7 +402,7 @@ export default function PricingPage() {
             <thead>
               <tr style={{ borderBottom: "1px solid var(--border)" }}>
                 <th style={{ textAlign: "left", padding: "12px 16px", color: "var(--muted)", fontWeight: 600 }}>Funktion</th>
-                {["Basic", "Plus", "Team", "Unternehmen"].map((h) => (
+                {["Basic", "Plus", "Team"].map((h) => (
                   <th key={h} style={{ textAlign: "center", padding: "12px 16px", color: h === "Plus" ? "var(--accent2)" : "var(--muted)", fontWeight: 700 }}>{h}</th>
                 ))}
               </tr>
@@ -414,7 +411,7 @@ export default function PricingPage() {
               {COMPARISON_ROWS.map((row, i) => (
                 <tr key={row.feature} style={{ borderBottom: "1px solid var(--border)", background: i % 2 === 0 ? "transparent" : "rgba(255,255,255,0.02)" }}>
                   <td style={{ padding: "12px 16px", color: "var(--text)" }}>{row.feature}</td>
-                  {[row.basic, row.individual, row.team, row.business].map((val, j) => (
+                  {[row.basic, row.individual, row.team].map((val, j) => (
                     <td key={j} style={{ textAlign: "center", padding: "12px 16px", color: val === "✓" ? "var(--green)" : val === "–" ? "var(--muted)" : "var(--text)", fontWeight: val === "✓" ? 700 : 400 }}>{val}</td>
                   ))}
                 </tr>
@@ -427,6 +424,8 @@ export default function PricingPage() {
         <p style={{ textAlign: "center", marginTop: 48, color: "var(--muted)", fontSize: 13, lineHeight: 1.8 }}>
           Alle Preise gemäß § 19 UStG ohne Umsatzsteuer (Kleinunternehmer-Regelung).
           Zahlung über Stripe (SEPA, Kreditkarte). EU-Server in Frankfurt.
+          <br />
+          Mehr als 10 Mitarbeiter? <Link href="/kontakt" style={{ color: "var(--accent2)" }}>Schreib uns</Link>
           <br />
           Mit der Buchung akzeptierst du unsere{" "}
           <Link href="/agb" style={{ color: "var(--accent2)" }}>AGB</Link> und{" "}

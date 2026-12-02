@@ -9,6 +9,7 @@ import { PLAN_PRICES } from "@/lib/pricing";
 import { LineIcon, type LineIconName } from "@/components/marketing/LineIcon";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { FotoTabelleMock } from "@/components/marketing/FotoTabelleMock";
 const APP_URL = process.env["NEXT_PUBLIC_APP_URL"] ?? "https://stundly.de";
 
 /** schema.org JSON-LD — Google'a "bu bir SaaS" der, fiyat + organisator info ile rich snippet üretir. */
@@ -26,7 +27,6 @@ const SCHEMA_JSON_LD = {
   "offers": [
     { "@type": "Offer", "name": PLAN_PRICES.individual.name, "price": PLAN_PRICES.individual.monthly.toFixed(2), "priceCurrency": "EUR", "priceValidUntil": "2027-12-31" },
     { "@type": "Offer", "name": PLAN_PRICES.team.name, "price": PLAN_PRICES.team.monthly.toFixed(2), "priceCurrency": "EUR", "priceValidUntil": "2027-12-31" },
-    { "@type": "Offer", "name": PLAN_PRICES.business.name, "price": PLAN_PRICES.business.monthly.toFixed(2), "priceCurrency": "EUR", "priceValidUntil": "2027-12-31" },
   ],
   "creator": {
     "@type": "Organization",
@@ -161,7 +161,7 @@ function BrowserMock({ url, children }: { url: string; children: ReactNode }) {
 const features: { icon: LineIconName; title: string; desc: string }[] = [
   { icon: "clock", title: "Arbeitszeiterfassung", desc: "Start, Ende, Pausen – automatische Berechnung inklusive Überstunden und Nachtschichten." },
   { icon: "chart", title: "Monats- & Jahresübersicht", desc: "Detaillierte Auswertung mit Donut-Charts. Urlaub, Krank, Feiertage, Überstunden auf einen Blick." },
-  { icon: "euro",  title: "Lohnberechnung", desc: "Automatische Gehaltsberechnung mit Überstundenzuschlag, Notdienst und Nachtbonus." },
+  { icon: "euro",  title: "Lohn-Schätzung", desc: "Brutto und Netto als Schätzung mit Überstundenzuschlag, Notdienst und Nachtbonus." },
   { icon: "file",  title: "PDF Export", desc: "Professionelle Berichte und Urlaubsanträge als PDF – direkt per E-Mail versenden." },
   { icon: "sun",   title: "Urlaubsverwaltung", desc: "Urlaubsanträge erstellen, unterschreiben und als PDF exportieren. Resturlaub wird mitgerechnet." },
   { icon: "phone", title: "Mobile App", desc: "Auf iOS & Android wie eine App installierbar – Daten sind auf Handy und PC automatisch synchron." },
@@ -235,28 +235,27 @@ export default async function LandingPage() {
 
           <h1 style={{ fontSize: "clamp(30px, 5vw, 56px)", fontWeight: 800, lineHeight: 1.1, marginBottom: 24 }}>
             Zeiterfassung für <span style={{ color: "var(--accent2)" }}>Handwerker</span><br />
-            mit Notdienst & <span style={{ color: "var(--accent2)" }}>Brutto→Netto live</span>
+            mit Foto-Import & <span style={{ color: "var(--accent2)" }}>Notdienst</span>
           </h1>
 
           <p style={{ fontSize: 18, color: "var(--muted)", lineHeight: 1.7, marginBottom: 32, maxWidth: 560, margin: "0 auto 32px" }}>
-            Zeiterfassung, die deinen <strong style={{ color: "var(--text)" }}>Notdienst-Bonus</strong> richtig zuordnet
-            und deinen <strong style={{ color: "var(--text)" }}>Netto live</strong> berechnet.
-            Für Solo-Handwerker und KMU-Betriebe. Server in Frankfurt (EU), Hinweise zu Pausen und Höchstarbeitszeit nach ArbZG.
+            <strong style={{ color: "var(--text)" }}>Papier-Stundenzettel fotografieren</strong> oder Zeiten direkt am Handy eintragen.
+            Arbeitszeit, Urlaub und <strong style={{ color: "var(--text)" }}>Notdienste</strong> stehen am Monatsende in einer Übersicht.
           </p>
 
           <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
             <Link href="/register" className="btn btn-primary" style={{ fontSize: 16, padding: "14px 28px" }}>
               {BETA_MODE ? "Kostenlos starten" : "30 Tage gratis testen"}
             </Link>
-            <Link href="/demo" className="btn" style={{
+            <Link href="/firma" className="btn" style={{
               fontSize: 16, padding: "14px 28px",
               background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)",
             }}>
-              👀 Live-Demo ansehen
+              Für Betriebe
             </Link>
           </div>
-          <Link href="/firma" style={{ display: "inline-block", marginTop: 18, padding: "8px 0", fontSize: 14, color: "var(--accent2)", fontWeight: 700 }}>
-            Du führst einen Betrieb? Stundly für Betriebe →
+          <Link href="/demo" style={{ display: "inline-block", marginTop: 18, padding: "8px 0", fontSize: 14, color: "var(--accent2)", fontWeight: 700 }}>
+            Demo ohne Anmeldung ansehen →
           </Link>
 
           {BETA_MODE ? (
@@ -272,6 +271,18 @@ export default async function LandingPage() {
         </div>
       </section>
 
+      {/* FOTO-IMPORT — das Erste, was ein Chef sehen soll */}
+      <section style={{ padding: "0 24px 64px", maxWidth: 900, margin: "0 auto", textAlign: "center" }}>
+        <h2 style={{ fontSize: "clamp(24px, 6vw, 32px)", fontWeight: 800, marginBottom: 12 }}>Vom Papierzettel zur Tabelle</h2>
+        <p style={{ color: "var(--muted)", marginBottom: 32, fontSize: 15, lineHeight: 1.6 }}>
+          Foto machen, kurz prüfen, speichern. Unklare Zeilen sind rot markiert.
+        </p>
+        <FotoTabelleMock />
+        <Link href="/firma" style={{ display: "inline-block", marginTop: 20, padding: "8px 0", fontSize: 14, color: "var(--accent2)", fontWeight: 700 }}>
+          So funktioniert es im Betrieb →
+        </Link>
+      </section>
+
       {/* TRUST STRIP */}
       <section style={{ padding: "0 24px 64px", maxWidth: 1100, margin: "0 auto" }}>
         <div style={{
@@ -281,9 +292,9 @@ export default async function LandingPage() {
           {([
             { icon: "lock",  label: "Server in Frankfurt",   hint: "Datenbank in der EU · DSGVO" },
             { icon: "scale", label: "Deutsches Arbeitsrecht", hint: "ArbZG · EntgFG · BUrlG · Mindestlohn" },
-            { icon: "chart", label: "DATEV-Export",           hint: "Für deinen Steuerberater" },
+            { icon: "chart", label: "PDF & CSV",              hint: "Für dein Lohnbüro" },
             { icon: "siren", label: "Notdienst-Verwaltung",   hint: "Wochen-Zuordnung, Bonus-Berechnung" },
-            { icon: "euro",  label: "Brutto→Netto live",      hint: "Steuerklasse & SV automatisch" },
+            { icon: "camera", label: "Foto-Import",           hint: "Vom Zettel in die Tabelle" },
             { icon: "phone", label: "Web + Mobile",           hint: "Ein Login, alle Geräte" },
           ] as { icon: LineIconName; label: string; hint: string }[]).map((b) => (
             <div key={b.label} className="card" style={{
@@ -306,7 +317,7 @@ export default async function LandingPage() {
           Alles was du brauchst
         </h2>
         <p style={{ textAlign: "center", color: "var(--muted)", marginBottom: 56, fontSize: 15 }}>
-          Von der einfachen Zeiterfassung bis zur vollständigen Lohnabrechnung.
+          Von der Zeiterfassung bis zur Vorbereitung für das Lohnbüro.
         </p>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 14 }}>
@@ -405,64 +416,7 @@ export default async function LandingPage() {
             </div>
           </div>
 
-          {/* ─── MOCKUP 2: Lohn (Desktop + Phone) ─── */}
-          <div style={{ width: "100%", maxWidth: 380, display: "flex", flexDirection: "column", alignItems: "center", gap: 0 }}>
-            <div style={{ width: "100%", position: "relative", zIndex: 1 }}>
-              <BrowserMock url="stundly.de/salary">
-                <div style={{ padding: "14px 14px", background: "var(--bg)" }}>
-                  <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 10 }}>💰 Juni 2026 — Schätzung</div>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 8, alignItems: "center", marginBottom: 12 }}>
-                    <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--green) 14%, transparent)", borderRadius: 10, padding: "10px 8px" }}>
-                      <div style={{ fontSize: 8, color: "var(--muted)", fontWeight: 700, marginBottom: 2 }}>BRUTTO</div>
-                      <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 16, fontWeight: 700, color: "var(--green)" }}>€ 2.847</div>
-                    </div>
-                    <div style={{ fontSize: 18, color: "var(--muted)" }}>→</div>
-                    <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--accent2) 14%, transparent)", borderRadius: 10, padding: "10px 8px" }}>
-                      <div style={{ fontSize: 8, color: "var(--muted)", fontWeight: 700, marginBottom: 2 }}>NETTO</div>
-                      <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 16, fontWeight: 700, color: "var(--accent2)" }}>€ 1.973</div>
-                    </div>
-                  </div>
-                  <div style={{ background: "color-mix(in srgb, var(--red) 8%, var(--surface))", border: "1px solid color-mix(in srgb, var(--red) 25%, transparent)", borderRadius: 8, padding: "8px 10px" }}>
-                    <div style={{ fontSize: 8, color: "var(--red)", fontWeight: 800, textTransform: "uppercase", marginBottom: 5 }}>🧾 Abzüge</div>
-                    {[
-                      { l: "Lohnsteuer", v: "318,40" },
-                      { l: "RV (9,3 %)", v: "264,77" },
-                      { l: "KV (8,15 %)", v: "232,03" },
-                      { l: "AV (1,3 %)", v: "37,01" },
-                      { l: "PV (2,35 %)", v: "66,90" },
-                    ].map((r) => (
-                      <div key={r.l} style={{ display: "flex", justifyContent: "space-between", fontSize: 10, padding: "2px 0" }}>
-                        <span style={{ color: "var(--muted)" }}>{r.l}</span>
-                        <span style={{ fontFamily: "var(--font-dm-mono),monospace", color: "var(--red)" }}>−€ {r.v}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </BrowserMock>
-            </div>
-            <div style={{ width: "55%", maxWidth: 180, marginTop: -50, position: "relative", zIndex: 2, transform: "translateX(38%) rotate(2deg)" }}>
-              <PhoneMock>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 4px 6px" }}>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: "var(--accent2)", letterSpacing: 1.5 }}>STUNDLY</span>
-                  <span style={{ fontSize: 8, color: "var(--muted)" }}>💰</span>
-                </div>
-                <div style={{ background: "color-mix(in srgb, var(--green) 14%, transparent)", borderRadius: 7, padding: "7px 8px", marginBottom: 3, textAlign: "center" }}>
-                  <div style={{ fontSize: 7, color: "var(--muted)", fontWeight: 700 }}>BRUTTO</div>
-                  <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 14, fontWeight: 700, color: "var(--green)" }}>€ 2.847</div>
-                </div>
-                <div style={{ textAlign: "center", color: "var(--muted)", fontSize: 11, margin: "1px 0" }}>↓</div>
-                <div style={{ background: "color-mix(in srgb, var(--accent2) 14%, transparent)", borderRadius: 7, padding: "7px 8px", marginBottom: 4, textAlign: "center" }}>
-                  <div style={{ fontSize: 7, color: "var(--muted)", fontWeight: 700 }}>NETTO</div>
-                  <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 14, fontWeight: 700, color: "var(--accent2)" }}>€ 1.973</div>
-                </div>
-              </PhoneMock>
-            </div>
-            <div style={{ textAlign: "center", marginTop: 24, color: "var(--muted)", fontSize: 13 }}>
-              <strong style={{ color: "var(--text)" }}>Lohn & Steuer</strong> — Brutto → Netto auf beiden
-            </div>
-          </div>
-
-          {/* ─── MOCKUP 3: Dashboard Setup (Desktop + Phone) ─── */}
+          {/* ─── MOCKUP 2: Dashboard Setup (Desktop + Phone) ─── */}
           <div style={{ width: "100%", maxWidth: 380, display: "flex", flexDirection: "column", alignItems: "center", gap: 0 }}>
             <div style={{ width: "100%", position: "relative", zIndex: 1 }}>
               <BrowserMock url="stundly.de/dashboard">

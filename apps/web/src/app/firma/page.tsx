@@ -5,29 +5,31 @@ import { BETA_PRICE_LINE } from "@/lib/pricing";
 import { isReferralCode } from "@/lib/marketing/referral";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { FotoTabelleMock } from "@/components/marketing/FotoTabelleMock";
 import { LineIcon, type LineIconName } from "@/components/marketing/LineIcon";
 export const metadata: Metadata = {
-  title: "Für Betriebe — Stundenzettel ohne Abtippen",
+  title: "Für Betriebe — Stundenzettel fotografieren",
   description:
-    "Mitarbeiter erfassen ihre Zeiten und Notdienste am Handy, du gibst den Monat frei und schickst die Lohn-Vorbereitung an den Steuerberater. Für Handwerksbetriebe.",
+    "Papier-Stundenzettel fotografieren, Tabelle prüfen, Lohn-Vorbereitung ans Lohnbüro schicken. Zeiterfassung für Handwerksbetriebe.",
   alternates: { canonical: "/firma" },
   openGraph: {
     title: "Stundly für Betriebe",
-    description: "Monatsabschluss in 5 Minuten: Zeiten, Notdienste, Urlaub — fertig für das Lohnbüro.",
+    description: "Stundenzettel fotografieren, prüfen, ans Lohnbüro schicken.",
     type: "website",
   },
 };
 
 const steps = [
-  { n: "1", title: "Mitarbeiter erfassen am Handy", desc: "Arbeitszeit, Urlaub, Krank und Notdienst-Einsätze mit Fotos und Kundenunterschrift — auch ohne Netz auf der Baustelle." },
-  { n: "2", title: "Du prüfst nur das Auffällige", desc: "Stundly markiert über 10 Stunden, fehlende Pausen, zu kurze Ruhezeit nach dem Notdienst und fehlende Tage. Der Rest ist mit einem Klick freigegeben." },
-  { n: "3", title: "Lohnbüro bekommt alles fertig", desc: "Soll, Ist, Überstunden, Urlaub, Krank und Notdienst-Pauschalen pro Mitarbeiter — als CSV und PDF, auf Wunsch automatisch am 5." },
+  { n: "1", title: "Zettel fotografieren", desc: "Wochenliste oder Stundenzettel, auch mit mehreren Namen. Die KI liest Namen, Tage, Zeiten, Urlaub und Krank." },
+  { n: "2", title: "Tabelle prüfen", desc: "Unklare Zeilen sind rot markiert. Du korrigierst und speicherst für alle. Ohne dich wird nichts übernommen." },
+  { n: "3", title: "Ans Lohnbüro schicken", desc: "Soll, Ist, Überstunden, Urlaub, Krank und Notdienst-Pauschalen pro Mitarbeiter — als CSV und PDF, auf Wunsch automatisch am 5." },
 ];
 
 const features: { icon: LineIconName; title: string; desc: string }[] = [
+  { icon: "phone", title: "Später direkt am Handy", desc: "Deine Leute können Zeiten, Urlaub, Krank und Notdienste auch selbst eintragen — auch ohne Netz auf der Baustelle." },
   { icon: "siren", title: "Notdienst-Zentrale", desc: "Rufbereitschaft planen (auch reihum automatisch), alle Einsätze mit Fotos, Unterschrift und PDF-Bericht, Bezahlt-Status, CSV für die Rechnung." },
   { icon: "pencil", title: "Korrekturen nur mit Grund", desc: "Du kannst Zeiten korrigieren — der Mitarbeiter sieht Vorher, Nachher und deinen Grund. Das schafft Vertrauen statt Streit." },
-  { icon: "lock", title: "Monat freigeben", desc: "Mitarbeiter reichen ihren Monat ein, du gibst frei. Danach ist er gesperrt — wichtig für Lohn und Betriebsprüfung." },
+  { icon: "lock", title: "Monat freigeben", desc: "Mitarbeiter reichen ihren Monat ein, Stundly markiert lange Tage, fehlende Pausen und fehlende Tage, du gibst frei. Danach ist er gesperrt — wichtig für Lohn und Betriebsprüfung." },
   { icon: "file", title: "Verträge im Griff", desc: "Wochenstunden, Urlaubsanspruch und Beschäftigungsbeginn legst du fest — Soll und Urlaubskonto rechnen sich daraus." },
   { icon: "mail", title: "Montags-Überblick", desc: "Jeden Montag eine kurze Mail: Team-Stunden, wer Rufbereitschaft hat, was zu erledigen ist." },
   { icon: "shield", title: "Kein GPS, keine Überwachung", desc: "Stundly erfasst Zeiten, nicht Standorte. Server in Frankfurt (EU), AVV auf Anfrage." },
@@ -53,15 +55,22 @@ export default async function FirmaPage({ searchParams }: { searchParams: Promis
           </div>
         )}
         <h1 style={{ fontSize: "clamp(28px, 5vw, 44px)", fontWeight: 800, lineHeight: 1.15, marginBottom: 18 }}>
-          Stundenzettel <span style={{ color: "var(--accent2)" }}>ohne Abtippen</span> —<br />
-          Monats{"­"}abschluss in 5 Minuten.
+          Stundenzettel <span style={{ color: "var(--accent2)" }}>fotografieren</span>.<br />
+          Monats{"­"}tabelle fertig.
         </h1>
         <p style={{ fontSize: 17, color: "var(--muted)", lineHeight: 1.7, maxWidth: 620, margin: "0 auto 28px" }}>
-          Deine Leute tragen Zeiten und Notdienste am Handy ein. Du siehst nur, was auffällig ist, gibst den Monat frei —
-          und das Lohnbüro bekommt alles fertig.
+          Deine Leute schreiben auf Papier? Kein Problem: Foto machen, kurz prüfen,
+          ans Lohnbüro schicken.
         </p>
         <Link href={registerHref} className="btn btn-primary" style={{ fontSize: 15, padding: "12px 26px" }}>Betrieb kostenlos anlegen</Link>
         <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 12 }}>Bis {BETA_END_DATE_LABEL} kostenlos · keine Kreditkarte</p>
+      </section>
+
+      <section style={{ padding: "16px 24px 24px", maxWidth: 900, margin: "0 auto", textAlign: "center" }}>
+        <FotoTabelleMock />
+        <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 12, lineHeight: 1.6 }}>
+          Beispiel mit erfundenen Daten. Das Foto wird zur Texterkennung an Anthropic (USA) übertragen, erst nach deiner Bestätigung.
+        </p>
       </section>
 
       <section style={{ padding: "32px 24px", maxWidth: 900, margin: "0 auto" }}>

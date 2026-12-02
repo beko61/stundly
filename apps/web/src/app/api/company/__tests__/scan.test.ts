@@ -41,6 +41,8 @@ describe("POST /api/company/scan", () => {
       .messages[0]!.content.find(c => c.type === "text")!.text!;
     expect(prompt).toContain("Woche ab Montag 2026-11-02");
     expect(prompt).toContain("Fr=2026-11-06");
+    expect(prompt).not.toContain("unleserliche Zellen weglassen");
+    expect(prompt).toContain("NICHT weglassen");
     const j = await res.json();
     expect(j.rows).toEqual([{ name: "Müller", userId: "u1", date: "2026-11-02", day_type: "arbeiten", start_time: "07:00", end_time: "15:30", break_minutes: 30 }]);
     expect(j.team).toEqual([{ user_id: "u1", name: "Max Müller" }]);

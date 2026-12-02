@@ -16,7 +16,8 @@ Gib NUR dieses kompakte JSON zurück (kein anderer Text):
 {"personen":[{"name":"Vorname Nachname wie auf dem Zettel","tage":[["YYYY-MM-DD","HH:MM","HH:MM",PauseMinuten,"A"]]}],"hinweis":"kurz, was erkannt wurde"}
 Typ: "A" = gearbeitet, "U" = Urlaub, "K" = krank (bei U/K Zeiten als "" und Pause 0).
 ${week ? `${week}\n` : ""}Heute ist ${new Date().toISOString().slice(0, 10)}. Fehlt Monat/Jahr bei einem Tag, nimm sie aus der Überschrift des Zettels, sonst den aktuellen Monat/Jahr.
-Leere Tage/Zellen weglassen. Pause nur, wenn sie dasteht, sonst 0 (nicht schätzen). Nichts erfinden; unleserliche Zellen weglassen.
+Ganz leere Tage/Zellen weglassen. Steht etwas da, ist aber unleserlich: Tag NICHT weglassen, sondern nur die unleserliche Zeit als "" eintragen (Typ "A"); unleserlicher Name = "".
+Pause nur, wenn sie dasteht, sonst 0 (nicht schätzen). Nichts erfinden.
 Wenn keine Arbeitszeiten erkennbar: {"personen":[],"hinweis":"Keine Arbeitszeiten erkannt"}`;
 }
 

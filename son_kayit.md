@@ -1,3 +1,10 @@
+## 2026-12-02 (235) – v0.109.1: Firma foto aktarımı okunamayan günleri kaybetmiyor
+
+Kullanıcı: "Evet, düzelt" → "Evet, yayınla".
+- `toRows`: saati veya ismi okunamayan satır artık atılmıyor; tabloda kırmızı kalıyor ("Zeiten prüfen" / "Mitarbeiter wählen"), kaydetme kilitli. Geçersiz saat (41:00) boş sayılıyor.
+- Firma scan talimatı: tamamen boş hücreyi atla, okunamayanı "" olarak yaz.
+- Test: vitest 890, tsc, lint; E2E company-import, scan, company-report. Gerçek yapay zekâ ile denenmedi (cevap taklit). Yapay zekânın hiç görmediği günü kod fark edemez.
+
 ## 2026-12-02 (234) – v0.109.0: Demoda "Betrieb" sekmesi, foto metni düzeltmesi
 
 Kullanıcı: "Evet, demoyu yap" → "Yayinla".

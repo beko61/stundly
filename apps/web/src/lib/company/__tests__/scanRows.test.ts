@@ -18,8 +18,25 @@ describe("toRows (KI-Antwort Firma → Tabelle)", () => {
     ]);
   });
 
-  it("verwirft Arbeitstage ohne Zeiten, kaputte Daten → leeres Datum, Unsinn → []", () => {
-    const rows = toRows({ personen: [{ name: "Max Müller", tage: [["2026-11-05", "", "", 0, "A"], ["5.11.", "07:00", "15:00"]] }] }, team);
+  it("nicht lesbare Zeiten bleiben als offene Zeile stehen (nichts geht still verloren)", () => {
+    const rows = toRows({ personen: [{ name: "Max Müller", tage: [
+      ["2026-11-05", "", "", 0, "A"], ["2026-11-06", "07:00", "", 30, "A"], ["2026-11-07", "07:00", "41:00", 0, "A"], ["2026-11-08", "", "", 0, "?"],
+    ] }] }, team);
+    expect(rows.map(r => [r.date, r.day_type, r.start_time, r.end_time])).toEqual([
+      ["2026-11-05", "arbeiten", null, null],
+      ["2026-11-06", "arbeiten", "07:00", null],
+      ["2026-11-07", "arbeiten", "07:00", null],
+      ["2026-11-08", "arbeiten", null, null],
+    ]);
+  });
+
+  it("nicht lesbarer Name: Tage bleiben, ohne Mitarbeiter-Vorschlag", () => {
+    const rows = toRows({ personen: [{ name: " ", tage: [["2026-11-05", "07:00", "15:00", 30, "A"]] }] }, team);
+    expect(rows).toEqual([{ name: "", userId: null, date: "2026-11-05", day_type: "arbeiten", start_time: "07:00", end_time: "15:00", break_minutes: 30 }]);
+  });
+
+  it("kaputtes Datum → leeres Datum, Unsinn → []", () => {
+    const rows = toRows({ personen: [{ name: "Max Müller", tage: [["5.11.", "07:00", "15:00"]] }] }, team);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ date: "", start_time: "07:00", break_minutes: 0 });
     expect(toRows(null, team)).toEqual([]);

@@ -115,7 +115,7 @@ body {
   /* Sections with large desktop paddings → tighter on mobile */
   section { padding-left: 16px !important; padding-right: 16px !important; }
   /* Summary wrapper tighter on mobile */
-  .summary-wrapper { padding: 12px 12px 0 !important; }
+  .summary-wrapper { padding: 12px 16px 0 !important; }
 }
 
 /* Scrollbar */
@@ -669,7 +669,7 @@ body:has(.floating-scan) .scroll-top-fab {
   padding: 28px 32px 22px;
   border-bottom: 1px solid var(--border);
   position: sticky;
-  top: 0;
+  top: env(safe-area-inset-top, 0px);
   z-index: 100;
 }
 
@@ -884,7 +884,7 @@ body:has(.floating-scan) .scroll-top-fab {
 
 /* SiteNav — eine Kopfleiste für alle öffentlichen Seiten (components/marketing/SiteNav.tsx) */
 .site-nav {
-  position: sticky; top: 0; z-index: 100;
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 100;
   background: var(--bg);
   border-bottom: 1px solid var(--border);
   height: 60px; padding: 0 16px;
@@ -1179,63 +1179,52 @@ body:has(.cookie-banner) .auth-shell { padding-bottom: 300px; } /* gleiches Prob
 }
 
 /* Month picker */
-.dash-month-picker {
+.dash-month-row { display: flex; }
+
+/* Monatswahl: ein Feld, Pfeile an den Rändern, Monat in der Mitte (nichts springt beim Wechseln) */
+.month-switch {
   display: flex;
   align-items: center;
-  gap: 8px;
-  background: var(--surface);
+  width: 260px;
+  height: 44px;
+  background: var(--surface2);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 6px;
-  width: fit-content;
 }
-.dash-month-arrow {
-  background: transparent;
-  border: none;
-  color: var(--muted);
-  font-size: 22px;
-  cursor: pointer;
-  width: 36px;
-  height: 36px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.12s, color 0.12s;
-}
-.dash-month-arrow:hover {
-  background: var(--surface2);
-  color: var(--text);
-}
-.dash-month-current {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 12px;
-  min-width: 180px;
-}
-.dash-month-label {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text);
-   /* feste Breite: „September 2026“ ≈ 127 px, „Mai 2026“ viel schmaler → Pfeile sprangen */
-  width: 132px;
+.page-header > .month-switch { margin: 0 auto; }
+.month-switch > span {
+  flex: 1;
   text-align: center;
+  font-size: 16px;
+  font-weight: 600;
   white-space: nowrap;
 }
-.dash-month-today {
-  font-size: 12px;
-  font-weight: 600;
-   padding: 4px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--accent2);
+.month-switch > button {
+  width: 44px;
+  height: 100%;
+  background: none;
+  border: none;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
   cursor: pointer;
-  transition: background 0.12s;
 }
-.dash-month-today:hover {
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
+.month-switch > button:hover { color: var(--text); }
+@media (max-width: 767px) {
+  .month-switch, .page-header > .month-switch { flex: 1; width: 100%; }
+  .page-header { padding: 14px 16px 12px; }
+}
+
+/* iPhone als App: Uhr und Akku liegen über der Seite. Inhalt beginnt darunter, der Streifen dahinter bleibt einfarbig. */
+body:has(.dashboard-layout), body:has(.site-nav) { padding-top: env(safe-area-inset-top); }
+body:has(.dashboard-layout)::before, body:has(.site-nav)::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: env(safe-area-inset-top);
+  background: var(--bg);
+  z-index: 110;
 }
 
 /* Year stats grid (inside .dash-panel) */

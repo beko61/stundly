@@ -12,7 +12,7 @@ const dateDE = (iso: string) => new Date(iso).toLocaleDateString("de-DE", { day:
 const dayDE = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
 
 const box: React.CSSProperties = {
-  margin: "0 16px 12px", padding: "12px 14px", borderRadius: 10, fontSize: 12, lineHeight: 1.5,
+  margin: "12px 16px 0", padding: "12px 14px", borderRadius: 10, fontSize: 12, lineHeight: 1.5,
   display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap",
 };
 const btn: React.CSSProperties = {

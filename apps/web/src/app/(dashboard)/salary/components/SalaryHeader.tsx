@@ -46,12 +46,10 @@ export function SalaryHeader({
           <YearPicker value={year} onChange={onYearChange} />
         </div>
       </div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-        <button onClick={onPrevMonth} style={{ background: "var(--surface2)", border: "1px solid var(--border)", color: "var(--text)", width: 36, height: 36, borderRadius: 10, cursor: "pointer", fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }} aria-label="Vorheriger Monat">‹</button>
-        {/* Feste Breite (längster Monat „September“ ≈ 163 px) — vorher minWidth 90 → Pfeile sprangen */}
-        {/* div statt h1: die Seite hat schon „Gehaltsübersicht“ als h1, und die mobile h1-Regel (!important 21 px) ließ den Monat über den Pfeil laufen */}
-        <div aria-live="polite" style={{ fontSize: 18, fontWeight: 600, width: 168, flexShrink: 0, textAlign: "center", whiteSpace: "nowrap" }}>{MONTHS[month - 1]}</div>
-        <button onClick={onNextMonth} style={{ background: "var(--surface2)", border: "1px solid var(--border)", color: "var(--text)", width: 36, height: 36, borderRadius: 10, cursor: "pointer", fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }} aria-label="Nächster Monat">›</button>
+      <div className="month-switch">
+        <button type="button" onClick={onPrevMonth} aria-label="Vorheriger Monat">‹</button>
+        <span aria-live="polite">{MONTHS[month - 1]}</span>
+        <button type="button" onClick={onNextMonth} aria-label="Nächster Monat">›</button>
       </div>
     </div>
   );

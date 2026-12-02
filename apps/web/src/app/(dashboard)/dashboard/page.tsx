@@ -407,7 +407,15 @@ export default function DashboardPage() {
     return (
       <div className="dash-wrapper">
         <div className="dash-greet">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, minHeight: 36 }}>
           <h1>{greeting}{name ? `, ${name}` : ""}</h1>
+          {!isCurrentMonth && (
+            <button type="button" className="btn btn-secondary" style={{ padding: "6px 14px", flexShrink: 0 }}
+              onClick={() => { setSelectedYear(todayYear); setSelectedMonth(todayMonth); }}>
+              Heute
+            </button>
+          )}
+        </div>
           <p>Willkommen bei Stundly — in 3 Schritten startklar.</p>
         </div>
 
@@ -524,23 +532,12 @@ export default function DashboardPage() {
       </div>
 
       {/* Month picker */}
-      <div className="dash-month-picker">
-        <button onClick={() => shiftMonth(-1)} className="dash-month-arrow" aria-label="Vorheriger Monat">‹</button>
-        <div className="dash-month-current">
-          <span className="dash-month-label">{MONTHS[selectedMonth - 1]} {selectedYear}</span>
-          {/* Platz immer reserviert, im aktuellen Monat nur unsichtbar — sonst rückte der rechte Pfeil */}
-          <button
-            onClick={() => { setSelectedYear(todayYear); setSelectedMonth(todayMonth); }}
-            className="dash-month-today"
-            aria-hidden={isCurrentMonth}
-            tabIndex={isCurrentMonth ? -1 : 0}
-            disabled={isCurrentMonth}
-            style={{ visibility: isCurrentMonth ? "hidden" : "visible" }}
-          >
-            Heute
-          </button>
+      <div className="dash-month-row">
+        <div className="month-switch">
+          <button type="button" onClick={() => shiftMonth(-1)} aria-label="Vorheriger Monat">‹</button>
+          <span>{MONTHS[selectedMonth - 1]} {selectedYear}</span>
+          <button type="button" onClick={() => shiftMonth(1)} aria-label="Nächster Monat">›</button>
         </div>
-        <button onClick={() => shiftMonth(1)} className="dash-month-arrow" aria-label="Nächster Monat">›</button>
       </div>
 
       {/* Hero row: Differenz + Brutto (selected month) */}

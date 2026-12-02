@@ -1082,11 +1082,11 @@ export default function VacationPage() {
             animation: "slideInRight 240ms cubic-bezier(0.16, 1, 0.3, 1)",
             boxShadow: "-12px 0 40px rgba(27,33,39,0.4)",
           }}>
-            <div style={{ padding: "20px 22px 60px" }}>
+            <div style={{ padding: "calc(env(safe-area-inset-top) + 20px) 22px 60px" }}>
               {/* Panel header */}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
                 <div>
-                  <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>NEUER ANTRAG</div>
+                  <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>Neuer Antrag</div>
                   <h2 style={{ fontSize: 22, fontWeight: 600, marginTop: 2 }}>Urlaub planen</h2>
                 </div>
                 <button

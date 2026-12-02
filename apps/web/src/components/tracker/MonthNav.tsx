@@ -1,6 +1,5 @@
 "use client";
 
-import { Icon } from "@/components/ui/Icon";
 import type React from "react";
 import { useTrackerStore } from "@/store/trackerStore";
 import { calendarYears } from "@/lib/utils/years";
@@ -39,7 +38,7 @@ export function MonthNav() {
     color:             "var(--text)",
     padding:           "8px 26px 8px 12px",
     borderRadius:      10,
-    minHeight:         36,
+    minHeight:         44,
     cursor:            "pointer",
     fontFamily:        "var(--font-sans),sans-serif",
     fontSize:          14,
@@ -53,23 +52,6 @@ export function MonthNav() {
     backgroundSize:    "10px",
   };
 
-  // 36×36 (vorher 44 — wirkte zu groß; WCAG 2.5.8 AA verlangt ≥ 24 px)
-  const arrowBtnStyle: React.CSSProperties = {
-    background:     "var(--surface2)",
-    border:         "1px solid var(--border)",
-    color:          "var(--text)",
-    width:          36,
-    height:         36,
-    borderRadius:   10,
-    cursor:         "pointer",
-    fontSize:       18,
-    display:        "flex",
-    alignItems:     "center",
-    justifyContent: "center",
-    flexShrink:     0,
-    padding:        0,
-  };
-
   return (
     <div className="page-header page-header-contained">
       <div style={{
@@ -81,8 +63,15 @@ export function MonthNav() {
       }}>
         <h1>Zeiterfassung</h1>
 
+        {/* Steht neben dem Titel, damit nichts springt, wenn der Knopf im aktuellen Monat fehlt */}
+        {!isCurrentMonth && (
+          <button type="button" onClick={goToday} className="btn btn-secondary" style={{ padding: "6px 14px", minHeight: 36, marginLeft: "auto" }}>
+            Heute
+          </button>
+        )}
+
         {/* Jahr + Monat in einer Zeile, rechtsbündig */}
-        <div className="monthnav-controls" style={{ display: "flex", alignItems: "center", gap: 6, justifyContent: "flex-end" }}>
+        <div className="monthnav-controls" style={{ display: "flex", alignItems: "center", gap: 8, justifyContent: "flex-end" }}>
           <select
             value={year}
             onChange={(e) => setMonth(Number(e.target.value), month)}
@@ -94,36 +83,10 @@ export function MonthNav() {
             ))}
           </select>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-            <button onClick={prev} aria-label="Vorheriger Monat" style={arrowBtnStyle}>‹</button>
-            {/* Feste Breite: Monatsnamen sind 44–145 px breit → vorher sprangen die Pfeile beim Monatswechsel */}
-            <span style={{
-              fontSize:    15,
-              fontWeight:  800,
-              width:       140,
-              flexShrink:  0,
-              whiteSpace:  "nowrap",
-              textAlign:   "center",
-            }}>
-              {MONTHS[month - 1]}
-            </span>
-            <button onClick={next} aria-label="Nächster Monat" style={arrowBtnStyle}>›</button>
-            {/* Platz immer reserviert (nur unsichtbar im aktuellen Monat) — sonst rückte die Leiste beim Monatswechsel */}
-            <button
-              onClick={goToday}
-              aria-label="Heute"
-              title="Heute"
-              aria-hidden={isCurrentMonth}
-              tabIndex={isCurrentMonth ? -1 : 0}
-              disabled={isCurrentMonth}
-              style={{
-                ...arrowBtnStyle,
-                background:  "var(--surface2)",
-                borderColor: "var(--accent)",
-                color:       "var(--accent2)",
-                visibility:  isCurrentMonth ? "hidden" : "visible",
-              }}
-            ><Icon name="pin" /></button>
+          <div className="month-switch">
+            <button type="button" onClick={prev} aria-label="Vorheriger Monat">‹</button>
+            <span>{MONTHS[month - 1]}</span>
+            <button type="button" onClick={next} aria-label="Nächster Monat">›</button>
           </div>
         </div>
       </div>

@@ -40,10 +40,7 @@ function isTab(s: string | null): s is Tab {
 export default function DemoPageWrapper() {
   return (
     <Suspense fallback={
-      <div style={{ padding: 60, textAlign: "center", color: "var(--muted)" }}>
-        {/* Steht im ersten HTML (useSearchParams → Client-Rendering): so hat /demo schon vor dem Hydrieren eine H1 */}
-        <h1 style={{ fontSize: 16, fontWeight: 400, margin: 0 }}>Stundly Demo — Laden…</h1>
-      </div>
+      <div style={{ padding: 60, textAlign: "center", color: "var(--muted)" }}>Laden…</div>
     }>
       <DemoPage />
     </Suspense>
@@ -189,7 +186,8 @@ function DemoPage() {
       <div style={{ maxWidth: 760, margin: "0 auto", padding: 16 }}>
         {!ready ? (
           <div style={{ padding: 60, textAlign: "center", color: "var(--muted)" }}>
-            Laden…
+            {/* Dieser Zweig steht im ersten Server-HTML: so hat /demo schon vor dem Hydrieren eine H1 */}
+            <h1 style={{ fontSize: 16, fontWeight: 400, margin: 0 }}>Stundly Demo — Laden…</h1>
           </div>
         ) : (
           <>

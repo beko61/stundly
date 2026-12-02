@@ -43,10 +43,9 @@ export default async function PasswordChangePage() {
       <div style={{ width: "100%", maxWidth: 420 }}>
         <div style={{ textAlign: "center", marginBottom: 24 }}>
           <span style={{
-            color: "var(--accent2)", fontSize: 13, fontWeight: 700,
-            letterSpacing: "0.12em", textTransform: "uppercase",
+            color: "var(--accent2)", fontSize: 14, fontWeight: 600,
           }}>
-            STUNDLY
+            Stundly
           </span>
         </div>
         <PasswordChangeForm

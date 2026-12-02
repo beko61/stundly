@@ -1,14 +1,13 @@
 ﻿import Link from "next/link";
 import { redirect } from "next/navigation";
-import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { homePathForRole } from "@/lib/auth/homePath";
 import { BETA_MODE } from "@/lib/beta";
 import { PLAN_PRICES } from "@/lib/pricing";
-import { LineIcon, type LineIconName } from "@/components/marketing/LineIcon";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { FotoTabelleMock } from "@/components/marketing/FotoTabelleMock";
 const APP_URL = process.env["NEXT_PUBLIC_APP_URL"] ?? "https://stundly.de";
 
 /** schema.org JSON-LD — Google'a "bu bir SaaS" der, fiyat + organisator info ile rich snippet üretir. */
@@ -26,7 +25,6 @@ const SCHEMA_JSON_LD = {
   "offers": [
     { "@type": "Offer", "name": PLAN_PRICES.individual.name, "price": PLAN_PRICES.individual.monthly.toFixed(2), "priceCurrency": "EUR", "priceValidUntil": "2027-12-31" },
     { "@type": "Offer", "name": PLAN_PRICES.team.name, "price": PLAN_PRICES.team.monthly.toFixed(2), "priceCurrency": "EUR", "priceValidUntil": "2027-12-31" },
-    { "@type": "Offer", "name": PLAN_PRICES.business.name, "price": PLAN_PRICES.business.monthly.toFixed(2), "priceCurrency": "EUR", "priceValidUntil": "2027-12-31" },
   ],
   "creator": {
     "@type": "Organization",
@@ -49,122 +47,22 @@ const SCHEMA_JSON_LD = {
   ],
 };
 
-/** Telefon-Rahmen (iPhone-style) für Landing-Mockups — Mobile-first. */
-function PhoneMock({ children }: { children: ReactNode }) {
-  return (
-    <div style={{
-      width: "100%",
-      maxWidth: 290,
-      aspectRatio: "9 / 19",
-      margin: "0 auto",
-      background: "#0a0a0a",
-      borderRadius: 38,
-      padding: 8,
-      boxShadow: "0 12px 40px rgba(0,0,0,0.45), inset 0 0 0 1.5px #2a2a2a",
-      position: "relative",
-    }}>
-      {/* Notch */}
-      <div style={{
-        position: "absolute",
-        top: 12,
-        left: "50%",
-        transform: "translateX(-50%)",
-        width: 92,
-        height: 22,
-        background: "#000",
-        borderRadius: 12,
-        zIndex: 3,
-      }} />
+const features: { title: string; desc: string }[] = [
+  { title: "Arbeitszeit", desc: "Beginn, Ende, Pause. Überstunden und Nachtstunden rechnet Stundly aus." },
+  { title: "Notdienst", desc: "Einsätze mit Kunde, Foto und Unterschrift. Die Woche zählt zum Monat ihres Sonntags." },
+  { title: "Urlaub", desc: "Antrag ausfüllen, unterschreiben, als PDF verschicken. Der Resturlaub wird mitgerechnet." },
+  { title: "Lohn-Schätzung", desc: "Brutto und Netto als Schätzung, mit Überstundenzuschlag, Notdienst und Nachtbonus." },
+  { title: "Monatsbericht", desc: "PDF und CSV für dein Lohnbüro, pro Monat oder für das ganze Jahr." },
+  { title: "Handy und PC", desc: "Wie eine App auf iOS und Android installierbar. Überall dieselben Daten." },
+];
 
-      {/* Screen */}
-      <div style={{
-        background: "var(--bg)",
-        borderRadius: 30,
-        overflow: "hidden",
-        height: "100%",
-        position: "relative",
-        display: "flex",
-        flexDirection: "column",
-      }}>
-        {/* Status bar */}
-        <div style={{
-          padding: "10px 22px 4px",
-          display: "flex",
-          justifyContent: "space-between",
-          fontSize: 10,
-          color: "var(--text)",
-          fontWeight: 700,
-          fontFamily: "var(--font-dm-mono), monospace",
-          flexShrink: 0,
-        }}>
-          <span>09:41</span>
-          <span style={{ letterSpacing: 1.5 }}>● 5G ▮</span>
-        </div>
-
-        {/* Content area — scrollable */}
-        <div style={{ padding: "8px 10px 16px", flex: 1, overflow: "hidden" }}>
-          {children}
-        </div>
-
-        {/* Home indicator */}
-        <div style={{
-          position: "absolute",
-          bottom: 7,
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: 100,
-          height: 3,
-          background: "rgba(255,255,255,0.4)",
-          borderRadius: 2,
-        }} />
-      </div>
-    </div>
-  );
-}
-
-/** Browser-Fensterrahmen für Landing-Mockups (Desktop-Variante). */
-function BrowserMock({ url, children }: { url: string; children: ReactNode }) {
-  return (
-    <div style={{
-      background: "var(--surface)",
-      border: "1px solid var(--border)",
-      borderRadius: 12,
-      overflow: "hidden",
-      boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
-    }}>
-      {/* Chrome */}
-      <div style={{
-        display: "flex", alignItems: "center", gap: 10,
-        padding: "10px 12px",
-        background: "var(--surface2)",
-        borderBottom: "1px solid var(--border)",
-      }}>
-        <div style={{ display: "flex", gap: 5 }}>
-          <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#ff5f57" }} />
-          <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#febc2e" }} />
-          <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#28c840" }} />
-        </div>
-        <div style={{
-          flex: 1, background: "var(--bg)", borderRadius: 6,
-          padding: "4px 10px", fontSize: 10, color: "var(--muted)",
-          fontFamily: "var(--font-dm-mono),monospace", textAlign: "center",
-        }}>
-          🔒 {url}
-        </div>
-      </div>
-      {/* Body */}
-      {children}
-    </div>
-  );
-}
-
-const features: { icon: LineIconName; title: string; desc: string }[] = [
-  { icon: "clock", title: "Arbeitszeiterfassung", desc: "Start, Ende, Pausen – automatische Berechnung inklusive Überstunden und Nachtschichten." },
-  { icon: "chart", title: "Monats- & Jahresübersicht", desc: "Detaillierte Auswertung mit Donut-Charts. Urlaub, Krank, Feiertage, Überstunden auf einen Blick." },
-  { icon: "euro",  title: "Lohnberechnung", desc: "Automatische Gehaltsberechnung mit Überstundenzuschlag, Notdienst und Nachtbonus." },
-  { icon: "file",  title: "PDF Export", desc: "Professionelle Berichte und Urlaubsanträge als PDF – direkt per E-Mail versenden." },
-  { icon: "sun",   title: "Urlaubsverwaltung", desc: "Urlaubsanträge erstellen, unterschreiben und als PDF exportieren. Resturlaub wird mitgerechnet." },
-  { icon: "phone", title: "Mobile App", desc: "Auf iOS & Android wie eine App installierbar – Daten sind auf Handy und PC automatisch synchron." },
+/** Beispielwoche im Hero (erfundene Daten): 40:45 Ist bei 40:00 Soll */
+const WEEK: { day: string; what: string; hours: string; color?: string }[] = [
+  { day: "Mo", what: "07:00 – 16:00", hours: "08:15" },
+  { day: "Di", what: "07:00 – 17:00", hours: "09:15" },
+  { day: "Mi", what: "07:00 – 16:00", hours: "08:15" },
+  { day: "Do", what: "Urlaub", hours: "08:00", color: "var(--blue)" },
+  { day: "Fr", what: "07:00 – 14:45", hours: "07:00" },
 ];
 
 const faqs = [
@@ -189,7 +87,7 @@ export default async function LandingPage() {
   }
 
   return (
-    <div style={{ background: "var(--bg)", color: "var(--text)", fontFamily: "var(--font-syne), sans-serif" }}>
+    <div style={{ background: "var(--bg)", color: "var(--text)", fontFamily: "var(--font-sans), sans-serif" }}>
 
       {/* schema.org SoftwareApplication structured data */}
       <script
@@ -197,410 +95,97 @@ export default async function LandingPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA_JSON_LD) }}
       />
 
-      {/* BETA-Streifen — ganz oben, durchgehend */}
-      {BETA_MODE && (
-        <div style={{
-          background: "linear-gradient(90deg, color-mix(in srgb, var(--accent) 60%, transparent) 0%, color-mix(in srgb, var(--accent2) 60%, transparent) 100%)",
-          color: "white",
-          textAlign: "center",
-          padding: "9px 24px",
-          fontSize: 12,
-          fontWeight: 700,
-          letterSpacing: "0.04em",
-        }}>
-          ✓ Kostenlos starten · keine Kreditkarte · kein Abo
-        </div>
-      )}
-
-      {/* NAV — einheitlich für alle öffentlichen Seiten */}
       <SiteNav />
 
-      {/* HERO */}
-      <section style={{
-        minHeight: "90vh", display: "flex", alignItems: "center", justifyContent: "center",
-        textAlign: "center", padding: "80px 24px",
-        background: "radial-gradient(ellipse 80% 60% at 50% -10%, rgba(124,106,247,0.15) 0%, transparent 70%)",
-      }}>
-        {/* 700 → 1040: breite Schrift brach die Überschrift auf 6 Zeilen, Button lag unter dem ersten Bildschirm */}
-        <div style={{ maxWidth: 1040 }}>
-          <div style={{
-            display: "inline-flex", alignItems: "center", gap: 8,
-            background: "color-mix(in srgb, var(--accent2) 12%, transparent)",
-            border: "1px solid color-mix(in srgb, var(--accent2) 30%, transparent)",
-            borderRadius: 20, padding: "6px 14px", marginBottom: 32,
-            fontSize: 12, fontWeight: 700, color: "var(--accent2)",
-          }}>
-            🇩🇪 Made in Germany · Für Handwerksbetriebe
-          </div>
-
-          <h1 style={{ fontSize: "clamp(30px, 5vw, 56px)", fontWeight: 800, lineHeight: 1.1, marginBottom: 24 }}>
-            Zeiterfassung für <span style={{ color: "var(--accent2)" }}>Handwerker</span><br />
-            mit Notdienst & <span style={{ color: "var(--accent2)" }}>Brutto→Netto live</span>
-          </h1>
-
-          <p style={{ fontSize: 18, color: "var(--muted)", lineHeight: 1.7, marginBottom: 32, maxWidth: 560, margin: "0 auto 32px" }}>
-            Zeiterfassung, die deinen <strong style={{ color: "var(--text)" }}>Notdienst-Bonus</strong> richtig zuordnet
-            und deinen <strong style={{ color: "var(--text)" }}>Netto live</strong> berechnet.
-            Für Solo-Handwerker und KMU-Betriebe. Server in Frankfurt (EU), Hinweise zu Pausen und Höchstarbeitszeit nach ArbZG.
+      <section className="mkt-section mkt-hero">
+        <div>
+          <h1 className="mkt-h1">Zeiterfassung für Handwerker mit <span style={{ whiteSpace: "nowrap" }}>Foto-Import</span> und Notdienst</h1>
+          <p className="mkt-lead">
+            Papier-Stundenzettel fotografieren oder Zeiten direkt am Handy eintragen.
+            Arbeitszeit, Urlaub und Notdienste stehen am Monatsende in einer Übersicht.
           </p>
-
-          <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/register" className="btn btn-primary" style={{ fontSize: 16, padding: "14px 28px" }}>
+          <div className="mkt-actions">
+            <Link href="/register" className="btn btn-cta mkt-btn">
               {BETA_MODE ? "Kostenlos starten" : "30 Tage gratis testen"}
             </Link>
-            <Link href="/demo" className="btn" style={{
-              fontSize: 16, padding: "14px 28px",
-              background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)",
-            }}>
-              👀 Live-Demo ansehen
-            </Link>
+            <Link href="/demo" className="mkt-link">Demo ohne Anmeldung ansehen</Link>
           </div>
-          <Link href="/firma" style={{ display: "inline-block", marginTop: 18, padding: "8px 0", fontSize: 14, color: "var(--accent2)", fontWeight: 700 }}>
-            Du führst einen Betrieb? Stundly für Betriebe →
-          </Link>
-
-          {BETA_MODE ? (
-            <p style={{ marginTop: 18, fontSize: 13, color: "var(--muted)", lineHeight: 1.6 }}>
-              <strong style={{ color: "var(--accent2)" }}>Kostenlos starten</strong>
-              <span style={{ color: "var(--muted)" }}> · keine Kreditkarte · kein Abo · die Grundfunktionen bleiben kostenlos</span>
-            </p>
-          ) : (
-            <p style={{ marginTop: 16, fontSize: 12, color: "var(--muted)" }}>
-              Keine Kreditkarte · Keine Verpflichtung · Demo ohne Anmeldung
-            </p>
-          )}
+          <p className="mkt-note">
+            {BETA_MODE ? "Keine Kreditkarte, kein Abo. Die Grundfunktionen bleiben kostenlos." : "Keine Kreditkarte, keine Verpflichtung."}
+          </p>
         </div>
-      </section>
-
-      {/* TRUST STRIP */}
-      <section style={{ padding: "0 24px 64px", maxWidth: 1100, margin: "0 auto" }}>
-        <div style={{
-          display: "grid", gap: 10,
-          gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-        }}>
-          {([
-            { icon: "lock",  label: "Server in Frankfurt",   hint: "Datenbank in der EU · DSGVO" },
-            { icon: "scale", label: "Deutsches Arbeitsrecht", hint: "ArbZG · EntgFG · BUrlG · Mindestlohn" },
-            { icon: "chart", label: "DATEV-Export",           hint: "Für deinen Steuerberater" },
-            { icon: "siren", label: "Notdienst-Verwaltung",   hint: "Wochen-Zuordnung, Bonus-Berechnung" },
-            { icon: "euro",  label: "Brutto→Netto live",      hint: "Steuerklasse & SV automatisch" },
-            { icon: "phone", label: "Web + Mobile",           hint: "Ein Login, alle Geräte" },
-          ] as { icon: LineIconName; label: string; hint: string }[]).map((b) => (
-            <div key={b.label} className="card" style={{
-              padding: "12px 14px",
-              display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8,
-            }}>
-              <LineIcon name={b.icon} size={32} />
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text)" }}>{b.label}</div>
-                <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 1 }}>{b.hint}</div>
-              </div>
+        <div className="mkt-sheet" role="img" aria-label="Beispiel einer Arbeitswoche in Stundly mit 45 Minuten Überstunden">
+          <div className="mkt-sheet-head"><span>Deine Woche</span><span style={{ color: "var(--green)" }}>+00:45</span></div>
+          {WEEK.map((r) => (
+            <div key={r.day} className="mkt-sheet-row">
+              <span>{r.day}</span><span style={{ color: r.color }}>{r.what}</span><span>{r.hours}</span>
             </div>
           ))}
+          <div className="mkt-sheet-row" style={{ color: "var(--orange)" }}>
+            <span>Sa</span><span>Notdienst, Heizung ausgefallen</span><span>02:00</span>
+          </div>
         </div>
       </section>
 
-      {/* FEATURES */}
-      <section style={{ padding: "80px 24px", maxWidth: 1100, margin: "0 auto" }}>
-        <h2 style={{ textAlign: "center", fontSize: "clamp(24px, 6vw, 32px)", fontWeight: 800, marginBottom: 12 }}>
-          Alles was du brauchst
-        </h2>
-        <p style={{ textAlign: "center", color: "var(--muted)", marginBottom: 56, fontSize: 15 }}>
-          Von der einfachen Zeiterfassung bis zur vollständigen Lohnabrechnung.
+      {/* FOTO-IMPORT — das Erste, was ein Chef sehen soll */}
+      <section className="mkt-section mkt-band">
+        <h2 className="mkt-h2">Vom Papierzettel zur Tabelle</h2>
+        <p className="mkt-lead">Foto machen, kurz prüfen, speichern. Unklare Zeilen sind rot markiert.</p>
+        <FotoTabelleMock />
+        <p style={{ marginTop: 20 }}>
+          <Link href="/firma" className="mkt-link">So funktioniert es im Betrieb</Link>
         </p>
+      </section>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 14 }}>
+      <section className="mkt-section">
+        <h2 className="mkt-h2">Was du damit erledigst</h2>
+        <dl className="mkt-list">
           {features.map((f) => (
-            <div key={f.title} className="card" style={{ padding: "18px 20px" }}>
-              <div style={{ marginBottom: 12 }}><LineIcon name={f.icon} /></div>
-              <h3 style={{ fontWeight: 700, fontSize: 16, marginBottom: 8 }}>{f.title}</h3>
-              <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.6 }}>{f.desc}</p>
+            <div key={f.title}>
+              <dt>{f.title}</dt>
+              <dd>{f.desc}</dd>
             </div>
           ))}
+        </dl>
+      </section>
+
+      <section className="mkt-section mkt-split mkt-band">
+        <div>
+          <h2 className="mkt-h2">Du führst einen Betrieb</h2>
+          <p>Dein Team trägt ein, du prüfst nur das Auffällige und gibst den Monat frei. Das Lohnbüro bekommt PDF und CSV.</p>
+          <Link href="/firma" className="mkt-link">Stundly für Betriebe</Link>
+        </div>
+        <div>
+          <h2 className="mkt-h2">Du bist angestellt</h2>
+          <p>Du schreibst deine Stunden selbst mit, auch wenn die Firma noch Papier benutzt. Deine Einträge gehören dir.</p>
+          <Link href="/handwerker" className="mkt-link">Stundly für Handwerker</Link>
         </div>
       </section>
 
-      {/* STUNDLY IM EINSATZ — Browser-mockups */}
-      <section style={{ padding: "0 24px 80px", maxWidth: 1200, margin: "0 auto" }}>
-        <h2 style={{ textAlign: "center", fontSize: "clamp(24px, 6vw, 32px)", fontWeight: 800, marginBottom: 12 }}>
-          Stundly im Einsatz
-        </h2>
-        <p style={{ textAlign: "center", color: "var(--muted)", marginBottom: 48, fontSize: 15 }}>
-          📱 Auf dem Handy unterwegs · 🖥 Am Desktop im Büro — gleiche Daten, beide Geräte.
-        </p>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 36, justifyItems: "center" }}>
-
-          {/* ─── MOCKUP 1: Tracker (Desktop + Phone) ─── */}
-          <div style={{ width: "100%", maxWidth: 380, display: "flex", flexDirection: "column", alignItems: "center", gap: 0 }}>
-            {/* Desktop browser */}
-            <div style={{ width: "100%", position: "relative", zIndex: 1 }}>
-              <BrowserMock url="stundly.de/tracker">
-                <div style={{ padding: "12px 14px", background: "var(--bg)" }}>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 10 }}>
-                    <div style={{ background: "color-mix(in srgb, var(--green) 10%, var(--surface))", border: "1px solid color-mix(in srgb, var(--green) 30%, transparent)", borderRadius: 7, padding: "7px 9px" }}>
-                      <div style={{ fontSize: 8, fontWeight: 800, color: "var(--green)", textTransform: "uppercase" }}>📊 Differenz</div>
-                      <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 13, fontWeight: 700, color: "var(--green)", marginTop: 2 }}>+04:15</div>
-                      <div style={{ fontSize: 8, color: "var(--muted)", marginTop: 1 }}>Überstunden</div>
-                    </div>
-                    <div style={{ background: "color-mix(in srgb, var(--blue) 10%, var(--surface))", border: "1px solid color-mix(in srgb, var(--blue) 30%, transparent)", borderRadius: 7, padding: "7px 9px" }}>
-                      <div style={{ fontSize: 8, fontWeight: 800, color: "var(--blue)", textTransform: "uppercase" }}>⏱ Gearbeitet</div>
-                      <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 13, fontWeight: 700, color: "var(--blue)", marginTop: 2 }}>178:15</div>
-                      <div style={{ fontSize: 8, color: "var(--muted)", marginTop: 1 }}>von 174 Std</div>
-                    </div>
-                  </div>
-                  {[
-                    { d: "01.06.", dow: "Mo", type: "Arbeiten", se: "07:45–17:00", dur: "08:15", color: "var(--green)", icon: "✓" },
-                    { d: "02.06.", dow: "Di", type: "Arbeiten", se: "07:45–17:00", dur: "08:15", color: "var(--green)", icon: "✓" },
-                    { d: "03.06.", dow: "Mi", type: "Urlaub",   se: "—",          dur: "08:00", color: "var(--blue)",  icon: "🏖" },
-                    { d: "04.06.", dow: "Do", type: "Arbeiten", se: "07:45–17:00", dur: "08:15", color: "var(--green)", icon: "✓" },
-                    { d: "05.06.", dow: "Fr", type: "Arbeiten", se: "07:45–14:30", dur: "06:15", color: "var(--green)", icon: "✓" },
-                  ].map((e) => (
-                    <div key={e.d} style={{
-                      display: "flex", alignItems: "center", gap: 8,
-                      background: "var(--surface)", border: "1px solid var(--border)",
-                      borderLeft: `2px solid ${e.color}`,
-                      borderRadius: 5, padding: "6px 9px", marginBottom: 3,
-                    }}>
-                      <div style={{ width: 28, fontFamily: "var(--font-dm-mono),monospace", fontSize: 9, color: "var(--muted)", fontWeight: 700 }}>{e.d}</div>
-                      <div style={{ width: 18, fontSize: 9, color: "var(--muted)" }}>{e.dow}</div>
-                      <div style={{ flex: 1, fontSize: 10, fontWeight: 700, color: e.color }}>{e.icon} {e.type}</div>
-                      <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 9, color: "var(--muted)" }}>{e.se}</div>
-                      <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 10, fontWeight: 700, color: e.color, width: 34, textAlign: "right" }}>{e.dur}</div>
-                    </div>
-                  ))}
-                </div>
-              </BrowserMock>
-            </div>
-            {/* Phone overlapping at bottom */}
-            <div style={{ width: "55%", maxWidth: 180, marginTop: -50, position: "relative", zIndex: 2, transform: "translateX(38%) rotate(2deg)" }}>
-              <PhoneMock>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 4px 6px" }}>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: "var(--accent2)", letterSpacing: 1.5 }}>STUNDLY</span>
-                  <span style={{ fontSize: 8, color: "var(--muted)" }}>Juni</span>
-                </div>
-                {[
-                  { d: "01", dow: "Mo", dur: "08:15", color: "var(--green)", icon: "✓" },
-                  { d: "02", dow: "Di", dur: "08:15", color: "var(--green)", icon: "✓" },
-                  { d: "03", dow: "Mi", dur: "08:00", color: "var(--blue)",  icon: "🏖" },
-                  { d: "04", dow: "Do", dur: "08:15", color: "var(--green)", icon: "✓" },
-                  { d: "05", dow: "Fr", dur: "06:15", color: "var(--green)", icon: "✓" },
-                ].map((e) => (
-                  <div key={e.d} style={{
-                    display: "flex", alignItems: "center", gap: 4,
-                    background: "var(--surface)", border: "1px solid var(--border)",
-                    borderLeft: `2px solid ${e.color}`,
-                    borderRadius: 4, padding: "3px 5px", marginBottom: 2,
-                  }}>
-                    <div style={{ width: 14, fontFamily: "var(--font-dm-mono),monospace", fontSize: 8, color: "var(--muted)", fontWeight: 700 }}>{e.d}</div>
-                    <div style={{ width: 14, fontSize: 7, color: "var(--muted)" }}>{e.dow}</div>
-                    <div style={{ flex: 1, fontSize: 8, fontWeight: 700, color: e.color }}>{e.icon}</div>
-                    <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 8, fontWeight: 700, color: e.color }}>{e.dur}</div>
-                  </div>
-                ))}
-              </PhoneMock>
-            </div>
-            <div style={{ textAlign: "center", marginTop: 24, color: "var(--muted)", fontSize: 13 }}>
-              <strong style={{ color: "var(--text)" }}>Zeiterfassung</strong> — desktop + handy synchron
-            </div>
-          </div>
-
-          {/* ─── MOCKUP 2: Lohn (Desktop + Phone) ─── */}
-          <div style={{ width: "100%", maxWidth: 380, display: "flex", flexDirection: "column", alignItems: "center", gap: 0 }}>
-            <div style={{ width: "100%", position: "relative", zIndex: 1 }}>
-              <BrowserMock url="stundly.de/salary">
-                <div style={{ padding: "14px 14px", background: "var(--bg)" }}>
-                  <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 10 }}>💰 Juni 2026 — Schätzung</div>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 8, alignItems: "center", marginBottom: 12 }}>
-                    <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--green) 14%, transparent)", borderRadius: 10, padding: "10px 8px" }}>
-                      <div style={{ fontSize: 8, color: "var(--muted)", fontWeight: 700, marginBottom: 2 }}>BRUTTO</div>
-                      <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 16, fontWeight: 700, color: "var(--green)" }}>€ 2.847</div>
-                    </div>
-                    <div style={{ fontSize: 18, color: "var(--muted)" }}>→</div>
-                    <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--accent2) 14%, transparent)", borderRadius: 10, padding: "10px 8px" }}>
-                      <div style={{ fontSize: 8, color: "var(--muted)", fontWeight: 700, marginBottom: 2 }}>NETTO</div>
-                      <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 16, fontWeight: 700, color: "var(--accent2)" }}>€ 1.973</div>
-                    </div>
-                  </div>
-                  <div style={{ background: "color-mix(in srgb, var(--red) 8%, var(--surface))", border: "1px solid color-mix(in srgb, var(--red) 25%, transparent)", borderRadius: 8, padding: "8px 10px" }}>
-                    <div style={{ fontSize: 8, color: "var(--red)", fontWeight: 800, textTransform: "uppercase", marginBottom: 5 }}>🧾 Abzüge</div>
-                    {[
-                      { l: "Lohnsteuer", v: "318,40" },
-                      { l: "RV (9,3 %)", v: "264,77" },
-                      { l: "KV (8,15 %)", v: "232,03" },
-                      { l: "AV (1,3 %)", v: "37,01" },
-                      { l: "PV (2,35 %)", v: "66,90" },
-                    ].map((r) => (
-                      <div key={r.l} style={{ display: "flex", justifyContent: "space-between", fontSize: 10, padding: "2px 0" }}>
-                        <span style={{ color: "var(--muted)" }}>{r.l}</span>
-                        <span style={{ fontFamily: "var(--font-dm-mono),monospace", color: "var(--red)" }}>−€ {r.v}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </BrowserMock>
-            </div>
-            <div style={{ width: "55%", maxWidth: 180, marginTop: -50, position: "relative", zIndex: 2, transform: "translateX(38%) rotate(2deg)" }}>
-              <PhoneMock>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 4px 6px" }}>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: "var(--accent2)", letterSpacing: 1.5 }}>STUNDLY</span>
-                  <span style={{ fontSize: 8, color: "var(--muted)" }}>💰</span>
-                </div>
-                <div style={{ background: "color-mix(in srgb, var(--green) 14%, transparent)", borderRadius: 7, padding: "7px 8px", marginBottom: 3, textAlign: "center" }}>
-                  <div style={{ fontSize: 7, color: "var(--muted)", fontWeight: 700 }}>BRUTTO</div>
-                  <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 14, fontWeight: 700, color: "var(--green)" }}>€ 2.847</div>
-                </div>
-                <div style={{ textAlign: "center", color: "var(--muted)", fontSize: 11, margin: "1px 0" }}>↓</div>
-                <div style={{ background: "color-mix(in srgb, var(--accent2) 14%, transparent)", borderRadius: 7, padding: "7px 8px", marginBottom: 4, textAlign: "center" }}>
-                  <div style={{ fontSize: 7, color: "var(--muted)", fontWeight: 700 }}>NETTO</div>
-                  <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 14, fontWeight: 700, color: "var(--accent2)" }}>€ 1.973</div>
-                </div>
-              </PhoneMock>
-            </div>
-            <div style={{ textAlign: "center", marginTop: 24, color: "var(--muted)", fontSize: 13 }}>
-              <strong style={{ color: "var(--text)" }}>Lohn & Steuer</strong> — Brutto → Netto auf beiden
-            </div>
-          </div>
-
-          {/* ─── MOCKUP 3: Dashboard Setup (Desktop + Phone) ─── */}
-          <div style={{ width: "100%", maxWidth: 380, display: "flex", flexDirection: "column", alignItems: "center", gap: 0 }}>
-            <div style={{ width: "100%", position: "relative", zIndex: 1 }}>
-              <BrowserMock url="stundly.de/dashboard">
-                <div style={{ padding: "16px 16px", background: "var(--bg)" }}>
-                  <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 2 }}>Guten Morgen, Max 👋</div>
-                  <div style={{ fontSize: 10, color: "var(--muted)", marginBottom: 14 }}>Willkommen bei Stundly — in 3 Schritten startklar.</div>
-                  <div style={{
-                    background: "linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, transparent) 0%, color-mix(in srgb, var(--accent2) 10%, transparent) 100%)",
-                    border: "1px solid color-mix(in srgb, var(--accent2) 30%, transparent)",
-                    borderRadius: 11, padding: "12px 11px",
-                  }}>
-                    <div style={{ fontSize: 8, color: "var(--accent2)", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 9 }}>
-                      🚀 In 3 Schritten startklar
-                    </div>
-                    {[
-                      { n: 1, icon: "⏱", title: "Heute eintragen" },
-                      { n: 2, icon: "🕐", title: "Standardzeiten festlegen" },
-                      { n: 3, icon: "💰", title: "Stundenlohn & Steuer" },
-                    ].map((s) => (
-                      <div key={s.n} style={{
-                        display: "flex", alignItems: "center", gap: 9,
-                        background: "var(--surface)", border: "1px solid var(--border)",
-                        borderRadius: 7, padding: "8px 10px", marginBottom: 5,
-                      }}>
-                        <div style={{ width: 24, height: 24, borderRadius: "50%", background: "color-mix(in srgb, var(--accent2) 18%, transparent)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, color: "var(--accent2)", fontSize: 11, flexShrink: 0 }}>{s.n}</div>
-                        <div style={{ flex: 1, fontSize: 11, fontWeight: 700 }}>{s.icon} {s.title}</div>
-                        <div style={{ fontSize: 10, color: "var(--accent2)", fontWeight: 700 }}>→</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </BrowserMock>
-            </div>
-            <div style={{ width: "55%", maxWidth: 180, marginTop: -50, position: "relative", zIndex: 2, transform: "translateX(38%) rotate(2deg)" }}>
-              <PhoneMock>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 4px 6px" }}>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: "var(--accent2)", letterSpacing: 1.5 }}>STUNDLY</span>
-                  <span style={{ fontSize: 8, color: "var(--muted)" }}>🏠</span>
-                </div>
-                <div style={{ fontSize: 10, fontWeight: 800, marginBottom: 1 }}>Hi Max 👋</div>
-                <div style={{ fontSize: 7, color: "var(--muted)", marginBottom: 6 }}>3 Schritte</div>
-                {[
-                  { n: 1, icon: "⏱", title: "Heute" },
-                  { n: 2, icon: "🕐", title: "Standardzeiten" },
-                  { n: 3, icon: "💰", title: "Lohn" },
-                ].map((s) => (
-                  <div key={s.n} style={{
-                    display: "flex", alignItems: "center", gap: 5,
-                    background: "var(--surface)", border: "1px solid var(--border)",
-                    borderRadius: 5, padding: "5px 6px", marginBottom: 3,
-                  }}>
-                    <div style={{ width: 14, height: 14, borderRadius: "50%", background: "color-mix(in srgb, var(--accent2) 22%, transparent)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, color: "var(--accent2)", fontSize: 7 }}>{s.n}</div>
-                    <div style={{ flex: 1, fontSize: 8, fontWeight: 700 }}>{s.icon} {s.title}</div>
-                  </div>
-                ))}
-              </PhoneMock>
-            </div>
-            <div style={{ textAlign: "center", marginTop: 24, color: "var(--muted)", fontSize: 13 }}>
-              <strong style={{ color: "var(--text)" }}>Onboarding</strong> — startklar in 60 Sek.
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* Design-Audit 01.12: "Konform mit deutschem Recht" (3. Wiederholung der Trust-Leiste) und 2. Abschluss "Bereit anzufangen?" entfernt; FAQ vor den einen Abschluss */}
-      {/* FAQ */}
-      <section style={{ padding: "80px 24px", maxWidth: 700, margin: "0 auto" }}>
-        <h2 style={{ textAlign: "center", fontSize: "clamp(24px, 6vw, 32px)", fontWeight: 800, marginBottom: 48 }}>
-          Häufige Fragen
-        </h2>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <section className="mkt-section">
+        <h2 className="mkt-h2">Häufige Fragen</h2>
+        <dl className="mkt-faq">
           {faqs.map((faq) => (
-            <div key={faq.q} className="card" style={{ padding: "20px 22px" }}>
-              <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 8 }}>{faq.q}</div>
-              <div style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.7 }}>{faq.a}</div>
+            <div key={faq.q}>
+              <dt>{faq.q}</dt>
+              <dd>{faq.a}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
 
-      {/* PRICING — kein Preis auf der Startseite (Entscheidung 25.10.2026), Preise nur unter /pricing */}
-        <section style={{ padding: "60px 24px 80px", maxWidth: 760, margin: "0 auto", textAlign: "center" }}>
-          <div style={{
-            background: "linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, transparent) 0%, color-mix(in srgb, var(--accent2) 16%, transparent) 100%)",
-            border: "1px solid color-mix(in srgb, var(--accent2) 40%, transparent)",
-            borderRadius: 18,
-            padding: "44px 36px",
-          }}>
-            {/* Kein Preis auf der Startseite — Preise nur unter /pricing (Besucher schreckten Beträge ab) */}
-            <div style={{ fontSize: 44, marginBottom: 16 }}>✓</div>
-            <h2 style={{ fontSize: "clamp(22px, 5.5vw, 28px)", fontWeight: 800, marginBottom: 12 }}>
-              Kostenlos starten
-            </h2>
-            <p style={{ color: "var(--text)", fontSize: 15, lineHeight: 1.7, marginBottom: 14 }}>
-              Zeiterfassung, Überstunden und Urlaub kosten nichts — <strong>keine Kreditkarte, kein Abo,
-              keine Kündigung</strong>. Einfach anmelden und loslegen.
-            </p>
-            <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.6, marginBottom: 24 }}>
-              Wer mehr braucht — z. B. Berichte direkt senden oder ein Firmenkonto fürs Team —
-              kann später freiwillig upgraden.
-            </p>
-            <div style={{ marginTop: 4 }}>
-              <Link href="/register" className="btn btn-primary" style={{ fontSize: 16, padding: "14px 32px", display: "inline-block" }}>
-                Jetzt kostenlos starten →
-              </Link>
-            </div>
-            <Link href="/pricing" style={{ display: "inline-block", marginTop: 14, fontSize: 13, color: "var(--accent2)", fontWeight: 700 }}>
-              Preise &amp; Plus ansehen →
-            </Link>
-          </div>
-        </section>
-
-      {/* TRUST STRIP — kleine Icons-Reihe vor Footer */}
-      <section style={{
-        padding: "24px 24px 0",
-        maxWidth: 1100, margin: "0 auto",
-      }}>
-        <div style={{
-          display: "flex", flexWrap: "wrap", justifyContent: "center",
-          gap: "20px 32px",
-          padding: "20px 0",
-          borderTop: "1px solid var(--border)",
-          fontSize: 12, color: "var(--muted)",
-        }}>
-          {[
-            { icon: "🇩🇪", text: "Entwickelt in Hannover" },
-            { icon: "🔒", text: "Server in Frankfurt (EU)" },
-            { icon: "🚫", text: "0 Tracking-Cookies" },
-            { icon: "⚖️", text: "Hinweise nach ArbZG" },
-            { icon: "💶", text: "Für Handwerk-Betriebe" },
-          ].map((b) => (
-            <div key={b.text} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <span style={{ fontSize: 14 }}>{b.icon}</span>
-              <span style={{ fontWeight: 600 }}>{b.text}</span>
-            </div>
-          ))}
+      {/* Kein Preis auf der Startseite (Entscheidung 25.10.2026), Preise nur unter /pricing */}
+      <section className="mkt-section mkt-band">
+        <h2 className="mkt-h2">Kostenlos starten</h2>
+        <p className="mkt-lead">
+          Zeiterfassung, Überstunden und Urlaub kosten nichts. Wer Berichte direkt senden
+          oder ein Firmenkonto fürs Team will, kann später wechseln.
+        </p>
+        <div className="mkt-actions">
+          <Link href="/register" className="btn btn-primary mkt-btn">Konto anlegen</Link>
+          <Link href="/pricing" className="mkt-link">Preise ansehen</Link>
         </div>
+        <p className="mkt-note">Entwickelt in Hannover. Datenbank in Frankfurt (EU).</p>
       </section>
 
       {/* FOOTER */}
@@ -609,23 +194,23 @@ export default async function LandingPage() {
         display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16,
         maxWidth: 1100, margin: "0 auto",
       }}>
-        <span style={{ color: "var(--accent2)", fontWeight: 800, letterSpacing: 2 }}>STUNDLY</span>
+        <span style={{ color: "var(--accent2)", fontWeight: 600 }}>Stundly</span>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 18 }}>
-          <Link href="/kontakt" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Kontakt</Link>
-          <Link href="/impressum" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Impressum</Link>
-          <Link href="/firma" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Für Betriebe</Link>
-          <Link href="/handwerker" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Für Handwerker</Link>
-          <Link href="/notdienst-verwaltung" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Notdienst</Link>
-          <Link href="/ueberstundenrechner" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Überstundenrechner</Link>
-          <Link href="/zuschlagsrechner" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Zuschlagsrechner</Link>
-          <Link href="/rufbereitschaft-verguetung" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Rufbereitschaft</Link>
-          <Link href="/stundenzettel-vorlage" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Stundenzettel-Vorlage</Link>
-          <Link href="/stundenzettel-excel-vorlage" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Excel-Vorlage</Link>
-          <Link href="/datenschutz" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Datenschutz</Link>
-          <Link href="/avv" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>AVV</Link>
-          <Link href="/agb" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>AGB</Link>
+          <Link href="/kontakt" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Kontakt</Link>
+          <Link href="/impressum" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Impressum</Link>
+          <Link href="/firma" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Für Betriebe</Link>
+          <Link href="/handwerker" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Für Handwerker</Link>
+          <Link href="/notdienst-verwaltung" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Notdienst</Link>
+          <Link href="/ueberstundenrechner" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Überstundenrechner</Link>
+          <Link href="/zuschlagsrechner" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Zuschlagsrechner</Link>
+          <Link href="/rufbereitschaft-verguetung" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Rufbereitschaft</Link>
+          <Link href="/stundenzettel-vorlage" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Stundenzettel-Vorlage</Link>
+          <Link href="/stundenzettel-excel-vorlage" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Excel-Vorlage</Link>
+          <Link href="/datenschutz" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Datenschutz</Link>
+          <Link href="/avv" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>AVV</Link>
+          <Link href="/agb" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>AGB</Link>
           {!BETA_MODE && (
-            <Link href="/pricing" style={{ color: "var(--muted)", fontSize: 13, textDecoration: "none" }}>Preise</Link>
+            <Link href="/pricing" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Preise</Link>
           )}
         </div>
         <span style={{ color: "var(--muted)", fontSize: 12 }}>© 2026 Stundly · gemäß § 19 UStG keine MwSt.</span>

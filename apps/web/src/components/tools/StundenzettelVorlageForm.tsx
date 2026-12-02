@@ -87,17 +87,17 @@ export function StundenzettelVorlageForm() {
         </div>
       </div>
 
-      <button type="button" className="btn btn-primary" onClick={download} disabled={!ready} style={{ width: "100%", padding: 14, fontSize: 15 }}>
-        {ready ? `📄 Stundenzettel ${MONATE[month - 1]} ${year} herunterladen` : "Wird vorbereitet…"}
+      <button type="button" className="btn btn-primary" onClick={download} disabled={!ready} style={{ width: "100%", padding: 14, fontSize: 16 }}>
+        {ready ? `Stundenzettel ${MONATE[month - 1]} ${year} herunterladen` : "Wird vorbereitet…"}
       </button>
       <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 8, textAlign: "center" }}>
         Kostenlos, ohne Anmeldung · A4 zum Ausdrucken · Deine Eingaben bleiben auf deinem Gerät
       </p>
-      {error && <p role="alert" style={{ color: "var(--red)", fontSize: 13, marginTop: 8 }}>⚠️ {error}</p>}
+      {error && <p role="alert" style={{ color: "var(--red)", fontSize: 14, marginTop: 8 }}>{error}</p>}
 
       {done && (
-        <div role="status" style={{ marginTop: 14, padding: "14px 16px", borderRadius: 12, background: "var(--surface2)", display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
-          <span style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.5, flex: "1 1 240px" }}>
+        <div role="status" style={{ marginTop: 14, padding: "14px 16px", borderRadius: 10, background: "var(--surface2)", display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
+          <span style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.5, flex: "1 1 240px" }}>
             ✓ Heruntergeladen. Keine Lust auf Zettel und Nachrechnen? Mit <strong style={{ color: "var(--text)" }}>Stundly</strong> trägst
             du deine Zeiten am Handy ein — Stunden, Überstunden und das PDF entstehen automatisch.
           </span>
@@ -108,8 +108,8 @@ export function StundenzettelVorlageForm() {
 
     {overviewYears.map((y) => (
       <div key={y} style={{ marginTop: 28 }}>
-        <h2 style={{ fontSize: 20, fontWeight: 800, marginBottom: 6 }}>Stundenzettel {y} – alle Monate als PDF</h2>
-        <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 12 }}>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 6 }}>Stundenzettel {y} – alle Monate als PDF</h2>
+        <p style={{ fontSize: 14, color: "var(--muted)", marginBottom: 12 }}>
           Monat antippen, Bundesland wählen, herunterladen — mit den Feiertagen {y}.
         </p>
         <div style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))" }}>

@@ -62,29 +62,23 @@ const PLANS: Plan[] = [
     features: ["Alle Mitarbeiter mit Plus", "Firmen-Panel & Team-Übersicht", "Monatsfreigabe & Korrekturen", "Lohn-Vorbereitung & Mail an Steuerberater", "Foto-Import für Stundenzettel", "Notdienst-Plan & Pauschale"],
     cta: "Team buchen",
   },
-  {
-    id: "business",
-    name: `Firma ${PLAN_PRICES.business.name}`,
-    desc: "Für Betriebe bis 50 Mitarbeiter",
-    monthlyPrice: PLAN_PRICES.business.monthly,
-    yearlyPrice:  PLAN_PRICES.business.yearly / 12,
-    features: ["Alles aus Team", "Bis zu 50 Mitarbeiter", "Persönliche Einrichtung"],
-    cta: "Unternehmen buchen",
-  },
 ];
+
+/** Unternehmen (bis 50 Mitarbeiter) wird vorerst nicht gezeigt — Anfrage über Kontakt */
+const VISIBLE_PLANS: PaidPlanId[] = ["individual", "team"];
 
 /** Nur, was im Code wirklich gesperrt bzw. enthalten ist (entitlements.ts) */
 const COMPARISON_ROWS = [
-  { feature: "Benutzer",                         basic: "1",          individual: "1",   team: "Bis 10", business: "Bis 50" },
-  { feature: "Arbeitszeit, Urlaub, Feiertage",   basic: "✓",          individual: "✓",   team: "✓",      business: "✓" },
-  { feature: "Notdienste",                       basic: `${ND_BASIC_PER_MONTH}/Monat`, individual: "Unbegrenzt", team: "Unbegrenzt", business: "Unbegrenzt" },
-  { feature: "PDF, Excel & CSV herunterladen",   basic: "Vorschau",   individual: "✓",   team: "✓",      business: "✓" },
-  { feature: "Berichte & Anträge senden",        basic: "–",          individual: "✓",   team: "✓",      business: "✓" },
-  { feature: "Lohn im Detail (Netto, Steuer)",   basic: "–",          individual: "✓",   team: "✓",      business: "✓" },
-  { feature: "Ohne Internet arbeiten",           basic: "–",          individual: "✓",   team: "✓",      business: "✓" },
-  { feature: "Foto-Scan",                        basic: "–",          individual: "✓",   team: "✓",      business: "✓" },
-  { feature: "Firmen-Panel & Lohn-Vorbereitung", basic: "–",          individual: "–",   team: "✓",      business: "✓" },
-  { feature: "Meine Daten herunterladen (DSGVO)", basic: "✓",         individual: "✓",   team: "✓",      business: "✓" },
+  { feature: "Benutzer",                         basic: "1",          individual: "1",   team: "Bis 10" },
+  { feature: "Arbeitszeit, Urlaub, Feiertage",   basic: "✓",          individual: "✓",   team: "✓" },
+  { feature: "Notdienste",                       basic: `${ND_BASIC_PER_MONTH}/Monat`, individual: "Unbegrenzt", team: "Unbegrenzt" },
+  { feature: "PDF, Excel & CSV herunterladen",   basic: "Vorschau",   individual: "✓",   team: "✓" },
+  { feature: "Berichte & Anträge senden",        basic: "–",          individual: "✓",   team: "✓" },
+  { feature: "Lohn im Detail (Netto, Steuer)",   basic: "–",          individual: "✓",   team: "✓" },
+  { feature: "Ohne Internet arbeiten",           basic: "–",          individual: "✓",   team: "✓" },
+  { feature: "Foto-Scan",                        basic: "–",          individual: "✓",   team: "✓" },
+  { feature: "Firmen-Panel & Lohn-Vorbereitung", basic: "–",          individual: "–",   team: "✓" },
+  { feature: "Meine Daten herunterladen (DSGVO)", basic: "✓",         individual: "✓",   team: "✓" },
 ];
 
 export default function PricingPage() {
@@ -112,7 +106,7 @@ export default function PricingPage() {
 
 
   return (
-    <div style={{ background: "var(--bg)", color: "var(--text)", fontFamily: "var(--font-syne), sans-serif", minHeight: "100dvh" }}>
+    <div style={{ background: "var(--bg)", color: "var(--text)", fontFamily: "var(--font-sans), sans-serif", minHeight: "100dvh" }}>
       {/* NAV */}
       <SiteNav />
 
@@ -120,28 +114,13 @@ export default function PricingPage() {
         {/* BETA-Modus: Plan-Auswahl ist während der Beta-Phase ausgeblendet. */}
         {BETA_MODE && (
           <div style={{ maxWidth: 720, margin: "0 auto" }}>
-            <div style={{ textAlign: "center", marginBottom: 36 }}>
-              <div style={{
-                display: "inline-block",
-                background: "color-mix(in srgb, var(--accent2) 18%, transparent)",
-                border: "1px solid color-mix(in srgb, var(--accent2) 40%, transparent)",
-                color: "var(--accent2)",
-                padding: "6px 16px",
-                borderRadius: 20,
-                fontSize: 11,
-                fontWeight: 800,
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
-                marginBottom: 24,
-              }}>
-                🎁 Startangebot
-              </div>
-              <h1 style={{ fontSize: "clamp(32px, 5vw, 48px)", fontWeight: 800, marginBottom: 16, lineHeight: 1.15 }}>
-                Alle Funktionen <span style={{ color: "var(--accent2)" }}>100% kostenlos</span>
+            <div style={{ marginBottom: 36 }}>
+              <h1 style={{ fontSize: "clamp(32px, 5vw, 48px)", fontWeight: 600, marginBottom: 16, lineHeight: 1.15 }}>
+                Alle Funktionen <span style={{ color: "var(--accent2)" }}>kostenlos</span>
               </h1>
-              <p style={{ color: "var(--text)", fontSize: 17, lineHeight: 1.7, marginBottom: 8 }}>
-                Stundly ist gerade neu gestartet — und du bekommst <strong>alle Funktionen</strong> bis
-                zum <strong>{BETA_END_DATE_LABEL}</strong> komplett gratis.
+              <p style={{ color: "var(--text)", fontSize: 18, lineHeight: 1.7, marginBottom: 8 }}>
+                Stundly ist neu. Du bekommst <strong>alle Funktionen</strong> bis
+                zum <strong>{BETA_END_DATE_LABEL}</strong> gratis.
               </p>
               <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 32 }}>
                 Keine Kreditkarte. Keine versteckten Kosten.{betaDaysLeft !== null && <> Noch {betaDaysLeft} Tage übrig.</>}
@@ -149,22 +128,23 @@ export default function PricingPage() {
             </div>
 
             <div className="card" style={{ padding: "32px 28px", marginBottom: 28 }}>
-              <h2 style={{ fontSize: 20, fontWeight: 800, marginBottom: 18 }}>
+              <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 18 }}>
                 Was du bis zum {BETA_END_DATE_LABEL} bekommst:
               </h2>
               <ul style={{ listStyle: "none", padding: 0, marginBottom: 24 }}>
                 {[
+                  "Foto-Import: vom Papierzettel in die Tabelle",
                   "Unbegrenzte Arbeitszeiterfassung",
                   "Notdienst-Verwaltung mit Kunden & Adressen",
-                  "Lohn- & Steuerberechnung (Netto/Brutto, alle Steuerklassen)",
+                  "Lohn-Schätzung (Brutto/Netto)",
                   "PDF Monatsbericht — fertig zum Versenden",
                   "Urlaubsantrag mit Signatur & PDF",
-                  "JSON / CSV Datenexport",
+                  "Firmen-Panel mit Monatsfreigabe & Lohn-Vorbereitung",
                   "Mobile App (PWA) — auf jedem Handy installierbar",
                   "EU-Server in Frankfurt",
                 ].map((f) => (
                   <li key={f} style={{ fontSize: 14, padding: "8px 0", display: "flex", gap: 10, color: "var(--text)" }}>
-                    <span style={{ color: "var(--green)", fontWeight: 800, flexShrink: 0 }}>✓</span>
+                    <span style={{ color: "var(--green)", fontWeight: 600, flexShrink: 0 }}>✓</span>
                     {f}
                   </li>
                 ))}
@@ -175,9 +155,9 @@ export default function PricingPage() {
                 className="btn btn-primary"
                 style={{ width: "100%", padding: "16px", fontSize: 16, display: "block", textAlign: "center", textDecoration: "none" }}
               >
-                Jetzt kostenlos starten →
+                Jetzt kostenlos starten
               </Link>
-              <p style={{ textAlign: "center", fontSize: 11, color: "var(--muted)", marginTop: 14 }}>
+              <p style={{ textAlign: "center", fontSize: 12, color: "var(--muted)", marginTop: 14 }}>
                 In 30 Sekunden registriert · kein Setup nötig
               </p>
             </div>
@@ -185,14 +165,14 @@ export default function PricingPage() {
             <div style={{
               background: "color-mix(in srgb, var(--accent) 8%, var(--surface))",
               border: "1px solid color-mix(in srgb, var(--accent) 30%, transparent)",
-              borderRadius: 14,
+              borderRadius: 10,
               padding: "18px 22px",
               marginBottom: 32,
-              fontSize: 13,
+              fontSize: 14,
               color: "var(--text)",
               lineHeight: 1.7,
             }}>
-              <strong style={{ color: "var(--accent2)" }}>💡 Was passiert nach dem {BETA_END_DATE_LABEL}?</strong>
+              <strong style={{ color: "var(--accent2)" }}>Was passiert nach dem {BETA_END_DATE_LABEL}?</strong>
               <br />
               Ab {PAID_START_LABEL} gelten die regulären Preise. Wer sich bis zum {BETA_END_DATE_LABEL}{" "}
               registriert, zahlt als {EARLY_NAME} <strong>dauerhaft {BETA_DISCOUNT_PCT} % weniger</strong>. Du entscheidest
@@ -200,22 +180,22 @@ export default function PricingPage() {
             </div>
 
             {/* Preise ab Beta-Ende — transparent, ohne Streichpreise (reguläre Preise wurden noch nie verlangt) */}
-            <h2 style={{ fontSize: 20, fontWeight: 800, marginBottom: 14, textAlign: "center" }}>
+            <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 14, textAlign: "center" }}>
               Preise ab {PAID_START_LABEL}
             </h2>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12, marginBottom: 12 }}>
-              {(Object.keys(PLAN_PRICES) as PaidPlanId[]).map((id) => {
+              {VISIBLE_PLANS.map((id) => {
                 const p = PLAN_PRICES[id];
                 const desc = PLANS.find((x) => x.id === id)?.desc ?? "";
                 return (
                   <div key={id} className="card" style={{ padding: "18px 18px" }}>
                     <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 2 }}>{desc}</div>
-                    <div style={{ fontWeight: 800, fontSize: 17, marginBottom: 10 }}>{p.name}</div>
-                    <div style={{ fontSize: 13, color: "var(--muted)" }}>regulär</div>
-                    <div style={{ fontSize: 22, fontWeight: 800 }}>{euro(p.monthly)}<span style={{ fontSize: 12, color: "var(--muted)", fontWeight: 500 }}> / Monat</span></div>
-                    <div style={{ marginTop: 10, padding: "8px 10px", borderRadius: 8, background: "color-mix(in srgb, var(--accent2) 12%, transparent)" }}>
-                      <div style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 700 }}>für {EARLY_NAME}</div>
-                      <div style={{ fontSize: 20, fontWeight: 800, color: "var(--accent2)" }}>{euro(p.beta)}<span style={{ fontSize: 12, fontWeight: 500 }}> / Monat</span></div>
+                    <div style={{ fontWeight: 600, fontSize: 18, marginBottom: 10 }}>{p.name}</div>
+                    <div style={{ fontSize: 14, color: "var(--muted)" }}>regulär</div>
+                    <div style={{ fontSize: 22, fontWeight: 600 }}>{euro(p.monthly)}<span style={{ fontSize: 12, color: "var(--muted)", fontWeight: 500 }}> / Monat</span></div>
+                    <div style={{ marginTop: 10, padding: "8px 10px", borderRadius: 6, background: "color-mix(in srgb, var(--accent2) 12%, transparent)" }}>
+                      <div style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 600 }}>für {EARLY_NAME}</div>
+                      <div style={{ fontSize: 22, fontWeight: 600, color: "var(--accent2)" }}>{euro(p.beta)}<span style={{ fontSize: 12, fontWeight: 500 }}> / Monat</span></div>
                     </div>
                   </div>
                 );
@@ -223,6 +203,8 @@ export default function PricingPage() {
             </div>
             <p style={{ textAlign: "center", fontSize: 12, color: "var(--muted)", marginBottom: 32, lineHeight: 1.6 }}>
               Endpreise · gemäß § 19 UStG ohne Umsatzsteuer (Kleinunternehmer) · jährliche Zahlung: 2 Monate gratis
+              <br />
+              Mehr als 10 Mitarbeiter? <Link href="/kontakt" style={{ color: "var(--accent2)" }}>Schreib uns</Link>
             </p>
 
             <div style={{ textAlign: "center", fontSize: 12, color: "var(--muted)", lineHeight: 1.8 }}>
@@ -240,10 +222,10 @@ export default function PricingPage() {
         <>
         {/* Title */}
         <div style={{ textAlign: "center", marginBottom: 24 }}>
-          <h1 style={{ fontSize: "clamp(28px, 5vw, 42px)", fontWeight: 800, marginBottom: 12 }}>
+          <h1 style={{ fontSize: "clamp(28px, 5vw, 42px)", fontWeight: 600, marginBottom: 12 }}>
             Kostenlos starten, mehr mit Plus
           </h1>
-          <p style={{ color: "var(--muted)", fontSize: 15 }}>
+          <p style={{ color: "var(--muted)", fontSize: 16 }}>
             Basic bleibt kostenlos · Plus {TRIAL_DAYS} Tage gratis testen, ohne Kreditkarte · jederzeit kündbar
           </p>
         </div>
@@ -252,9 +234,9 @@ export default function PricingPage() {
         <div style={{
           maxWidth: 720,
           margin: "0 auto 32px",
-          background: "linear-gradient(135deg, color-mix(in srgb, var(--accent) 18%, transparent) 0%, color-mix(in srgb, var(--accent2) 18%, transparent) 100%)",
+          background: "color-mix(in srgb, var(--accent) 18%, transparent)",
           border: "1px solid color-mix(in srgb, var(--accent2) 40%, transparent)",
-          borderRadius: 14,
+          borderRadius: 10,
           padding: "16px 22px",
           display: "flex",
           alignItems: "center",
@@ -263,7 +245,7 @@ export default function PricingPage() {
         }}>
           <LineIcon name="gift" />
           <div style={{ flex: 1, minWidth: 200 }}>
-            <div style={{ fontSize: 14, fontWeight: 800, color: "var(--text)", marginBottom: 2 }}>
+            <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)", marginBottom: 2 }}>
               {EARLY_NAME}: dauerhaft {BETA_DISCOUNT_PCT} % Rabatt
             </div>
             <div style={{ fontSize: 12, color: "var(--muted)" }}>
@@ -276,25 +258,25 @@ export default function PricingPage() {
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 32 }}>
           <div style={{
             display: "inline-flex", background: "var(--surface)",
-            border: "1px solid var(--border)", borderRadius: 12, padding: 4,
+            border: "1px solid var(--border)", borderRadius: 10, padding: 4,
           }}>
             {(["monthly", "yearly"] as Interval[]).map((iv) => (
               <button
                 key={iv}
                 onClick={() => setInterval(iv)}
                 style={{
-                  padding: "10px 22px", borderRadius: 8, border: "none",
+                  padding: "10px 22px", borderRadius: 6, border: "none",
                   background: interval === iv ? "var(--accent)" : "transparent",
-                  color: interval === iv ? "white" : "var(--muted)",
-                  fontFamily: "var(--font-syne),sans-serif", fontSize: 13, fontWeight: 700,
-                  cursor: "pointer", transition: "all 0.15s",
+                  color: interval === iv ? "var(--on-accent)" : "var(--muted)",
+                  fontFamily: "var(--font-sans),sans-serif", fontSize: 14, fontWeight: 600,
+                  cursor: "pointer",
                 }}
               >
                 {iv === "monthly" ? "Monatlich" : "Jährlich"}
                 {iv === "yearly" && (
                   <span style={{
-                    marginLeft: 8, background: "var(--green)", color: "white",
-                    padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 800,
+                    marginLeft: 8, background: "var(--green)", color: "var(--on-accent)",
+                    padding: "2px 8px", borderRadius: 10, fontSize: 12, fontWeight: 600,
                   }}>
                     2 Monate gratis
                   </span>
@@ -310,9 +292,9 @@ export default function PricingPage() {
             maxWidth: 600, margin: "0 auto 24px", padding: "12px 16px",
             background: "color-mix(in srgb, var(--red) 12%, transparent)",
             border: "1px solid color-mix(in srgb, var(--red) 30%, transparent)",
-            color: "var(--red)", borderRadius: 10, fontSize: 13, textAlign: "center",
+            color: "var(--red)", borderRadius: 10, fontSize: 14, textAlign: "center",
           }}>
-            ❌ {error}
+            {error}
           </div>
         )}
 
@@ -331,26 +313,26 @@ export default function PricingPage() {
                 {plan.badge && (
                   <div style={{
                     position: "absolute", top: -13, left: "50%", transform: "translateX(-50%)",
-                    background: "var(--accent2)", color: "#fff",
-                    fontSize: 10, fontWeight: 700, padding: "4px 14px", borderRadius: 20, whiteSpace: "nowrap",
+                    background: "var(--accent2)", color: "var(--on-accent)",
+                    fontSize: 12, fontWeight: 600, padding: "4px 14px", borderRadius: 10, whiteSpace: "nowrap",
                   }}>
                     {plan.badge}
                   </div>
                 )}
                 <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 4 }}>{plan.desc}</div>
-                <div style={{ fontWeight: 800, fontSize: 20, marginBottom: 8 }}>{plan.name}</div>
+                <div style={{ fontWeight: 600, fontSize: 22, marginBottom: 8 }}>{plan.name}</div>
                 <div style={{ marginBottom: 20 }}>
                   <span style={{
-                    fontSize: 34, fontWeight: 800,
+                    fontSize: 40, fontWeight: 600,
                     color: plan.highlight ? "var(--accent2)" : "var(--text)",
                   }}>
                     {plan.isFree ? "0 €" : euro(price)}
                   </span>
-                  <span style={{ color: "var(--muted)", fontSize: 13 }}>
+                  <span style={{ color: "var(--muted)", fontSize: 14 }}>
                     {plan.isFree ? " für immer" : " / Monat"}
                   </span>
                   {!plan.isFree && interval === "yearly" && yearlyTotal && (
-                    <div style={{ fontSize: 11, color: "var(--green)", marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: "var(--green)", marginTop: 2 }}>
                       Jährlich {yearlyTotal} € (2 Monate gratis)
                     </div>
                   )}
@@ -371,7 +353,7 @@ export default function PricingPage() {
                       display: "block", textAlign: "center", textDecoration: "none",
                       background: "var(--surface2)", color: "var(--text)",
                       border: "1px solid var(--border)",
-                      padding: "11px", borderRadius: 10, fontWeight: 700, fontSize: 13,
+                      padding: "11px", borderRadius: 10, fontWeight: 600, fontSize: 14,
                     }}
                   >
                     {plan.cta}
@@ -383,11 +365,11 @@ export default function PricingPage() {
                     style={{
                       width: "100%", border: "none", cursor: isLoading ? "wait" : "pointer",
                       background: plan.highlight ? "var(--accent)" : "var(--surface2)",
-                      color: plan.highlight ? "#fff" : "var(--text)",
+                      color: plan.highlight ? "var(--on-accent)" : "var(--text)",
                       borderColor: plan.highlight ? "transparent" : "var(--border)",
                       borderWidth: 1, borderStyle: "solid",
-                      padding: "11px", borderRadius: 10, fontWeight: 700, fontSize: 13,
-                      fontFamily: "var(--font-syne), sans-serif",
+                      padding: "11px", borderRadius: 10, fontWeight: 600, fontSize: 14,
+                      fontFamily: "var(--font-sans), sans-serif",
                     }}
                   >
                     {isLoading ? "Lädt..." : plan.cta}
@@ -399,22 +381,22 @@ export default function PricingPage() {
         </div>
 
         {/* Karşılaştırma Tablosu */}
-        <h2 style={{ fontSize: 26, fontWeight: 800, marginBottom: 28, textAlign: "center" }}>Detaillierter Vergleich</h2>
+        <h2 style={{ fontSize: 28, fontWeight: 600, marginBottom: 28, textAlign: "center" }}>Detaillierter Vergleich</h2>
         <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
             <thead>
               <tr style={{ borderBottom: "1px solid var(--border)" }}>
                 <th style={{ textAlign: "left", padding: "12px 16px", color: "var(--muted)", fontWeight: 600 }}>Funktion</th>
-                {["Basic", "Plus", "Team", "Unternehmen"].map((h) => (
-                  <th key={h} style={{ textAlign: "center", padding: "12px 16px", color: h === "Plus" ? "var(--accent2)" : "var(--muted)", fontWeight: 700 }}>{h}</th>
+                {["Basic", "Plus", "Team"].map((h) => (
+                  <th key={h} style={{ textAlign: "center", padding: "12px 16px", color: h === "Plus" ? "var(--accent2)" : "var(--muted)", fontWeight: 600 }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {COMPARISON_ROWS.map((row, i) => (
-                <tr key={row.feature} style={{ borderBottom: "1px solid var(--border)", background: i % 2 === 0 ? "transparent" : "rgba(255,255,255,0.02)" }}>
+                <tr key={row.feature} style={{ borderBottom: "1px solid var(--border)", background: i % 2 === 0 ? "transparent" : "color-mix(in srgb, var(--text) 3%, transparent)" }}>
                   <td style={{ padding: "12px 16px", color: "var(--text)" }}>{row.feature}</td>
-                  {[row.basic, row.individual, row.team, row.business].map((val, j) => (
+                  {[row.basic, row.individual, row.team].map((val, j) => (
                     <td key={j} style={{ textAlign: "center", padding: "12px 16px", color: val === "✓" ? "var(--green)" : val === "–" ? "var(--muted)" : "var(--text)", fontWeight: val === "✓" ? 700 : 400 }}>{val}</td>
                   ))}
                 </tr>
@@ -424,9 +406,11 @@ export default function PricingPage() {
         </div>
 
         {/* Footer not */}
-        <p style={{ textAlign: "center", marginTop: 48, color: "var(--muted)", fontSize: 13, lineHeight: 1.8 }}>
+        <p style={{ textAlign: "center", marginTop: 48, color: "var(--muted)", fontSize: 14, lineHeight: 1.8 }}>
           Alle Preise gemäß § 19 UStG ohne Umsatzsteuer (Kleinunternehmer-Regelung).
           Zahlung über Stripe (SEPA, Kreditkarte). EU-Server in Frankfurt.
+          <br />
+          Mehr als 10 Mitarbeiter? <Link href="/kontakt" style={{ color: "var(--accent2)" }}>Schreib uns</Link>
           <br />
           Mit der Buchung akzeptierst du unsere{" "}
           <Link href="/agb" style={{ color: "var(--accent2)" }}>AGB</Link> und{" "}

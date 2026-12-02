@@ -50,22 +50,22 @@ export function LohnActions({ rows, year, month, monthLabel, firma, steuerberate
   return (
     <div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button type="button" className="btn" style={{ fontSize: 13 }} disabled={rows.length === 0}
+        <button type="button" className="btn" style={{ fontSize: 14 }} disabled={rows.length === 0}
           onClick={() => downloadFile(new File([lohnCsv(rows)], `${base}.csv`, { type: "text/csv;charset=utf-8" }))}>
-          📊 CSV
+          CSV
         </button>
-        <button type="button" className="btn" style={{ fontSize: 13 }} disabled={!pdf} onClick={() => pdf && downloadFile(pdf)}>
-          {pdf || rows.length === 0 ? "📄 PDF" : pdfFailed ? "PDF nicht verfügbar" : "PDF wird erstellt…"}
+        <button type="button" className="btn" style={{ fontSize: 14 }} disabled={!pdf} onClick={() => pdf && downloadFile(pdf)}>
+          {pdf || rows.length === 0 ? "PDF" : pdfFailed ? "PDF nicht verfügbar" : "PDF wird erstellt…"}
         </button>
         {steuerberaterEmail ? (
-          <button type="button" className="btn btn-primary" style={{ fontSize: 13 }} disabled={busy || rows.length === 0} onClick={() => void send()}>
-            {busy ? "Wird gesendet…" : "✉️ An Steuerberater senden"}
+          <button type="button" className="btn btn-primary" style={{ fontSize: 14 }} disabled={busy || rows.length === 0} onClick={() => void send()}>
+            {busy ? "Wird gesendet…" : "An Steuerberater senden"}
           </button>
         ) : (
-          <a href="#mail-einstellungen" className="btn" style={{ fontSize: 13, textDecoration: "none" }}>✉️ Steuerberater eintragen</a>
+          <a href="#mail-einstellungen" className="btn" style={{ fontSize: 14, textDecoration: "none" }}>Steuerberater eintragen</a>
         )}
       </div>
-      {msg && <div role={msg.ok ? "status" : "alert"} style={{ fontSize: 12, marginTop: 8, color: msg.ok ? "var(--green)" : "var(--red)" }}>{msg.ok ? "✓ " : "⚠️ "}{msg.text}</div>}
+      {msg && <div role={msg.ok ? "status" : "alert"} style={{ fontSize: 12, marginTop: 8, color: msg.ok ? "var(--green)" : "var(--red)" }}>{msg.ok ? "✓ " : ""}{msg.text}</div>}
     </div>
   );
 }
@@ -92,19 +92,19 @@ export function LohnSettingsCard({ email, auto, digest, supported }: { email: st
   }
 
   if (!supported) {
-    return <div className="card" style={{ padding: "16px 18px", fontSize: 12, color: "var(--muted)" }}>✉️ E-Mail-Einstellungen in Kürze verfügbar.</div>;
+    return <div className="card" style={{ padding: "16px 18px", fontSize: 12, color: "var(--muted)" }}>E-Mail-Einstellungen in Kürze verfügbar.</div>;
   }
 
-  const row: React.CSSProperties = { display: "flex", gap: 10, alignItems: "flex-start", fontSize: 13, lineHeight: 1.5, cursor: "pointer" };
+  const row: React.CSSProperties = { display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, lineHeight: 1.5, cursor: "pointer" };
   return (
     <div className="card" style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ fontWeight: 800, fontSize: 14 }}>✉️ E-Mails</div>
+      <div style={{ fontWeight: 600, fontSize: 14 }}>E-Mails</div>
       <div>
         <label className="label" htmlFor="stb-mail">Steuerberater / Lohnbüro</label>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <input id="stb-mail" className="input" type="email" inputMode="email" placeholder="lohn@steuerbuero.de"
             value={value} onChange={(e) => setValue(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
-          <button type="button" className="btn btn-primary" style={{ fontSize: 13 }} disabled={busy !== null}
+          <button type="button" className="btn btn-primary" style={{ fontSize: 14 }} disabled={busy !== null}
             onClick={() => void save({ steuerberater_email: value.trim() || null }, "mail")}>
             {busy === "mail" ? "…" : "Speichern"}
           </button>

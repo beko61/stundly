@@ -58,11 +58,11 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       <p className="sa-sub">Kim, ne zaman, neyi değiştirdi — en yeni en üstte</p>
 
       <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
-        <Link href="/superadmin/audit" className="sa-chip" style={{ padding: "6px 12px", textDecoration: "none", background: only !== "admin" ? "var(--accent)" : "var(--surface2)", color: only !== "admin" ? "#fff" : "var(--text)" }}>Tümü</Link>
-        <Link href="/superadmin/audit?only=admin" className="sa-chip" style={{ padding: "6px 12px", textDecoration: "none", background: only === "admin" ? "var(--accent)" : "var(--surface2)", color: only === "admin" ? "#fff" : "var(--text)" }}>Sadece süper admin</Link>
+        <Link href="/superadmin/audit" className="sa-chip" style={{ padding: "6px 12px", textDecoration: "none", background: only !== "admin" ? "var(--accent)" : "var(--surface2)", color: only !== "admin" ? "var(--on-accent)" : "var(--text)" }}>Tümü</Link>
+        <Link href="/superadmin/audit?only=admin" className="sa-chip" style={{ padding: "6px 12px", textDecoration: "none", background: only === "admin" ? "var(--accent)" : "var(--surface2)", color: only === "admin" ? "var(--on-accent)" : "var(--text)" }}>Sadece süper admin</Link>
       </div>
 
-      {error && <p role="alert" style={{ color: "var(--red)", fontSize: 13 }}>⚠️ {error.message}</p>}
+      {error && <p role="alert" style={{ color: "var(--red)", fontSize: 14 }}>{error.message}</p>}
 
       <div className="card" style={{ padding: 0, overflow: "hidden" }}>
         <div className="sa-list">
@@ -71,7 +71,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           </div>
           {list.map((r) => (
             <div key={r.id} className="sa-row" style={{ gridTemplateColumns: "150px minmax(160px,1fr) minmax(140px,1fr) minmax(200px,2fr)" }}>
-              <span className="sa-muted" style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 12 }}>
+              <span className="sa-muted" style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 12 }}>
                 <span className="sa-cell-label">Zaman</span>{new Date(r.created_at).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}
               </span>
               <span><span className="sa-cell-label">Kim</span>{r.actor_user_id ? actorName.get(r.actor_user_id) ?? r.actor_user_id.slice(0, 8) : "sistem"}</span>
@@ -81,7 +81,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
               </span>
             </div>
           ))}
-          {list.length === 0 && !error && <div style={{ textAlign: "center", padding: 32, color: "var(--muted)", fontSize: 13 }}>Kayıt yok.</div>}
+          {list.length === 0 && !error && <div style={{ textAlign: "center", padding: 32, color: "var(--muted)", fontSize: 14 }}>Kayıt yok.</div>}
         </div>
       </div>
 

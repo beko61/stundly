@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import type React from "react";
 import { useTrackerStore } from "@/store/trackerStore";
 import { calendarYears } from "@/lib/utils/years";
@@ -40,7 +41,7 @@ export function MonthNav() {
     borderRadius:      10,
     minHeight:         36,
     cursor:            "pointer",
-    fontFamily:        "var(--font-dm-mono),monospace",
+    fontFamily:        "var(--font-sans),sans-serif",
     fontSize:          14,
     fontWeight:        500,
     appearance:        "none",
@@ -103,7 +104,6 @@ export function MonthNav() {
               flexShrink:  0,
               whiteSpace:  "nowrap",
               textAlign:   "center",
-              letterSpacing: "-0.01em",
             }}>
               {MONTHS[month - 1]}
             </span>
@@ -123,7 +123,7 @@ export function MonthNav() {
                 color:       "var(--accent2)",
                 visibility:  isCurrentMonth ? "hidden" : "visible",
               }}
-            >📍</button>
+            ><Icon name="pin" /></button>
           </div>
         </div>
       </div>

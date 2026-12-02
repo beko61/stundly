@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -27,10 +28,10 @@ type Tab = "uebersicht" | "zeit" | "lohn" | "urlaub";
 const VALID_TABS: Tab[] = ["uebersicht", "zeit", "lohn", "urlaub"];
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: "uebersicht", label: "Übersicht", icon: "🏠" },
-  { id: "zeit",       label: "Zeit",      icon: "⏱"  },
-  { id: "lohn",       label: "Lohn",      icon: "💰" },
-  { id: "urlaub",     label: "Urlaub",    icon: "🏖" },
+  { id: "uebersicht", label: "Übersicht", icon: "home" },
+  { id: "zeit",       label: "Zeit",      icon: "clock"  },
+  { id: "lohn",       label: "Lohn",      icon: "euro" },
+  { id: "urlaub",     label: "Urlaub",    icon: "sun" },
 ];
 
 function isTab(s: string | null): s is Tab {
@@ -80,34 +81,34 @@ function DemoPage() {
       <div style={{
         position: "sticky", top: 0, zIndex: 100,
         background: hasEdits
-          ? "linear-gradient(90deg, var(--green) 0%, var(--accent2) 100%)"
-          : "linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%)",
-        color: "white", padding: "10px 14px",
+          ? "var(--green)"
+          : "var(--accent)",
+        color: "var(--on-accent)", padding: "10px 14px",
         display: "flex", flexWrap: "wrap", justifyContent: "center",
-        alignItems: "center", gap: 10, fontSize: 13, fontWeight: 700,
+        alignItems: "center", gap: 10, fontSize: 14, fontWeight: 600,
       }}>
         {hasEdits ? (
           <>
-            <span>🎉 <strong>Du hast eigene Daten!</strong> Bei Anmeldung werden sie automatisch übernommen.</span>
+            <span><strong>Du hast eigene Daten!</strong> Bei Anmeldung werden sie automatisch übernommen.</span>
             <Link href="/register" style={{
-              background: "white", color: "var(--accent)",
-              padding: "7px 14px", borderRadius: 8,
-              textDecoration: "none", fontWeight: 800, fontSize: 13,
+              background: "var(--surface)", color: "var(--accent)",
+              padding: "7px 14px", borderRadius: 6,
+              textDecoration: "none", fontWeight: 600, fontSize: 14,
               whiteSpace: "nowrap",
             }}>
-              💾 Daten sichern →
+              Daten sichern
             </Link>
           </>
         ) : (
           <>
-            <span>👀 <strong>Demo</strong> · Tippe einen Tag → eigene Zeiten setzen</span>
+            <span><strong>Demo</strong> · Tippe einen Tag → eigene Zeiten setzen</span>
             <Link href="/register" style={{
-              background: "white", color: "var(--accent)",
-              padding: "7px 14px", borderRadius: 8,
-              textDecoration: "none", fontWeight: 800, fontSize: 13,
+              background: "var(--surface)", color: "var(--accent)",
+              padding: "7px 14px", borderRadius: 6,
+              textDecoration: "none", fontWeight: 600, fontSize: 14,
               whiteSpace: "nowrap",
             }}>
-              Kostenlos starten →
+              Kostenlos starten
             </Link>
           </>
         )}
@@ -121,11 +122,10 @@ function DemoPage() {
         gap: 8,
       }}>
         <Link href="/" style={{
-          color: "var(--accent2)", fontWeight: 800, fontSize: 18,
-          letterSpacing: 3, textDecoration: "none",
-        }}>STUNDLY</Link>
+          color: "var(--accent2)", fontWeight: 600, fontSize: 18, textDecoration: "none",
+        }}>Stundly</Link>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ fontSize: 11, color: "var(--muted)", fontWeight: 600 }}>
+          <span style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>
             {DEMO_MONTH.label} · Max Mustermann
           </span>
           {hasEdits && (
@@ -137,8 +137,8 @@ function DemoPage() {
                 background: "transparent",
                 border: "1px solid var(--border)",
                 color: "var(--muted)",
-                padding: "6px 10px", borderRadius: 8,
-                fontSize: 11, fontWeight: 700,
+                padding: "6px 10px", borderRadius: 6,
+                fontSize: 12, fontWeight: 600,
                 cursor: "pointer",
                 fontFamily: "inherit",
               }}
@@ -168,14 +168,14 @@ function DemoPage() {
                 display: "inline-flex", alignItems: "center", gap: 6,
                 padding: "8px 14px", borderRadius: 999,
                 background: active ? "var(--accent)" : "var(--surface)",
-                color: active ? "white" : "var(--muted)",
+                color: active ? "var(--on-accent)" : "var(--muted)",
                 border: `1px solid ${active ? "var(--accent)" : "var(--border)"}`,
-                fontFamily: "inherit", fontSize: 13, fontWeight: 700,
+                fontFamily: "inherit", fontSize: 14, fontWeight: 600,
                 cursor: "pointer", whiteSpace: "nowrap",
                 minHeight: 40,
               }}
             >
-              <span>{t.icon}</span>
+              <span><Icon name={t.icon} /></span>
               <span>{t.label}</span>
             </button>
           );
@@ -202,17 +202,17 @@ function DemoPage() {
       {/* CONVERSION CTA — am Ende */}
       <section style={{ padding: "40px 16px 60px", maxWidth: 600, margin: "0 auto", textAlign: "center" }}>
         <div style={{
-          background: "linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, transparent), color-mix(in srgb, var(--accent2) 16%, transparent))",
+          background: "color-mix(in srgb, var(--accent) 16%, transparent)",
           border: "1px solid color-mix(in srgb, var(--accent2) 35%, transparent)",
-          borderRadius: 16, padding: "28px 22px",
+          borderRadius: 10, padding: "28px 22px",
         }}>
-          <div style={{ fontSize: 32, marginBottom: 10 }}>{hasEdits ? "💾" : "🎁"}</div>
-          <h2 style={{ fontSize: 20, fontWeight: 800, marginBottom: 8 }}>
+          <div style={{ fontSize: 28, marginBottom: 10 }}><Icon name={hasEdits ? "save" : "gift"} /></div>
+          <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 8 }}>
             {hasEdits
               ? "Bereit, deine Daten zu sichern?"
               : "Gefällt's dir? Starte kostenlos."}
           </h2>
-          <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.6, marginBottom: 20 }}>
+          <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.6, marginBottom: 20 }}>
             {hasEdits
               ? `Konto erstellen und du bekommst alle Funktionen bis ${BETA_END_DATE_LABEL} gratis. Deine Daten bleiben in der Cloud, synchron auf Handy & Desktop.`
               : `${FREE_UNTIL_TEXT}. Keine Kreditkarte, keine Verpflichtung. Sofort loslegen mit deinen echten Daten.`
@@ -223,8 +223,8 @@ function DemoPage() {
           }}>
             Jetzt Konto erstellen →
           </Link>
-          <div style={{ marginTop: 14, fontSize: 11, color: "var(--muted)" }}>
-            Bereits Kunde? <Link href="/login" style={{ color: "var(--accent2)", fontWeight: 700 }}>Anmelden</Link>
+          <div style={{ marginTop: 14, fontSize: 12, color: "var(--muted)" }}>
+            Bereits Kunde? <Link href="/login" style={{ color: "var(--accent2)", fontWeight: 600 }}>Anmelden</Link>
           </div>
         </div>
       </section>
@@ -237,7 +237,7 @@ function DemoPage() {
           onClick={() => setConfirmReset(false)}
           style={{
             position: "fixed", inset: 0, zIndex: 1000,
-            background: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)",
+            background: "rgba(27,33,39,0.6)",
             display: "flex", alignItems: "center", justifyContent: "center",
             padding: 16,
           }}
@@ -246,13 +246,13 @@ function DemoPage() {
             onClick={(e) => e.stopPropagation()}
             style={{
               background: "var(--surface)", border: "1px solid var(--border)",
-              borderRadius: 14, padding: 24, maxWidth: 360, width: "100%",
+              borderRadius: 10, padding: 24, maxWidth: 360, width: "100%",
               textAlign: "center",
             }}
           >
-            <div style={{ fontSize: 32, marginBottom: 10 }}>↻</div>
-            <h3 style={{ fontSize: 17, fontWeight: 800, marginBottom: 8 }}>Demo zurücksetzen?</h3>
-            <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.6, marginBottom: 18 }}>
+            <div style={{ fontSize: 28, marginBottom: 10 }}>↻</div>
+            <h3 style={{ fontSize: 18, fontWeight: 600, marginBottom: 8 }}>Demo zurücksetzen?</h3>
+            <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.6, marginBottom: 18 }}>
               Deine eigenen Einträge werden gelöscht und die Beispieldaten geladen.
             </p>
             <div style={{ display: "flex", gap: 8 }}>

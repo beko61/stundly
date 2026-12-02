@@ -77,8 +77,8 @@ export function MonthBreakdown({
       {/* HERO — Brutto → Netto */}
       <div className="card purple">
         <div className="label" style={{ marginBottom: 12, display: "inline-flex", alignItems: "center" }}>
-          💰 {MONTHS[month-1]} — Schätzung
-          <InfoTooltip title="Warum nur eine Schätzung?" color="var(--yellow)" icon="⚠️">
+          {MONTHS[month-1]} — Schätzung
+          <InfoTooltip title="Warum nur eine Schätzung?" color="var(--yellow)" icon="alert">
             Die echte Lohnabrechnung kann abweichen, weil:{"\n\n"}
             • <strong>Krankenkassen-Zusatzbeitrag</strong> variiert je Kasse (0,9 – 2,5 %){"\n"}
             • <strong>Geldwerte Vorteile</strong> (Dienstwagen, Job-Ticket, Essensgutscheine){"\n"}
@@ -90,21 +90,21 @@ export function MonthBreakdown({
           </InfoTooltip>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 8, alignItems: "center", marginBottom: 10 }}>
-          <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--green) 12%, transparent)", borderRadius: 12, padding: "12px 8px" }}>
-            <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700, marginBottom: 4 }}>BRUTTO</div>
-            <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 20, fontWeight: 500, color: "var(--green)" }}>
+          <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--green) 12%, transparent)", borderRadius: 10, padding: "12px 8px" }}>
+            <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 4 }}>BRUTTO</div>
+            <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 22, fontWeight: 500, color: "var(--green)" }}>
               {fmtEur(breakdown.total_gross)}
             </div>
           </div>
           <div style={{ fontSize: 22, color: "var(--muted)" }}>→</div>
-          <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--accent2) 14%, transparent)", borderRadius: 12, padding: "12px 8px" }}>
-            <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700, marginBottom: 4 }}>NETTO</div>
-            <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 20, fontWeight: 500, color: "var(--accent2)" }}>
+          <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--accent2) 14%, transparent)", borderRadius: 10, padding: "12px 8px" }}>
+            <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 4 }}>NETTO</div>
+            <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 22, fontWeight: 500, color: "var(--accent2)" }}>
               {fmtEur(nettoCalc.netto)}
             </div>
           </div>
         </div>
-        <div style={{ textAlign: "center", fontSize: 11, color: "var(--muted)" }}>
+        <div style={{ textAlign: "center", fontSize: 12, color: "var(--muted)" }}>
           Abzüge gesamt: <strong style={{ color: "var(--red)" }}>{fmtEur(nettoCalc.abzuege.gesamt)}</strong>
           {nettoCalc.abzuege.manuell && <> (manuell {nettoCalc.abzuege.manuellProzent}%)</>}
         </div>
@@ -123,8 +123,8 @@ export function MonthBreakdown({
               : "1px solid color-mix(in srgb, var(--accent2) 30%, transparent)",
           }}
         >
-          <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text)", marginBottom: 8, display: "inline-flex", alignItems: "center" }}>
-            🏖 Urlaubskonto {year}
+          <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)", marginBottom: 8, display: "inline-flex", alignItems: "center" }}>
+            Urlaubskonto {year}
             <InfoTooltip title="BUrlG Zwölftelung + Verfall">
               §5 BUrlG (Zwölftelung): Wenn dein Arbeitsverhältnis nicht das
               ganze Jahr besteht, verringert sich der Anspruch um 1/12 pro
@@ -138,47 +138,47 @@ export function MonthBreakdown({
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 8, fontSize: 12 }}>
             <div>
-              <div style={{ color: "var(--muted)", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>Anspruch</div>
-              <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 16, fontWeight: 500 }}>
+              <div style={{ color: "var(--muted)", fontSize: 12, fontWeight: 600 }}>Anspruch</div>
+              <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 16, fontWeight: 500 }}>
                 {urlaubskonto.entitlement.anspruch} Tage
               </div>
               {urlaubskonto.entitlement.isProrated && (
-                <div style={{ fontSize: 10, color: "var(--muted)" }}>
+                <div style={{ fontSize: 12, color: "var(--muted)" }}>
                   {urlaubskonto.entitlement.fullMonths}/12 Monate (§5)
                 </div>
               )}
             </div>
             {urlaubskonto.konto.carryOverAvailable > 0 && (
               <div>
-                <div style={{ color: "var(--muted)", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>Übertrag</div>
-                <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 16, fontWeight: 500 }}>
+                <div style={{ color: "var(--muted)", fontSize: 12, fontWeight: 600 }}>Übertrag</div>
+                <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 16, fontWeight: 500 }}>
                   +{urlaubskonto.konto.carryOverAvailable}
                 </div>
-                <div style={{ fontSize: 10, color: urlaubskonto.konto.verfallWarning ? "var(--red)" : "var(--muted)" }}>
+                <div style={{ fontSize: 12, color: urlaubskonto.konto.verfallWarning ? "var(--red)" : "var(--muted)" }}>
                   Verfall {urlaubskonto.konto.verfallDate}
                 </div>
               </div>
             )}
             <div>
-              <div style={{ color: "var(--muted)", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>Genommen</div>
-              <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 16, fontWeight: 500 }}>
+              <div style={{ color: "var(--muted)", fontSize: 12, fontWeight: 600 }}>Genommen</div>
+              <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 16, fontWeight: 500 }}>
                 {urlaubskonto.usedThisYear} Tage
               </div>
             </div>
             <div>
-              <div style={{ color: "var(--muted)", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>Rest</div>
-              <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 16, fontWeight: 500, color: urlaubskonto.konto.remaining < 0 ? "var(--red)" : "var(--green)" }}>
+              <div style={{ color: "var(--muted)", fontSize: 12, fontWeight: 600 }}>Rest</div>
+              <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 16, fontWeight: 500, color: urlaubskonto.konto.remaining < 0 ? "var(--red)" : "var(--green)" }}>
                 {urlaubskonto.konto.remaining} Tage
               </div>
             </div>
           </div>
           {urlaubskonto.konto.verfallWarning && (
-            <div style={{ marginTop: 8, fontSize: 11, color: "var(--red)", fontWeight: 700 }}>
-              ⚠️ {urlaubskonto.konto.carryOverAvailable} Übertrag-Tag(e) verfallen in {urlaubskonto.konto.daysUntilVerfall} Tagen (31.03.)
+            <div style={{ marginTop: 8, fontSize: 12, color: "var(--red)", fontWeight: 600 }}>
+              {urlaubskonto.konto.carryOverAvailable} Übertrag-Tag(e) verfallen in {urlaubskonto.konto.daysUntilVerfall} Tagen (31.03.)
             </div>
           )}
           {urlaubskonto.entitlement.waitingPeriodActive && (
-            <div style={{ marginTop: 8, fontSize: 11, color: "var(--muted)" }}>
+            <div style={{ marginTop: 8, fontSize: 12, color: "var(--muted)" }}>
               ℹ️ §4 BUrlG Wartezeit: Voller Urlaubsanspruch erst nach 6 Monaten Beschäftigung.
             </div>
           )}
@@ -195,8 +195,8 @@ export function MonthBreakdown({
             border: "1px solid color-mix(in srgb, var(--red) 35%, transparent)",
           }}
         >
-          <div style={{ fontSize: 13, fontWeight: 700, color: "var(--red)", marginBottom: 6, display: "inline-flex", alignItems: "center" }}>
-            🩺 §3 EntgFG — Lohnfortzahlung endet
+          <div style={{ fontSize: 14, fontWeight: 600, color: "var(--red)", marginBottom: 6, display: "inline-flex", alignItems: "center" }}>
+            §3 EntgFG — Lohnfortzahlung endet
             <InfoTooltip title="6 Wochen Lohnfortzahlung">
               §3 EntgFG: Der Arbeitgeber zahlt bei Krankheit maximal
               6 Wochen (42 Kalendertage) das volle Gehalt weiter.{"\n\n"}
@@ -223,7 +223,7 @@ export function MonthBreakdown({
 
       {/* Verdienst breakdown */}
       <div className="card">
-        <div className="label" style={{ marginBottom: 10 }}>📊 Verdienst-Aufschlüsselung</div>
+        <div className="label" style={{ marginBottom: 10 }}>Verdienst-Aufschlüsselung</div>
         {(() => {
           const prevMonthName = MONTHS[(month - 2 + 12) % 12]!;
           const rows: Array<{ key: string; label: string; value: string; clickable: boolean }> = [
@@ -269,14 +269,14 @@ export function MonthBreakdown({
               onMouseEnter={clickable ? (e) => { (e.currentTarget as HTMLDivElement).style.background = "color-mix(in srgb, var(--orange) 8%, transparent)"; } : undefined}
               onMouseLeave={clickable ? (e) => { (e.currentTarget as HTMLDivElement).style.background = "transparent"; } : undefined}
             >
-              <span style={{ fontSize: 13, color: clickable ? "var(--orange)" : "var(--muted)", fontWeight: clickable ? 700 : 400 }}>{label}</span>
-              <span style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 13 }}>{value}</span>
+              <span style={{ fontSize: 14, color: clickable ? "var(--orange)" : "var(--muted)", fontWeight: clickable ? 700 : 400 }}>{label}</span>
+              <span style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 14 }}>{value}</span>
             </div>
           );
         })}
         <div style={{ display: "flex", justifyContent: "space-between", paddingTop: 10 }}>
-          <span style={{ fontWeight: 700, fontSize: 14 }}>Brutto Gesamt</span>
-          <span style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 16, fontWeight: 500, color: "var(--green)" }}>
+          <span style={{ fontWeight: 600, fontSize: 14 }}>Brutto Gesamt</span>
+          <span style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 16, fontWeight: 500, color: "var(--green)" }}>
             {fmtEur(breakdown.total_gross)}
           </span>
         </div>
@@ -285,7 +285,7 @@ export function MonthBreakdown({
       {/* Abzüge breakdown — only in auto mode */}
       {!nettoCalc.abzuege.manuell && breakdown.total_gross > 0 && (
         <div className="card red">
-          <div className="label" style={{ marginBottom: 10 }}>🧾 Abzüge im Detail</div>
+          <div className="label" style={{ marginBottom: 10 }}>Abzüge im Detail</div>
           {[
             { label: "Lohnsteuer",          value: nettoCalc.abzuege.lohnsteuer },
             { label: "Solidaritätszuschlag", value: nettoCalc.abzuege.soli },
@@ -297,14 +297,14 @@ export function MonthBreakdown({
           ].map(({ label, value }) => (
             <div key={label} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid var(--border)" }}>
               <span style={{ fontSize: 12, color: "var(--muted)" }}>{label}</span>
-              <span style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 12, color: value > 0 ? "var(--red)" : "var(--muted)" }}>
+              <span style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 12, color: value > 0 ? "var(--red)" : "var(--muted)" }}>
                 − {fmtEur(value)}
               </span>
             </div>
           ))}
           <div style={{ display: "flex", justifyContent: "space-between", paddingTop: 10 }}>
-            <span style={{ fontWeight: 700, fontSize: 13 }}>Summe Abzüge</span>
-            <span style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 14, fontWeight: 500, color: "var(--red)" }}>
+            <span style={{ fontWeight: 600, fontSize: 14 }}>Summe Abzüge</span>
+            <span style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 14, fontWeight: 500, color: "var(--red)" }}>
               − {fmtEur(nettoCalc.abzuege.gesamt)}
             </span>
           </div>
@@ -314,41 +314,41 @@ export function MonthBreakdown({
       {/* ── Monatsabrechnung eintragen ── */}
       <div className="card">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-          <span className="label">🧾 Abrechnung {MONTHS[month-1]}</span>
+          <span className="label">Abrechnung {MONTHS[month-1]}</span>
           <button
             onClick={onOpenRecordModal}
             style={{
-              background: "var(--accent)", border: "none", color: "white",
-              padding: "6px 12px", borderRadius: 8, cursor: "pointer",
-              fontFamily: "var(--font-syne),sans-serif", fontSize: 11, fontWeight: 700,
+              background: "var(--accent)", border: "none", color: "var(--on-accent)",
+              padding: "6px 12px", borderRadius: 6, cursor: "pointer",
+              fontFamily: "var(--font-sans),sans-serif", fontSize: 12, fontWeight: 600,
             }}
           >
-            {curRecord ? "✏️ Bearbeiten" : "+ Eintragen"}
+            {curRecord ? "Bearbeiten" : "+ Eintragen"}
           </button>
         </div>
 
         {curRecord ? (
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
             <div style={{ textAlign: "center" }}>
-              <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700, marginBottom: 4 }}>BRUTTO</div>
-              <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 16, fontWeight: 500, color: "var(--green)" }}>{fmtEur(curRecord.brutto)}</div>
+              <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 4 }}>BRUTTO</div>
+              <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 16, fontWeight: 500, color: "var(--green)" }}>{fmtEur(curRecord.brutto)}</div>
             </div>
             <div style={{ textAlign: "center" }}>
-              <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700, marginBottom: 4 }}>NETTO</div>
-              <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 16, fontWeight: 500, color: "var(--blue)" }}>{fmtEur(curRecord.netto)}</div>
+              <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 4 }}>NETTO</div>
+              <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 16, fontWeight: 500, color: "var(--blue)" }}>{fmtEur(curRecord.netto)}</div>
             </div>
             <div style={{ textAlign: "center" }}>
-              <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700, marginBottom: 4 }}>STEUER</div>
-              <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 16, fontWeight: 500, color: "var(--red)" }}>{fmtEur(curRecord.brutto - curRecord.netto)}</div>
+              <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 4 }}>STEUER</div>
+              <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 16, fontWeight: 500, color: "var(--red)" }}>{fmtEur(curRecord.brutto - curRecord.netto)}</div>
             </div>
             {curRecord.note && (
               <div style={{ gridColumn: "1/-1", fontSize: 12, color: "var(--muted)", paddingTop: 8, borderTop: "1px solid var(--border)" }}>
-                📝 {curRecord.note}
+                {curRecord.note}
               </div>
             )}
           </div>
         ) : (
-          <div style={{ textAlign: "center", padding: "16px 0", color: "var(--muted)", fontSize: 13 }}>
+          <div style={{ textAlign: "center", padding: "16px 0", color: "var(--muted)", fontSize: 14 }}>
             Noch keine Abrechnung eingetragen.
           </div>
         )}

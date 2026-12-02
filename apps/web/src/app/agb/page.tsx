@@ -77,10 +77,10 @@ export default function AgbPage() {
       <SiteNav />
       <div style={{ maxWidth: 760, margin: "0 auto", padding: "0 24px 40px" }}>
 
-        <h1 style={{ fontSize: 32, fontWeight: 800, margin: "28px 0 8px" }}>
+        <h1 style={{ fontSize: 28, fontWeight: 600, margin: "28px 0 8px" }}>
           Allgemeine Geschäftsbedingungen
         </h1>
-        <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 32 }}>
+        <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 32 }}>
           Stand: November 2026
         </p>
 
@@ -98,7 +98,7 @@ export default function AgbPage() {
               <h2
                 style={{
                   color: "var(--text)",
-                  fontWeight: 700,
+                  fontWeight: 600,
                   fontSize: 16,
                   marginBottom: 12,
                 }}
@@ -113,7 +113,7 @@ export default function AgbPage() {
           <h2
             style={{
               color: "var(--text)",
-              fontWeight: 700,
+              fontWeight: 600,
               fontSize: 18,
               margin: "32px 0 12px",
               borderTop: "1px solid var(--border)",
@@ -123,7 +123,7 @@ export default function AgbPage() {
             Widerrufsbelehrung (für Verbraucher)
           </h2>
 
-          <h3 style={{ color: "var(--text)", fontWeight: 700, fontSize: 14, marginBottom: 8 }}>
+          <h3 style={{ color: "var(--text)", fontWeight: 600, fontSize: 14, marginBottom: 8 }}>
             Widerrufsrecht
           </h3>
           <p style={{ marginBottom: 16 }}>
@@ -152,7 +152,7 @@ export default function AgbPage() {
             des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.
           </p>
 
-          <h3 style={{ color: "var(--text)", fontWeight: 700, fontSize: 14, marginBottom: 8 }}>
+          <h3 style={{ color: "var(--text)", fontWeight: 600, fontSize: 14, marginBottom: 8 }}>
             Folgen des Widerrufs
           </h3>
           <p style={{ marginBottom: 16 }}>
@@ -164,7 +164,7 @@ export default function AgbPage() {
             ausdrücklich etwas anderes vereinbart.
           </p>
 
-          <h3 style={{ color: "var(--text)", fontWeight: 700, fontSize: 14, marginBottom: 8 }}>
+          <h3 style={{ color: "var(--text)", fontWeight: 600, fontSize: 14, marginBottom: 8 }}>
             Vorzeitiges Erlöschen des Widerrufsrechts
           </h3>
           <p style={{ marginBottom: 16 }}>
@@ -179,7 +179,7 @@ export default function AgbPage() {
           <h2
             style={{
               color: "var(--text)",
-              fontWeight: 700,
+              fontWeight: 600,
               fontSize: 18,
               margin: "32px 0 12px",
               borderTop: "1px solid var(--border)",
@@ -198,7 +198,7 @@ export default function AgbPage() {
               border: "1px solid var(--border)",
               borderRadius: 10,
               padding: 18,
-              fontSize: 13,
+              fontSize: 14,
               color: "var(--text)",
               lineHeight: 2,
               whiteSpace: "pre-line",

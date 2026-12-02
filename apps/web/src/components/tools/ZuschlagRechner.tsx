@@ -54,33 +54,33 @@ export function ZuschlagRechner() {
       </div>
 
       {!r ? (
-        <p style={{ fontSize: 13, color: "var(--muted)" }}>Bitte Datum, Uhrzeiten und Stundenlohn eingeben.</p>
+        <p style={{ fontSize: 14, color: "var(--muted)" }}>Bitte Datum, Uhrzeiten und Stundenlohn eingeben.</p>
       ) : (
         <div aria-live="polite">
           <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", marginBottom: 14 }}>
-            <div style={{ padding: "14px 16px", borderRadius: 12, background: "color-mix(in srgb, var(--green) 12%, var(--surface))" }}>
+            <div style={{ padding: "14px 16px", borderRadius: 10, background: "color-mix(in srgb, var(--green) 12%, var(--surface))" }}>
               <div style={{ fontSize: 12, color: "var(--muted)" }}>Steuerfreie Zuschläge</div>
-              <div style={{ fontSize: 26, fontWeight: 800, fontFamily: "var(--font-dm-mono),monospace", color: "var(--green)" }}>{euro(r.steuerfreiEuro)}</div>
+              <div style={{ fontSize: 28, fontWeight: 600, fontFamily: "var(--font-sans),sans-serif", color: "var(--green)" }}>{euro(r.steuerfreiEuro)}</div>
             </div>
-            <div style={{ padding: "14px 16px", borderRadius: 12, background: "var(--surface2)" }}>
+            <div style={{ padding: "14px 16px", borderRadius: 10, background: "var(--surface2)" }}>
               <div style={{ fontSize: 12, color: "var(--muted)" }}>davon sozialversicherungsfrei</div>
-              <div style={{ fontSize: 22, fontWeight: 800, fontFamily: "var(--font-dm-mono),monospace" }}>{euro(r.svFreiEuro)}</div>
+              <div style={{ fontSize: 22, fontWeight: 600, fontFamily: "var(--font-sans),sans-serif" }}>{euro(r.svFreiEuro)}</div>
             </div>
-            <div style={{ padding: "14px 16px", borderRadius: 12, background: "var(--surface2)" }}>
+            <div style={{ padding: "14px 16px", borderRadius: 10, background: "var(--surface2)" }}>
               <div style={{ fontSize: 12, color: "var(--muted)" }}>Grundlohn für {formatDur(r.totalMin)}</div>
-              <div style={{ fontSize: 22, fontWeight: 800, fontFamily: "var(--font-dm-mono),monospace" }}>{euro(r.grundEuro)}</div>
+              <div style={{ fontSize: 22, fontWeight: 600, fontFamily: "var(--font-sans),sans-serif" }}>{euro(r.grundEuro)}</div>
             </div>
           </div>
 
           {r.rows.length === 0 ? (
-            <p style={{ fontSize: 13, color: "var(--muted)" }}>
+            <p style={{ fontSize: 14, color: "var(--muted)" }}>
               In dieser Zeit fallen keine steuerfreien Zuschläge an (kein Nacht-, Sonntags- oder Feiertagsanteil).
             </p>
           ) : (
             <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
                 <thead>
-                  <tr style={{ color: "var(--muted)", fontSize: 11, textTransform: "uppercase" }}>
+                  <tr style={{ color: "var(--muted)", fontSize: 12 }}>
                     <th style={{ textAlign: "left", padding: "6px 4px" }}>Zuschlag</th>
                     <th style={{ textAlign: "right", padding: "6px 4px" }}>Zeit</th>
                     <th style={{ textAlign: "right", padding: "6px 4px" }}>steuerfrei</th>
@@ -91,10 +91,10 @@ export function ZuschlagRechner() {
                     <tr key={row.art} style={{ borderTop: "1px solid var(--border)" }}>
                       <td style={{ padding: "8px 4px" }}>
                         {row.label}
-                        <span style={{ display: "block", fontSize: 11, color: "var(--muted)" }}>{row.pct} % vom Grundlohn</span>
+                        <span style={{ display: "block", fontSize: 12, color: "var(--muted)" }}>{row.pct} % vom Grundlohn</span>
                       </td>
-                      <td style={{ padding: "8px 4px", textAlign: "right", fontFamily: "var(--font-dm-mono),monospace", whiteSpace: "nowrap" }}>{formatDur(row.minutes)}</td>
-                      <td style={{ padding: "8px 4px", textAlign: "right", fontFamily: "var(--font-dm-mono),monospace", whiteSpace: "nowrap" }}>{euro(row.steuerfreiEuro)}</td>
+                      <td style={{ padding: "8px 4px", textAlign: "right", fontFamily: "var(--font-sans),sans-serif", whiteSpace: "nowrap" }}>{formatDur(row.minutes)}</td>
+                      <td style={{ padding: "8px 4px", textAlign: "right", fontFamily: "var(--font-sans),sans-serif", whiteSpace: "nowrap" }}>{euro(row.steuerfreiEuro)}</td>
                     </tr>
                   ))}
                 </tbody>

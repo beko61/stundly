@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { DemoEntry, DemoState } from "./state";
@@ -15,7 +16,7 @@ const STATUS_COLOR: Record<string, string> = {
   frei:     "var(--muted)",
 };
 const STATUS_ICON: Record<string, string> = {
-  arbeiten: "✓", urlaub: "🏖", krank: "🤒", frei: "—",
+  arbeiten: "✓", urlaub: "sun", krank: "medical", frei: "—",
 };
 const STATUS_LABEL: Record<string, string> = {
   arbeiten: "Arbeiten", urlaub: "Urlaub", krank: "Krank", frei: "Frei",
@@ -51,8 +52,8 @@ export function ZeitTab({ state, onUpsert, onRemove }: Props) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <div>
-        <h1 style={{ fontSize: 20, fontWeight: 800, marginBottom: 4 }}>⏱ Zeiterfassung</h1>
-        <p style={{ fontSize: 13, color: "var(--muted)" }}>
+        <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 4 }}>Zeiterfassung</h1>
+        <p style={{ fontSize: 14, color: "var(--muted)" }}>
           Tippe einen Tag, um Start/Ende/Pause zu setzen. Differenz + Lohn rechnen sich live.
         </p>
       </div>
@@ -61,7 +62,7 @@ export function ZeitTab({ state, onUpsert, onRemove }: Props) {
       <div style={{
         display: "grid", gridTemplateColumns: "repeat(3, 1fr)",
         gap: 8, padding: 12,
-        background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12,
+        background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10,
       }}>
         <SummaryCell label="Soll"      value={fmtHM(summary.sollMin)}   />
         <SummaryCell label="Ist"       value={fmtHM(summary.workedMin)} color="var(--green)" />
@@ -87,7 +88,7 @@ export function ZeitTab({ state, onUpsert, onRemove }: Props) {
                 width: "100%", textAlign: "left", cursor: "pointer",
                 background: "var(--surface)",
                 border: `1px solid ${entry ? color : "var(--border)"}`,
-                borderRadius: 12, padding: "12px 14px",
+                borderRadius: 10, padding: "12px 14px",
                 opacity: isWeekend && !entry ? 0.55 : 1,
                 display: "flex", alignItems: "center", gap: 12,
                 fontFamily: "inherit",
@@ -95,7 +96,7 @@ export function ZeitTab({ state, onUpsert, onRemove }: Props) {
               }}
             >
               <div style={{
-                fontFamily: "var(--font-dm-mono), monospace", fontSize: 18, fontWeight: 500,
+                fontFamily: "var(--font-sans), sans-serif", fontSize: 18, fontWeight: 500,
                 color: "var(--muted)", width: 28, textAlign: "center", flexShrink: 0,
               }}>
                 {String(day).padStart(2, "0")}
@@ -105,10 +106,10 @@ export function ZeitTab({ state, onUpsert, onRemove }: Props) {
                   {WEEKDAYS[dow]}
                 </div>
                 {entry ? (
-                  <div style={{ fontSize: 13, fontWeight: 700, color, marginTop: 1 }}>
-                    {STATUS_ICON[entry.day_type]} {STATUS_LABEL[entry.day_type]}
+                  <div style={{ fontSize: 14, fontWeight: 600, color, marginTop: 1 }}>
+                    <Icon name={STATUS_ICON[entry.day_type] ?? ""} /> {STATUS_LABEL[entry.day_type]}
                     {entry.start_time && entry.end_time && (
-                      <span style={{ color: "var(--muted)", fontWeight: 500, marginLeft: 8, fontFamily: "var(--font-dm-mono), monospace", fontSize: 11 }}>
+                      <span style={{ color: "var(--muted)", fontWeight: 500, marginLeft: 8, fontFamily: "var(--font-sans), sans-serif", fontSize: 12 }}>
                         {entry.start_time} – {entry.end_time}
                       </span>
                     )}
@@ -121,7 +122,7 @@ export function ZeitTab({ state, onUpsert, onRemove }: Props) {
               </div>
               {entry && netMin > 0 && (
                 <span style={{
-                  fontFamily: "var(--font-dm-mono), monospace", fontSize: 14, fontWeight: 600,
+                  fontFamily: "var(--font-sans), sans-serif", fontSize: 14, fontWeight: 600,
                   color, flexShrink: 0,
                 }}>
                   {fmtHM(netMin)}
@@ -138,10 +139,10 @@ export function ZeitTab({ state, onUpsert, onRemove }: Props) {
         padding: 14, background: "var(--surface)", borderRadius: 10,
         border: "1px dashed var(--border)", marginTop: 8,
       }}>
-        💡 Klick einen Tag → setze Zeiten → Differenz + Brutto/Netto rechnen sich
+        Klick einen Tag → setze Zeiten → Differenz + Brutto/Netto rechnen sich
         in <strong style={{ color: "var(--text)" }}>Übersicht</strong> + <strong style={{ color: "var(--text)" }}>Lohn</strong> live mit.
         <br/>
-        Daten bleiben lokal in deinem Browser. <Link href="/register" style={{ color: "var(--accent2)", fontWeight: 700 }}>
+        Daten bleiben lokal in deinem Browser. <Link href="/register" style={{ color: "var(--accent2)", fontWeight: 600 }}>
           Konto erstellen, um zu sichern →
         </Link>
       </div>
@@ -162,9 +163,9 @@ export function ZeitTab({ state, onUpsert, onRemove }: Props) {
 function SummaryCell({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <div style={{ textAlign: "center" }}>
-      <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700, textTransform: "uppercase" }}>{label}</div>
+      <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>{label}</div>
       <div style={{
-        fontFamily: "var(--font-dm-mono), monospace", fontSize: 16, fontWeight: 700,
+        fontFamily: "var(--font-sans), sans-serif", fontSize: 16, fontWeight: 600,
         marginTop: 2, color: color ?? "var(--text)",
       }}>{value}</div>
     </div>

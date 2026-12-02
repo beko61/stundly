@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -15,7 +16,7 @@ const TYPES = [
 ];
 
 /**
- * ✎ in der Tagestabelle → Korrektur mit Pflicht-Begründung. Der Mitarbeiter sieht
+ * <Icon name="pencil" /> in der Tagestabelle → Korrektur mit Pflicht-Begründung. Der Mitarbeiter sieht
  * Vorher/Nachher + Grund in seiner App.
  */
 export function CorrectionButton({ userId, date, entry }: Props) {
@@ -63,13 +64,13 @@ export function CorrectionButton({ userId, date, entry }: Props) {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={`${d}.${m}. korrigieren`} title="Korrigieren"
-        style={{ background: "transparent", border: "1px solid var(--border)", borderRadius: 8, color: "var(--muted)", cursor: "pointer", padding: "4px 9px", fontSize: 13 }}>
-        ✎
+        style={{ background: "transparent", border: "1px solid var(--border)", borderRadius: 6, color: "var(--muted)", cursor: "pointer", padding: "4px 9px", fontSize: 14 }}>
+        <Icon name="pencil" />
       </button>
       {open && (
         <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && !busy && setOpen(false)}>
           <div className="modal-sheet" role="dialog" aria-modal="true" aria-labelledby={`corr-${date}`} style={{ maxWidth: 440 }}>
-            <h2 id={`corr-${date}`} style={{ fontSize: 17, fontWeight: 800, marginBottom: 4 }}>{d}.{m}. korrigieren</h2>
+            <h2 id={`corr-${date}`} style={{ fontSize: 18, fontWeight: 600, marginBottom: 4 }}>{d}.{m}. korrigieren</h2>
             <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 14, lineHeight: 1.5 }}>
               Der Mitarbeiter sieht die Änderung und deinen Grund in seiner App.
             </p>
@@ -92,7 +93,7 @@ export function CorrectionButton({ userId, date, entry }: Props) {
                 <input id={`cr-${date}`} className="input" value={reason} onChange={(e) => setReason(e.target.value)}
                   placeholder="z. B. Pause vergessen" maxLength={500} />
               </div>
-              {error && <div role="alert" style={{ fontSize: 12, color: "var(--red)" }}>⚠️ {error}</div>}
+              {error && <div role="alert" style={{ fontSize: 12, color: "var(--red)" }}>{error}</div>}
               <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
                 <button type="button" className="btn" style={{ flex: 1 }} onClick={() => setOpen(false)} disabled={busy}>Abbrechen</button>
                 <button type="button" className="btn btn-primary" style={{ flex: 1 }} onClick={() => void save()} disabled={busy}>

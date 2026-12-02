@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import type { DemoEntry, DemoDayType } from "./state";
 import { useModalA11y } from "@/hooks/useModalA11y";
@@ -17,8 +18,8 @@ const MONTHS_DE = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt",
 
 const DAY_TYPES: { id: DemoDayType; label: string; icon: string; color: string }[] = [
   { id: "arbeiten", label: "Arbeiten", icon: "✓",  color: "var(--green)"  },
-  { id: "urlaub",   label: "Urlaub",   icon: "🏖", color: "var(--blue)"   },
-  { id: "krank",    label: "Krank",    icon: "🤒", color: "var(--red)"    },
+  { id: "urlaub",   label: "Urlaub",   icon: "sun", color: "var(--blue)"   },
+  { id: "krank",    label: "Krank",    icon: "medical", color: "var(--red)"    },
   { id: "frei",     label: "Frei",     icon: "—",  color: "var(--muted)"  },
 ];
 
@@ -52,7 +53,7 @@ export function EntryModal({ date, initial, onSave, onDelete, onClose }: Props) 
       onClick={onClose}
       style={{
         position: "fixed", inset: 0, zIndex: 1000,
-        background: "rgba(0,0,0,0.6)", backdropFilter: "blur(6px)",
+        background: "rgba(27,33,39,0.6)",
         display: "flex", alignItems: "flex-end", justifyContent: "center",
         padding: 0,
       }}
@@ -77,10 +78,10 @@ export function EntryModal({ date, initial, onSave, onDelete, onClose }: Props) 
         {/* Header */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
           <div>
-            <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em" }}>
+            <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>
               {WEEKDAYS[dow]} · {monthName} {d.getFullYear()}
             </div>
-            <div style={{ fontSize: 22, fontWeight: 800, marginTop: 2 }}>
+            <div style={{ fontSize: 22, fontWeight: 600, marginTop: 2 }}>
               {String(day).padStart(2, "0")}. {monthName}
             </div>
           </div>
@@ -90,8 +91,8 @@ export function EntryModal({ date, initial, onSave, onDelete, onClose }: Props) 
             aria-label="Schließen"
             style={{
               background: "transparent", border: "none", color: "var(--muted)",
-              fontSize: 24, cursor: "pointer",
-              minWidth: 44, minHeight: 44, borderRadius: 8,
+              fontSize: 22, cursor: "pointer",
+              minWidth: 44, minHeight: 44, borderRadius: 6,
               display: "inline-flex", alignItems: "center", justifyContent: "center",
             }}
           >×</button>
@@ -110,14 +111,14 @@ export function EntryModal({ date, initial, onSave, onDelete, onClose }: Props) 
                   display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
                   padding: "10px 4px", borderRadius: 10,
                   background: active ? t.color : "var(--surface2)",
-                  color: active ? "white" : "var(--muted)",
+                  color: active ? "var(--on-accent)" : "var(--muted)",
                   border: `1px solid ${active ? t.color : "var(--border)"}`,
-                  fontSize: 11, fontWeight: 700, cursor: "pointer",
+                  fontSize: 12, fontWeight: 600, cursor: "pointer",
                   fontFamily: "inherit",
                   minHeight: 60,
                 }}
               >
-                <span style={{ fontSize: 18 }}>{t.icon}</span>
+                <span style={{ fontSize: 18 }}><Icon name={t.icon} /></span>
                 <span>{t.label}</span>
               </button>
             );
@@ -164,10 +165,10 @@ export function EntryModal({ date, initial, onSave, onDelete, onClose }: Props) 
           <div style={{
             padding: "16px 18px",
             background: "var(--surface2)", border: "1px solid var(--border)",
-            borderRadius: 10, fontSize: 13, color: "var(--muted)", lineHeight: 1.6,
+            borderRadius: 10, fontSize: 14, color: "var(--muted)", lineHeight: 1.6,
           }}>
-            {type === "urlaub" && "🏖 Urlaub-Tag — wird mit 8h Sollstunden gerechnet (Mo-Fr)."}
-            {type === "krank"  && "🤒 Krankheitstag — wird mit 8h Sollstunden gerechnet (Mo-Fr)."}
+            {type === "urlaub" && "Urlaub-Tag — wird mit 8h Sollstunden gerechnet (Mo-Fr)."}
+            {type === "krank"  && "Krankheitstag — wird mit 8h Sollstunden gerechnet (Mo-Fr)."}
             {type === "frei"   && "— Frei — 0h, wird nicht gerechnet."}
           </div>
         )}
@@ -199,8 +200,8 @@ export function EntryModal({ date, initial, onSave, onDelete, onClose }: Props) 
           </button>
         </div>
 
-        <div style={{ marginTop: 12, fontSize: 11, color: "var(--muted)", textAlign: "center" }}>
-          💡 Daten bleiben lokal — sicher dir dein Konto, um sie zu behalten.
+        <div style={{ marginTop: 12, fontSize: 12, color: "var(--muted)", textAlign: "center" }}>
+          Daten bleiben lokal — sicher dir dein Konto, um sie zu behalten.
         </div>
       </div>
     </div>

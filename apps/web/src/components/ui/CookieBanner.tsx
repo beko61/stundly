@@ -35,17 +35,16 @@ export function CookieBanner() {
         bottom: 0,
         left: 0,
         right: 0,
-        background: "rgba(15,15,19,0.98)",
+        background: "var(--surface)",
         borderTop: "1px solid var(--border)",
         padding: "16px 16px calc(16px + env(safe-area-inset-bottom))",
         zIndex: 9999,
-        backdropFilter: "blur(10px)",
-        boxShadow: "0 -4px 24px rgba(0,0,0,0.3)",
+        boxShadow: "0 -4px 24px rgba(27,33,39,0.3)",
       }}
     >
       <div className="cookie-banner-inner">
         <div className="cookie-banner-text">
-          <strong style={{ display: "block", marginBottom: 4 }}>🍪 Cookies & Datenschutz</strong>
+          <strong style={{ display: "block", marginBottom: 4 }}>Cookies & Datenschutz</strong>
           Wir verwenden technisch notwendige Cookies (Login, Spracheinstellung) und optional
           Analyse-Cookies, um Stundly zu verbessern. Du kannst deine Auswahl jederzeit ändern.{" "}
           <Link

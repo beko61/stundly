@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TimeEntry, DayType } from "@workly/shared";
@@ -36,7 +37,7 @@ const STATUS_COLOR: Record<DayType, string> = {
   notdienst:"var(--orange)", feiertag:"var(--yellow)", frei:"var(--muted)",
 };
 const STATUS_ICON: Record<DayType, string> = {
-  arbeiten:"✓", urlaub:"🏖", krank:"🤒", notdienst:"🚨", feiertag:"🎉", frei:"—",
+  arbeiten:"✓", urlaub:"sun", krank:"medical", notdienst:"siren", feiertag:"flag", frei:"—",
 };
 
 /** DB liefert Zeiten teils als "07:45:00" — Anzeige immer HH:MM. */
@@ -54,7 +55,7 @@ function NoteLine({ icon, text }: { icon: string; text: string }) {
       display:"flex", gap:6, marginTop:6, fontSize:12, lineHeight:1.4,
       color:"color-mix(in srgb, var(--text) 65%, transparent)",
     }}>
-      <span aria-hidden="true" style={{ flexShrink:0 }}>{icon}</span>
+      <span aria-hidden="true" style={{ flexShrink:0 }}><Icon name={icon} /></span>
       <div style={{
         minWidth:0, whiteSpace:"pre-line", overflowWrap:"anywhere",
         display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden",
@@ -132,10 +133,10 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
   const borderStyle: React.CSSProperties = entry
     ? entry.day_type !== DAY_TYPES.ARBEITEN
       ? { borderColor: STATUS_COLOR[entry.day_type] }
-      : isToday ? { borderColor: "var(--accent)" } : {}
+      : isToday ? { borderColor: "var(--cta)" } : {}
     : isFeiertag
       ? { borderColor: "var(--yellow)" }
-      : isToday ? { borderColor: "var(--accent)" } : {};
+      : isToday ? { borderColor: "var(--cta)" } : {};
 
   return (
     <>
@@ -145,7 +146,7 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
           title={locked ? "Monat von deiner Firma freigegeben — Änderungen nur durch die Firma" : undefined}
           onClick={() => { if (!locked) setModalOpen(true); }}>
           {/* Tageszahl und Wochentag gleich groß (Nutzerwunsch 11.11.2026) */}
-          <div style={{ fontFamily:"var(--font-dm-mono),monospace", fontSize:16, fontWeight:600, lineHeight:"22px",
+          <div style={{ fontFamily:"var(--font-sans),sans-serif", fontSize:16, fontWeight:600, lineHeight:"22px",
             color: isToday?"var(--accent2)":"var(--muted)", width:24, textAlign:"center", flexShrink:0, alignSelf:"flex-start" }}>
             {String(dayNum).padStart(2,"0")}
           </div>
@@ -154,23 +155,23 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
             <div style={{ fontSize:16, lineHeight:"22px", color:"var(--muted)", fontWeight:600 }}>
               {WEEKDAYS[dayOfWeek]}
               {isToday && <span style={{ display:"inline-block", width:7, height:7, background:"var(--accent2)", borderRadius:"50%", marginLeft:6, verticalAlign:"middle" }} />}
-              {corrected && <span title="Von deiner Firma korrigiert" style={{ marginLeft:6, fontSize:10, color:"var(--yellow)", fontWeight:700 }}>✏️ korrigiert</span>}
-              {locked && <span aria-label="Gesperrt" style={{ marginLeft:6, fontSize:10 }}>🔒</span>}
+              {corrected && <span title="Von deiner Firma korrigiert" style={{ marginLeft:6, fontSize:12, color:"var(--yellow)", fontWeight:600 }}>korrigiert</span>}
+              {locked && <span aria-label="Gesperrt" style={{ marginLeft:6, fontSize:12 }}><Icon name="lock" /></span>}
             </div>
             {entry ? (
-              <div style={{ fontSize:13, fontWeight:700, color:STATUS_COLOR[entry.day_type], marginTop:1 }}>
-                {STATUS_ICON[entry.day_type]} {entry.day_type.charAt(0).toUpperCase()+entry.day_type.slice(1)}
+              <div style={{ fontSize:14, fontWeight:600, color:STATUS_COLOR[entry.day_type], marginTop:1 }}>
+                <Icon name={STATUS_ICON[entry.day_type] ?? ""} /> {entry.day_type.charAt(0).toUpperCase()+entry.day_type.slice(1)}
                 {isPendingRow(entry) && (
                   <span title="Offline gespeichert — wird übertragen, sobald Internet da ist"
-                    style={{ fontSize:11, fontWeight:600, color:"var(--muted)", marginLeft:6 }}>📤 nicht übertragen</span>
+                    style={{ fontSize:12, fontWeight:600, color:"var(--muted)", marginLeft:6 }}>nicht übertragen</span>
                 )}
               </div>
             ) : isFeiertag ? (
               <div style={{ marginTop:1 }}>
-                <span style={{ fontSize:13, fontWeight:700, color:"var(--yellow)" }}>🎉 Feiertag</span>
-                <span style={{ fontSize:10, color:"var(--yellow)", marginLeft:6, opacity:0.8 }}>{feiertag}</span>
+                <span style={{ fontSize:14, fontWeight:600, color:"var(--yellow)" }}>Feiertag</span>
+                <span style={{ fontSize:12, color:"var(--yellow)", marginLeft:6, opacity:0.8 }}>{feiertag}</span>
                 {isAutoHoliday && netHours && getDayStdMins(date) > 0 && (
-                  <span style={{ fontSize:10, color:"var(--muted)", marginLeft:8 }}>
+                  <span style={{ fontSize:12, color:"var(--muted)", marginLeft:8 }}>
                     · Soll {netHours}
                   </span>
                 )}
@@ -185,7 +186,7 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
           <div style={{ display:"flex", alignItems:"center", gap:8, flexShrink:0 }}>
             {netHours && (
               <span
-                style={{ fontFamily:"var(--font-dm-mono),monospace", fontSize:14, fontWeight:600, color: netColor }}
+                style={{ fontFamily:"var(--font-sans),sans-serif", fontSize:14, fontWeight:600, color: netColor }}
                 title={isPaidAbsence ? "Sollstunden — zählt zur Differenz" : "Tatsächlich gearbeitet"}
               >
                 {netHours}
@@ -200,7 +201,7 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
                   // 44×44 tap-target (WCAG)
                   minWidth:44, minHeight:44,
                   display:"inline-flex", alignItems:"center", justifyContent:"center",
-                  borderRadius:8,
+                  borderRadius:6,
                 }}
                 onClick={async e => {
                   e.stopPropagation();
@@ -223,17 +224,17 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
                 { label:"Std",   val:netHours??"-" },
               ].map(({ label, val }) => (
                 <div key={label} className="time-chip">
-                  <span style={{ color:"var(--muted)", fontSize:10 }}>{label}</span>
+                  <span style={{ color:"var(--muted)", fontSize:12 }}>{label}</span>
                   <span style={{ fontWeight:500 }}>{val}</span>
                 </div>
               ))}
               {entry.is_night_shift && (
                 <div className="time-chip" style={{ borderColor:"var(--accent2)" }}>
-                  <span style={{ color:"var(--accent2)", fontSize:10 }}>🌙 Nacht</span>
+                  <span style={{ color:"var(--accent2)", fontSize:12 }}>Nacht</span>
                 </div>
               )}
             </div>
-            {entry.note && <NoteLine icon="📝" text={entry.note} />}
+            {entry.note && <NoteLine icon="pencil" text={entry.note} />}
           </div>
         )}
 
@@ -250,20 +251,20 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
                     { label:"Std",   val: netHours ?? formatDur(8 * 60) },
                   ].map(({ label, val }) => (
                     <div key={label} className="time-chip" style={{ borderColor: STATUS_COLOR[entry.day_type] }}>
-                      <span style={{ color:"var(--muted)", fontSize:10 }}>{label}</span>
-                      <span style={{ color: STATUS_COLOR[entry.day_type], fontSize:11, fontWeight:600 }}>{val}</span>
+                      <span style={{ color:"var(--muted)", fontSize:12 }}>{label}</span>
+                      <span style={{ color: STATUS_COLOR[entry.day_type], fontSize:12, fontWeight:600 }}>{val}</span>
                     </div>
                   ))}
                 </>
               ) : (
                 <div className="time-chip" style={{ borderColor:STATUS_COLOR[entry.day_type] }}>
-                  <span style={{ color:STATUS_COLOR[entry.day_type], fontSize:11, fontWeight:700 }}>
-                    {STATUS_ICON[entry.day_type]} {entry.day_type.charAt(0).toUpperCase()+entry.day_type.slice(1)}
+                  <span style={{ color:STATUS_COLOR[entry.day_type], fontSize:12, fontWeight:600 }}>
+                    <Icon name={STATUS_ICON[entry.day_type] ?? ""} /> {entry.day_type.charAt(0).toUpperCase()+entry.day_type.slice(1)}
                   </span>
                 </div>
               )}
             </div>
-            {entry.note && <NoteLine icon="📝" text={entry.note} />}
+            {entry.note && <NoteLine icon="pencil" text={entry.note} />}
           </div>
         )}
 
@@ -272,8 +273,8 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
           <div style={{ padding:"0 14px 8px", borderTop:"1px solid var(--border)" }}>
             {/* Woche endet im Folgemonat → Notdienst zählt dort (Wochen-Sonntag-Regel) */}
             {notdienstOtherMonthHint(date) && (
-              <div style={{ fontSize:11, color:"var(--orange)", padding:"6px 0 0" }}>
-                📅 {notdienstOtherMonthHint(date)}
+              <div style={{ fontSize:12, color:"var(--orange)", padding:"6px 0 0" }}>
+                {notdienstOtherMonthHint(date)}
               </div>
             )}
             {ndEntries.map((nd, idx) => {
@@ -282,8 +283,8 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
                 <div key={nd.id} style={{ display:"flex", alignItems:"center", gap:8, padding:"6px 0",
                   borderBottom: idx<ndEntries.length-1?"1px solid var(--surface2)":"none" }}
                   onClick={e => { e.stopPropagation(); if (!ndLocked) setNdModal(nd); }}>
-                  <span style={{ fontSize:11, color:"var(--orange)", fontWeight:700, flexShrink:0 }}>
-                    Nd {idx+1}{isPendingRow(nd) && <span title="Offline gespeichert — noch nicht übertragen"> 📤</span>}
+                  <span style={{ fontSize:12, color:"var(--orange)", fontWeight:600, flexShrink:0 }}>
+                    Nd {idx+1}{isPendingRow(nd) && <span title="Offline gespeichert — noch nicht übertragen"> <Icon name="upload" /></span>}
                   </span>
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ display:"flex", gap:5, flexWrap:"wrap" }}>
@@ -293,18 +294,18 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
                         { label:"Std",   val:ndDur },
                       ].map(({ label, val }) => (
                         <div key={label} className="time-chip" style={{ borderColor:"var(--orange)" }}>
-                          <span style={{ color:"var(--muted)", fontSize:10 }}>{label}</span>
+                          <span style={{ color:"var(--muted)", fontSize:12 }}>{label}</span>
                           <span style={{ fontWeight:500, color:"var(--orange)" }}>{val}</span>
                         </div>
                       ))}
                     </div>
-                    {nd.kunde && <NoteLine icon="📋" text={nd.kunde} />}
-                    {nd.adresse && <NoteLine icon="📍" text={nd.adresse} />}
+                    {nd.kunde && <NoteLine icon="clipboard" text={nd.kunde} />}
+                    {nd.adresse && <NoteLine icon="pin" text={nd.adresse} />}
                   </div>
                   {/* Bericht geteilt (Migration 045) — klein, direkt neben dem Bezahlt-Symbol */}
                   {nd.bericht_gesendet_am && (
                     <span role="img" aria-label="Bericht gesendet" title="Bericht gesendet"
-                      style={{ fontSize: 15, lineHeight: 1, flexShrink: 0, marginRight: -10 }}>✉️</span>
+                      style={{ fontSize: 16, lineHeight: 1, flexShrink: 0, marginRight: -10 }}><Icon name="mail" /></span>
                   )}
                   {paidByCompany && nd.ueberwiesen_am && !nd.erledigt ? (
                     // Firma hat überwiesen → Mitarbeiter bestätigt den Eingang (auch im abgeschlossenen Monat)
@@ -328,10 +329,10 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
                         minHeight: 44, padding: "0 10px", borderRadius: 10, cursor: "pointer", flexShrink: 0,
                         background: "color-mix(in srgb, var(--blue) 14%, transparent)", color: "var(--blue)",
                         border: "1px solid color-mix(in srgb, var(--blue) 40%, transparent)",
-                        fontSize: 12, fontWeight: 800, fontFamily: "var(--font-syne),sans-serif", whiteSpace: "nowrap",
+                        fontSize: 12, fontWeight: 600, fontFamily: "var(--font-sans),sans-serif", whiteSpace: "nowrap",
                       }}
                     >
-                      {ndBusy === nd.id ? "…" : "💸 Erhalten?"}
+                      {ndBusy === nd.id ? "…" : "Erhalten?"}
                     </button>
                   ) : paidByCompany ? (
                     <span
@@ -339,11 +340,11 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
                       aria-label={nd.erledigt ? "Bezahlt — von dir bestätigt" : "Noch nicht überwiesen — markiert deine Firma"}
                       title={nd.erledigt ? "Bezahlt — von dir bestätigt" : "Noch nicht überwiesen — markiert deine Firma"}
                       style={{
-                        fontSize: 15, lineHeight: 1, minWidth: 44, minHeight: 44,
+                        fontSize: 16, lineHeight: 1, minWidth: 44, minHeight: 44,
                         display: "inline-flex", alignItems: "center", justifyContent: "center",
                       }}
                     >
-                      {nd.erledigt ? "✅" : "⏳"}
+                      <Icon name={nd.erledigt ? "check" : "hourglass"} />
                     </span>
                   ) : (
                   <button
@@ -375,16 +376,16 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
                       background: "transparent",
                       border: "none",
                       color: nd.erledigt ? "var(--green)" : "var(--muted)",
-                      fontSize: 15,
+                      fontSize: 16,
                       lineHeight: 1,
                       cursor: "pointer",
                       // 44×44 tap-target (WCAG)
                       minWidth: 44, minHeight: 44,
                       display: "inline-flex", alignItems: "center", justifyContent: "center",
-                      borderRadius: 8,
+                      borderRadius: 6,
                     }}
                   >
-                    {nd.erledigt ? "✅" : "⏳"}
+                    <Icon name={nd.erledigt ? "check" : "hourglass"} />
                   </button>
                   )}
                 </div>
@@ -398,9 +399,9 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
         {ndEntries.length < 6 && !ndLocked && (
           <button onClick={e => { e.stopPropagation(); setNdModal("new"); }}
             style={{ width:"calc(100% - 28px)", margin:"0 14px 12px", padding:"7px",
-              background:"transparent", border:"1px dashed var(--orange)", borderRadius:8,
-              color:"var(--orange)", fontSize:11, fontWeight:700, cursor:"pointer",
-              fontFamily:"var(--font-syne),sans-serif" }}>
+              background:"transparent", border:"1px dashed var(--orange)", borderRadius:6,
+              color:"var(--orange)", fontSize:12, fontWeight:600, cursor:"pointer",
+              fontFamily:"var(--font-sans),sans-serif" }}>
             + Notdienst hinzufügen
           </button>
         )}

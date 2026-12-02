@@ -64,7 +64,7 @@ test("Firma überweist → Mitarbeiter bestätigt → erst dann bezahlt", async 
   await loginAs(bp, boss);
   await bp.goto(`/company/employees/${emp.id}?year=${first.getFullYear()}&month=${first.getMonth() + 1}`);
   await bp.getByRole("button", { name: "Als überwiesen markieren" }).click();
-  await expect(bp.getByText("💸 Überwiesen · wartet")).toBeVisible();
+  await expect(bp.getByText("Überwiesen · wartet")).toBeVisible();
   expect(await ndRow()).toMatchObject({ erledigt: false, ueberwiesen_am: expect.any(String) });
 
   // 2. Mitarbeiter darf "bezahlt" nicht direkt setzen (DB-Schutz)
@@ -85,6 +85,6 @@ test("Firma überweist → Mitarbeiter bestätigt → erst dann bezahlt", async 
 
   // 4. Firma sieht "bezahlt"
   await bp.reload();
-  await expect(bp.getByText("✅ Bezahlt")).toBeVisible();
+  await expect(bp.getByText("Bezahlt")).toBeVisible();
   await bossCtx.close(); await empCtx.close();
 });

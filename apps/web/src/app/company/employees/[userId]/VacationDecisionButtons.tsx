@@ -53,7 +53,7 @@ export function VacationDecisionButtons({ vacationId, startDate, endDate, daysCo
         border: "1px solid color-mix(in srgb, var(--red) 25%, transparent)",
         borderRadius: 10, padding: 12, marginTop: 8, width: "100%",
       }}>
-        <div style={{ fontSize: 11, color: "var(--muted)" }}>
+        <div style={{ fontSize: 12, color: "var(--muted)" }}>
           Antrag {startDate} – {endDate} ({daysCount} Tage) ablehnen?
         </div>
         <textarea
@@ -62,24 +62,24 @@ export function VacationDecisionButtons({ vacationId, startDate, endDate, daysCo
           placeholder="Begründung (optional, wird per Mail mitgeteilt)"
           rows={2}
           style={{
-            width: "100%", padding: "8px 10px", borderRadius: 8,
+            width: "100%", padding: "8px 10px", borderRadius: 6,
             background: "var(--bg)", border: "1px solid var(--border)",
             color: "var(--text)", fontSize: 12, fontFamily: "inherit",
             resize: "vertical",
           }}
         />
         {error && (
-          <div style={{ fontSize: 11, color: "var(--red)" }}>{error}</div>
+          <div style={{ fontSize: 12, color: "var(--red)" }}>{error}</div>
         )}
         <div style={{ display: "flex", gap: 6 }}>
           <button
             onClick={() => send("rejected")}
             disabled={busy !== null}
             style={{
-              flex: 1, padding: "7px 12px", borderRadius: 8,
-              background: "var(--red)", color: "white", border: "none",
-              fontWeight: 700, fontSize: 12, cursor: busy ? "wait" : "pointer",
-              fontFamily: "var(--font-syne),sans-serif",
+              flex: 1, padding: "7px 12px", borderRadius: 6,
+              background: "var(--red)", color: "var(--on-accent)", border: "none",
+              fontWeight: 600, fontSize: 12, cursor: busy ? "wait" : "pointer",
+              fontFamily: "var(--font-sans),sans-serif",
             }}
           >
             {busy === "reject" ? "Speichern…" : "Endgültig ablehnen"}
@@ -88,11 +88,11 @@ export function VacationDecisionButtons({ vacationId, startDate, endDate, daysCo
             onClick={() => { setShowReject(false); setReason(""); setError(null); }}
             disabled={busy !== null}
             style={{
-              padding: "7px 12px", borderRadius: 8,
+              padding: "7px 12px", borderRadius: 6,
               background: "var(--surface2)", color: "var(--text)",
               border: "1px solid var(--border)",
-              fontWeight: 700, fontSize: 12, cursor: "pointer",
-              fontFamily: "var(--font-syne),sans-serif",
+              fontWeight: 600, fontSize: 12, cursor: "pointer",
+              fontFamily: "var(--font-sans),sans-serif",
             }}
           >
             Abbrechen
@@ -105,7 +105,7 @@ export function VacationDecisionButtons({ vacationId, startDate, endDate, daysCo
   return (
     <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
       {error && (
-        <div style={{ width: "100%", fontSize: 11, color: "var(--red)", marginBottom: 4 }}>
+        <div style={{ width: "100%", fontSize: 12, color: "var(--red)", marginBottom: 4 }}>
           {error}
         </div>
       )}
@@ -113,10 +113,10 @@ export function VacationDecisionButtons({ vacationId, startDate, endDate, daysCo
         onClick={() => send("approved")}
         disabled={busy !== null}
         style={{
-          padding: "7px 14px", borderRadius: 8,
-          background: "var(--green)", color: "#0f0f13", border: "none",
-          fontWeight: 800, fontSize: 12, cursor: busy ? "wait" : "pointer",
-          fontFamily: "var(--font-syne),sans-serif",
+          padding: "7px 14px", borderRadius: 6,
+          background: "var(--green)", color: "var(--on-accent)", border: "none",
+          fontWeight: 600, fontSize: 12, cursor: busy ? "wait" : "pointer",
+          fontFamily: "var(--font-sans),sans-serif",
         }}
       >
         {busy === "approve" ? "..." : "✓ Genehmigen"}
@@ -125,11 +125,11 @@ export function VacationDecisionButtons({ vacationId, startDate, endDate, daysCo
         onClick={() => setShowReject(true)}
         disabled={busy !== null}
         style={{
-          padding: "7px 14px", borderRadius: 8,
+          padding: "7px 14px", borderRadius: 6,
           background: "transparent", color: "var(--red)",
           border: "1px solid var(--red)",
-          fontWeight: 800, fontSize: 12, cursor: "pointer",
-          fontFamily: "var(--font-syne),sans-serif",
+          fontWeight: 600, fontSize: 12, cursor: "pointer",
+          fontFamily: "var(--font-sans),sans-serif",
         }}
       >
         ✕ Ablehnen

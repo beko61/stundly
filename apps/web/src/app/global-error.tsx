@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect } from "react";
 import { reportError } from "@/lib/monitoring/reportError";
 
@@ -24,8 +25,8 @@ export default function GlobalError({
     <html lang="de">
       <body style={{
         margin: 0,
-        background: "#0f0f13",
-        color: "#e5e5e5",
+        background: "#f5f5f0",
+        color: "#232b33",
         fontFamily: "system-ui, -apple-system, sans-serif",
         minHeight: "100dvh",
         display: "flex",
@@ -34,16 +35,16 @@ export default function GlobalError({
         padding: 24,
       }}>
         <div style={{ maxWidth: 480, textAlign: "center" }}>
-          <div style={{ fontSize: 48, marginBottom: 16 }}>⚠️</div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 12 }}>
+          <div style={{ fontSize: 40, marginBottom: 16 }}><Icon name="alert" /></div>
+          <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 12 }}>
             Etwas ist schief gelaufen
           </h1>
-          <p style={{ color: "#9ca3af", fontSize: 14, lineHeight: 1.6, marginBottom: 24 }}>
+          <p style={{ color: "#5a6570", fontSize: 14, lineHeight: 1.6, marginBottom: 24 }}>
             Ein unerwarteter Fehler ist aufgetreten. Wir haben die Meldung erhalten
             und schauen uns das an.
           </p>
           {error.digest && (
-            <p style={{ color: "#6b7280", fontSize: 11, marginBottom: 24, fontFamily: "monospace" }}>
+            <p style={{ color: "#5a6570", fontSize: 12, marginBottom: 24, fontFamily: "monospace" }}>
               Fehler-ID: {error.digest}
             </p>
           )}
@@ -53,9 +54,9 @@ export default function GlobalError({
               padding: "10px 24px",
               borderRadius: 10,
               border: "none",
-              background: "#8b5cf6",
-              color: "#fff",
-              fontWeight: 700,
+              background: "#2f5f8f",
+              color: "var(--on-accent)",
+              fontWeight: 600,
               fontSize: 14,
               cursor: "pointer",
               minHeight: 44,

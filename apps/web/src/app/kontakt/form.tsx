@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 
 export function ContactForm() {
@@ -37,8 +38,8 @@ export function ContactForm() {
   if (sent) {
     return (
       <div className="card" style={{ padding: "32px 24px", textAlign: "center" }}>
-        <div style={{ fontSize: 48, marginBottom: 14 }}>✅</div>
-        <h2 style={{ fontSize: 20, fontWeight: 800, marginBottom: 8 }}>Vielen Dank!</h2>
+        <div style={{ fontSize: 40, marginBottom: 14 }}><Icon name="check" /></div>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 8 }}>Vielen Dank!</h2>
         <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.7, marginBottom: 20 }}>
           Deine Nachricht ist angekommen. Ich melde mich meistens innerhalb von 24h zurück
           — direkt an <strong style={{ color: "var(--text)" }}>{email}</strong>.
@@ -117,7 +118,7 @@ export function ContactForm() {
             style={{ fontFamily: "inherit", resize: "vertical", minHeight: 140 }}
           />
           <div style={{
-            fontSize: 11, color: "var(--muted)", textAlign: "right", marginTop: 4,
+            fontSize: 12, color: "var(--muted)", textAlign: "right", marginTop: 4,
           }}>
             {message.length} / 5000
           </div>
@@ -142,9 +143,9 @@ export function ContactForm() {
 
         {error && (
           <p style={{
-            color: "var(--red)", fontSize: 13,
+            color: "var(--red)", fontSize: 14,
             background: "color-mix(in srgb, var(--red) 10%, transparent)",
-            padding: "10px 12px", borderRadius: 8,
+            padding: "10px 12px", borderRadius: 6,
           }}>
             {error}
           </p>
@@ -159,7 +160,7 @@ export function ContactForm() {
           {loading ? "Senden…" : "Nachricht senden"}
         </button>
 
-        <p style={{ fontSize: 11, color: "var(--muted)", textAlign: "center", lineHeight: 1.5 }}>
+        <p style={{ fontSize: 12, color: "var(--muted)", textAlign: "center", lineHeight: 1.5 }}>
           Mit dem Senden bestätigst du, dass deine Angaben gemäß unserer{" "}
           <a href="/datenschutz" style={{ color: "var(--accent2)" }}>Datenschutzerklärung</a> verarbeitet werden.
         </p>

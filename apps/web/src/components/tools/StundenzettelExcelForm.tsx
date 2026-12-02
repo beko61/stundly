@@ -70,17 +70,17 @@ export function StundenzettelExcelForm() {
         </div>
       </div>
 
-      <button type="button" className="btn btn-primary" onClick={download} style={{ width: "100%", padding: 14, fontSize: 15 }}>
-        📊 Excel-Vorlage {year} herunterladen
+      <button type="button" className="btn btn-primary" onClick={download} style={{ width: "100%", padding: 14, fontSize: 16 }}>
+        Excel-Vorlage {year} herunterladen
       </button>
       <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 8, textAlign: "center" }}>
         Kostenlos, ohne Anmeldung · .xlsx mit 12 Monaten + Jahresübersicht · Deine Eingaben bleiben auf deinem Gerät
       </p>
-      {error && <p role="alert" style={{ color: "var(--red)", fontSize: 13, marginTop: 8 }}>⚠️ {error}</p>}
+      {error && <p role="alert" style={{ color: "var(--red)", fontSize: 14, marginTop: 8 }}>{error}</p>}
 
       {done && (
-        <div role="status" style={{ marginTop: 14, padding: "14px 16px", borderRadius: 12, background: "var(--surface2)", display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
-          <span style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.5, flex: "1 1 240px" }}>
+        <div role="status" style={{ marginTop: 14, padding: "14px 16px", borderRadius: 10, background: "var(--surface2)", display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
+          <span style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.5, flex: "1 1 240px" }}>
             ✓ Heruntergeladen. Am Handy ist Excel mühsam — mit <strong style={{ color: "var(--text)" }}>Stundly</strong> trägst
             du Beginn und Ende in Sekunden ein, Überstunden und Monats-PDF entstehen automatisch.
           </span>

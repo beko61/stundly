@@ -37,13 +37,13 @@ export function InviteColleaguesCard() {
 
   return (
     <div className="card purple" style={{ padding: 20 }}>
-      <h2 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6 }}>👥 Kollegen einladen</h2>
-      <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.6, marginBottom: 12 }}>
+      <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>Kollegen einladen</h2>
+      <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.6, marginBottom: 12 }}>
         Kennst du jemanden, der seine Stunden noch auf Zettel schreibt? Zeig ihm den QR-Code
         oder schick deinen Link — Stundly ist aktuell für alle kostenlos.
       </p>
       <div style={{
-        fontFamily: "var(--font-dm-mono),monospace", fontSize: 13, padding: "10px 12px", borderRadius: 10,
+        fontFamily: "var(--font-sans),sans-serif", fontSize: 14, padding: "10px 12px", borderRadius: 10,
         background: "var(--surface2)", border: "1px solid var(--border)", marginBottom: 12,
         overflowWrap: "anywhere",
       }}>
@@ -58,7 +58,7 @@ export function InviteColleaguesCard() {
           fileName="Stundly-QR-Code.png"
         />
         {canShare && (
-          <button type="button" className="btn btn-secondary" onClick={share}>📤 Teilen</button>
+          <button type="button" className="btn btn-secondary" onClick={share}>Teilen</button>
         )}
         <a
           className="btn btn-secondary"
@@ -67,10 +67,10 @@ export function InviteColleaguesCard() {
           rel="noopener noreferrer"
           style={{ textDecoration: "none" }}
         >
-          💬 WhatsApp
+          WhatsApp
         </a>
         <button type="button" className="btn btn-secondary" onClick={() => void copy()}>
-          {copied ? "✓ Kopiert" : "🔗 Link kopieren"}
+          {copied ? "✓ Kopiert" : "Link kopieren"}
         </button>
       </div>
     </div>

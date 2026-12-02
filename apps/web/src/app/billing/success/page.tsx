@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -26,9 +27,9 @@ function SuccessContent() {
 
   return (
     <div className="card" style={{ padding: "48px 28px", textAlign: "center", maxWidth: 520, margin: "0 auto" }}>
-      <div style={{ fontSize: 64, marginBottom: 20 }}>🎉</div>
+      <div style={{ fontSize: 40, marginBottom: 20 }}><Icon name="flag" /></div>
 
-      <h1 style={{ fontSize: 26, fontWeight: 800, marginBottom: 12 }}>
+      <h1 style={{ fontSize: 28, fontWeight: 600, marginBottom: 12 }}>
         Vielen Dank!
       </h1>
       <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.7, marginBottom: 24 }}>
@@ -40,9 +41,9 @@ function SuccessContent() {
         border: "1px solid color-mix(in srgb, var(--green) 30%, transparent)",
         color: "var(--green)",
         padding: "12px 18px",
-        borderRadius: 12,
-        fontSize: 13,
-        fontWeight: 700,
+        borderRadius: 10,
+        fontSize: 14,
+        fontWeight: 600,
         marginBottom: 28,
       }}>
         ✓ Eine Bestätigungs-E-Mail wurde an dich gesendet
@@ -51,17 +52,17 @@ function SuccessContent() {
       <Link
         href="/dashboard"
         className="btn btn-primary"
-        style={{ width: "100%", padding: "14px", fontSize: 15, marginBottom: 12, display: "block", textAlign: "center", textDecoration: "none" }}
+        style={{ width: "100%", padding: "14px", fontSize: 16, marginBottom: 12, display: "block", textAlign: "center", textDecoration: "none" }}
       >
         Zum Dashboard →
       </Link>
 
-      <div style={{ fontSize: 11, color: "var(--muted)" }}>
+      <div style={{ fontSize: 12, color: "var(--muted)" }}>
         Du wirst in {countdown} Sekunde{countdown === 1 ? "" : "n"} automatisch weitergeleitet.
       </div>
 
       {sessionId && (
-        <div style={{ marginTop: 24, fontSize: 10, color: "var(--muted)", fontFamily: "var(--font-dm-mono), monospace" }}>
+        <div style={{ marginTop: 24, fontSize: 12, color: "var(--muted)", fontFamily: "var(--font-sans), sans-serif" }}>
           Session: {sessionId.slice(0, 20)}…
         </div>
       )}

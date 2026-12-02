@@ -64,18 +64,18 @@ export default function CompanyBillingPage() {
 
   return (
     <div>
-      <h1 style={{ fontSize: 26, fontWeight: 800, marginBottom: 6 }}>Abonnement</h1>
-      <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 28 }}>Plan verwalten und Rechnungen einsehen.</p>
+      <h1 style={{ fontSize: 28, fontWeight: 600, marginBottom: 6 }}>Abonnement</h1>
+      <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 28 }}>Plan verwalten und Rechnungen einsehen.</p>
 
       {/* Aktueller Plan */}
       <div className="card" style={{ padding: "24px", marginBottom: 28 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
           <div>
             <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 4 }}>Aktueller Plan</div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: "var(--accent2)" }}>{planLabels[subscription?.plan ?? "trial"]}</div>
+            <div style={{ fontSize: 22, fontWeight: 600, color: "var(--accent2)" }}>{planLabels[subscription?.plan ?? "trial"]}</div>
             {subscription?.status === "trialing" && (
               <div style={{ fontSize: 12, color: "var(--yellow)", marginTop: 4 }}>
-                🕐 Testphase endet in {trialDaysLeft} Tagen ({trialEnd?.toLocaleDateString("de-DE")})
+                Testphase endet in {trialDaysLeft} Tagen ({trialEnd?.toLocaleDateString("de-DE")})
               </div>
             )}
             {subscription?.status === "active" && subscription.current_period_end && (
@@ -89,7 +89,7 @@ export default function CompanyBillingPage() {
               className="btn"
               onClick={handlePortal}
               disabled={portalLoading}
-              style={{ background: "var(--surface2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 13 }}
+              style={{ background: "var(--surface2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 14 }}
             >
               {portalLoading ? "..." : "Abonnement verwalten"}
             </button>
@@ -101,18 +101,18 @@ export default function CompanyBillingPage() {
       {/* Auch ohne Abo-Zeile (z. B. Firma vor Migration/ohne Testzeile) muss man buchen können */}
       {(!subscription || subscription.plan === "trial" || subscription.plan === "individual") && (
         <>
-          <h2 style={{ fontWeight: 700, fontSize: 16, marginBottom: 16 }}>Firmen-Abo buchen</h2>
+          <h2 style={{ fontWeight: 600, fontSize: 16, marginBottom: 16 }}>Firmen-Abo buchen</h2>
           {buyError && (
-            <div role="alert" style={{ fontSize: 13, color: "var(--orange)", marginBottom: 14, lineHeight: 1.5 }}>{buyError}</div>
+            <div role="alert" style={{ fontSize: 14, color: "var(--orange)", marginBottom: 14, lineHeight: 1.5 }}>{buyError}</div>
           )}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
             {plans.map(plan => (
               <div key={plan.id} className="card" style={{ padding: "22px" }}>
-                <div style={{ fontWeight: 800, fontSize: 20, marginBottom: 4 }}>{PLAN_PRICES[plan.id].name}</div>
+                <div style={{ fontWeight: 600, fontSize: 22, marginBottom: 4 }}>{PLAN_PRICES[plan.id].name}</div>
                 <div style={{ marginBottom: 16 }}>
-                  <span style={{ fontSize: 28, fontWeight: 800, color: "var(--accent2)" }}>{euro(PLAN_PRICES[plan.id].monthly)}</span>
-                  <span style={{ color: "var(--muted)", fontSize: 13 }}> / Monat</span>
-                  <div style={{ fontSize: 11, color: "var(--green)" }}>{EARLY_NAME}: {euro(PLAN_PRICES[plan.id].beta)} / Monat</div>
+                  <span style={{ fontSize: 28, fontWeight: 600, color: "var(--accent2)" }}>{euro(PLAN_PRICES[plan.id].monthly)}</span>
+                  <span style={{ color: "var(--muted)", fontSize: 14 }}> / Monat</span>
+                  <div style={{ fontSize: 12, color: "var(--green)" }}>{EARLY_NAME}: {euro(PLAN_PRICES[plan.id].beta)} / Monat</div>
                 </div>
                 <ul style={{ listStyle: "none", marginBottom: 18 }}>
                   {plan.features.map(f => (
@@ -123,7 +123,7 @@ export default function CompanyBillingPage() {
                 </ul>
                 <button
                   className="btn btn-primary"
-                  style={{ width: "100%", fontSize: 13 }}
+                  style={{ width: "100%", fontSize: 14 }}
                   onClick={() => handleUpgrade(plan.id)}
                   disabled={upgrading === plan.id}
                 >
@@ -132,7 +132,7 @@ export default function CompanyBillingPage() {
               </div>
             ))}
           </div>
-          <p style={{ marginTop: 16, fontSize: 11, color: "var(--muted)" }}>
+          <p style={{ marginTop: 16, fontSize: 12, color: "var(--muted)" }}>
             Endpreise · gemäß § 19 UStG ohne Umsatzsteuer · Monatlich kündbar · Sichere Zahlung via Stripe
           </p>
         </>

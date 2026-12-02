@@ -1,19 +1,20 @@
 ﻿"use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useRouter } from "next/navigation";
 import { DemoDataBadge } from "@/components/ui/DemoDataBadge";
 
 const options = [
   {
     type: "individual",
-    icon: "👤",
+    icon: "user",
     title: "Einzelperson",
     subtitle: "Ich erfasse meine eigene Arbeitszeit",
     desc: "Für Angestellte, Monteure und Selbstständige — Stunden, Überstunden, Urlaub und Notdienste.",
   },
   {
     type: "company",
-    icon: "🏢",
+    icon: "building",
     title: "Unternehmen",
     subtitle: "Ich verwalte ein Team",
     desc: "Für Firmen, die Mitarbeiter einladen und verwalten möchten.",
@@ -38,10 +39,10 @@ export default function OnboardingTypePage() {
 
       <DemoDataBadge />
 
-      <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 8 }}>
+      <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 8 }}>
         Wie möchtest du Stundly nutzen?
       </h1>
-      <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 28 }}>
+      <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 28 }}>
         Wähle die passende Option für dich aus.
       </p>
 
@@ -53,7 +54,7 @@ export default function OnboardingTypePage() {
             style={{
               background: "var(--surface)",
               border: "1px solid var(--border)",
-              borderRadius: 14,
+              borderRadius: 10,
               padding: "18px 20px",
               textAlign: "left",
               cursor: "pointer",
@@ -71,12 +72,12 @@ export default function OnboardingTypePage() {
               (e.currentTarget as HTMLButtonElement).style.transform = "translateY(0)";
             }}
           >
-            <span style={{ fontSize: 32, lineHeight: 1 }}>{opt.icon}</span>
+            <span style={{ fontSize: 28, lineHeight: 1 }}><Icon name={opt.icon} /></span>
             <div>
-              <div style={{ fontWeight: 700, fontSize: 16, color: "var(--text)", marginBottom: 2 }}>
+              <div style={{ fontWeight: 600, fontSize: 16, color: "var(--text)", marginBottom: 2 }}>
                 {opt.title}
               </div>
-              <div style={{ fontSize: 13, color: "var(--accent2)", fontWeight: 600, marginBottom: 4 }}>
+              <div style={{ fontSize: 14, color: "var(--accent2)", fontWeight: 600, marginBottom: 4 }}>
                 {opt.subtitle}
               </div>
               <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.5 }}>

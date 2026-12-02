@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import { createClient as createAdmin } from "@supabase/supabase-js";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -26,9 +27,9 @@ export default async function JoinPage({ params }: Props) {
     return (
       <div style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg)", padding: 24 }}>
         <div className="card" style={{ maxWidth: 420, width: "100%", padding: "40px 32px", textAlign: "center" }}>
-          <div style={{ fontSize: 48, marginBottom: 16 }}>❌</div>
-          <h1 style={{ fontWeight: 800, fontSize: 20, marginBottom: 8 }}>Einladung ungültig</h1>
-          <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 24 }}>
+          <div style={{ fontSize: 40, marginBottom: 16 }}><Icon name="x" /></div>
+          <h1 style={{ fontWeight: 600, fontSize: 22, marginBottom: 8 }}>Einladung ungültig</h1>
+          <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 24 }}>
             Diese Einladung ist abgelaufen oder wurde bereits verwendet.
           </p>
           <Link href="/login" className="btn btn-primary" style={{ display: "block" }}>Zur Anmeldung</Link>
@@ -42,9 +43,9 @@ export default async function JoinPage({ params }: Props) {
   return (
     <div style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg)", padding: 24 }}>
       <div className="card" style={{ maxWidth: 420, width: "100%", padding: "40px 32px", textAlign: "center" }}>
-        <div style={{ color: "var(--accent2)", fontWeight: 800, fontSize: 14, letterSpacing: 2, marginBottom: 28 }}>STUNDLY</div>
-        <div style={{ fontSize: 48, marginBottom: 16 }}>🤝</div>
-        <h1 style={{ fontWeight: 800, fontSize: 22, marginBottom: 8 }}>Einladung erhalten</h1>
+        <div style={{ color: "var(--accent2)", fontWeight: 600, fontSize: 14, marginBottom: 28 }}>Stundly</div>
+        <div style={{ fontSize: 40, marginBottom: 16 }}><Icon name="users" /></div>
+        <h1 style={{ fontWeight: 600, fontSize: 22, marginBottom: 8 }}>Einladung erhalten</h1>
         <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.7, marginBottom: 28 }}>
           Sie wurden eingeladen, <strong style={{ color: "var(--text)" }}>{companyName}</strong> auf Stundly beizutreten.
         </p>
@@ -53,7 +54,7 @@ export default async function JoinPage({ params }: Props) {
           <Link
             href={`/register?token=${token}&email=${invitation.email}`}
             className="btn btn-primary"
-            style={{ padding: "13px", fontSize: 15 }}
+            style={{ padding: "13px", fontSize: 16 }}
           >
             Konto erstellen & beitreten
           </Link>
@@ -66,7 +67,7 @@ export default async function JoinPage({ params }: Props) {
           </Link>
         </div>
 
-        <p style={{ color: "var(--muted)", fontSize: 11, marginTop: 20 }}>
+        <p style={{ color: "var(--muted)", fontSize: 12, marginTop: 20 }}>
           Einladung gültig bis: {new Date(invitation.expires_at).toLocaleDateString("de-DE")}
         </p>
       </div>

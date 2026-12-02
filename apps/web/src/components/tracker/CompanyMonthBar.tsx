@@ -12,12 +12,12 @@ const dateDE = (iso: string) => new Date(iso).toLocaleDateString("de-DE", { day:
 const dayDE = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
 
 const box: React.CSSProperties = {
-  margin: "0 16px 12px", padding: "12px 14px", borderRadius: 12, fontSize: 12, lineHeight: 1.5,
+  margin: "0 16px 12px", padding: "12px 14px", borderRadius: 10, fontSize: 12, lineHeight: 1.5,
   display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap",
 };
 const btn: React.CSSProperties = {
-  padding: "8px 12px", borderRadius: 10, fontSize: 12, fontWeight: 800, cursor: "pointer",
-  fontFamily: "var(--font-syne),sans-serif", border: "1px solid var(--border)", background: "var(--surface2)", color: "var(--text)",
+  padding: "8px 12px", borderRadius: 10, fontSize: 12, fontWeight: 600, cursor: "pointer",
+  fontFamily: "var(--font-sans),sans-serif", border: "1px solid var(--border)", background: "var(--surface2)", color: "var(--text)",
 };
 const tint = (c: string): React.CSSProperties => ({
   background: `color-mix(in srgb, ${c} 10%, var(--surface))`,
@@ -59,7 +59,7 @@ export function CompanyMonthBar({ year, month }: { year: number; month: number }
       {(dutyNow || dutyNext) && (
         <div role="status" style={{ ...box, ...tint("var(--orange)") }}>
           <span>
-            🚨 <strong style={{ color: "var(--orange)" }}>
+            <strong style={{ color: "var(--orange)" }}>
               {dutyNow ? "Diese Woche hast du Rufbereitschaft" : "Nächste Woche hast du Rufbereitschaft"}
             </strong>
             <span style={{ color: "var(--muted)" }}>
@@ -72,14 +72,14 @@ export function CompanyMonthBar({ year, month }: { year: number; month: number }
       {unseen.length > 0 && (
         <div role="status" style={{ ...box, ...tint("var(--yellow)"), alignItems: "flex-start" }}>
           <div style={{ flex: 1, minWidth: 200 }}>
-            <div style={{ fontWeight: 800, color: "var(--yellow)", marginBottom: 4 }}>
-              ✏️ Deine Firma hat {unseen.length === 1 ? "einen Eintrag" : `${unseen.length} Einträge`} korrigiert
+            <div style={{ fontWeight: 600, color: "var(--yellow)", marginBottom: 4 }}>
+              Deine Firma hat {unseen.length === 1 ? "einen Eintrag" : `${unseen.length} Einträge`} korrigiert
             </div>
             {unseen.slice(0, 5).map((c) => (
               <div key={c.id} style={{ color: "var(--text)" }}>
                 <strong>{dayDE(c.entry_date)}</strong>{" "}
                 <span style={{ color: "var(--muted)" }}>{describeEntry(c.before)} →</span> {describeEntry(c.after)}
-                <div style={{ color: "var(--muted)", fontSize: 11 }}>Grund: „{c.reason}“</div>
+                <div style={{ color: "var(--muted)", fontSize: 12 }}>Grund: „{c.reason}“</div>
               </div>
             ))}
             {unseen.length > 5 && <div style={{ color: "var(--muted)" }}>… und {unseen.length - 5} weitere</div>}
@@ -93,7 +93,7 @@ export function CompanyMonthBar({ year, month }: { year: number; month: number }
       {closing?.status === "approved" ? (
         <div role="status" style={{ ...box, ...tint("var(--green)") }}>
           <span>
-            🔒 <strong style={{ color: "var(--green)" }}>{MONTHS[month - 1]} von deiner Firma freigegeben</strong>
+            <strong style={{ color: "var(--green)" }}>{MONTHS[month - 1]} von deiner Firma freigegeben</strong>
             {closing.approved_at && <> am {dateDE(closing.approved_at)}</>}
             <span style={{ color: "var(--muted)" }}> · Änderungen nur noch durch die Firma</span>
           </span>
@@ -101,7 +101,7 @@ export function CompanyMonthBar({ year, month }: { year: number; month: number }
       ) : closing?.status === "submitted" ? (
         <div role="status" style={{ ...box, ...tint("var(--accent2)") }}>
           <span>
-            📤 <strong style={{ color: "var(--accent2)" }}>{MONTHS[month - 1]} eingereicht</strong>
+            <strong style={{ color: "var(--accent2)" }}>{MONTHS[month - 1]} eingereicht</strong>
             {closing.submitted_at && <> am {dateDE(closing.submitted_at)}</>}
             <span style={{ color: "var(--muted)" }}> · wartet auf Freigabe</span>
           </span>
@@ -114,13 +114,13 @@ export function CompanyMonthBar({ year, month }: { year: number; month: number }
           <span style={{ color: "var(--muted)" }}>
             Alles eingetragen? Reiche <strong style={{ color: "var(--text)" }}>{MONTHS[month - 1]}</strong> bei deiner Firma ein.
           </span>
-          <button type="button" style={{ ...btn, background: "var(--accent)", color: "white", border: "none" }}
+          <button type="button" style={{ ...btn, background: "var(--accent)", color: "var(--on-accent)", border: "none" }}
             disabled={submit.isPending} onClick={() => run("submit")}>
-            {submit.isPending ? "…" : "📤 Monat einreichen"}
+            {submit.isPending ? "…" : "Monat einreichen"}
           </button>
         </div>
       ) : null}
-      {error && <div role="alert" style={{ margin: "-6px 16px 12px", fontSize: 12, color: "var(--red)" }}>⚠️ {error}</div>}
+      {error && <div role="alert" style={{ margin: "-6px 16px 12px", fontSize: 12, color: "var(--red)" }}>{error}</div>}
     </>
   );
 }

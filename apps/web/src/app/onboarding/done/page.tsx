@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { isBetaActive, FREE_UNTIL_TEXT } from "@/lib/beta";
@@ -131,9 +132,9 @@ function DoneContent() {
         ))}
       </div>
 
-      <div style={{ fontSize: 56, marginBottom: 20 }}>🎉</div>
+      <div style={{ fontSize: 40, marginBottom: 20 }}><Icon name="flag" /></div>
 
-      <h1 style={{ fontSize: 24, fontWeight: 800, marginBottom: 10 }}>
+      <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 10 }}>
         Alles bereit!
       </h1>
       <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.7, marginBottom: 12 }}>
@@ -145,24 +146,24 @@ function DoneContent() {
       <div style={{
         background: "color-mix(in srgb, var(--accent2) 10%, transparent)",
         border: "1px solid color-mix(in srgb, var(--accent2) 30%, transparent)",
-        borderRadius: 12, padding: "14px 18px", marginBottom: 20,
-        fontSize: 13, color: "var(--accent2)", fontWeight: 600,
+        borderRadius: 10, padding: "14px 18px", marginBottom: 20,
+        fontSize: 14, color: "var(--accent2)", fontWeight: 600,
       }}>
         {isBetaActive()
-          ? `🎁 ${FREE_UNTIL_TEXT}`
+          ? `${FREE_UNTIL_TEXT}`
           : "✓ 30 Tage kostenlos testen – keine Kreditkarte erforderlich"}
       </div>
 
       {/* Demo-Daten Import Prompt */}
       {importStatus === "prompt" && (
         <div style={{
-          background: "linear-gradient(135deg, color-mix(in srgb, var(--green) 12%, transparent), color-mix(in srgb, var(--accent2) 12%, transparent))",
+          background: "color-mix(in srgb, var(--green) 12%, transparent)",
           border: "1px solid color-mix(in srgb, var(--green) 35%, transparent)",
-          borderRadius: 12, padding: "18px 20px", marginBottom: 24,
+          borderRadius: 10, padding: "18px 20px", marginBottom: 24,
           textAlign: "left",
         }}>
-          <div style={{ fontSize: 20, marginBottom: 8 }}>💾</div>
-          <p style={{ fontSize: 14, fontWeight: 800, marginBottom: 6, color: "var(--text)" }}>
+          <div style={{ fontSize: 22, marginBottom: 8 }}><Icon name="save" /></div>
+          <p style={{ fontSize: 14, fontWeight: 600, marginBottom: 6, color: "var(--text)" }}>
             Du hast {demoEntries.length} Einträge aus dem Demo — übernehmen?
           </p>
           <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6, marginBottom: 14 }}>
@@ -179,7 +180,7 @@ function DoneContent() {
                 background: "transparent",
                 border: "1px solid var(--border)",
                 color: "var(--muted)",
-                fontSize: 13,
+                fontSize: 14,
                 minHeight: 42,
               }}
             >
@@ -189,7 +190,7 @@ function DoneContent() {
               type="button"
               onClick={handleImport}
               className="btn btn-primary"
-              style={{ flex: 2, fontSize: 13, minHeight: 42 }}
+              style={{ flex: 2, fontSize: 14, minHeight: 42 }}
             >
               ✓ Übernehmen
             </button>
@@ -200,10 +201,10 @@ function DoneContent() {
       {importStatus === "importing" && (
         <div style={{
           background: "var(--surface)", border: "1px solid var(--border)",
-          borderRadius: 12, padding: "14px 18px", marginBottom: 24,
-          fontSize: 13, color: "var(--muted)",
+          borderRadius: 10, padding: "14px 18px", marginBottom: 24,
+          fontSize: 14, color: "var(--muted)",
         }}>
-          ⏳ Importiere deine Demo-Daten…
+          Importiere deine Demo-Daten…
         </div>
       )}
 
@@ -211,10 +212,10 @@ function DoneContent() {
         <div style={{
           background: "color-mix(in srgb, var(--green) 12%, transparent)",
           border: "1px solid color-mix(in srgb, var(--green) 35%, transparent)",
-          borderRadius: 12, padding: "14px 18px", marginBottom: 24,
-          fontSize: 13, color: "var(--green)", fontWeight: 700, textAlign: "left",
+          borderRadius: 10, padding: "14px 18px", marginBottom: 24,
+          fontSize: 14, color: "var(--green)", fontWeight: 600, textAlign: "left",
         }}>
-          ✅ {importedCount} Einträge übernommen — du findest sie in der Zeiterfassung.
+          {importedCount} Einträge übernommen — du findest sie in der Zeiterfassung.
         </div>
       )}
 
@@ -222,10 +223,10 @@ function DoneContent() {
         <div style={{
           background: "color-mix(in srgb, var(--red) 10%, transparent)",
           border: "1px solid color-mix(in srgb, var(--red) 30%, transparent)",
-          borderRadius: 12, padding: "14px 18px", marginBottom: 24,
-          fontSize: 13, color: "var(--red)", textAlign: "left",
+          borderRadius: 10, padding: "14px 18px", marginBottom: 24,
+          fontSize: 14, color: "var(--red)", textAlign: "left",
         }}>
-          ⚠️ Import fehlgeschlagen{importError ? `: ${importError}` : ""}.
+          Import fehlgeschlagen{importError ? `: ${importError}` : ""}.
           Du kannst die Einträge auch manuell in der Zeiterfassung anlegen.
         </div>
       )}
@@ -234,10 +235,10 @@ function DoneContent() {
       {!isCompany && importStatus === "idle" && sampleStatus === "idle" && (
         <div style={{
           background: "var(--surface)", border: "1px dashed var(--border)",
-          borderRadius: 12, padding: "16px 18px", marginBottom: 20, textAlign: "left",
+          borderRadius: 10, padding: "16px 18px", marginBottom: 20, textAlign: "left",
         }}>
-          <div style={{ fontSize: 20, marginBottom: 6 }}>📊</div>
-          <p style={{ fontSize: 13, fontWeight: 700, marginBottom: 6, color: "var(--text)" }}>
+          <div style={{ fontSize: 22, marginBottom: 6 }}><Icon name="chart" /></div>
+          <p style={{ fontSize: 14, fontWeight: 600, marginBottom: 6, color: "var(--text)" }}>
             Möchtest du Beispieldaten laden?
           </p>
           <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6, marginBottom: 14 }}>
@@ -250,10 +251,10 @@ function DoneContent() {
             className="btn"
             style={{
               background: "var(--surface2)", border: "1px solid var(--border)",
-              color: "var(--text)", fontSize: 13, minHeight: 42, width: "100%",
+              color: "var(--text)", fontSize: 14, minHeight: 42, width: "100%",
             }}
           >
-            📊 Beispieldaten laden (30 Tage)
+            Beispieldaten laden (30 Tage)
           </button>
         </div>
       )}
@@ -261,10 +262,10 @@ function DoneContent() {
       {sampleStatus === "loading" && (
         <div style={{
           background: "var(--surface)", border: "1px solid var(--border)",
-          borderRadius: 12, padding: "14px 18px", marginBottom: 20,
-          fontSize: 13, color: "var(--muted)", textAlign: "left",
+          borderRadius: 10, padding: "14px 18px", marginBottom: 20,
+          fontSize: 14, color: "var(--muted)", textAlign: "left",
         }}>
-          ⏳ Beispieldaten werden geladen…
+          Beispieldaten werden geladen…
         </div>
       )}
 
@@ -272,10 +273,10 @@ function DoneContent() {
         <div style={{
           background: "color-mix(in srgb, var(--green) 12%, transparent)",
           border: "1px solid color-mix(in srgb, var(--green) 35%, transparent)",
-          borderRadius: 12, padding: "14px 18px", marginBottom: 20,
-          fontSize: 13, color: "var(--green)", fontWeight: 700, textAlign: "left",
+          borderRadius: 10, padding: "14px 18px", marginBottom: 20,
+          fontSize: 14, color: "var(--green)", fontWeight: 600, textAlign: "left",
         }}>
-          ✅ {sampleCount} Beispiel-Einträge angelegt — löschbar mit einem Klick im Tracker.
+          {sampleCount} Beispiel-Einträge angelegt — löschbar mit einem Klick im Tracker.
         </div>
       )}
 
@@ -283,23 +284,23 @@ function DoneContent() {
         <div style={{
           background: "color-mix(in srgb, var(--red) 10%, transparent)",
           border: "1px solid color-mix(in srgb, var(--red) 30%, transparent)",
-          borderRadius: 12, padding: "14px 18px", marginBottom: 20,
-          fontSize: 13, color: "var(--red)", textAlign: "left",
+          borderRadius: 10, padding: "14px 18px", marginBottom: 20,
+          fontSize: 14, color: "var(--red)", textAlign: "left",
         }}>
-          ⚠️ Beispieldaten konnten nicht geladen werden{sampleError ? `: ${sampleError}` : ""}.
+          Beispieldaten konnten nicht geladen werden{sampleError ? `: ${sampleError}` : ""}.
         </div>
       )}
 
       {isCompany && (
         <div style={{
           background: "var(--surface)", border: "1px solid var(--border)",
-          borderRadius: 12, padding: "16px 18px", marginBottom: 24,
+          borderRadius: 10, padding: "16px 18px", marginBottom: 24,
           textAlign: "left",
         }}>
-          <p style={{ fontSize: 13, fontWeight: 700, marginBottom: 8, color: "var(--text)" }}>
+          <p style={{ fontSize: 14, fontWeight: 600, marginBottom: 8, color: "var(--text)" }}>
             Nächster Schritt: dein erster Mitarbeiter
           </p>
-          <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.6 }}>
+          <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.6 }}>
             Name und E-Mail eintragen, Zugangsdaten weitergeben — dann kann er seine Zeiten am Handy erfassen.
           </p>
         </div>
@@ -319,7 +320,7 @@ function DoneContent() {
           type="button"
           className="btn"
           onClick={() => router.push("/company/dashboard")}
-          style={{ width: "100%", marginTop: 10, background: "transparent", color: "var(--muted)", fontSize: 13 }}
+          style={{ width: "100%", marginTop: 10, background: "transparent", color: "var(--muted)", fontSize: 14 }}
         >
           Später — zur Übersicht
         </button>

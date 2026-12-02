@@ -83,17 +83,17 @@ export function RufbereitschaftRechner() {
       )}
 
       <div aria-live="polite" style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
-        <div style={{ padding: "14px 16px", borderRadius: 12, background: "color-mix(in srgb, var(--green) 12%, var(--surface))" }}>
+        <div style={{ padding: "14px 16px", borderRadius: 10, background: "color-mix(in srgb, var(--green) 12%, var(--surface))" }}>
           <div style={{ fontSize: 12, color: "var(--muted)" }}>Gesamt brutto</div>
-          <div style={{ fontSize: "clamp(20px, 6vw, 26px)", fontWeight: 800, fontFamily: "var(--font-dm-mono),monospace", color: "var(--green)", whiteSpace: "nowrap" }}>{euro(r.gesamtEuro)}</div>
+          <div style={{ fontSize: "clamp(20px, 6vw, 26px)", fontWeight: 600, fontFamily: "var(--font-sans),sans-serif", color: "var(--green)", whiteSpace: "nowrap" }}>{euro(r.gesamtEuro)}</div>
         </div>
-        <div style={{ padding: "14px 16px", borderRadius: 12, background: "var(--surface2)" }}>
+        <div style={{ padding: "14px 16px", borderRadius: 10, background: "var(--surface2)" }}>
           <div style={{ fontSize: 12, color: "var(--muted)" }}>für die Bereitschaft</div>
-          <div style={{ fontSize: 22, fontWeight: 800, fontFamily: "var(--font-dm-mono),monospace" }}>{euro(r.bereitschaftEuro)}</div>
+          <div style={{ fontSize: 22, fontWeight: 600, fontFamily: "var(--font-sans),sans-serif" }}>{euro(r.bereitschaftEuro)}</div>
         </div>
-        <div style={{ padding: "14px 16px", borderRadius: 12, background: "var(--surface2)" }}>
+        <div style={{ padding: "14px 16px", borderRadius: 10, background: "var(--surface2)" }}>
           <div style={{ fontSize: 12, color: "var(--muted)" }}>für die Einsätze</div>
-          <div style={{ fontSize: 22, fontWeight: 800, fontFamily: "var(--font-dm-mono),monospace" }}>{euro(r.einsatzEuro)}</div>
+          <div style={{ fontSize: 22, fontWeight: 600, fontFamily: "var(--font-sans),sans-serif" }}>{euro(r.einsatzEuro)}</div>
         </div>
       </div>
       {lohnNum > 0 && lohnNum < MINDESTLOHN_CURRENT && (
@@ -102,8 +102,8 @@ export function RufbereitschaftRechner() {
         </p>
       )}
 
-      <div style={{ marginTop: 18, padding: "14px 16px", borderRadius: 12, background: "var(--surface2)", display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
-        <span style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.5, flex: "1 1 240px" }}>
+      <div style={{ marginTop: 18, padding: "14px 16px", borderRadius: 10, background: "var(--surface2)", display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
+        <span style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.5, flex: "1 1 240px" }}>
           Nicht jede Woche neu rechnen: In <strong style={{ color: "var(--text)" }}>Stundly</strong> trägst du Notdienst und Einsätze am Handy ein —
           Pauschale und Stunden landen automatisch in deiner Monatsübersicht.
         </span>

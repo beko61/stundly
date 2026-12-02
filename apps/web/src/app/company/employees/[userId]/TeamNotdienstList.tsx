@@ -45,9 +45,9 @@ const hhmm = (t: string | null) => (t ? t.slice(0, 5) : "–");
 const durOf = (e: TeamNotdienst) => formatDur(calculateWorkDuration(hhmm(e.start_time), hhmm(e.end_time), 0).net_minutes);
 
 const smallBtn: React.CSSProperties = {
-  padding: "7px 12px", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "pointer",
+  padding: "7px 12px", borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: "pointer",
   background: "var(--surface2)", border: "1px solid var(--border)", color: "var(--text)",
-  fontFamily: "var(--font-syne),sans-serif",
+  fontFamily: "var(--font-sans),sans-serif",
 };
 
 export function TeamNotdienstList({ userId, entries, readOnly = false }: Props) {
@@ -97,7 +97,7 @@ export function TeamNotdienstList({ userId, entries, readOnly = false }: Props) 
 
   if (entries.length === 0) {
     return (
-      <div className="card" style={{ padding: 24, color: "var(--muted)", fontSize: 13, marginBottom: 32 }}>
+      <div className="card" style={{ padding: 24, color: "var(--muted)", fontSize: 14, marginBottom: 32 }}>
         Keine Notdienste in diesem Monat.
       </div>
     );
@@ -105,20 +105,20 @@ export function TeamNotdienstList({ userId, entries, readOnly = false }: Props) 
 
   return (
     <div style={{ marginBottom: 32 }}>
-      {error && <div role="alert" style={{ fontSize: 12, color: "var(--red)", marginBottom: 8 }}>⚠️ {error}</div>}
+      {error && <div role="alert" style={{ fontSize: 12, color: "var(--red)", marginBottom: 8 }}>{error}</div>}
       {offen.length > 1 && !readOnly && (
         <button type="button" onClick={() => void alleBezahlt()} disabled={busy !== null}
           style={{ ...smallBtn, marginBottom: 10, borderColor: "var(--green)", color: "var(--green)" }}>
-          {busy === "all" ? "Speichert…" : `💸 Alle ${offen.length} offenen als überwiesen markieren`}
+          {busy === "all" ? "Speichert…" : `Alle ${offen.length} offenen als überwiesen markieren`}
         </button>
       )}
       <div className="card" style={{ padding: 0, overflow: "hidden" }}>
         {entries.map((e, i) => {
           const isOpen = open === e.id;
           const s = st[e.id] ?? { ueberwiesen: false, erledigt: false };
-          // ✅ bezahlt (beide bestätigt) · 💸 überwiesen, wartet auf Mitarbeiter · ⏳ offen
+          // bezahlt (beide bestätigt) · überwiesen, wartet auf Mitarbeiter · offen
           const color = s.erledigt ? "var(--green)" : s.ueberwiesen ? "var(--blue)" : "var(--orange)";
-          const label = s.erledigt ? "✅ Bezahlt" : s.ueberwiesen ? "💸 Überwiesen · wartet" : "⏳ Offen";
+          const label = s.erledigt ? "Bezahlt" : s.ueberwiesen ? "Überwiesen · wartet" : "Offen";
           const dow = new Date(`${e.date}T00:00:00`).getDay();
           return (
             <div key={e.id} style={{ borderBottom: i < entries.length - 1 ? "1px solid var(--border)" : "none" }}>
@@ -128,8 +128,8 @@ export function TeamNotdienstList({ userId, entries, readOnly = false }: Props) 
                     flex: 1, minWidth: 0, textAlign: "left", background: "transparent", border: "none",
                     color: "var(--text)", cursor: "pointer", padding: 0, fontFamily: "inherit",
                   }}>
-                  {e.name && <div style={{ fontSize: 11, fontWeight: 800, color: "var(--accent2)", marginBottom: 1 }}>{e.name}</div>}
-                  <div style={{ fontSize: 13, fontWeight: 700 }}>
+                  {e.name && <div style={{ fontSize: 12, fontWeight: 600, color: "var(--accent2)", marginBottom: 1 }}>{e.name}</div>}
+                  <div style={{ fontSize: 14, fontWeight: 600 }}>
                     {WD[dow]} {formatDateDE(e.date)} · {hhmm(e.start_time)}–{hhmm(e.end_time)}
                     <span style={{ color: "var(--orange)", marginLeft: 6, whiteSpace: "nowrap" }}>{durOf(e)}</span>
                   </div>
@@ -141,11 +141,11 @@ export function TeamNotdienstList({ userId, entries, readOnly = false }: Props) 
                   aria-label={s.ueberwiesen ? "Überweisung zurücknehmen" : "Als überwiesen markieren"}
                   title={s.erledigt ? "Vom Mitarbeiter als erhalten bestätigt" : s.ueberwiesen ? "Wartet auf Bestätigung durch den Mitarbeiter" : "Als überwiesen markieren"}
                   style={{
-                    padding: "5px 10px", borderRadius: 999, fontSize: 11, fontWeight: 800, cursor: "pointer", flexShrink: 0,
+                    padding: "5px 10px", borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: "pointer", flexShrink: 0,
                     background: `color-mix(in srgb, ${color} 14%, transparent)`,
                     color,
                     border: `1px solid color-mix(in srgb, ${color} 35%, transparent)`,
-                    fontFamily: "var(--font-syne),sans-serif",
+                    fontFamily: "var(--font-sans),sans-serif",
                   }}>
                   {busy === e.id ? "…" : label}
                 </button>
@@ -163,8 +163,8 @@ function Field({ label, value }: { label: string; value: string | null }) {
   if (!value?.trim()) return null;
   return (
     <div>
-      <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</div>
-      <div style={{ fontSize: 13, whiteSpace: "pre-line", overflowWrap: "anywhere", marginTop: 2 }}>{value}</div>
+      <div style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>{label}</div>
+      <div style={{ fontSize: 14, whiteSpace: "pre-line", overflowWrap: "anywhere", marginTop: 2 }}>{value}</div>
     </div>
   );
 }
@@ -255,14 +255,14 @@ function EinsatzDetails({ userId, entry }: { userId: string; entry: TeamNotdiens
 
       {fotos.length > 0 && (
         <div>
-          <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)", marginBottom: 6 }}>
             Fotos ({fotos.length})
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(84px, 1fr))", gap: 8 }}>
             {fotos.map((f, i) => (
               <button key={f.id} type="button" onClick={() => setBig(big === f.id ? null : f.id)}
                 aria-label={`Foto ${i + 1} vergrößern`}
-                style={{ padding: 0, border: "none", borderRadius: 8, overflow: "hidden", aspectRatio: "1", cursor: "zoom-in", background: "var(--surface)" }}>
+                style={{ padding: 0, border: "none", borderRadius: 6, overflow: "hidden", aspectRatio: "1", cursor: "zoom-in", background: "var(--surface)" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={f.data} alt={`Foto ${i + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
               </button>
@@ -272,7 +272,7 @@ function EinsatzDetails({ userId, entry }: { userId: string; entry: TeamNotdiens
             <button type="button" onClick={() => setBig(null)} aria-label="Foto schließen"
               style={{ marginTop: 8, padding: 0, border: "none", background: "transparent", cursor: "zoom-out", width: "100%" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={fotos.find(f => f.id === big)?.data} alt="Foto groß" style={{ maxWidth: "100%", maxHeight: 480, borderRadius: 8, display: "block", margin: "0 auto" }} />
+              <img src={fotos.find(f => f.id === big)?.data} alt="Foto groß" style={{ maxWidth: "100%", maxHeight: 480, borderRadius: 6, display: "block", margin: "0 auto" }} />
             </button>
           )}
         </div>
@@ -280,33 +280,33 @@ function EinsatzDetails({ userId, entry }: { userId: string; entry: TeamNotdiens
 
       {unterschrift && (
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ background: "white", borderRadius: 8, padding: 4 }}>
+          <div style={{ background: "white", borderRadius: 6, padding: 4 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={unterschrift.data} alt="Unterschrift des Kunden" style={{ height: 40, maxWidth: 140, display: "block" }} />
           </div>
           <span style={{ fontSize: 12, color: "var(--muted)" }}>
-            ✍️ Unterschrieben{unterschrift.unterzeichner ? ` von ${unterschrift.unterzeichner}` : ""}
+            Unterschrieben{unterschrift.unterzeichner ? ` von ${unterschrift.unterzeichner}` : ""}
           </span>
         </div>
       )}
 
-      {pdfError && <div role="alert" style={{ fontSize: 12, color: "var(--red)" }}>⚠️ {pdfError}</div>}
+      {pdfError && <div role="alert" style={{ fontSize: 12, color: "var(--red)" }}>{pdfError}</div>}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {files ? (
           <>
             <button type="button" style={{ ...smallBtn, borderColor: "var(--green)", color: "var(--green)" }}
               onClick={() => downloadFile(files[0]!)}>
-              📥 PDF herunterladen
+              PDF herunterladen
             </button>
             {files.length > 1 && (
               <button type="button" style={smallBtn} onClick={() => files.slice(1).forEach(downloadFile)}>
-                📷 {files.length - 1} Foto{files.length > 2 ? "s" : ""} herunterladen
+                {files.length - 1} Foto{files.length > 2 ? "s" : ""} herunterladen
               </button>
             )}
           </>
         ) : (
           <button type="button" style={smallBtn} onClick={() => void erstellen()} disabled={generating || (!anhaenge && !loadError)}>
-            {generating ? "Bericht wird erstellt…" : "📄 PDF-Bericht erstellen"}
+            {generating ? "Bericht wird erstellt…" : "PDF-Bericht erstellen"}
           </button>
         )}
       </div>

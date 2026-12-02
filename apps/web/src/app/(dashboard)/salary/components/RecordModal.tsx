@@ -39,7 +39,7 @@ export function RecordModal({
     <div className="modal-backdrop" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="modal-sheet">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-          <h2 style={{ fontSize: 18, fontWeight: 800 }}>🧾 {MONTHS[month-1]} {year}</h2>
+          <h2 style={{ fontSize: 18, fontWeight: 600 }}>{MONTHS[month-1]} {year}</h2>
           <button className="btn btn-ghost" onClick={onClose} style={{ padding: "6px 10px" }}>✕</button>
         </div>
 
@@ -64,8 +64,8 @@ export function RecordModal({
               borderRadius: 10, padding: "10px 14px",
               display: "flex", justifyContent: "space-between",
             }}>
-              <span style={{ fontSize: 13, color: "var(--muted)" }}>Steuer / Abzüge</span>
-              <span style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 13, fontWeight: 700, color: "var(--red)" }}>
+              <span style={{ fontSize: 14, color: "var(--muted)" }}>Steuer / Abzüge</span>
+              <span style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 14, fontWeight: 600, color: "var(--red)" }}>
                 {fmtEur(parseFloat(brutto||"0") - parseFloat(netto||"0"))}
               </span>
             </div>
@@ -78,16 +78,16 @@ export function RecordModal({
           </div>
 
           <button className="btn btn-primary" onClick={onSave} disabled={saving || !brutto} style={{ width: "100%" }}>
-            {saving ? "Speichern..." : "💾 Speichern"}
+            {saving ? "Speichern..." : "Speichern"}
           </button>
 
           {hasExistingRecord && (
             <button onClick={onDelete} style={{
               width: "100%", padding: 12, background: "transparent",
-              border: "1px solid var(--red)", borderRadius: 12, color: "var(--red)",
-              fontFamily: "var(--font-syne),sans-serif", fontSize: 13, fontWeight: 700, cursor: "pointer",
+              border: "1px solid var(--red)", borderRadius: 10, color: "var(--red)",
+              fontFamily: "var(--font-sans),sans-serif", fontSize: 14, fontWeight: 600, cursor: "pointer",
             }}>
-              🗑 Eintrag löschen
+              Eintrag löschen
             </button>
           )}
         </div>

@@ -219,7 +219,7 @@ describe("NotdienstBerichtPanel", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Bericht teilen/ }));
 
     const badge = await screen.findByRole("img", { name: /Bericht gesendet am/ });
-    expect(badge.textContent).toBe("✉️✓");
+    expect(badge.textContent).toContain("✓");
     expect(h.updates).toEqual([{ table: "notdienst_entries", row: { bericht_gesendet_am: expect.any(String) }, id: "nd-1" }]);
   });
 

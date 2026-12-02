@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCompanyAdminContext } from "@/lib/company/admin";
@@ -7,7 +8,7 @@ const ACTION_LABELS: Record<string, { label: string; color: string; icon: string
   "vacation.rejected":     { label: "Urlaub abgelehnt",   color: "var(--red)",    icon: "✕" },
   "employee.activated":    { label: "Mitarbeiter aktiviert",   color: "var(--green)", icon: "+" },
   "employee.deactivated":  { label: "Mitarbeiter deaktiviert", color: "var(--red)",   icon: "−" },
-  "employee.soft_deleted": { label: "Mitarbeiter gelöscht",    color: "var(--red)",   icon: "🗑" },
+  "employee.soft_deleted": { label: "Mitarbeiter gelöscht",    color: "var(--red)",   icon: "trash" },
   "employee.restored":     { label: "Mitarbeiter wiederhergestellt", color: "var(--green)", icon: "↺" },
 };
 
@@ -77,10 +78,10 @@ export default async function AuditPage({ searchParams }: Props) {
   return (
     <div style={{ maxWidth: 880, margin: "0 auto" }}>
       <div style={{ marginBottom: 18 }}>
-        <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 700, letterSpacing: "0.08em" }}>
+        <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>
           AUDIT-LOG
         </div>
-        <h1 style={{ fontSize: 22, fontWeight: 700, marginTop: 2 }}>Aktivitätsprotokoll</h1>
+        <h1 style={{ fontSize: 22, fontWeight: 600, marginTop: 2 }}>Aktivitätsprotokoll</h1>
         <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 4, lineHeight: 1.6 }}>
           Alle administrativen Aktionen werden hier gemäß DSGVO + GoBD protokolliert.
           Einträge sind unveränderlich.
@@ -88,7 +89,7 @@ export default async function AuditPage({ searchParams }: Props) {
       </div>
 
       {(rows?.length ?? 0) === 0 ? (
-        <div className="card" style={{ padding: 28, textAlign: "center", color: "var(--muted)", fontSize: 13 }}>
+        <div className="card" style={{ padding: 28, textAlign: "center", color: "var(--muted)", fontSize: 14 }}>
           Noch keine Aktivität protokolliert.
         </div>
       ) : (
@@ -105,20 +106,19 @@ export default async function AuditPage({ searchParams }: Props) {
               return (
                 <div key={r.id} style={{
                   background: "var(--surface)", border: "1px solid var(--border)",
-                  borderLeft: `3px solid ${meta.color}`,
                   borderRadius: 10, padding: "12px 14px",
                   display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap",
                 }}>
                   <div style={{
                     width: 28, height: 28, borderRadius: "50%",
                     background: `color-mix(in srgb, ${meta.color} 15%, transparent)`,
-                    color: meta.color, fontWeight: 800, fontSize: 13,
+                    color: meta.color, fontWeight: 600, fontSize: 14,
                     display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-                  }}>{meta.icon}</div>
+                  }}><Icon name={meta.icon} /></div>
 
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 13, fontWeight: 700 }}>{meta.label}</div>
-                    <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>{meta.label}</div>
+                    <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
                       <strong style={{ color: "var(--text)" }}>{actorName}</strong>
                       {targetName && <> · {targetName}</>}
                       {r.action.startsWith("vacation.") && payload["start_date"] && (
@@ -131,7 +131,7 @@ export default async function AuditPage({ searchParams }: Props) {
                   </div>
 
                   <div style={{
-                    fontSize: 11, color: "var(--muted)", fontFamily: "var(--font-dm-mono),monospace",
+                    fontSize: 12, color: "var(--muted)", fontFamily: "var(--font-sans),sans-serif",
                     textAlign: "right", flexShrink: 0,
                   }} title={fmtAbsolute(r.created_at)}>
                     {fmtRelative(r.created_at)}

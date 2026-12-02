@@ -1,11 +1,12 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
 import { hasDemoEdits, getDemoEntriesForImport } from "@/app/demo/state";
 
 /**
  * Register + onboarding sayfalarinda gosterilen kucuk rozet:
- * "💾 X Demo-Eintraege werden bei Abschluss uebernommen."
+ * "X Demo-Eintraege werden bei Abschluss uebernommen."
  *
  * Amac: user kayit akisinda "verim kayboldu mu?" panigine girmesin.
  */
@@ -26,7 +27,7 @@ export function DemoDataBadge() {
     <div
       role="status"
       style={{
-        background: "linear-gradient(135deg, color-mix(in srgb, var(--green) 12%, transparent), color-mix(in srgb, var(--accent2) 12%, transparent))",
+        background: "color-mix(in srgb, var(--green) 12%, transparent)",
         border: "1px solid color-mix(in srgb, var(--green) 35%, transparent)",
         borderRadius: 10,
         padding: "10px 14px",
@@ -38,7 +39,7 @@ export function DemoDataBadge() {
         lineHeight: 1.5,
       }}
     >
-      <span style={{ fontSize: 20, flexShrink: 0 }}>💾</span>
+      <span style={{ fontSize: 22, flexShrink: 0 }}><Icon name="save" /></span>
       <div style={{ color: "var(--text)" }}>
         <strong style={{ color: "var(--green)" }}>{count} Demo-Einträge</strong>
         {" "}werden nach der Registrierung übernommen.

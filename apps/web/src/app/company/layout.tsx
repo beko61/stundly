@@ -41,10 +41,10 @@ export default async function CompanyLayout({ children }: { children: React.Reac
     <div className="sa-shell">
       <aside className="sa-side">
         <div style={{ padding: "0 20px 20px", borderBottom: "1px solid var(--border)" }}>
-          <div style={{ color: "var(--accent2)", fontWeight: 800, fontSize: 14, letterSpacing: 2 }}>STUNDLY</div>
-          <div style={{ color: "var(--muted)", fontSize: 11, marginTop: 4 }}>Admin-Panel</div>
+          <div style={{ color: "var(--accent2)", fontWeight: 600, fontSize: 14 }}>Stundly</div>
+          <div style={{ color: "var(--muted)", fontSize: 12, marginTop: 4 }}>Admin-Panel</div>
           {company && (
-            <div style={{ marginTop: 10, fontSize: 13, fontWeight: 700, color: "var(--text)", wordBreak: "break-word" }}>
+            <div style={{ marginTop: 10, fontSize: 14, fontWeight: 600, color: "var(--text)", wordBreak: "break-word" }}>
               {company.name}
             </div>
           )}
@@ -56,9 +56,9 @@ export default async function CompanyLayout({ children }: { children: React.Reac
       </aside>
 
       <div className="sa-topbar">
-        <span style={{ color: "var(--accent2)", fontWeight: 800, letterSpacing: 2, fontSize: 13 }}>STUNDLY</span>
+        <span style={{ color: "var(--accent2)", fontWeight: 600, fontSize: 14 }}>Stundly</span>
         {company && (
-          <span style={{ fontSize: 12, fontWeight: 700, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>
             {company.name}
           </span>
         )}

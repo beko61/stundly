@@ -18,7 +18,7 @@ export default async function SuperAdminLayout({ children }: { children: React.R
     <div className="sa-shell">
       <aside className="sa-side">
         <div style={{ padding: "0 20px 20px", borderBottom: "1px solid var(--border)" }}>
-          <div style={{ color: "var(--accent2)", fontWeight: 800, fontSize: 14, letterSpacing: 2 }}>STUNDLY</div>
+          <div style={{ color: "var(--accent2)", fontWeight: 600, fontSize: 14 }}>Stundly</div>
           <div className="sa-badge">SÜPER ADMIN</div>
         </div>
         <SaNav variant="side" />
@@ -28,7 +28,7 @@ export default async function SuperAdminLayout({ children }: { children: React.R
       </aside>
 
       <div className="sa-topbar">
-        <span style={{ color: "var(--accent2)", fontWeight: 800, letterSpacing: 2, fontSize: 13 }}>STUNDLY</span>
+        <span style={{ color: "var(--accent2)", fontWeight: 600, fontSize: 14 }}>Stundly</span>
         <span className="sa-badge" style={{ marginTop: 0 }}>SÜPER ADMIN</span>
         <Link href="/tracker" className="sa-back" style={{ marginLeft: "auto", padding: 0 }}>Uygulama →</Link>
       </div>

@@ -97,7 +97,7 @@ export function ImportClient({ team }: { team: Member[] }) {
     }
   }
 
-  const inp:  React.CSSProperties = { padding: "6px 8px", fontSize: 13, minWidth: 0 };
+  const inp:  React.CSSProperties = { padding: "6px 8px", fontSize: 14, minWidth: 0 };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -122,9 +122,9 @@ export function ImportClient({ team }: { team: Member[] }) {
               <span>(Mo–So; für Listen ohne Datum)</span>
             </label>
             <button className="btn btn-primary" disabled={busy !== null} onClick={() => cameraRef.current?.click()}>
-              {busy === "scan" ? "KI liest… (bis 1 Min.)" : rows.length ? "📷 Weiteres Foto" : "📷 Foto aufnehmen"}
+              {busy === "scan" ? "KI liest… (bis 1 Min.)" : rows.length ? "Weiteres Foto" : "Foto aufnehmen"}
             </button>
-            <button className="btn" disabled={busy !== null} onClick={() => galleryRef.current?.click()}>🖼️ Aus Galerie</button>
+            <button className="btn" disabled={busy !== null} onClick={() => galleryRef.current?.click()}>Aus Galerie</button>
             <button className="btn" disabled={busy !== null} onClick={() => setRows(rs => [...rs, {
               key: nextKey++, name: "", userId: null, date: "", day_type: "arbeiten", start_time: null, end_time: null, break_minutes: 0,
             }])}>+ Zeile</button>
@@ -132,11 +132,11 @@ export function ImportClient({ team }: { team: Member[] }) {
             <input ref={galleryRef} type="file" accept="image/*" hidden onChange={onFile} aria-label="Foto aus Galerie" />
           </div>
         )}
-        {hinweis && <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 10 }}>💬 {hinweis}</p>}
-        {error && <p style={{ fontSize: 13, color: "var(--red)", marginTop: 10 }}>{error}</p>}
+        {hinweis && <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 10 }}>{hinweis}</p>}
+        {error && <p style={{ fontSize: 14, color: "var(--red)", marginTop: 10 }}>{error}</p>}
         {done && (
-          <p style={{ fontSize: 13, color: done.failed ? "var(--red)" : "var(--green)", marginTop: 10, fontWeight: 700 }}>
-            ✅ Gespeichert: {done.created} neu, {done.updated} geändert, {done.unchanged} unverändert
+          <p style={{ fontSize: 14, color: done.failed ? "var(--red)" : "var(--green)", marginTop: 10, fontWeight: 600 }}>
+            Gespeichert: {done.created} neu, {done.updated} geändert, {done.unchanged} unverändert
             {done.failed ? ` · ${done.failed} fehlgeschlagen` : ""}. <Link href="/company/reports" style={{ color: "var(--accent2)" }}>Zu den Berichten →</Link>
           </p>
         )}
@@ -145,7 +145,7 @@ export function ImportClient({ team }: { team: Member[] }) {
       {/* 2. Tabelle prüfen + korrigieren */}
       {rows.length > 0 && (
         <div className="card" style={{ padding: 16 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 10 }}>
+          <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>
             Prüfen & korrigieren ({rows.length} Zeilen{openIssues ? ` · ${openIssues} offen` : ""})
           </div>
           {/* Karten statt breiter Tabelle: am Handy bleibt alles sichtbar (vorher seitlich verschoben) */}
@@ -158,7 +158,7 @@ export function ImportClient({ team }: { team: Member[] }) {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 8 }}>
                   <span style={{ fontSize: 12, color: "var(--muted)", minWidth: 0, overflowWrap: "anywhere" }}>
                     Zettel: <strong style={{ color: "var(--text)" }}>{r.name || "—"}</strong>
-                    {issues[i] && <span style={{ color: "var(--red)", fontWeight: 700 }}> · {issues[i]}</span>}
+                    {issues[i] && <span style={{ color: "var(--red)", fontWeight: 600 }}> · {issues[i]}</span>}
                   </span>
                   <button className="btn btn-ghost" aria-label="Zeile löschen" style={{ padding: "2px 8px" }}
                     onClick={() => setRows(rs => rs.filter(x => x.key !== r.key))}>✕</button>
@@ -195,7 +195,7 @@ export function ImportClient({ team }: { team: Member[] }) {
               {busy === "save" ? "Speichere…" : `Bei allen speichern (${rows.length})`}
             </button>
             <button className="btn" disabled={busy !== null} onClick={() => { setRows([]); setHinweis(null); }}>Verwerfen</button>
-            <span style={{ fontSize: 11, color: "var(--muted)" }}>
+            <span style={{ fontSize: 12, color: "var(--muted)" }}>
               {openIssues ? "Rot markierte Zeilen zuerst korrigieren." : "Vorhandene Einträge an diesen Tagen werden überschrieben (für den Mitarbeiter sichtbar)."}
             </span>
           </div>

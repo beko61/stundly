@@ -31,8 +31,8 @@ export function ChefEinladenCard() {
 
   return (
     <div className="card" style={{ padding: 20 }}>
-      <h2 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6 }}>🏢 Nutzt deine Firma schon Stundly?</h2>
-      <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.6, marginBottom: 12 }}>
+      <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>Nutzt deine Firma schon Stundly?</h2>
+      <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.6, marginBottom: 12 }}>
         Dein Chef bekommt deine Monatsstunden und Notdienste fertig — ohne Zettel abtippen.
         Deine bisherigen Einträge bleiben deine.
       </p>
@@ -44,7 +44,7 @@ export function ChefEinladenCard() {
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <a className="btn btn-primary" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}>
-          💬 Per WhatsApp senden
+          Per WhatsApp senden
         </a>
         <QrCodeButton
           url={url}
@@ -53,7 +53,7 @@ export function ChefEinladenCard() {
           fileName="Stundly-Chef-QR-Code.png"
         />
         <button type="button" className="btn btn-secondary" onClick={() => void copy()}>
-          {copied ? "✓ Kopiert" : "📋 Text kopieren"}
+          {copied ? "✓ Kopiert" : "Text kopieren"}
         </button>
         <a className="btn btn-secondary" href={url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}>
           Seite ansehen

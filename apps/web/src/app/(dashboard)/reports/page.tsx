@@ -103,8 +103,8 @@ function ReportDonut({ arbeitenDays, urlaubDays, krankDays, feiertagDays }: {
           display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center",
           pointerEvents:"none",
         }}>
-          <span style={{ fontFamily:"var(--font-dm-mono),monospace", fontSize:22, fontWeight:700, color:"var(--text)", lineHeight:1 }}>{total}</span>
-          <span style={{ fontSize:10, color:"var(--muted)", fontWeight:700, marginTop:2, textTransform:"uppercase", letterSpacing:"0.08em" }}>Tage</span>
+          <span style={{ fontFamily:"var(--font-sans),sans-serif", fontSize:22, fontWeight:600, color:"var(--text)", lineHeight:1 }}>{total}</span>
+          <span style={{ fontSize:12, color:"var(--muted)", fontWeight:600, marginTop:2 }}>Tage</span>
         </div>
       </div>
 
@@ -118,8 +118,8 @@ function ReportDonut({ arbeitenDays, urlaubDays, krankDays, feiertagDays }: {
                 <span style={{ fontSize:12, color:"var(--text)", fontWeight:600 }}>{s.label}</span>
               </div>
               <div style={{ display:"flex", gap:8, alignItems:"baseline" }}>
-                <span style={{ fontFamily:"var(--font-dm-mono),monospace", fontSize:13, fontWeight:700, color:s.color }}>{s.value}T</span>
-                <span style={{ fontSize:10, color:"var(--muted)" }}>{pct}%</span>
+                <span style={{ fontFamily:"var(--font-sans),sans-serif", fontSize:14, fontWeight:600, color:s.color }}>{s.value}T</span>
+                <span style={{ fontSize:12, color:"var(--muted)" }}>{pct}%</span>
               </div>
             </div>
           );
@@ -449,7 +449,7 @@ export default function ReportsPage() {
           <h1>Berichte & Export</h1>
           <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
             <button onClick={() => plan.can("download") ? exportCSV() : setPlusCsv(true)} className="btn btn-secondary">
-              ⬇ CSV{!plan.can("download") && <PlusBadge />}
+              CSV{!plan.can("download") && <PlusBadge />}
             </button>
             {mode==="month" && (
               <button
@@ -461,7 +461,7 @@ export default function ReportsPage() {
                   opacity: (pdfLoading || entries.length===0) ? 0.6 : 1,
                 }}
               >
-                {pdfLoading ? "📄 Wird erstellt…" : plan.can("download") ? "📄 Monatsbericht PDF" : "👁 Monatsbericht ansehen"}
+                {pdfLoading ? "Wird erstellt…" : plan.can("download") ? "Monatsbericht PDF" : "Monatsbericht ansehen"}
               </button>
             )}
           </div>
@@ -473,21 +473,21 @@ export default function ReportsPage() {
             marginBottom:10, padding:"8px 12px",
             background:"color-mix(in srgb, var(--red) 12%, transparent)",
             border:"1px solid color-mix(in srgb, var(--red) 30%, transparent)",
-            color:"var(--red)", borderRadius:8, fontSize:12,
+            color:"var(--red)", borderRadius:6, fontSize:12,
           }}>
-            ❌ {pdfError}
+            {pdfError}
           </div>
         )}
         {/* Filter in einer Zeile: Ansicht (Monat/Jahr) · Jahr · Monat */}
         <div style={{ display:"flex", gap:10, flexWrap:"wrap", alignItems:"center" }}>
-          <div role="tablist" aria-label="Ansicht" style={{ display:"flex", gap:4, padding:4, background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12 }}>
+          <div role="tablist" aria-label="Ansicht" style={{ display:"flex", gap:4, padding:4, background:"var(--surface)", border:"1px solid var(--border)", borderRadius:10 }}>
             {(["month","year"] as const).map(v => (
               <button key={v} role="tab" aria-selected={mode===v} onClick={() => setMode(v)} style={{
-                padding:"8px 16px", minHeight:36, borderRadius:9, cursor:"pointer", border:"none",
+                padding:"8px 16px", minHeight:36, borderRadius:6, cursor:"pointer", border:"none",
                 background:mode===v?"var(--accent)":"transparent",
-                color:mode===v?"white":"var(--muted)",
-                fontFamily:"var(--font-syne),sans-serif", fontSize:13, fontWeight:700,
-              }}>{v==="month"?"📋 Monat":"📊 Jahr"}</button>
+                color:mode===v?"var(--on-accent)":"var(--muted)",
+                fontFamily:"var(--font-sans),sans-serif", fontSize:14, fontWeight:600,
+              }}>{v==="month"?"Monat":"Jahr"}</button>
             ))}
           </div>
 
@@ -546,17 +546,17 @@ export default function ReportsPage() {
                       ? "color-mix(in srgb, var(--blue) 35%, transparent)"
                       : "color-mix(in srgb, var(--red) 35%, transparent)"}`,
                   }}>
-                    <div style={{ fontSize:10, color:"var(--muted)", fontWeight:700, letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:6 }}>
-                      ⏱ Gesamt Überstunden
+                    <div style={{ fontSize:12, color:"var(--muted)", fontWeight:600, marginBottom:6 }}>
+                      Gesamt Überstunden
                     </div>
-                    <div style={{ fontFamily:"var(--font-dm-mono),monospace", fontSize:26, fontWeight:800, color: gesamtUeber >= 0 ? "var(--blue)" : "var(--red)" }}>
+                    <div style={{ fontFamily:"var(--font-sans),sans-serif", fontSize:28, fontWeight:600, color: gesamtUeber >= 0 ? "var(--blue)" : "var(--red)" }}>
                       {minsToHM(gesamtUeber)}
                     </div>
-                    <div style={{ fontSize:11, color:"var(--muted)", marginTop:4 }}>
+                    <div style={{ fontSize:12, color:"var(--muted)", marginTop:4 }}>
                       {bisLabel} · ≈ {gesamtUeber >= 0 ? "+" : ""}{ueberTage.toFixed(1)} Tage à 8 Std/Tag
                     </div>
                     {otCarry.carryMin !== 0 && (
-                      <div style={{ fontSize:11, color:"var(--muted)", marginTop:2 }}>
+                      <div style={{ fontSize:12, color:"var(--muted)", marginTop:2 }}>
                         inkl. Übertrag aus {year - 1}: {minsToHM(otCarry.carryMin)}
                       </div>
                     )}
@@ -568,16 +568,16 @@ export default function ReportsPage() {
                     background:"color-mix(in srgb, var(--orange) 10%, transparent)",
                     border:"1px solid color-mix(in srgb, var(--orange) 35%, transparent)",
                   }}>
-                    <div style={{ fontSize:10, color:"var(--muted)", fontWeight:700, letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:6 }}>
-                      🚨 Notdienst
+                    <div style={{ fontSize:12, color:"var(--muted)", fontWeight:600, marginBottom:6 }}>
+                      Notdienst
                     </div>
-                    <div style={{ fontFamily:"var(--font-dm-mono),monospace", fontSize:26, fontWeight:800, color:"var(--orange)" }}>
+                    <div style={{ fontFamily:"var(--font-sans),sans-serif", fontSize:28, fontWeight:600, color:"var(--orange)" }}>
                       +{minsToHMNoSign(stats.ndMin)}
                     </div>
-                    <div style={{ fontSize:11, color:"var(--muted)", marginTop:4 }}>
+                    <div style={{ fontSize:12, color:"var(--muted)", marginTop:4 }}>
                       ≈ {ndTage.toFixed(1)} Tage · {stats.notdienst} Einsätze
                       {stats.notdienst > 0 && (
-                        <> · <span style={{ color:"var(--green)" }}>✅ {stats.ndPaid}</span> <span style={{ color:"var(--red)" }}>❌ {stats.notdienst - stats.ndPaid}</span></>
+                        <> · <span style={{ color:"var(--green)" }}>{stats.ndPaid} bezahlt</span>, <span style={{ color:"var(--red)" }}>{stats.notdienst - stats.ndPaid} offen</span></>
                       )}
                     </div>
                   </div>
@@ -588,18 +588,18 @@ export default function ReportsPage() {
             {/* KPI Cards — Gearbeitet (pure arbeiten), Soll, Differenz, Arbeitstage */}
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:14 }}>
               {[
-                { label:"GEARBEITET",  val:fmt(stats.workedMinPure), color:"green",  hint:`Soll: ${fmt(stats.targetMin)}` },
+                { label:"Gearbeitet",  val:fmt(stats.workedMinPure), color:"green",  hint:`Soll: ${fmt(stats.targetMin)}` },
                 // Differenz = Gearbeitet + bezahlte Abwesenheit (Urlaub/Krank/Feiertag) + Notdienst − Soll
                 // Laufender Monat: Soll ist der ganze Monat → am 1. stand rot „−166h“. Nicht rot, mit Hinweis.
-                { label:"DIFFERENZ",   val:formatDur(stats.diffMin, true),
+                { label:"Differenz",   val:formatDur(stats.diffMin, true),
                   color: stats.diffMin >= 0 ? "blue" : (monthRunning ? "purple" : "red"),
                   hint:`${monthRunning ? "Monat läuft noch · " : ""}${fmt(stats.workedMinPure)} + ${fmt(stats.paidAbsenceMin)} Urlaub/Krank/Feiertag + ${fmt(stats.ndMin)} Notdienst − ${fmt(stats.targetMin)} Soll${mode === "year" ? " (ganzes Jahr)" : ""}` },
-                { label:"ARBEITSTAGE", val:`${stats.arbeitenDays} / ${stats.workDaysInPeriod}`, color:"purple", hint:"Erfasst / Werktage" },
-                { label:"URLAUB",      val:`${stats.urlaub} T`, color:"blue", hint:mode === "year" ? `Rest ${urlaubskonto.konto.remaining}/${urlaubskonto.konto.totalEntitlement}` : "Tage" },
+                { label:"Arbeitstage", val:`${stats.arbeitenDays} / ${stats.workDaysInPeriod}`, color:"purple", hint:"Erfasst / Werktage" },
+                { label:"Urlaub",      val:`${stats.urlaub} T`, color:"blue", hint:mode === "year" ? `Rest ${urlaubskonto.konto.remaining}/${urlaubskonto.konto.totalEntitlement}` : "Tage" },
               ].map(c=>(
                 <div key={c.label} className={`card ${c.color}`}>
                   <div className="label">{c.label}</div>
-                  <div style={{ fontFamily:"var(--font-dm-mono),monospace", fontSize:20, fontWeight:500 }}>{c.val}</div>
+                  <div style={{ fontFamily:"var(--font-sans),sans-serif", fontSize:22, fontWeight:500 }}>{c.val}</div>
                   <div style={{ fontSize:12, color:"var(--muted)", marginTop:4, lineHeight:1.4 }}>{c.hint}</div>
                 </div>
               ))}
@@ -608,15 +608,15 @@ export default function ReportsPage() {
             {/* Abwesenheit Zeile — gleiche Optik wie die KPI-Karten */}
             <div className="card" style={{ padding:"14px 16px", marginBottom:14, display:"grid", gridTemplateColumns:`repeat(${mode === "month" ? 3 : 2}, 1fr)`, gap:12 }}>
               {[
-                { label:"🤒 Krank",    color:"var(--red)",    val:`${stats.krank} T`,    sub: stats.krankMin > 0 ? fmt(stats.krankMin) : null },
-                { label:"🎉 Feiertag", color:"var(--yellow)", val:`${stats.feiertag} T`, sub: stats.feiertag > 0 ? fmt(stats.feiertag * 8 * 60) : null },
+                { label:"Krank",    color:"var(--red)",    val:`${stats.krank} T`,    sub: stats.krankMin > 0 ? fmt(stats.krankMin) : null },
+                { label:"Feiertag", color:"var(--yellow)", val:`${stats.feiertag} T`, sub: stats.feiertag > 0 ? fmt(stats.feiertag * 8 * 60) : null },
                 ...(mode === "month"
-                  ? [{ label:"🚨 Notdienst", color:"var(--orange)", val:`${stats.notdienst}×`, sub: stats.ndMin > 0 ? fmt(stats.ndMin) : null }]
+                  ? [{ label:"Notdienst", color:"var(--orange)", val:`${stats.notdienst}×`, sub: stats.ndMin > 0 ? fmt(stats.ndMin) : null }]
                   : []),
               ].map(x => (
                 <div key={x.label} style={{ textAlign:"center" }}>
                   <div className="label" style={{ color:x.color, marginBottom:4 }}>{x.label}</div>
-                  <div style={{ fontFamily:"var(--font-dm-mono),monospace", fontSize:20, fontWeight:500 }}>{x.val}</div>
+                  <div style={{ fontFamily:"var(--font-sans),sans-serif", fontSize:22, fontWeight:500 }}>{x.val}</div>
                   {x.sub && <div style={{ fontSize:12, color:"var(--muted)", marginTop:2 }}>{x.sub}</div>}
                 </div>
               ))}
@@ -625,7 +625,7 @@ export default function ReportsPage() {
             {/* Year mode — Donut chart for visual year overview */}
             {mode === "year" && (
               <div className="card" style={{ padding:"18px 16px", marginBottom:14 }}>
-                <div style={{ fontSize:10, color:"var(--muted)", fontWeight:700, letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:12 }}>
+                <div style={{ fontSize:12, color:"var(--muted)", fontWeight:600, marginBottom:12 }}>
                   Jahresübersicht — Tag-Verteilung
                 </div>
                 <ReportDonut
@@ -640,9 +640,9 @@ export default function ReportsPage() {
             {/* Year mode — Notdienst aylık dağılım (chip satırı) */}
             {mode === "year" && stats.notdienst > 0 && (
               <div className="card" style={{ padding:"14px 16px", marginBottom:14 }}>
-                <div style={{ fontSize:10, color:"var(--muted)", fontWeight:700, letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:10, display:"flex", justifyContent:"space-between" }}>
-                  <span>🚨 Notdienst pro Monat</span>
-                  <span style={{ color:"var(--muted)", fontWeight:600, textTransform:"none", letterSpacing:0 }}>
+                <div style={{ fontSize:12, color:"var(--muted)", fontWeight:600, marginBottom:10, display:"flex", justifyContent:"space-between" }}>
+                  <span>Notdienst pro Monat</span>
+                  <span style={{ color:"var(--muted)", fontWeight:600, textTransform:"none" }}>
                     Ø {(stats.notdienst > 0 ? (stats.ndMin / 60 / stats.notdienst) : 0).toFixed(1)}h / Einsatz
                   </span>
                 </div>
@@ -652,10 +652,10 @@ export default function ReportsPage() {
                       padding:"6px 10px",
                       background:"color-mix(in srgb, var(--orange) 12%, transparent)",
                       border:"1px solid color-mix(in srgb, var(--orange) 28%, transparent)",
-                      borderRadius:8, fontSize:11, display:"flex", gap:6, alignItems:"baseline",
+                      borderRadius:6, fontSize:12, display:"flex", gap:6, alignItems:"baseline",
                     }}>
-                      <span style={{ fontWeight:700, color:"var(--text)" }}>{MONTHS_SHORT[m.month - 1]}</span>
-                      <span style={{ color:"var(--orange)", fontFamily:"var(--font-dm-mono),monospace", fontWeight:700 }}>
+                      <span style={{ fontWeight:600, color:"var(--text)" }}>{MONTHS_SHORT[m.month - 1]}</span>
+                      <span style={{ color:"var(--orange)", fontFamily:"var(--font-sans),sans-serif", fontWeight:600 }}>
                         {m.notdienst}× {minsToHMNoSign(m.ndMin)}
                       </span>
                     </div>
@@ -671,18 +671,18 @@ export default function ReportsPage() {
                   padding:"14px 16px",
                   cursor:"pointer",
                   fontSize:12,
-                  fontWeight:700,
+                  fontWeight:600,
                   color:"var(--text)",
                   display:"flex", justifyContent:"space-between", alignItems:"center",
                   listStyle:"none",
                   userSelect:"none",
                 }}>
-                  <span>🚨 Notdienst-Details · {ndByWeek.length} Wochen</span>
-                  <span style={{ fontSize:10, color:"var(--muted)", fontWeight:600 }}>▼ Klicken</span>
+                  <span>Notdienst-Details · {ndByWeek.length} Wochen</span>
+                  <span style={{ fontSize:12, color:"var(--muted)", fontWeight:600 }}>▼ Klicken</span>
                 </summary>
                 <div style={{ borderTop:"1px solid var(--border)" }}>
                   {/* Table header */}
-                  <div style={{ padding:"10px 16px", fontSize:10, color:"var(--muted)", fontWeight:700, letterSpacing:"0.08em", textTransform:"uppercase", display:"grid", gridTemplateColumns:"50px 60px 1fr 80px", gap:8 }}>
+                  <div style={{ padding:"10px 16px", fontSize:12, color:"var(--muted)", fontWeight:600, display:"grid", gridTemplateColumns:"50px 60px 1fr 80px", gap:8 }}>
                     <span>Monat</span><span>KW</span><span>Nd</span><span style={{ textAlign:"right" }}>Überstd</span>
                   </div>
                   {ndByWeek.map(w => (
@@ -692,12 +692,12 @@ export default function ReportsPage() {
                         display:"grid", gridTemplateColumns:"50px 60px 1fr 80px", gap:8,
                         fontSize:12, alignItems:"center", cursor:"pointer", listStyle:"none",
                       }}>
-                        <span style={{ fontWeight:700 }}>{MONTHS_SHORT[w.month - 1]}</span>
-                        <span style={{ color:"var(--muted)", fontSize:11 }}>KW {w.kw}</span>
-                        <span style={{ color:"var(--orange)", fontFamily:"var(--font-dm-mono),monospace", fontSize:11 }}>
+                        <span style={{ fontWeight:600 }}>{MONTHS_SHORT[w.month - 1]}</span>
+                        <span style={{ color:"var(--muted)", fontSize:12 }}>KW {w.kw}</span>
+                        <span style={{ color:"var(--orange)", fontFamily:"var(--font-sans),sans-serif", fontSize:12 }}>
                           {w.count}× {minsToHMNoSign(w.mins)}
                         </span>
-                        <span style={{ color:"var(--orange)", fontFamily:"var(--font-dm-mono),monospace", fontWeight:700, fontSize:12, textAlign:"right" }}>
+                        <span style={{ color:"var(--orange)", fontFamily:"var(--font-sans),sans-serif", fontWeight:600, fontSize:12, textAlign:"right" }}>
                           +{minsToHMNoSign(w.mins)}
                         </span>
                       </summary>
@@ -706,19 +706,19 @@ export default function ReportsPage() {
                         {w.items.map((it, idx) => (
                           <div key={idx} style={{
                             display:"grid", gridTemplateColumns:"110px 60px 60px 1fr 60px", gap:6,
-                            fontSize:11, padding:"4px 8px", borderRadius:6,
+                            fontSize:12, padding:"4px 8px", borderRadius:6,
                             background:"color-mix(in srgb, var(--orange) 6%, transparent)",
                             alignItems:"center",
                           }}>
-                            <span style={{ fontFamily:"var(--font-dm-mono),monospace", color:"var(--muted)" }}>
+                            <span style={{ fontFamily:"var(--font-sans),sans-serif", color:"var(--muted)" }}>
                               {new Date(it.date).toLocaleDateString("de-DE", { weekday:"short", day:"2-digit", month:"2-digit" })}
                             </span>
-                            <span style={{ fontFamily:"var(--font-dm-mono),monospace" }}>{it.start}</span>
-                            <span style={{ fontFamily:"var(--font-dm-mono),monospace" }}>{it.end}</span>
-                            <span style={{ color:"var(--muted)", fontSize:10, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
+                            <span style={{ fontFamily:"var(--font-sans),sans-serif" }}>{it.start}</span>
+                            <span style={{ fontFamily:"var(--font-sans),sans-serif" }}>{it.end}</span>
+                            <span style={{ color:"var(--muted)", fontSize:12, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
                               {it.kunde ?? ""}
                             </span>
-                            <span style={{ fontFamily:"var(--font-dm-mono),monospace", color:"var(--orange)", fontWeight:700, textAlign:"right" }}>
+                            <span style={{ fontFamily:"var(--font-sans),sans-serif", color:"var(--orange)", fontWeight:600, textAlign:"right" }}>
                               {minsToHMNoSign(it.mins)}
                             </span>
                           </div>
@@ -733,7 +733,7 @@ export default function ReportsPage() {
             {mode==="month" ? (
               /* Day list table — tüm ay günleri */
               <div className="card" style={{ padding:0, overflow:"hidden" }}>
-                <div className="report-table-header" style={{ padding:"12px 14px", borderBottom:"1px solid var(--border)", fontSize:10, color:"var(--muted)", fontWeight:700, display:"grid", gridTemplateColumns:"60px 60px 1fr 80px 80px 60px 60px", gap:8, textTransform:"uppercase", letterSpacing:"0.08em" }}>
+                <div className="report-table-header" style={{ padding:"12px 14px", borderBottom:"1px solid var(--border)", fontSize:12, color:"var(--muted)", fontWeight:600, display:"grid", gridTemplateColumns:"60px 60px 1fr 80px 80px 60px 60px", gap:8 }}>
                   <span>Datum</span><span>Tag</span><span>Typ</span><span>Start</span><span>Ende</span><span>Pause</span><span>Std</span>
                 </div>
                 {monthDays.map(d => {
@@ -770,13 +770,13 @@ export default function ReportsPage() {
                   const rowBg = d.isWeekend && !e ? "color-mix(in srgb, var(--muted) 6%, transparent)" : undefined;
                   return (
                     <div key={d.date} className="report-table-row" style={{ padding:"10px 14px", borderBottom:"1px solid var(--surface2)", display:"grid", gridTemplateColumns:"60px 60px 1fr 80px 80px 60px 60px", gap:8, alignItems:"center", fontSize:12, background: rowBg }}>
-                      <span style={{ fontFamily:"var(--font-dm-mono),monospace", color:"var(--muted)" }}>{formatDayMonth(d.date)}</span>
-                      <span style={{ color:"var(--muted)", fontWeight:700 }}>{dow}</span>
-                      <span style={{ color:COLOR[typLabel]??"var(--text)", fontWeight:700, textTransform:"capitalize" }}>{typLabel}</span>
-                      <span style={{ fontFamily:"var(--font-dm-mono),monospace", color:timeColor }}>{startTxt}</span>
-                      <span style={{ fontFamily:"var(--font-dm-mono),monospace", color:timeColor }}>{endTxt}</span>
-                      <span style={{ fontFamily:"var(--font-dm-mono),monospace", color:"var(--muted)" }}>{pauseTxt}</span>
-                      <span style={{ fontFamily:"var(--font-dm-mono),monospace", color: dur === "—" ? "var(--muted)" : "var(--green)" }}>{dur}</span>
+                      <span style={{ fontFamily:"var(--font-sans),sans-serif", color:"var(--muted)" }}>{formatDayMonth(d.date)}</span>
+                      <span style={{ color:"var(--muted)", fontWeight:600 }}>{dow}</span>
+                      <span style={{ color:COLOR[typLabel]??"var(--text)", fontWeight:600, textTransform:"capitalize" }}>{typLabel}</span>
+                      <span style={{ fontFamily:"var(--font-sans),sans-serif", color:timeColor }}>{startTxt}</span>
+                      <span style={{ fontFamily:"var(--font-sans),sans-serif", color:timeColor }}>{endTxt}</span>
+                      <span style={{ fontFamily:"var(--font-sans),sans-serif", color:"var(--muted)" }}>{pauseTxt}</span>
+                      <span style={{ fontFamily:"var(--font-sans),sans-serif", color: dur === "—" ? "var(--muted)" : "var(--green)" }}>{dur}</span>
                     </div>
                   );
                 })}
@@ -784,8 +784,8 @@ export default function ReportsPage() {
             ) : (
               /* Year monthly breakdown — detaylı kart listesi, tıklanabilir */
               <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
-                <div style={{ fontSize:10, color:"var(--muted)", fontWeight:700, letterSpacing:"0.08em", textTransform:"uppercase", marginBottom:4, paddingLeft:4 }}>
-                  📋 Monatsdetail · Zeile anklicken zum Springen 👇
+                <div style={{ fontSize:12, color:"var(--muted)", fontWeight:600, marginBottom:4, paddingLeft:4 }}>
+                  Monatsdetail · Zeile anklicken zum Springen
                 </div>
                 {monthlyBreakdown.map((s, i) => {
                   const diffPlusNd = s.diffMin;
@@ -804,40 +804,40 @@ export default function ReportsPage() {
                     >
                       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, flexWrap:"wrap" }}>
                         <div style={{ display:"flex", gap:8, alignItems:"center", flexWrap:"wrap" }}>
-                          <span style={{ fontWeight:800, fontSize:14, minWidth:36 }}>{MONTHS_SHORT[i]}</span>
+                          <span style={{ fontWeight:600, fontSize:14, minWidth:36 }}>{MONTHS_SHORT[i]}</span>
                           {s.urlaub > 0 && (
-                            <span style={{ fontSize:11, color:"var(--blue)", fontWeight:700 }}>🏖 {s.urlaub}T</span>
+                            <span style={{ fontSize:12, color:"var(--blue)", fontWeight:600 }}>{s.urlaub}T</span>
                           )}
                           {s.krank > 0 && (
-                            <span style={{ fontSize:11, color:"var(--red)", fontWeight:700 }}>🤒 {s.krank}T</span>
+                            <span style={{ fontSize:12, color:"var(--red)", fontWeight:600 }}>{s.krank}T</span>
                           )}
                           {s.feiertag > 0 && (
-                            <span style={{ fontSize:11, color:"var(--yellow)", fontWeight:700 }}>🎉 {s.feiertag}T</span>
+                            <span style={{ fontSize:12, color:"var(--yellow)", fontWeight:600 }}>{s.feiertag}T</span>
                           )}
                           {s.notdienst > 0 && (
-                            <span style={{ fontSize:11, color:"var(--orange)", fontWeight:700, fontFamily:"var(--font-dm-mono),monospace" }}>
-                              🚨 {minsToHMNoSign(s.ndMin)}
+                            <span style={{ fontSize:12, color:"var(--orange)", fontWeight:600, fontFamily:"var(--font-sans),sans-serif" }}>
+                              {minsToHMNoSign(s.ndMin)}
                             </span>
                           )}
                         </div>
                         <div style={{ textAlign:"right" }}>
-                          <div style={{ fontFamily:"var(--font-dm-mono),monospace", fontSize:13, fontWeight:700, color: diffPlusNd >= 0 ? "var(--blue)" : "var(--red)" }}>
+                          <div style={{ fontFamily:"var(--font-sans),sans-serif", fontSize:14, fontWeight:600, color: diffPlusNd >= 0 ? "var(--blue)" : "var(--red)" }}>
                             {minsToHM(diffPlusNd)}
                           </div>
                           {s.ndMin > 0 && (
-                            <div style={{ fontSize:10, color:"var(--muted)", marginTop:1 }}>
+                            <div style={{ fontSize:12, color:"var(--muted)", marginTop:1 }}>
                               Σ Diff+Nd
                             </div>
                           )}
                         </div>
                       </div>
-                      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", fontSize:11, color:"var(--muted)" }}>
+                      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", fontSize:12, color:"var(--muted)" }}>
                         <div style={{ display:"flex", gap:4, alignItems:"center" }}>
-                          <span style={{ fontFamily:"var(--font-dm-mono),monospace", color:"var(--green)", fontWeight:700 }}>
+                          <span style={{ fontFamily:"var(--font-sans),sans-serif", color:"var(--green)", fontWeight:600 }}>
                             {minsToHMNoSign(s.workedMinPure)}
                           </span>
                           <span>/</span>
-                          <span style={{ fontFamily:"var(--font-dm-mono),monospace" }}>
+                          <span style={{ fontFamily:"var(--font-sans),sans-serif" }}>
                             {minsToHMNoSign(s.targetMin)} Std
                           </span>
                         </div>

@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCompanyAdminContext, netMinutesForEntry, formatMinutes } from "@/lib/company/admin";
@@ -28,7 +29,7 @@ const DAY_TYPE_LABEL: Record<string, string> = {
   frei:      "Frei",
 };
 const DAY_TYPE_ICON: Record<string, string> = {
-  arbeiten: "🟢", urlaub: "🏖", krank: "🤒", feiertag: "🎉", notdienst: "🚨", frei: "⚪",
+  arbeiten: "check", urlaub: "sun", krank: "medical", feiertag: "flag", notdienst: "siren", frei: "•",
 };
 const DAY_TYPE_COLOR: Record<string, string> = {
   arbeiten:  "var(--green)",
@@ -340,7 +341,7 @@ export default async function CompanyDashboardPage() {
   return (
     <div>
       <div style={{ marginBottom: 32 }}>
-        <h1 style={{ fontSize: 28, fontWeight: 800, marginBottom: 4 }}>
+        <h1 style={{ fontSize: 28, fontWeight: 600, marginBottom: 4 }}>
           Willkommen, {profile.full_name ?? "Admin"}
         </h1>
         <p style={{ color: "var(--muted)", fontSize: 14 }}>
@@ -353,13 +354,13 @@ export default async function CompanyDashboardPage() {
         <div style={{
           background: "color-mix(in srgb, var(--accent2) 10%, transparent)",
           border: "1px solid color-mix(in srgb, var(--accent2) 30%, transparent)",
-          borderRadius: 12, padding: "14px 18px", marginBottom: 24,
+          borderRadius: 10, padding: "14px 18px", marginBottom: 24,
           display: "flex", justifyContent: "space-between", alignItems: "center",
         }}>
-          <span style={{ fontSize: 13, color: "var(--accent2)", fontWeight: 600 }}>
-            🎁 Testphase: noch {trialDaysLeft} Tage kostenlos
+          <span style={{ fontSize: 14, color: "var(--accent2)", fontWeight: 600 }}>
+            Testphase: noch {trialDaysLeft} Tage kostenlos
           </span>
-          <Link href="/company/billing" style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 700, textDecoration: "none" }}>
+          <Link href="/company/billing" style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 600, textDecoration: "none" }}>
             Jetzt upgraden →
           </Link>
         </div>
@@ -411,8 +412,8 @@ export default async function CompanyDashboardPage() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 12, marginBottom: 28 }}>
             {noTeam ? (
               <div className="card" style={{ padding: "18px 20px" }}>
-                <div style={{ fontWeight: 800, fontSize: 15, marginBottom: 4 }}>Hol dein Team dazu</div>
-                <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.6, marginBottom: 12 }}>
+                <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 4 }}>Hol dein Team dazu</div>
+                <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.6, marginBottom: 12 }}>
                   Lege deinen ersten Mitarbeiter an. Sobald er Zeiten einträgt, siehst du sie hier.
                 </p>
                 <Link href="/company/employees" className="btn btn-primary" style={{ display: "inline-block" }}>Ersten Mitarbeiter hinzufügen</Link>
@@ -426,7 +427,7 @@ export default async function CompanyDashboardPage() {
                 <text x="23" y="27" textAnchor="middle" fontSize="11" fontWeight="800" fill="currentColor">{pmApproved}/{total}</text>
               </svg>
               <div>
-                <div style={{ fontWeight: 800, fontSize: 15 }}>{pmLabel} {pct === 1 ? "abgeschlossen" : "freigeben"}</div>
+                <div style={{ fontWeight: 600, fontSize: 16 }}>{pmLabel} {pct === 1 ? "abgeschlossen" : "freigeben"}</div>
                 <div style={{ fontSize: 12, color: "var(--muted)" }}>
                   {pct === 1 ? "Alle Monate freigegeben ✓" : `${pmSubmitted.length} eingereicht · ${total - pmApproved - pmSubmitted.length} offen`}
                 </div>
@@ -434,8 +435,8 @@ export default async function CompanyDashboardPage() {
             </Link>
             )}
             {tasks.length === 0 ? (noTeam ? null :
-              <div className="card" style={{ padding: "16px 18px", display: "flex", alignItems: "center", gap: 10, color: "var(--green)", fontWeight: 800 }}>
-                ✅ Alles erledigt
+              <div className="card" style={{ padding: "16px 18px", display: "flex", alignItems: "center", gap: 10, color: "var(--green)", fontWeight: 600 }}>
+                Alles erledigt
               </div>
             ) : tasks.map((t) => (
               <Link key={t.key} href={t.href} className="card" style={{
@@ -445,10 +446,10 @@ export default async function CompanyDashboardPage() {
                   border: `1px solid color-mix(in srgb, ${toneColor[t.tone]} 30%, transparent)`,
                 } : {}),
               }}>
-                {t.n != null && <span style={{ fontSize: 22, fontWeight: 800, minWidth: 28, color: toneColor[t.tone] }}>{t.n}</span>}
+                {t.n != null && <span style={{ fontSize: 22, fontWeight: 600, minWidth: 28, color: toneColor[t.tone] }}>{t.n}</span>}
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: "block", fontWeight: 700, fontSize: 14, color: t.tone === "neutral" ? "var(--text)" : toneColor[t.tone] }}>{t.text}</span>
-                  {t.sub && <span style={{ display: "block", fontSize: 11, color: "var(--muted)" }}>{t.sub}</span>}
+                  <span style={{ display: "block", fontWeight: 600, fontSize: 14, color: t.tone === "neutral" ? "var(--text)" : toneColor[t.tone] }}>{t.text}</span>
+                  {t.sub && <span style={{ display: "block", fontSize: 12, color: "var(--muted)" }}>{t.sub}</span>}
                 </span>
                 <span aria-hidden="true" style={{ color: "var(--muted)" }}>›</span>
               </Link>
@@ -465,11 +466,11 @@ export default async function CompanyDashboardPage() {
       {/* ─────────────────────────────────────────────────────────
           HEUTE-Ansicht
           ───────────────────────────────────────────────────────── */}
-      <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>
+      <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 12 }}>
         Heute · {now.toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "long" })}
       </h2>
       {stats.length === 0 ? (
-        <div className="card" style={{ padding: "18px 22px", color: "var(--muted)", fontSize: 13, marginBottom: 32 }}>
+        <div className="card" style={{ padding: "18px 22px", color: "var(--muted)", fontSize: 14, marginBottom: 32 }}>
           Noch keine aktiven Mitarbeiter — <Link href="/company/employees" style={{ color: "var(--accent2)" }}>Mitarbeiter hinzufügen →</Link>
         </div>
       ) : (
@@ -481,7 +482,7 @@ export default async function CompanyDashboardPage() {
             const t = s.todayEntry;
             const dt = t?.day_type ?? "frei";
             const color = DAY_TYPE_COLOR[dt] ?? "var(--muted)";
-            const icon  = DAY_TYPE_ICON[dt]  ?? "⚪";
+            const icon  = DAY_TYPE_ICON[dt]  ?? "•";
             const label = t ? (DAY_TYPE_LABEL[dt] ?? dt) : "Kein Eintrag";
             const timeRange = t && t.day_type === "arbeiten" && t.start_time && t.end_time
               ? `${t.start_time.slice(0, 5)} – ${t.end_time.slice(0, 5)}`
@@ -493,20 +494,19 @@ export default async function CompanyDashboardPage() {
                 className="card"
                 style={{
                   padding: "14px 16px",
-                  borderLeft: `3px solid ${color}`,
                   textDecoration: "none", color: "var(--text)",
                   display: "flex", flexDirection: "column", gap: 4,
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700 }}>
-                  <span style={{ fontSize: 16 }}>{icon}</span>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 600 }}>
+                  <span style={{ fontSize: 16 }}><Icon name={icon} /></span>
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {s.name}
                   </span>
                 </div>
                 <div style={{ fontSize: 12, color, fontWeight: 600 }}>{label}</div>
                 {timeRange && (
-                  <div style={{ fontSize: 11, color: "var(--muted)", fontFamily: "var(--font-dm-mono),monospace" }}>{timeRange}</div>
+                  <div style={{ fontSize: 12, color: "var(--muted)", fontFamily: "var(--font-sans),sans-serif" }}>{timeRange}</div>
                 )}
               </Link>
             );
@@ -519,8 +519,8 @@ export default async function CompanyDashboardPage() {
           ───────────────────────────────────────────────────────── */}
       {complianceCount > 0 && (
         <div style={{ marginBottom: 32 }}>
-          <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>
-            ⚠️ Compliance-Hinweise
+          <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 12 }}>
+            Compliance-Hinweise
           </h2>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {capViolatorEmployees.length > 0 && (
@@ -532,8 +532,8 @@ export default async function CompanyDashboardPage() {
                   border: "1px solid color-mix(in srgb, var(--red) 30%, transparent)",
                 }}
               >
-                <div style={{ fontSize: 13, fontWeight: 700, color: "var(--red)", marginBottom: 6 }}>
-                  🚫 §3 ArbZG — 10h/Tag überschritten
+                <div style={{ fontSize: 14, fontWeight: 600, color: "var(--red)", marginBottom: 6 }}>
+                  §3 ArbZG — 10h/Tag überschritten
                 </div>
                 {capViolatorEmployees.map((s) => (
                   <div key={s.userId} style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.7 }}>
@@ -556,8 +556,8 @@ export default async function CompanyDashboardPage() {
                   border: "1px solid color-mix(in srgb, var(--red) 30%, transparent)",
                 }}
               >
-                <div style={{ fontSize: 13, fontWeight: 700, color: "var(--red)", marginBottom: 6 }}>
-                  🩺 §3 EntgFG — Lohnfortzahlung endet (6 Wochen)
+                <div style={{ fontSize: 14, fontWeight: 600, color: "var(--red)", marginBottom: 6 }}>
+                  §3 EntgFG — Lohnfortzahlung endet (6 Wochen)
                 </div>
                 {krankLimitEmployees.map((s) => (
                   <div key={s.userId} style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.7 }}>
@@ -578,8 +578,8 @@ export default async function CompanyDashboardPage() {
                   border: "1px solid color-mix(in srgb, var(--orange) 30%, transparent)",
                 }}
               >
-                <div style={{ fontSize: 13, fontWeight: 700, color: "var(--orange)", marginBottom: 6 }}>
-                  ⏳ §7 III BUrlG — Urlaubs­übertrag verfällt bald
+                <div style={{ fontSize: 14, fontWeight: 600, color: "var(--orange)", marginBottom: 6 }}>
+                  §7 III BUrlG — Urlaubs­übertrag verfällt bald
                 </div>
                 {verfallEmployees.map((s) => (
                   <div key={s.userId} style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.7 }}>
@@ -600,19 +600,19 @@ export default async function CompanyDashboardPage() {
           ───────────────────────────────────────────────────────── */}
       {stats.length > 0 && (
         <div style={{ marginBottom: 32 }}>
-          <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>
+          <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 12 }}>
             Mitarbeiter-Übersicht · {monthName}
           </h2>
           <div className="card" style={{ padding: 0, overflowX: "auto" }}>
-            <table style={{ width: "100%", fontSize: 13, borderCollapse: "collapse" }}>
+            <table style={{ width: "100%", fontSize: 14, borderCollapse: "collapse" }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid var(--border)" }}>
-                  <th style={{ textAlign: "left",  padding: "12px 14px", fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Mitarbeiter</th>
-                  <th style={{ textAlign: "right", padding: "12px 14px", fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Arbeitszeit</th>
-                  <th style={{ textAlign: "right", padding: "12px 14px", fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Urlaub übrig</th>
-                  <th style={{ textAlign: "right", padding: "12px 14px", fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Krank</th>
-                  <th style={{ textAlign: "right", padding: "12px 14px", fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Notdienst</th>
-                  <th style={{ textAlign: "right", padding: "12px 14px", fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Pending</th>
+                  <th style={{ textAlign: "left",  padding: "12px 14px", fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>Mitarbeiter</th>
+                  <th style={{ textAlign: "right", padding: "12px 14px", fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>Arbeitszeit</th>
+                  <th style={{ textAlign: "right", padding: "12px 14px", fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>Urlaub übrig</th>
+                  <th style={{ textAlign: "right", padding: "12px 14px", fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>Krank</th>
+                  <th style={{ textAlign: "right", padding: "12px 14px", fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>Notdienst</th>
+                  <th style={{ textAlign: "right", padding: "12px 14px", fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>Pending</th>
                 </tr>
               </thead>
               <tbody>
@@ -629,21 +629,21 @@ export default async function CompanyDashboardPage() {
                         {s.name}
                       </Link>
                     </td>
-                    <td style={{ padding: "12px 14px", textAlign: "right", fontFamily: "var(--font-dm-mono),monospace" }}>
+                    <td style={{ padding: "12px 14px", textAlign: "right", fontFamily: "var(--font-sans),sans-serif" }}>
                       {formatMinutes(s.monthWorkedMin)}
                     </td>
                     <td style={{
-                      padding: "12px 14px", textAlign: "right", fontFamily: "var(--font-dm-mono),monospace",
+                      padding: "12px 14px", textAlign: "right", fontFamily: "var(--font-sans),sans-serif",
                       color: s.urlaubRemaining < 0 ? "var(--red)" : "inherit",
                     }}>
                       {s.urlaubRemaining} T
                     </td>
-                    <td style={{ padding: "12px 14px", textAlign: "right", fontFamily: "var(--font-dm-mono),monospace" }}>
+                    <td style={{ padding: "12px 14px", textAlign: "right", fontFamily: "var(--font-sans),sans-serif" }}>
                       {s.monthKrankDays > 0
                         ? <span style={{ color: "var(--red)" }}>{s.monthKrankDays} T</span>
                         : <span style={{ color: "var(--muted)" }}>—</span>}
                     </td>
-                    <td style={{ padding: "12px 14px", textAlign: "right", fontFamily: "var(--font-dm-mono),monospace" }}>
+                    <td style={{ padding: "12px 14px", textAlign: "right", fontFamily: "var(--font-sans),sans-serif" }}>
                       {s.monthNotdienstDays > 0
                         ? <span style={{ color: "var(--orange)" }}>{s.monthNotdienstDays}×</span>
                         : <span style={{ color: "var(--muted)" }}>—</span>}
@@ -653,7 +653,7 @@ export default async function CompanyDashboardPage() {
                         <span style={{
                           display: "inline-block", padding: "2px 8px", borderRadius: 999,
                           background: "color-mix(in srgb, var(--yellow) 20%, transparent)",
-                          color: "var(--yellow)", fontSize: 11, fontWeight: 700,
+                          color: "var(--yellow)", fontSize: 12, fontWeight: 600,
                         }}>
                           {s.pendingUrlaub}
                         </span>
@@ -671,14 +671,14 @@ export default async function CompanyDashboardPage() {
 
       {/* Plan info + Quick Actions */}
       <div style={{ marginBottom: 20, fontSize: 12, color: "var(--muted)" }}>
-        Plan: <span style={{ color: "var(--text)", fontWeight: 700 }}>{planLabels[subscription?.plan ?? "trial"] ?? "–"}</span>
-        {" · "}Max. Mitarbeiter: <span style={{ color: "var(--text)", fontWeight: 700 }}>{company?.max_employees ?? "–"}</span>
+        Plan: <span style={{ color: "var(--text)", fontWeight: 600 }}>{planLabels[subscription?.plan ?? "trial"] ?? "–"}</span>
+        {" · "}Max. Mitarbeiter: <span style={{ color: "var(--text)", fontWeight: 600 }}>{company?.max_employees ?? "–"}</span>
       </div>
 
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 12 }}>
-        <Link href="/company/firmendaten" style={{ color: "var(--muted)" }}>🏢 Firmendaten &amp; Logo</Link>
-        <Link href="/company/billing" style={{ color: "var(--muted)" }}>💳 Abonnement</Link>
-        <Link href="/company/audit" style={{ color: "var(--muted)" }}>🔒 Audit-Log — alle Änderungen im Firmenkonto</Link>
+        <Link href="/company/firmendaten" style={{ color: "var(--muted)" }}>Firmendaten &amp; Logo</Link>
+        <Link href="/company/billing" style={{ color: "var(--muted)" }}>Abonnement</Link>
+        <Link href="/company/audit" style={{ color: "var(--muted)" }}>Audit-Log — alle Änderungen im Firmenkonto</Link>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect } from "react";
 import { reportError } from "@/lib/monitoring/reportError";
 
@@ -16,15 +17,15 @@ export default function SuperadminError({
 
   return (
     <div style={{ padding: "40px 20px", maxWidth: 480, margin: "0 auto", textAlign: "center" }}>
-      <div style={{ fontSize: 42, marginBottom: 14 }}>⚠️</div>
-      <h1 style={{ fontSize: 20, fontWeight: 800, marginBottom: 10 }}>
+      <div style={{ fontSize: 40, marginBottom: 14 }}><Icon name="alert" /></div>
+      <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 10 }}>
         Superadmin Fehler
       </h1>
-      <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.6, marginBottom: 20 }}>
+      <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.6, marginBottom: 20 }}>
         Die Superadmin-Seite konnte nicht geladen werden.
       </p>
       {error.digest && (
-        <p style={{ color: "var(--muted)", fontSize: 11, marginBottom: 20, fontFamily: "monospace", opacity: 0.7 }}>
+        <p style={{ color: "var(--muted)", fontSize: 12, marginBottom: 20, fontFamily: "monospace", opacity: 0.7 }}>
           Fehler-ID: {error.digest}
         </p>
       )}

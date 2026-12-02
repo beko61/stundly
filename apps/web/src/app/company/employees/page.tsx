@@ -255,14 +255,14 @@ export default function EmployeesPage() {
 
   return (
     <div>
-      <h1 style={{ fontSize: 26, fontWeight: 800, marginBottom: 6 }}>Mitarbeiter</h1>
-      <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 32 }}>
+      <h1 style={{ fontSize: 28, fontWeight: 600, marginBottom: 6 }}>Mitarbeiter</h1>
+      <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 32 }}>
         Team verwalten und Stunden im Blick behalten · {monthName}
       </p>
 
       {/* Direkt erstellen */}
       <div className="card" style={{ padding: "24px", marginBottom: 32 }}>
-        <h2 style={{ fontWeight: 700, fontSize: 16, marginBottom: 4 }}>Mitarbeiter direkt erstellen</h2>
+        <h2 style={{ fontWeight: 600, fontSize: 16, marginBottom: 4 }}>Mitarbeiter direkt erstellen</h2>
         <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 16 }}>
           Du legst ein vorläufiges Passwort fest. Beim ersten Login muss der Mitarbeiter es ändern.
         </p>
@@ -298,7 +298,7 @@ export default function EmployeesPage() {
               placeholder="Temporäres Passwort (min. 8 Zeichen)"
               required
               minLength={8}
-              style={{ flex: 1, fontFamily: "var(--font-dm-mono),monospace" }}
+              style={{ flex: 1, fontFamily: "var(--font-sans),sans-serif" }}
             />
             <button
               type="button"
@@ -320,7 +320,7 @@ export default function EmployeesPage() {
 
       {/* Bestehendes Konto per Link einladen */}
       <div className="card" style={{ padding: "24px", marginBottom: 32 }}>
-        <h2 style={{ fontWeight: 700, fontSize: 16, marginBottom: 4 }}>Bestehendes Stundly-Konto einladen</h2>
+        <h2 style={{ fontWeight: 600, fontSize: 16, marginBottom: 4 }}>Bestehendes Stundly-Konto einladen</h2>
         <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 16 }}>
           Für Personen, die schon ein Konto haben. Du bekommst einen Link zum Weitergeben (z. B. per WhatsApp).
           Die Person öffnet ihn, tippt „Anmelden“ und meldet sich mit genau dieser E-Mail an.
@@ -342,7 +342,7 @@ export default function EmployeesPage() {
           <div style={{ marginTop: 12, padding: 12, borderRadius: 10, background: "var(--surface2)", border: "1px solid var(--border)" }}>
             <div style={{ fontSize: 12, marginBottom: 6 }}>Link für <strong>{newLink.email}</strong>:</div>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <code data-testid="invite-link" style={{ flex: 1, minWidth: 0, fontSize: 11, overflowWrap: "anywhere" }}>{newLink.url}</code>
+              <code data-testid="invite-link" style={{ flex: 1, minWidth: 0, fontSize: 12, overflowWrap: "anywhere" }}>{newLink.url}</code>
               <button type="button" className="btn" style={{ fontSize: 12, whiteSpace: "nowrap" }} onClick={() => copyLink(newLink.url)}>
                 {copied === newLink.url ? "✓ Kopiert" : "Link kopieren"}
               </button>
@@ -356,27 +356,26 @@ export default function EmployeesPage() {
         <div
           onClick={(e) => e.target === e.currentTarget && setCreated(null)}
           style={{
-            position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)",
-            backdropFilter: "blur(4px)", zIndex: 100,
+            position: "fixed", inset: 0, background: "rgba(27,33,39,0.6)", zIndex: 100,
             display: "flex", alignItems: "center", justifyContent: "center",
             padding: 20,
           }}
         >
           <div style={{
             background: "var(--surface)", border: "1px solid var(--border)",
-            borderRadius: 16, padding: "24px 22px", maxWidth: 440, width: "100%",
-            boxShadow: "0 12px 40px rgba(0,0,0,0.5)",
+            borderRadius: 10, padding: "24px 22px", maxWidth: 440, width: "100%",
+            boxShadow: "0 12px 40px rgba(27,33,39,0.5)",
           }}>
             <div style={{
               display: "inline-flex", alignItems: "center", justifyContent: "center",
               width: 44, height: 44, borderRadius: "50%",
               background: "color-mix(in srgb, var(--green) 18%, transparent)",
-              color: "var(--green)", fontSize: 20, fontWeight: 800, marginBottom: 14,
+              color: "var(--green)", fontSize: 22, fontWeight: 600, marginBottom: 14,
             }}>✓</div>
-            <h2 style={{ fontSize: 18, fontWeight: 800, marginBottom: 6 }}>
+            <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 6 }}>
               Mitarbeiter erstellt
             </h2>
-            <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 18, lineHeight: 1.6 }}>
+            <p style={{ fontSize: 14, color: "var(--muted)", marginBottom: 18, lineHeight: 1.6 }}>
               Teile diese Zugangsdaten <strong style={{ color: "var(--text)" }}>sicher</strong> mit
               {" "}<strong style={{ color: "var(--text)" }}>{created.name}</strong>.
               Sie erscheinen nur jetzt — beim ersten Login wird ein neues Passwort gesetzt.
@@ -388,14 +387,14 @@ export default function EmployeesPage() {
               display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8,
             }}>
               <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontSize: 9, color: "var(--muted)", fontWeight: 700, letterSpacing: "0.08em" }}>EMAIL</div>
-                <div style={{ fontSize: 13, fontWeight: 600, marginTop: 2, overflow: "hidden", textOverflow: "ellipsis" }}>
+                <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>EMAIL</div>
+                <div style={{ fontSize: 14, fontWeight: 600, marginTop: 2, overflow: "hidden", textOverflow: "ellipsis" }}>
                   {created.email}
                 </div>
               </div>
               <button
                 onClick={() => navigator.clipboard.writeText(created.email)}
-                className="btn" style={{ fontSize: 11, padding: "5px 10px", flexShrink: 0 }}
+                className="btn" style={{ fontSize: 12, padding: "5px 10px", flexShrink: 0 }}
               >Kopieren</button>
             </div>
             <div style={{
@@ -404,14 +403,14 @@ export default function EmployeesPage() {
               display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8,
             }}>
               <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontSize: 9, color: "var(--muted)", fontWeight: 700, letterSpacing: "0.08em" }}>PASSWORT</div>
-                <div style={{ fontSize: 15, fontWeight: 700, marginTop: 2, fontFamily: "var(--font-dm-mono),monospace", color: "var(--accent2)" }}>
+                <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>Passwort</div>
+                <div style={{ fontSize: 16, fontWeight: 600, marginTop: 2, fontFamily: "var(--font-sans),sans-serif", color: "var(--accent2)" }}>
                   {created.password}
                 </div>
               </div>
               <button
                 onClick={() => navigator.clipboard.writeText(created.password)}
-                className="btn" style={{ fontSize: 11, padding: "5px 10px", flexShrink: 0 }}
+                className="btn" style={{ fontSize: 12, padding: "5px 10px", flexShrink: 0 }}
               >Kopieren</button>
             </div>
 
@@ -438,11 +437,11 @@ export default function EmployeesPage() {
 
       {/* Çalışanlar — tıklanabilir liste */}
       <div style={{ marginBottom: 32 }}>
-        <h2 style={{ fontWeight: 700, fontSize: 16, marginBottom: 14 }}>
+        <h2 style={{ fontWeight: 600, fontSize: 16, marginBottom: 14 }}>
           Aktive Mitarbeiter ({employees.filter(e => e.is_active).length})
         </h2>
         {employees.length === 0 ? (
-          <p style={{ color: "var(--muted)", fontSize: 13 }}>Noch keine Mitarbeiter.</p>
+          <p style={{ color: "var(--muted)", fontSize: 14 }}>Noch keine Mitarbeiter.</p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {employees.map((emp) => (
@@ -472,10 +471,10 @@ export default function EmployeesPage() {
                   }}
                 >
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 700, fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    <div style={{ fontWeight: 600, fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                       {emp.full_name ?? emp.email ?? "–"}
                     </div>
-                    <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {emp.email} · {emp.role === "company_admin" ? "Admin" : "Mitarbeiter"}
                       {emp.last_seen_at && ` · Letzte Aktivität: ${new Date(emp.last_seen_at).toLocaleDateString("de-DE")}`}
                     </div>
@@ -483,17 +482,17 @@ export default function EmployeesPage() {
 
                   {/* Bu ay saatler */}
                   <div style={{ textAlign: "right", flexShrink: 0 }}>
-                    <div style={{ fontSize: 14, fontWeight: 800, color: "var(--accent2)" }}>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: "var(--accent2)" }}>
                       {fmtMinutes(emp.monthlyMinutes)}
                     </div>
-                    <div style={{ fontSize: 10, color: "var(--muted)" }}>
-                      {emp.workDays}T · {emp.vacationDays}🏖 · {emp.sickDays}🤒
+                    <div style={{ fontSize: 12, color: "var(--muted)" }}>
+                      {emp.workDays}T · {emp.vacationDays} Urlaub · {emp.sickDays} krank
                     </div>
                     <div style={{
-                      fontSize: 10, fontWeight: 700, marginTop: 2,
+                      fontSize: 12, fontWeight: 600, marginTop: 2,
                       color: emp.prevMonthStatus === "approved" ? "var(--green)" : emp.prevMonthStatus === "submitted" ? "var(--accent2)" : "var(--muted)",
                     }}>
-                      {prevMonthName}: {emp.prevMonthStatus === "approved" ? "🔒 freigegeben" : emp.prevMonthStatus === "submitted" ? "📤 eingereicht" : "offen"}
+                      {prevMonthName}: {emp.prevMonthStatus === "approved" ? "freigegeben" : emp.prevMonthStatus === "submitted" ? "eingereicht" : "offen"}
                     </div>
                   </div>
 
@@ -505,7 +504,7 @@ export default function EmployeesPage() {
                     onClick={() => toggleEmployee(emp.user_id)}
                     className="btn"
                     style={{
-                      fontSize: 11, padding: "6px 12px",
+                      fontSize: 12, padding: "6px 12px",
                       background: emp.is_active
                         ? "color-mix(in srgb, var(--yellow) 12%, transparent)"
                         : "color-mix(in srgb, var(--green) 12%, transparent)",
@@ -523,7 +522,7 @@ export default function EmployeesPage() {
                       onClick={() => removeEmployee(emp.user_id, emp.full_name ?? emp.email ?? "Mitarbeiter")}
                       className="btn"
                       style={{
-                        fontSize: 11, padding: "6px 12px",
+                        fontSize: 12, padding: "6px 12px",
                         background: "transparent",
                         color: "var(--orange)",
                         border: "1px solid color-mix(in srgb, var(--orange) 30%, transparent)",
@@ -537,7 +536,7 @@ export default function EmployeesPage() {
                     onClick={() => deleteEmployee(emp.user_id, emp.full_name ?? emp.email ?? "Mitarbeiter")}
                     className="btn"
                     style={{
-                      fontSize: 11, padding: "6px 12px",
+                      fontSize: 12, padding: "6px 12px",
                       background: "transparent",
                       color: "var(--red)",
                       border: "1px solid color-mix(in srgb, var(--red) 30%, transparent)",
@@ -562,7 +561,7 @@ export default function EmployeesPage() {
                 background: "transparent", border: "none",
                 color: "var(--muted)", fontSize: 12, cursor: "pointer",
                 display: "flex", alignItems: "center", gap: 6, minHeight: 44,
-                fontFamily: "var(--font-syne),sans-serif",
+                fontFamily: "var(--font-sans),sans-serif",
               }}
             >
               {showFormer ? "▾" : "▸"} Ehemalige Mitarbeiter ({formerEmployees.length})
@@ -579,14 +578,13 @@ export default function EmployeesPage() {
                 style={{
                   padding: "12px 16px", display: "flex", alignItems: "center", gap: 12,
                   textDecoration: "none", color: "inherit",
-                  borderLeft: "3px solid var(--orange)",
                 }}
               >
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontWeight: 700, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  <div style={{ fontWeight: 600, fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {emp.full_name ?? emp.email ?? "–"}
                   </div>
-                  <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 2 }}>
+                  <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
                     {emp.left_reason === "left" ? "selbst ausgetreten" : "entfernt"} am{" "}
                     {new Date(`${emp.left_at}T12:00:00`).toLocaleDateString("de-DE")} · Daten aus der Zeit im Team ansehen
                   </div>
@@ -606,7 +604,7 @@ export default function EmployeesPage() {
                 background: "transparent", border: "none",
                 color: "var(--muted)", fontSize: 12, cursor: "pointer",
                 display: "flex", alignItems: "center", gap: 6,
-                fontFamily: "var(--font-syne),sans-serif",
+                fontFamily: "var(--font-sans),sans-serif",
               }}
             >
               {showDeleted ? "▾" : "▸"} Gelöschte Mitarbeiter ({deletedEmployees.length})
@@ -625,14 +623,13 @@ export default function EmployeesPage() {
                   padding: "12px 16px",
                   display: "flex", alignItems: "center", gap: 12,
                   opacity: 0.55,
-                  borderLeft: "3px solid var(--red)",
                 }}
               >
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontWeight: 700, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  <div style={{ fontWeight: 600, fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {emp.full_name ?? emp.email ?? "–"}
                   </div>
-                  <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 2 }}>
+                  <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
                     {emp.email} · gelöscht am {emp.deleted_at ? new Date(emp.deleted_at).toLocaleDateString("de-DE") : "—"}
                   </div>
                 </div>
@@ -640,7 +637,7 @@ export default function EmployeesPage() {
                   onClick={() => restoreEmployee(emp.user_id)}
                   className="btn"
                   style={{
-                    fontSize: 11, padding: "6px 12px", flexShrink: 0,
+                    fontSize: 12, padding: "6px 12px", flexShrink: 0,
                     background: "color-mix(in srgb, var(--green) 12%, transparent)",
                     color: "var(--green)",
                     border: "1px solid color-mix(in srgb, var(--green) 30%, transparent)",
@@ -657,13 +654,13 @@ export default function EmployeesPage() {
       {/* Bekleyen davetler */}
       {invitations.filter(i => i.status === "pending").length > 0 && (
         <div>
-          <h2 style={{ fontWeight: 700, fontSize: 16, marginBottom: 14 }}>Offene Einladungen</h2>
+          <h2 style={{ fontWeight: 600, fontSize: 16, marginBottom: 14 }}>Offene Einladungen</h2>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {invitations.filter(i => i.status === "pending").map((inv) => (
               <div key={inv.id} className="card" style={{ padding: "14px 18px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>{inv.email}</div>
-                  <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>
+                  <div style={{ fontWeight: 600, fontSize: 14 }}>{inv.email}</div>
+                  <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
                     Läuft ab: {new Date(inv.expires_at).toLocaleDateString("de-DE")}
                   </div>
                 </div>
@@ -671,14 +668,14 @@ export default function EmployeesPage() {
                 <button
                   onClick={() => copyLink(joinLink(inv.token))}
                   className="btn"
-                  style={{ fontSize: 11, padding: "6px 12px" }}
+                  style={{ fontSize: 12, padding: "6px 12px" }}
                 >
                   {copied === joinLink(inv.token) ? "✓ Kopiert" : "Link kopieren"}
                 </button>
                 <button
                   onClick={() => revokeInvitation(inv.id)}
                   className="btn"
-                  style={{ fontSize: 11, padding: "6px 12px", background: "transparent", color: "var(--muted)", border: "1px solid var(--border)" }}
+                  style={{ fontSize: 12, padding: "6px 12px", background: "transparent", color: "var(--muted)", border: "1px solid var(--border)" }}
                 >
                   Widerrufen
                 </button>

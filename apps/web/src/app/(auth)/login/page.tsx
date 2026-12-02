@@ -106,10 +106,10 @@ function LoginForm() {
 
   return (
     <div className="card" style={{ padding: "28px 24px" }}>
-      <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 6 }}>
+      <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 6 }}>
         {token ? "Anmelden & Einladung annehmen" : "Willkommen zurück"}
       </h1>
-      <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 24 }}>
+      <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 24 }}>
         {token ? "Melde dich an, um deinem Team beizutreten." : "Melde dich an, um fortzufahren."}
       </p>
 
@@ -132,7 +132,7 @@ function LoginForm() {
             <label className="label">Passwort</label>
             <Link
               href="/forgot-password"
-              style={{ color: "var(--accent2)", fontSize: 11, fontWeight: 700, textDecoration: "none" }}
+              style={{ color: "var(--accent2)", fontSize: 12, fontWeight: 600, textDecoration: "none" }}
             >
               Vergessen?
             </Link>
@@ -149,7 +149,7 @@ function LoginForm() {
         </div>
 
         {error && (
-          <p style={{ color: "var(--red)", fontSize: 13, background: "color-mix(in srgb, var(--red) 10%, transparent)", padding: "10px 12px", borderRadius: 8 }}>
+          <p style={{ color: "var(--red)", fontSize: 14, background: "color-mix(in srgb, var(--red) 10%, transparent)", padding: "10px 12px", borderRadius: 6 }}>
             {error}
           </p>
         )}
@@ -159,9 +159,9 @@ function LoginForm() {
         </button>
       </form>
 
-      <p style={{ textAlign: "center", marginTop: 20, color: "var(--muted)", fontSize: 13 }}>
+      <p style={{ textAlign: "center", marginTop: 20, color: "var(--muted)", fontSize: 14 }}>
         Noch kein Konto?{" "}
-        <Link href={token ? `/register?token=${token}` : "/register"} style={{ color: "var(--accent2)", fontWeight: 700 }}>
+        <Link href={token ? `/register?token=${token}` : "/register"} style={{ color: "var(--accent2)", fontWeight: 600 }}>
           Registrieren
         </Link>
       </p>

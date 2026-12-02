@@ -5,11 +5,11 @@
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="auth-shell min-h-screen flex items-center justify-center p-4"
-         style={{ background: "radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124,106,247,0.18) 0%, transparent 70%), var(--bg)" }}>
+         style={{ background: "var(--bg)" }}>
       <div className="w-full max-w-sm">
         <div className="text-center mb-6">
-          <Link href="/" style={{ color: "var(--accent2)", fontSize: 20, fontWeight: 800, letterSpacing: "0.18em", textDecoration: "none" }}>
-            STUNDLY
+          <Link href="/" style={{ color: "var(--accent2)", fontSize: 22, fontWeight: 600, textDecoration: "none" }}>
+            Stundly
           </Link>
         </div>
         {children}

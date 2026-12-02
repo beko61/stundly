@@ -47,19 +47,18 @@ export default function CreateAccountPage() {
   const inputStyle = {
     width: "100%", padding: "10px 14px",
     background: "var(--surface2)", border: "1px solid var(--border)",
-    borderRadius: 10, color: "var(--text)", fontSize: 13, outline: "none",
+    borderRadius: 10, color: "var(--text)", fontSize: 14, outline: "none",
   };
 
   const labelStyle = {
-    fontSize: 11, fontWeight: 700, color: "var(--muted)",
-    textTransform: "uppercase" as const, letterSpacing: 0.5,
+    fontSize: 12, fontWeight: 600, color: "var(--muted)" as const,
     display: "block", marginBottom: 6,
   };
 
   return (
     <div style={{ maxWidth: 520 }}>
       <h1 className="sa-title">Hesap oluştur</h1>
-      <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 28 }}>
+      <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 28 }}>
         Yeni kullanıcı veya firma hesabı oluştur.
       </p>
 
@@ -75,7 +74,7 @@ export default function CreateAccountPage() {
             onClick={() => setRole(opt.v)}
             style={{
               flex: 1, padding: "10px 0", borderRadius: 10, border: "none",
-              fontSize: 12, fontWeight: 700, cursor: "pointer",
+              fontSize: 12, fontWeight: 600, cursor: "pointer",
               background: role === opt.v
                 ? `color-mix(in srgb, ${opt.color} 18%, transparent)`
                 : "var(--surface2)",
@@ -130,7 +129,7 @@ export default function CreateAccountPage() {
           style={{
             padding: "12px 0", borderRadius: 10,
             background: loading ? "var(--surface2)" : "var(--accent)",
-            color: "#fff", fontWeight: 700, fontSize: 14,
+            color: "var(--on-accent)", fontWeight: 600, fontSize: 14,
             border: "none", cursor: loading ? "not-allowed" : "pointer",
             marginTop: 4,
           }}
@@ -147,7 +146,7 @@ export default function CreateAccountPage() {
             : "color-mix(in srgb, var(--red) 12%, transparent)",
           border: `1px solid color-mix(in srgb, ${result.ok ? "var(--green)" : "var(--red)"} 30%, transparent)`,
           color: result.ok ? "var(--green)" : "var(--red)",
-          fontSize: 13, fontWeight: 600,
+          fontSize: 14, fontWeight: 600,
         }}>
           {result.msg}
         </div>

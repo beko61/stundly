@@ -82,8 +82,8 @@ export function NotdienstWeekly() {
     (acc, w) => ({ ndMins: acc.ndMins + w.ndMins, ndCount: acc.ndCount + w.ndCount, ndPaid: acc.ndPaid + w.ndPaid }),
     { ndMins: 0, ndCount: 0, ndPaid: 0 }
   );
-  // ✅ alle bezahlt · ⏳ noch offen — gleiche Symbole wie in der Tagesliste
-  const paidLabel = (paid: number, count: number) => `${paid === count ? "✅" : "⏳"} ${paid}/${count}`;
+  // alle bezahlt · noch offen — gleiche Symbole wie in der Tagesliste
+  const paidLabel = (paid: number, count: number) => `${paid}/${count} bezahlt`;
   const maxNdMins = Math.max(...weeks.map(w => w.ndMins), 1);
 
   function toggle() {
@@ -103,7 +103,7 @@ export function NotdienstWeekly() {
       marginRight: "auto",
       background: "var(--surface)",
       border: "1px solid color-mix(in srgb, var(--orange) 30%, transparent)",
-      borderRadius: 14,
+      borderRadius: 10,
       overflow: "hidden",
     }}>
       {/* div statt <button>: enthält den ℹ️-Button (Button in Button ist ungültiges HTML) */}
@@ -122,9 +122,9 @@ export function NotdienstWeekly() {
           background: "transparent",
           border: "none",
           color: "var(--text)",
-          fontFamily: "var(--font-syne),sans-serif",
-          fontWeight: 800,
-          fontSize: 13,
+          fontFamily: "var(--font-sans),sans-serif",
+          fontWeight: 600,
+          fontSize: 14,
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
@@ -133,7 +133,7 @@ export function NotdienstWeekly() {
         }}
       >
         <span style={{ display: "inline-flex", alignItems: "center" }}>
-          🚨 Notdienst
+          Notdienst
           <InfoTooltip title="Notdienst — so wird gezählt" color="var(--orange)">
             <strong>Wann?</strong> Außerhalb der regulären Arbeitszeit
             (Abend / Nacht / Wochenende), eingetragen mit „+ Notdienst hinzufügen“
@@ -143,7 +143,7 @@ export function NotdienstWeekly() {
             immer zu dem Monat, in dem ihr Sonntag liegt. Beispiel: KW vom
             28. Apr (Mo) bis 4. Mai (So) → komplett Mai.
             {"\n\n"}
-            <strong>Bezahlt:</strong> ✅ alle bezahlt / ⏳ noch offen — Tippe
+            <strong>Bezahlt:</strong> zeigt, wie viele schon bezahlt sind. Tippe
             im Tag auf das Symbol, um umzuschalten. Notdienst wird oft erst
             im Folgemonat ausgezahlt.
             {"\n\n"}
@@ -152,8 +152,8 @@ export function NotdienstWeekly() {
             aus den Lohn-Einstellungen vergütet.
           </InfoTooltip>
         </span>
-        <span style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "var(--font-dm-mono),monospace", fontSize: 11 }}>
-          <span style={{ color: "var(--orange)", fontWeight: 700 }}>{totals.ndCount}×</span>
+        <span style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "var(--font-sans),sans-serif", fontSize: 12 }}>
+          <span style={{ color: "var(--orange)", fontWeight: 600 }}>{totals.ndCount}×</span>
           <span style={{ color: "var(--orange)" }}>{minsToTime(totals.ndMins)}</span>
           <span style={{ color: "var(--muted)" }}>{paidLabel(totals.ndPaid, totals.ndCount)}</span>
           <span style={{ fontSize: 14, transition: "transform 0.2s", transform: collapsed ? "rotate(0deg)" : "rotate(180deg)" }}>▼</span>
@@ -168,11 +168,9 @@ export function NotdienstWeekly() {
             gridTemplateColumns: cols,
             gap: 8,
             padding: "10px 0 8px",
-            fontSize: 10,
+            fontSize: 12,
             color: "var(--muted)",
-            fontWeight: 700,
-            textTransform: "uppercase",
-            letterSpacing: "0.06em",
+            fontWeight: 600,
             borderBottom: "1px solid var(--border)",
           }}>
             <span>KW</span>
@@ -194,16 +192,16 @@ export function NotdienstWeekly() {
                 borderBottom: "1px solid color-mix(in srgb, var(--border) 50%, transparent)",
                 fontSize: 12,
               }}>
-                <span style={{ fontFamily: "var(--font-dm-mono),monospace", color: "var(--muted)", fontWeight: 700 }}>
+                <span style={{ fontFamily: "var(--font-sans),sans-serif", color: "var(--muted)", fontWeight: 600 }}>
                   KW {w.kw}
                 </span>
                 <div style={{ height: 6, background: "var(--surface2)", borderRadius: 3, overflow: "hidden" }}>
                   <div style={{ width: `${pct}%`, height: "100%", background: "var(--orange)", borderRadius: 3 }} />
                 </div>
-                <span style={{ textAlign: "right", fontFamily: "var(--font-dm-mono),monospace", color: "var(--orange)", fontWeight: 700 }}>
+                <span style={{ textAlign: "right", fontFamily: "var(--font-sans),sans-serif", color: "var(--orange)", fontWeight: 600 }}>
                   {w.ndCount}× · {minsToTime(w.ndMins)}
                 </span>
-                <span style={{ textAlign: "right", fontFamily: "var(--font-dm-mono),monospace", color: "var(--muted)" }}>
+                <span style={{ textAlign: "right", fontFamily: "var(--font-sans),sans-serif", color: "var(--muted)" }}>
                   {paidLabel(w.ndPaid, w.ndCount)}
                 </span>
               </div>
@@ -218,16 +216,16 @@ export function NotdienstWeekly() {
             padding: "10px 0 4px",
             alignItems: "center",
             fontSize: 12,
-            fontWeight: 800,
+            fontWeight: 600,
             borderTop: "2px solid var(--border)",
             marginTop: 4,
           }}>
             <span style={{ color: "var(--text)" }}>Ges.</span>
             <span></span>
-            <span style={{ textAlign: "right", fontFamily: "var(--font-dm-mono),monospace", color: "var(--orange)" }}>
+            <span style={{ textAlign: "right", fontFamily: "var(--font-sans),sans-serif", color: "var(--orange)" }}>
               {totals.ndCount}× · {minsToTime(totals.ndMins)}
             </span>
-            <span style={{ textAlign: "right", fontFamily: "var(--font-dm-mono),monospace", color: "var(--muted)" }}>
+            <span style={{ textAlign: "right", fontFamily: "var(--font-sans),sans-serif", color: "var(--muted)" }}>
               {paidLabel(totals.ndPaid, totals.ndCount)}
             </span>
           </div>

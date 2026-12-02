@@ -114,20 +114,20 @@ export default async function CompanyReportsPage({ searchParams }: Props) {
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 18, gap: 14, flexWrap: "wrap" }}>
         <div>
-          <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 700, letterSpacing: "0.08em" }}>
-            UNTERNEHMENSBERICHTE
+          <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>
+            Unternehmensberichte
           </div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, marginTop: 2 }}>Monatsauswertung</h1>
+          <h1 style={{ fontSize: 22, fontWeight: 600, marginTop: 2 }}>Monatsauswertung</h1>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <DatevBulkButton year={year} month={month} />
           <BulkCsvButton year={year} month={month} />
           {/* Mobil ist Foto-Import nicht in der Tab-Leiste → hier erreichbar */}
           <Link href="/company/import" style={{
-            padding: "9px 16px", borderRadius: 999, background: "var(--surface2)", color: "var(--text)",
-            border: "1px solid var(--border)", fontWeight: 800, fontSize: 12, textDecoration: "none",
+            padding: "9px 16px", borderRadius: 6, background: "var(--surface2)", color: "var(--text)",
+            border: "1px solid var(--border)", fontWeight: 600, fontSize: 12, textDecoration: "none",
           }}>
-            📷 Foto-Import
+            Foto-Import
           </Link>
         </div>
       </div>
@@ -137,11 +137,11 @@ export default async function CompanyReportsPage({ searchParams }: Props) {
         display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
         marginBottom: 22, padding: "10px 14px",
         background: "var(--surface)", border: "1px solid var(--border)",
-        borderRadius: 12,
+        borderRadius: 10,
       }}>
         <Link href={`/company/reports?year=${prev.y}&month=${prev.m}`}
           className="btn" style={{ padding: "6px 10px", fontSize: 12 }}>‹</Link>
-        <div style={{ flex: 1, textAlign: "center", fontSize: 15, fontWeight: 700 }}>
+        <div style={{ flex: 1, textAlign: "center", fontSize: 16, fontWeight: 600 }}>
           {MONTHS[month - 1]} {year}
         </div>
         <Link href={`/company/reports?year=${next.y}&month=${next.m}`}
@@ -151,15 +151,15 @@ export default async function CompanyReportsPage({ searchParams }: Props) {
       {/* Totals */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 20 }}>
         <div style={kpiCard}>
-          <div style={kpiLabel}>MITARBEITER</div>
+          <div style={kpiLabel}>Mitarbeiter</div>
           <div style={kpiValue("var(--text)")}>{employees.length}</div>
         </div>
         <div style={kpiCard}>
-          <div style={kpiLabel}>GESAMT</div>
+          <div style={kpiLabel}>Gesamt</div>
           <div style={kpiValue("var(--accent2)")}>{formatMinutes(totalWork)}</div>
         </div>
         <div style={kpiCard}>
-          <div style={kpiLabel}>NOTDIENST</div>
+          <div style={kpiLabel}>Notdienst</div>
           <div style={kpiValue("var(--blue)")}>{formatMinutes(totalNd)}</div>
         </div>
       </div>
@@ -177,18 +177,18 @@ export default async function CompanyReportsPage({ searchParams }: Props) {
                 <Link href={`/company/employees/${emp.user_id}?year=${year}&month=${month}`}
                   style={{ textDecoration: "none", color: "inherit", flex: "1 1 220px", minWidth: 0 }}>
                   {/* 220px Basis: auf dem Handy rutschen die Export-Buttons in eine eigene Zeile */}
-                  <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 2 }}>
+                  <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 2 }}>
                     {emp.full_name ?? "—"}
                     {emp.former && (
-                      <span style={{ fontSize: 11, color: "var(--orange)", marginLeft: 8, fontWeight: 600 }}>ausgeschieden</span>
+                      <span style={{ fontSize: 12, color: "var(--orange)", marginLeft: 8, fontWeight: 600 }}>ausgeschieden</span>
                     )}
                     {emp.personal_nr && (
-                      <span style={{ fontSize: 11, color: "var(--muted)", marginLeft: 8, fontWeight: 500 }}>
+                      <span style={{ fontSize: 12, color: "var(--muted)", marginLeft: 8, fontWeight: 500 }}>
                         Nr. {emp.personal_nr}
                       </span>
                     )}
                   </div>
-                  <div style={{ fontSize: 11, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{emp.email}</div>
+                  <div style={{ fontSize: 12, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{emp.email}</div>
                 </Link>
                 <EmployeeExportButtons
                   userId={emp.user_id} fullName={emp.full_name ?? "Mitarbeiter"}
@@ -216,7 +216,7 @@ export default async function CompanyReportsPage({ searchParams }: Props) {
         marginTop: 24, padding: "12px 14px",
         background: "color-mix(in srgb, var(--muted) 8%, transparent)",
         border: "1px solid var(--border)", borderRadius: 10,
-        fontSize: 11, color: "var(--muted)", lineHeight: 1.6,
+        fontSize: 12, color: "var(--muted)", lineHeight: 1.6,
       }}>
         PDF und CSV enthalten Tagesdetails, Notdienst-Übersicht und Unterschriftfelder
         gemäß GoBD-Empfehlungen. Generierungszeitpunkt wird im Dokument vermerkt.
@@ -228,10 +228,10 @@ export default async function CompanyReportsPage({ searchParams }: Props) {
 function Stat({ label, value, color }: { label: string; value: string | number; color: string }) {
   return (
     <div>
-      <div style={{ fontSize: 9, color: "var(--muted)", fontWeight: 700, letterSpacing: "0.04em" }}>
-        {label.toUpperCase()}
+      <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>
+        {label}
       </div>
-      <div style={{ fontSize: 14, fontWeight: 700, color, marginTop: 2, fontFamily: "var(--font-dm-mono),monospace" }}>
+      <div style={{ fontSize: 14, fontWeight: 600, color, marginTop: 2, fontFamily: "var(--font-sans),sans-serif" }}>
         {value}
       </div>
     </div>
@@ -240,11 +240,11 @@ function Stat({ label, value, color }: { label: string; value: string | number; 
 
 const kpiCard: React.CSSProperties = {
   background: "var(--surface)", border: "1px solid var(--border)",
-  borderRadius: 12, padding: "12px 14px",
+  borderRadius: 10, padding: "12px 14px",
 };
 const kpiLabel: React.CSSProperties = {
-  fontSize: 10, color: "var(--muted)", fontWeight: 700, letterSpacing: "0.06em",
+  fontSize: 12, color: "var(--muted)", fontWeight: 600,
 };
 const kpiValue = (color: string): React.CSSProperties => ({
-  fontSize: 18, fontWeight: 700, color, marginTop: 4, fontFamily: "var(--font-dm-mono),monospace",
+  fontSize: 18, fontWeight: 600, color, marginTop: 4, fontFamily: "var(--font-sans),sans-serif",
 });

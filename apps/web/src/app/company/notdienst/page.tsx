@@ -98,10 +98,10 @@ export default async function NotdienstZentralePage({ searchParams }: Props) {
       {/* Ruhezeit nach nächtlichem Einsatz (§5 ArbZG) */}
       {[...rest.entries()].map(([uid, until]) => (
         <div key={uid} role="status" className="card" style={{
-          padding: "12px 16px", marginBottom: 12, fontSize: 13,
+          padding: "12px 16px", marginBottom: 12, fontSize: 14,
           background: "color-mix(in srgb, var(--red) 8%, var(--surface))", border: "1px solid color-mix(in srgb, var(--red) 30%, transparent)",
         }}>
-          🌙 <strong>{nameOf.get(uid) ?? "—"}</strong>: Ruhezeit bis{" "}
+          <strong>{nameOf.get(uid) ?? "—"}</strong>: Ruhezeit bis{" "}
           <strong>{until.slice(0, 10) === todayISO ? "" : `${until.slice(8, 10)}.${until.slice(5, 7)}. `}{until.slice(11, 16)} Uhr</strong>
           <span style={{ color: "var(--muted)" }}> · 11 h nach dem Einsatz (§5 ArbZG)</span>
         </div>
@@ -118,14 +118,14 @@ export default async function NotdienstZentralePage({ searchParams }: Props) {
 
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, flexWrap: "wrap" }}>
         <Link href={`/company/notdienst?year=${prev.y}&month=${prev.m}`} className="btn" style={{ padding: "6px 10px", fontSize: 12 }} aria-label="Vorheriger Monat">‹</Link>
-        <h2 style={{ fontSize: 16, fontWeight: 700, minWidth: 150, textAlign: "center" }}>{MONTHS[month - 1]} {year}</h2>
+        <h2 style={{ fontSize: 16, fontWeight: 600, minWidth: 150, textAlign: "center" }}>{MONTHS[month - 1]} {year}</h2>
         <Link href={`/company/notdienst?year=${next.y}&month=${next.m}`} className="btn" style={{ padding: "6px 10px", fontSize: 12 }} aria-label="Nächster Monat">›</Link>
         <span style={{ fontSize: 12, color: "var(--muted)", flex: 1 }}>
           {entries.length} Einsätze · {formatMinutes(totalMin)}{offen ? ` · ${offen} offen` : ""}
         </span>
         <CsvButton rows={csvRows} pauschale={pauschale} fileName={`Notdienst-Einsaetze_${year}-${String(month).padStart(2, "0")}.csv`} />
       </div>
-      <p style={{ fontSize: 11, color: "var(--muted)", marginBottom: 10 }}>
+      <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 10 }}>
         Eine Notdienst-Woche zählt zu dem Monat, in dem ihr Sonntag liegt.
       </p>
       <TeamNotdienstList key={`${year}-${month}`} userId={null} entries={entries} />

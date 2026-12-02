@@ -18,8 +18,8 @@ export default async function CompanyImportPage() {
 
   return (
     <div>
-      <h1 style={{ fontSize: 26, fontWeight: 800, marginBottom: 6 }}>📷 Stundenzettel-Foto importieren</h1>
-      <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 24, lineHeight: 1.6 }}>
+      <h1 style={{ fontSize: 28, fontWeight: 600, marginBottom: 6 }}>Stundenzettel-Foto importieren</h1>
+      <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 24, lineHeight: 1.6 }}>
         Foto vom Stundenzettel oder Schichtplan (auch mehrere Personen) → die KI liest Namen und Zeiten in eine Tabelle.
         Du prüfst und korrigierst, dann wird bei jedem Mitarbeiter gespeichert. Jede Änderung ist für den Mitarbeiter
         als Korrektur sichtbar.

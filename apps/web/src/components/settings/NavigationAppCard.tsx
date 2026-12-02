@@ -18,9 +18,9 @@ export function NavigationAppCard() {
 
   return (
     <div className="card">
-      <h2 style={{ fontSize: 15, fontWeight: 700, marginBottom: 4 }}>🧭 Navigation</h2>
+      <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 4 }}>Navigation</h2>
       <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 12, lineHeight: 1.5 }}>
-        Mit dieser App startet der 📍-Knopf im Notdienst-Fenster die Navigation (📋 daneben kopiert die Adresse,
+        Mit dieser App startet der Navi-Knopf im Notdienst-Fenster die Navigation (daneben kopiert die Adresse,
         z. B. für Blitzer.de). Gilt nur für dieses Gerät; auf dem iPhone öffnet sich die App direkt und muss installiert sein.
       </p>
       <div role="radiogroup" aria-label="Navigations-App" style={{ display: "grid", gap: 6 }}>
@@ -35,7 +35,7 @@ export function NavigationAppCard() {
               <input type="radio" name="nav-app" value={a.id} checked={active} onChange={() => choose(a.id)} />
               <span style={{ display: "flex", flexDirection: "column" }}>
                 <span style={{ fontSize: 14, fontWeight: 600 }}>{a.label}</span>
-                {a.hint && <span style={{ fontSize: 11, color: "var(--muted)" }}>{a.hint}</span>}
+                {a.hint && <span style={{ fontSize: 12, color: "var(--muted)" }}>{a.hint}</span>}
               </span>
             </label>
           );

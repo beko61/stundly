@@ -33,7 +33,7 @@ const problems = [
   },
   {
     q: "Wann wurde der Notdienst bezahlt?",
-    a: "Ein Klick auf ⏳ / ✅ neben dem Einsatz. Grün = bezahlt, gelb = offen. Am Monatsende ein Blick — was ist noch offen?",
+    a: "Ein Klick auf das Symbol neben dem Einsatz. Grün = bezahlt, gelb = offen. Am Monatsende ein Blick — was ist noch offen?",
   },
   {
     q: "Was ist mit Rufbereitschaft (kein Einsatz)?",
@@ -48,33 +48,33 @@ export default function NotdienstLandingPage() {
       <SiteNav />
 
       {/* HERO */}
-      <section style={{ padding: "48px 24px 32px", maxWidth: 900, margin: "0 auto", textAlign: "center" }}>
+      <section style={{ padding: "48px 24px 32px", maxWidth: 900, margin: "0 auto" }}>
         <div style={{
           display: "inline-block",
           background: "color-mix(in srgb, var(--orange) 12%, transparent)",
           border: "1px solid color-mix(in srgb, var(--orange) 30%, transparent)",
-          borderRadius: 20, padding: "6px 14px", marginBottom: 24,
-          fontSize: 12, fontWeight: 700, color: "var(--orange)",
+          borderRadius: 10, padding: "6px 14px", marginBottom: 24,
+          fontSize: 12, fontWeight: 600, color: "var(--orange)",
         }}>
-          🚨 Notdienst richtig verwalten
+          Notdienst richtig verwalten
         </div>
 
-        <h1 style={{ fontSize: "clamp(28px, 5vw, 44px)", fontWeight: 800, lineHeight: 1.15, marginBottom: 20 }}>
+        <h1 style={{ fontSize: "clamp(28px, 5vw, 44px)", fontWeight: 600, lineHeight: 1.15, marginBottom: 20 }}>
           Notdienst-Verwaltung mit <br />
           <span style={{ color: "var(--orange)" }}>Wochen-Zuordnung</span> und Bonus-Berechnung
         </h1>
-        <p style={{ fontSize: 16, color: "var(--muted)", lineHeight: 1.7, maxWidth: 640, margin: "0 auto 32px" }}>
+        <p style={{ fontSize: 16, color: "var(--muted)", lineHeight: 1.7, maxWidth: 640, margin: "0 0 32px" }}>
           Für Sanitär, Elektro, Heizungsbau: der Notdienst-Einsatz gehört genau zu dem
           Monat, in dem die Woche beginnt. Stundly rechnet das automatisch —
           und der Bonus (€/Tag) fließt korrekt in deinen Brutto.
         </p>
 
-        <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-          <Link href="/demo?tab=zeit" className="btn btn-primary" style={{ fontSize: 15, padding: "12px 24px" }}>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <Link href="/demo?tab=zeit" className="btn btn-primary" style={{ fontSize: 16, padding: "12px 24px" }}>
             Live-Demo öffnen
           </Link>
           <Link href="/register" className="btn" style={{
-            fontSize: 15, padding: "12px 24px",
+            fontSize: 16, padding: "12px 24px",
             background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)",
           }}>
             Konto erstellen
@@ -84,7 +84,7 @@ export default function NotdienstLandingPage() {
 
       {/* HOW IT WORKS */}
       <section style={{ padding: "40px 24px", maxWidth: 900, margin: "0 auto" }}>
-        <h2 style={{ textAlign: "center", fontSize: 24, fontWeight: 800, marginBottom: 40 }}>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 40 }}>
           So funktioniert es
         </h2>
         <div style={{ display: "grid", gap: 18, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
@@ -96,16 +96,16 @@ export default function NotdienstLandingPage() {
             { step: "3", title: "Bonus wird berechnet",
               desc: "Anzahl Einsätze × dein €/Tag Bonus (aus Lohn-Einstellungen). Fließt in Brutto → Netto." },
             { step: "4", title: "Bezahlt-Status verwalten",
-              desc: "✅ erledigt / ⏳ offen mit einem Tap. Am Monatsende siehst du, was noch aussteht." },
+              desc: "Bezahlt oder offen mit einem Tap. Am Monatsende siehst du, was noch aussteht." },
           ].map((s) => (
             <div key={s.step} className="card" style={{ padding: 20 }}>
               <div style={{
                 width: 32, height: 32, borderRadius: 999,
-                background: "var(--orange)", color: "white",
+                background: "var(--orange)", color: "var(--on-accent)",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 14, fontWeight: 800, marginBottom: 10,
+                fontSize: 14, fontWeight: 600, marginBottom: 10,
               }}>{s.step}</div>
-              <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>{s.title}</h3>
+              <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>{s.title}</h3>
               <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6 }}>{s.desc}</p>
             </div>
           ))}
@@ -114,16 +114,16 @@ export default function NotdienstLandingPage() {
 
       {/* FAQ */}
       <section style={{ padding: "48px 24px 32px", maxWidth: 800, margin: "0 auto" }}>
-        <h2 style={{ textAlign: "center", fontSize: 24, fontWeight: 800, marginBottom: 32 }}>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 32 }}>
           Häufige Fragen
         </h2>
         <div style={{ display: "grid", gap: 12 }}>
           {problems.map((p) => (
             <div key={p.q} className="card" style={{ padding: "18px 22px" }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text)", marginBottom: 8 }}>
+              <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)", marginBottom: 8 }}>
                 {p.q}
               </div>
-              <div style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.7 }}>
+              <div style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.7 }}>
                 {p.a}
               </div>
             </div>
@@ -132,18 +132,18 @@ export default function NotdienstLandingPage() {
       </section>
 
       {/* CTA */}
-      <section style={{ padding: "40px 24px 80px", maxWidth: 700, margin: "0 auto", textAlign: "center" }}>
+      <section style={{ padding: "40px 24px 80px", maxWidth: 700, margin: "0 auto" }}>
         <div className="card" style={{ padding: "32px 24px", background: "color-mix(in srgb, var(--orange) 6%, var(--surface))" }}>
-          <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 10 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 10 }}>
             Notdienst richtig erfassen — kostenlos testen
           </h2>
-          <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.6, marginBottom: 20 }}>
+          <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.6, marginBottom: 20 }}>
             {FREE_UNTIL_TEXT}. Keine Kreditkarte. {BETA_PRICE_LINE}.
           </p>
           <Link href="/register" className="btn btn-primary" style={{ fontSize: 14, padding: "12px 28px", display: "inline-block" }}>
-            Kostenlos starten →
+            Kostenlos starten
           </Link>
-          <div style={{ marginTop: 12, fontSize: 11, color: "var(--muted)" }}>
+          <div style={{ marginTop: 12, fontSize: 12, color: "var(--muted)" }}>
             <Link href="/handwerker" style={{ color: "var(--accent2)" }}>Für Handwerker</Link>
             {" · "}
             <Link href="/vergleich/clockodo" style={{ color: "var(--accent2)" }}>Vergleich Clockodo</Link>

@@ -122,58 +122,58 @@ export async function sendMonthlyReportEmail({ to, name, stats }: SendMonthlyRep
   const hasCompliance = stats.capViolations.length > 0 || stats.krankheitOverLimit > 0;
 
   const complianceBlock = hasCompliance ? `
-    <div style="background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3); border-radius: 12px; padding: 16px 20px; margin-bottom: 20px;">
-      <div style="color: #ef4444; font-weight: 700; font-size: 14px; margin-bottom: 8px;">
-        ⚠️ Compliance-Hinweise (${stats.monthLabel})
+    <div style="background: rgba(168,67,61,0.08); border: 1px solid rgba(168,67,61,0.3); border-radius: 12px; padding: 16px 20px; margin-bottom: 20px;">
+      <div style="color: #a8433d; font-weight: 700; font-size: 14px; margin-bottom: 8px;">
+        Compliance-Hinweise (${stats.monthLabel})
       </div>
       ${stats.capViolations.length > 0 ? `
-        <div style="color: #a8a8b8; font-size: 13px; line-height: 1.6; margin-bottom: 6px;">
-          🚫 §3 ArbZG: <strong style="color:#e8e8f0">${stats.capViolations.length} Tag${stats.capViolations.length === 1 ? "" : "e"}</strong>
+        <div style="color: #5a6570; font-size: 13px; line-height: 1.6; margin-bottom: 6px;">
+          §3 ArbZG: <strong style="color:#232b33">${stats.capViolations.length} Tag${stats.capViolations.length === 1 ? "" : "e"}</strong>
           mit &gt; 10h Arbeitszeit.
         </div>
       ` : ""}
       ${stats.krankheitOverLimit > 0 ? `
-        <div style="color: #a8a8b8; font-size: 13px; line-height: 1.6;">
-          🩺 §3 EntgFG: <strong style="color:#e8e8f0">${stats.krankheitOverLimit} Tag${stats.krankheitOverLimit === 1 ? "" : "e"}</strong>
+        <div style="color: #5a6570; font-size: 13px; line-height: 1.6;">
+          §3 EntgFG: <strong style="color:#232b33">${stats.krankheitOverLimit} Tag${stats.krankheitOverLimit === 1 ? "" : "e"}</strong>
           über 6-Wochen-Lohnfortzahlung.
         </div>
       ` : ""}
     </div>` : "";
 
-  const statCard = (label: string, value: string, color = "#c084fc") => `
-    <div style="background: #16161d; border: 1px solid #2e2e3d; border-radius: 10px; padding: 14px 16px;">
-      <div style="color: #6b6b80; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">${label}</div>
+  const statCard = (label: string, value: string, color = "#2f5f8f") => `
+    <div style="background: #fcfcf9; border: 1px solid #d5d8d0; border-radius: 10px; padding: 14px 16px;">
+      <div style="color: #5a6570; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">${label}</div>
       <div style="color: ${color}; font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 700; margin-top: 4px;">${value}</div>
     </div>`;
 
   return getResend().emails.send({
     from: FROM,
     to,
-    subject: `📊 Dein Stundly-Monat · ${stats.monthLabel}`,
+    subject: `Dein Stundly-Monat · ${stats.monthLabel}`,
     html: `
-      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; background: #0f0f13; color: #e8e8f0; padding: 40px 32px; border-radius: 16px;">
-        <div style="color: #c084fc; font-weight: 800; font-size: 18px; letter-spacing: 3px; margin-bottom: 28px;">STUNDLY</div>
+      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; background: #f5f5f0; color: #232b33; padding: 40px 32px; border-radius: 16px;">
+        <div style="color: #2f5f8f; font-weight: 600; font-size: 18px; letter-spacing: 3px; margin-bottom: 28px;">STUNDLY</div>
 
-        <h1 style="font-size: 22px; font-weight: 800; margin-bottom: 8px;">
-          Hallo ${escapeHtml(name.split(" ")[0] ?? name)} 👋
+        <h1 style="font-size: 22px; font-weight: 600; margin-bottom: 8px;">
+          Hallo ${escapeHtml(name.split(" ")[0] ?? name)}
         </h1>
-        <p style="color: #a8a8b8; font-size: 14px; line-height: 1.7; margin-bottom: 28px;">
-          Hier ist deine Zusammenfassung für <strong style="color:#e8e8f0">${stats.monthLabel}</strong>.
+        <p style="color: #5a6570; font-size: 14px; line-height: 1.7; margin-bottom: 28px;">
+          Hier ist deine Zusammenfassung für <strong style="color:#232b33">${stats.monthLabel}</strong>.
         </p>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
-          ${statCard("Arbeitszeit", minToHhMm(stats.monthWorkedMin), "#7c6af7")}
-          ${statCard("Arbeitstage", String(stats.monthWorkedDays), "#22c55e")}
+          ${statCard("Arbeitszeit", minToHhMm(stats.monthWorkedMin), "#2f5f8f")}
+          ${statCard("Arbeitstage", String(stats.monthWorkedDays), "#35704f")}
           ${statCard("Urlaub",      String(stats.monthUrlaubDays))}
-          ${statCard("Krank",       String(stats.monthKrankDays), "#ef4444")}
+          ${statCard("Krank",       String(stats.monthKrankDays), "#a8433d")}
         </div>
 
         ${stats.monthNotdienstDays > 0 ? `
-          <div style="background: #16161d; border: 1px solid #2e2e3d; border-radius: 12px; padding: 16px 20px; margin-bottom: 20px;">
-            <div style="color: #f59e0b; font-size: 13px; font-weight: 700;">
-              🚨 ${stats.monthNotdienstDays} Notdienst-Einsatz${stats.monthNotdienstDays === 1 ? "" : "e"}
+          <div style="background: #fcfcf9; border: 1px solid #d5d8d0; border-radius: 12px; padding: 16px 20px; margin-bottom: 20px;">
+            <div style="color: #7d5f10; font-size: 13px; font-weight: 700;">
+              ${stats.monthNotdienstDays} Notdienst-Einsatz${stats.monthNotdienstDays === 1 ? "" : "e"}
             </div>
-            <div style="color: #6b6b80; font-size: 11px; margin-top: 4px;">
+            <div style="color: #5a6570; font-size: 11px; margin-top: 4px;">
               Wochen-Zuordnung: Woche zählt zum Monat des Sonntags.
             </div>
           </div>
@@ -181,15 +181,15 @@ export async function sendMonthlyReportEmail({ to, name, stats }: SendMonthlyRep
 
         ${complianceBlock}
 
-        <a href="${stats.reportUrl}" style="display: inline-block; background: #7c6af7; color: #fff; padding: 12px 24px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 24px;">
+        <a href="${stats.reportUrl}" style="display: inline-block; background: #2f5f8f; color: #fcfcf9; padding: 12px 24px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 24px;">
           Bericht öffnen → PDF exportieren
         </a>
 
-        <p style="color: #6b6b80; font-size: 11px; margin-top: 32px; border-top: 1px solid #2e2e3d; padding-top: 16px; line-height: 1.6;">
+        <p style="color: #5a6570; font-size: 11px; margin-top: 32px; border-top: 1px solid #d5d8d0; padding-top: 16px; line-height: 1.6;">
           Du bekommst diese E-Mail, weil du in deinen Einstellungen den Monatsbericht aktiviert hast.
-          <a href="${settingsUrl}" style="color: #c084fc;">Abbestellen / Einstellungen</a> ·
-          <a href="${APP_URL}/impressum" style="color: #c084fc;">Impressum</a> ·
-          <a href="${APP_URL}/datenschutz" style="color: #c084fc;">Datenschutz</a>
+          <a href="${settingsUrl}" style="color: #2f5f8f;">Abbestellen / Einstellungen</a> ·
+          <a href="${APP_URL}/impressum" style="color: #2f5f8f;">Impressum</a> ·
+          <a href="${APP_URL}/datenschutz" style="color: #2f5f8f;">Datenschutz</a>
         </p>
       </div>
     `,

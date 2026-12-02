@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -189,9 +190,9 @@ function RegisterForm() {
   if (needsConfirm) {
     return (
       <div className="card" style={{ padding: "32px 24px", textAlign: "center" }}>
-        <div style={{ fontSize: 48, marginBottom: 16 }}>📧</div>
-        <h1 style={{ fontSize: 20, fontWeight: 800, marginBottom: 10 }}>Bitte E-Mail prüfen</h1>
-        <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.7, marginBottom: 24 }}>
+        <div style={{ fontSize: 40, marginBottom: 16 }}><Icon name="mail" /></div>
+        <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 10 }}>Bitte E-Mail prüfen</h1>
+        <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.7, marginBottom: 24 }}>
           Wir haben einen Bestätigungslink an <strong style={{ color: "var(--text)" }}>{email}</strong> gesendet.<br />
           Klicke auf den Link, um dich anzumelden.
         </p>
@@ -199,13 +200,13 @@ function RegisterForm() {
           href={token ? `/login?token=${token}` : "/login"}
           style={{
             display: "inline-block", padding: "10px 28px", borderRadius: 10,
-            background: "var(--accent)", color: "#fff", fontWeight: 700,
-            fontSize: 13, textDecoration: "none",
+            background: "var(--accent)", color: "var(--on-accent)", fontWeight: 600,
+            fontSize: 14, textDecoration: "none",
           }}
         >
           Zur Anmeldung
         </Link>
-        <p style={{ color: "var(--muted)", fontSize: 11, marginTop: 16 }}>
+        <p style={{ color: "var(--muted)", fontSize: 12, marginTop: 16 }}>
           Keine Mail erhalten? Bitte Spam-Ordner prüfen.
         </p>
       </div>
@@ -214,10 +215,10 @@ function RegisterForm() {
 
   return (
     <div className="card" style={{ padding: "28px 24px" }}>
-      <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 6 }}>
+      <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 6 }}>
         {token ? "Einladung annehmen" : "Konto erstellen"}
       </h1>
-      <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 16 }}>
+      <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 16 }}>
         {token && companyName
           ? `Trete ${companyName} bei.`
           : token
@@ -257,7 +258,7 @@ function RegisterForm() {
             style={inviteEmail ? { background: "var(--surface2)", cursor: "not-allowed" } : undefined}
           />
           {inviteEmail && (
-            <p style={{ fontSize: 11, color: "var(--muted)", marginTop: 4 }}>
+            <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>
               Diese E-Mail wurde mit der Einladung verknüpft.
             </p>
           )}
@@ -275,7 +276,7 @@ function RegisterForm() {
             minLength={10}
             autoComplete="new-password"
           />
-          <p style={{ fontSize: 11, color: "var(--muted)", marginTop: 4 }}>
+          <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>
             Mindestens 10 Zeichen, mit mindestens einer Zahl oder einem Sonderzeichen.
           </p>
         </div>
@@ -314,22 +315,22 @@ function RegisterForm() {
 
         {error && (
           <p style={{
-            color: "var(--red)", fontSize: 13,
+            color: "var(--red)", fontSize: 14,
             background: "color-mix(in srgb, var(--red) 10%, transparent)",
-            padding: "10px 12px", borderRadius: 8,
+            padding: "10px 12px", borderRadius: 6,
           }}>
             {error}
           </p>
         )}
 
-        <button className="btn btn-primary" type="submit" disabled={loading} style={{ marginTop: 4 }}>
+        <button className="btn btn-cta" type="submit" disabled={loading} style={{ marginTop: 4 }}>
           {loading ? "Laden..." : token ? "Konto erstellen & beitreten" : "Registrieren"}
         </button>
       </form>
 
-      <p style={{ textAlign: "center", marginTop: 20, color: "var(--muted)", fontSize: 13 }}>
+      <p style={{ textAlign: "center", marginTop: 20, color: "var(--muted)", fontSize: 14 }}>
         Bereits ein Konto?{" "}
-        <Link href={token ? `/login?token=${token}` : "/login"} style={{ color: "var(--accent2)", fontWeight: 700 }}>
+        <Link href={token ? `/login?token=${token}` : "/login"} style={{ color: "var(--accent2)", fontWeight: 600 }}>
           Anmelden
         </Link>
       </p>

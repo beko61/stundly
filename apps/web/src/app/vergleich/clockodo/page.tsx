@@ -38,18 +38,18 @@ const rows: Row[] = [
   { category: "Zielgruppe",                  stundly: "Handwerksbetriebe",     clockodo: "Alle Branchen",     advantage: "stundly" },
   { category: "Sprache",                     stundly: "Deutsch",               clockodo: "Deutsch",           advantage: "tie" },
   { category: "Server-Standort",             stundly: "EU (Frankfurt)",        clockodo: "EU (Deutschland)",  advantage: "tie" },
-  { category: "Server in der EU",            stundly: "✅",                    clockodo: "✅",                advantage: "tie" },
-  { category: "Notdienst-Verwaltung",        stundly: "✅ mit Wochen-Zuordnung", clockodo: "keine spezielle Funktion", advantage: "stundly" },
-  { category: "Brutto→Netto live-Berechnung", stundly: "✅ alle 6 Steuerklassen", clockodo: "keine Netto-Berechnung", advantage: "stundly" },
-  { category: "§3 ArbZG 10h-Warnung",        stundly: "✅ inline im Tracker",  clockodo: "nicht dokumentiert", advantage: "stundly" },
-  { category: "§3 EntgFG 6-Wochen Krank",    stundly: "✅ automatisch",        clockodo: "nicht dokumentiert", advantage: "stundly" },
-  { category: "§5+§7 BUrlG Urlaubskonto",    stundly: "✅ Zwölftelung + Verfall", clockodo: "Urlaubsverwaltung generisch", advantage: "stundly" },
-  { category: "DATEV-Export",                stundly: "✅ Monatliches Lohnjournal", clockodo: "✅ DATEV-Schnittstelle (Add-On)", advantage: "tie" },
-  { category: "Foto-Scan (KI-OCR)",          stundly: "✅ inklusive",          clockodo: "kein KI-Scan",      advantage: "stundly" },
-  { category: "Projekt-/Zeitkonto-Tracking", stundly: "Basis (Zeitkonto)",     clockodo: "✅ ausführlich",     advantage: "clockodo" },
-  { category: "GPS-Standort-Erfassung",      stundly: "❌ (bewusst weggelassen)", clockodo: "✅",              advantage: "clockodo" },
-  { category: "Kunden/Baustellen-Verwaltung", stundly: "Basis (Notdienst-Kunde-Feld)", clockodo: "✅ ausführlich", advantage: "clockodo" },
-  { category: "Mobile App (iOS + Android)",  stundly: "Web + PWA + native (Expo)", clockodo: "✅ native",     advantage: "tie" },
+  { category: "Server in der EU",            stundly: "Ja",                    clockodo: "Ja",                advantage: "tie" },
+  { category: "Notdienst-Verwaltung",        stundly: "mit Wochen-Zuordnung", clockodo: "keine spezielle Funktion", advantage: "stundly" },
+  { category: "Brutto→Netto live-Berechnung", stundly: "alle 6 Steuerklassen", clockodo: "keine Netto-Berechnung", advantage: "stundly" },
+  { category: "§3 ArbZG 10h-Warnung",        stundly: "inline im Tracker",  clockodo: "nicht dokumentiert", advantage: "stundly" },
+  { category: "§3 EntgFG 6-Wochen Krank",    stundly: "automatisch",        clockodo: "nicht dokumentiert", advantage: "stundly" },
+  { category: "§5+§7 BUrlG Urlaubskonto",    stundly: "Zwölftelung + Verfall", clockodo: "Urlaubsverwaltung generisch", advantage: "stundly" },
+  { category: "DATEV-Export",                stundly: "Monatliches Lohnjournal", clockodo: "DATEV-Schnittstelle (Add-On)", advantage: "tie" },
+  { category: "Foto-Scan (KI-OCR)",          stundly: "inklusive",          clockodo: "kein KI-Scan",      advantage: "stundly" },
+  { category: "Projekt-/Zeitkonto-Tracking", stundly: "Basis (Zeitkonto)",     clockodo: "ausführlich",     advantage: "clockodo" },
+  { category: "GPS-Standort-Erfassung",      stundly: "(bewusst weggelassen)", clockodo: "Ja",              advantage: "clockodo" },
+  { category: "Kunden/Baustellen-Verwaltung", stundly: "Basis (Notdienst-Kunde-Feld)", clockodo: "ausführlich", advantage: "clockodo" },
+  { category: "Mobile App (iOS + Android)",  stundly: "Web + PWA + native (Expo)", clockodo: "native",     advantage: "tie" },
 ];
 
 export default function VergleichClockodoPage() {
@@ -59,14 +59,14 @@ export default function VergleichClockodoPage() {
       <SiteNav />
 
       {/* HERO */}
-      <section style={{ padding: "40px 24px 24px", maxWidth: 900, margin: "0 auto", textAlign: "center" }}>
-        <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8, fontWeight: 700, letterSpacing: "0.08em" }}>
-          EHRLICHER VERGLEICH · JULI 2026
+      <section style={{ padding: "40px 24px 24px", maxWidth: 900, margin: "0 auto" }}>
+        <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8, fontWeight: 600 }}>
+          Ehrlicher Vergleich, Juli 2026
         </div>
-        <h1 style={{ fontSize: "clamp(28px, 5vw, 42px)", fontWeight: 800, lineHeight: 1.15, marginBottom: 16 }}>
+        <h1 style={{ fontSize: "clamp(28px, 5vw, 42px)", fontWeight: 600, lineHeight: 1.15, marginBottom: 16 }}>
           Stundly vs. Clockodo
         </h1>
-        <p style={{ fontSize: 15, color: "var(--muted)", lineHeight: 1.7, maxWidth: 640, margin: "0 auto 8px" }}>
+        <p style={{ fontSize: 16, color: "var(--muted)", lineHeight: 1.7, maxWidth: 640, margin: "0 0 8px" }}>
           Wir sagen dir, wo Clockodo besser ist — und wo Stundly für Handwerksbetriebe
           das bessere Werkzeug ist. Alle Angaben zu Clockodo basieren auf
           <a href="https://www.clockodo.com" target="_blank" rel="nofollow noopener" style={{ color: "var(--accent2)" }}> clockodo.com</a>{" "}
@@ -82,10 +82,10 @@ export default function VergleichClockodoPage() {
             background: "color-mix(in srgb, var(--accent2) 8%, var(--surface))",
             border: "1px solid color-mix(in srgb, var(--accent2) 30%, transparent)",
           }}>
-            <div style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 700, marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.06em" }}>
-              👉 Wähle Stundly, wenn du…
+            <div style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 600, marginBottom: 8 }}>
+              Wähle Stundly, wenn du…
             </div>
-            <ul style={{ fontSize: 13, color: "var(--text)", lineHeight: 1.85, paddingLeft: 20, margin: 0 }}>
+            <ul style={{ fontSize: 14, color: "var(--text)", lineHeight: 1.85, paddingLeft: 20, margin: 0 }}>
               <li>Handwerksbetrieb bist (Sanitär, Elektro, Bau)</li>
               <li>Notdienst-Einsätze fair abrechnen willst</li>
               <li>deinen <strong>Netto live</strong> sehen möchtest</li>
@@ -94,10 +94,10 @@ export default function VergleichClockodoPage() {
             </ul>
           </div>
           <div className="card" style={{ padding: "18px 20px" }}>
-            <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 700, marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.06em" }}>
-              👉 Bleib bei Clockodo, wenn du…
+            <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 8 }}>
+              Bleib bei Clockodo, wenn du…
             </div>
-            <ul style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.85, paddingLeft: 20, margin: 0 }}>
+            <ul style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.85, paddingLeft: 20, margin: 0 }}>
               <li>Agentur oder Beratungsfirma bist (Projekte + Stundensatz je Kunde)</li>
               <li>GPS-Standort-Erfassung brauchst</li>
               <li>viele Kunden/Baustellen mit Reports pro Kunde führst</li>
@@ -109,21 +109,21 @@ export default function VergleichClockodoPage() {
 
       {/* COMPARISON TABLE */}
       <section style={{ padding: "32px 24px 48px", maxWidth: 1000, margin: "0 auto" }}>
-        <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 20, textAlign: "center" }}>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 20 }}>
           Feature-für-Feature
         </h2>
         <div className="card" style={{ padding: 0, overflow: "hidden" }}>
           <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", fontSize: 13, borderCollapse: "collapse", minWidth: 640 }}>
+            <table style={{ width: "100%", fontSize: 14, borderCollapse: "collapse", minWidth: 640 }}>
               <thead>
                 <tr style={{ background: "var(--surface2)" }}>
-                  <th style={{ textAlign: "left", padding: "12px 14px", fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                  <th style={{ textAlign: "left", padding: "12px 14px", fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>
                     Kategorie
                   </th>
-                  <th style={{ textAlign: "left", padding: "12px 14px", fontSize: 11, fontWeight: 700, color: "var(--accent2)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                  <th style={{ textAlign: "left", padding: "12px 14px", fontSize: 12, fontWeight: 600, color: "var(--accent2)" }}>
                     Stundly
                   </th>
-                  <th style={{ textAlign: "left", padding: "12px 14px", fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                  <th style={{ textAlign: "left", padding: "12px 14px", fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>
                     Clockodo
                   </th>
                 </tr>
@@ -157,18 +157,18 @@ export default function VergleichClockodoPage() {
       </section>
 
       {/* CTA */}
-      <section style={{ padding: "24px 24px 80px", maxWidth: 700, margin: "0 auto", textAlign: "center" }}>
+      <section style={{ padding: "24px 24px 80px", maxWidth: 700, margin: "0 auto" }}>
         <div className="card" style={{ padding: "32px 24px" }}>
-          <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 10 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 10 }}>
             Selber testen — kostenlos
           </h2>
-          <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.6, marginBottom: 20 }}>
+          <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.6, marginBottom: 20 }}>
             {FREE_UNTIL_TEXT}. Keine Kreditkarte. {BETA_PRICE_LINE}.
           </p>
           <Link href="/register" className="btn btn-primary" style={{ fontSize: 14, padding: "12px 28px", display: "inline-block" }}>
-            Stundly starten →
+            Stundly starten
           </Link>
-          <div style={{ marginTop: 12, fontSize: 11, color: "var(--muted)" }}>
+          <div style={{ marginTop: 12, fontSize: 12, color: "var(--muted)" }}>
             <Link href="/demo" style={{ color: "var(--accent2)" }}>Erst Demo</Link>
             {" · "}
             <Link href="/handwerker" style={{ color: "var(--accent2)" }}>Für Handwerker</Link>

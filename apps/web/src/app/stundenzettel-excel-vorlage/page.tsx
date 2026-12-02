@@ -64,11 +64,11 @@ export default function StundenzettelExcelVorlagePage() {
 
       <SiteNav />
 
-      <section style={{ padding: "24px 16px 8px", maxWidth: 860, margin: "0 auto", textAlign: "center" }}>
-        <h1 style={{ fontSize: "clamp(26px, 5vw, 40px)", fontWeight: 800, lineHeight: 1.15, marginBottom: 14 }}>
+      <section style={{ padding: "24px 16px 8px", maxWidth: 860, margin: "0 auto" }}>
+        <h1 style={{ fontSize: "clamp(26px, 5vw, 40px)", fontWeight: 600, lineHeight: 1.15, marginBottom: 14 }}>
           Stundenzettel-Vorlage für Excel
         </h1>
-        <p style={{ fontSize: 15, color: "var(--muted)", lineHeight: 1.7, maxWidth: 620, margin: "0 auto 24px" }}>
+        <p style={{ fontSize: 16, color: "var(--muted)", lineHeight: 1.7, maxWidth: 620, margin: "0 0 24px" }}>
           Ein ganzes Jahr in einer Datei: 12 Monatsblätter und eine Jahresübersicht. Stunden, Soll und
           Überstunden rechnen sich selbst, die Feiertage deines Bundeslands sind schon markiert.
           Kostenlos, ohne Anmeldung.
@@ -80,7 +80,7 @@ export default function StundenzettelExcelVorlagePage() {
       </section>
 
       <section style={{ padding: "24px 16px", maxWidth: 760, margin: "0 auto" }}>
-        <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 14 }}>Das steckt in der Datei</h2>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 14 }}>Das steckt in der Datei</h2>
         <div className="card" style={{ padding: "18px 20px", fontSize: 14, color: "var(--muted)", lineHeight: 1.8 }}>
           <p>• Pro Monat ein Blatt mit allen Tagen — Wochenenden grau, Feiertage gelb mit Namen</p>
           <p>• Spalten für Beginn, Ende, Pause, Stunden, Tätigkeit / Baustelle und Bemerkung</p>
@@ -88,13 +88,13 @@ export default function StundenzettelExcelVorlagePage() {
           <p>• Blatt „Jahr“ mit allen Monaten und der Jahressumme</p>
           <p>• Unterschriftsfelder, A4 hochformatig druckbar</p>
         </div>
-        <p style={{ fontSize: 13, color: "var(--muted)", marginTop: 10 }}>
+        <p style={{ fontSize: 14, color: "var(--muted)", marginTop: 10 }}>
           Lieber auf Papier? <Link href="/stundenzettel-vorlage" style={{ color: "var(--accent2)" }}>Stundenzettel als PDF zum Ausdrucken</Link>
         </p>
       </section>
 
       <section style={{ padding: "24px 16px", maxWidth: 760, margin: "0 auto" }}>
-        <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 14 }}>Excel oder App?</h2>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 14 }}>Excel oder App?</h2>
         <div className="card" style={{ padding: 0, overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14, minWidth: 460 }}>
             <thead>
@@ -107,7 +107,7 @@ export default function StundenzettelExcelVorlagePage() {
             <tbody>
               {vergleich.map(([k, excel, app]) => (
                 <tr key={k} style={{ borderTop: "1px solid var(--border)" }}>
-                  <td style={{ padding: "10px 16px", fontWeight: 700 }}>{k}</td>
+                  <td style={{ padding: "10px 16px", fontWeight: 600 }}>{k}</td>
                   <td style={{ padding: "10px 16px", color: "var(--muted)" }}>{excel}</td>
                   <td style={{ padding: "10px 16px" }}>{app}</td>
                 </tr>
@@ -118,11 +118,11 @@ export default function StundenzettelExcelVorlagePage() {
       </section>
 
       <section style={{ padding: "24px 16px 32px", maxWidth: 760, margin: "0 auto" }}>
-        <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 14 }}>Häufige Fragen</h2>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 14 }}>Häufige Fragen</h2>
         <div style={{ display: "grid", gap: 12 }}>
           {faq.map((f) => (
             <div key={f.q} className="card" style={{ padding: "16px 20px" }}>
-              <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>{f.q}</h3>
+              <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 8 }}>{f.q}</h3>
               <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.7 }}>{f.a}</p>
             </div>
           ))}
@@ -132,17 +132,17 @@ export default function StundenzettelExcelVorlagePage() {
         </p>
       </section>
 
-      <section style={{ padding: "16px 16px 80px", maxWidth: 700, margin: "0 auto", textAlign: "center" }}>
+      <section style={{ padding: "16px 16px 80px", maxWidth: 700, margin: "0 auto" }}>
         <div className="card" style={{ padding: "32px 24px", background: "color-mix(in srgb, var(--accent) 8%, var(--surface))" }}>
-          <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 10 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 10 }}>
             Stundenzettel ohne Excel
           </h2>
           <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.7, marginBottom: 20 }}>
             Mit Stundly erfasst du Arbeitszeit, Urlaub und Notdienste am Handy — Überstunden sind immer
             ausgerechnet, der Monatsbericht entsteht als PDF. {FREE_UNTIL_TEXT}.
           </p>
-          <Link href="/register" className="btn btn-primary" style={{ fontSize: 15, padding: "12px 28px", display: "inline-block" }}>
-            Kostenlos starten →
+          <Link href="/register" className="btn btn-primary" style={{ fontSize: 16, padding: "12px 28px", display: "inline-block" }}>
+            Kostenlos starten
           </Link>
           <div style={{ marginTop: 12, fontSize: 12, color: "var(--muted)" }}>
             <Link href="/ueberstundenrechner" style={{ color: "var(--accent2)" }}>Überstundenrechner</Link>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -47,9 +48,9 @@ export default function ForgotPasswordPage() {
   if (sent) {
     return (
       <div className="card" style={{ padding: "32px 24px", textAlign: "center" }}>
-        <div style={{ fontSize: 48, marginBottom: 16 }}>📧</div>
-        <h1 style={{ fontSize: 20, fontWeight: 800, marginBottom: 10 }}>Bitte E-Mail prüfen</h1>
-        <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.7, marginBottom: 24 }}>
+        <div style={{ fontSize: 40, marginBottom: 16 }}><Icon name="mail" /></div>
+        <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 10 }}>Bitte E-Mail prüfen</h1>
+        <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.7, marginBottom: 24 }}>
           Wenn ein Konto mit <strong style={{ color: "var(--text)" }}>{email}</strong> existiert,
           haben wir einen Link zum Zurücksetzen des Passworts gesendet.
           <br /><br />
@@ -59,8 +60,8 @@ export default function ForgotPasswordPage() {
           href="/login"
           style={{
             display: "inline-block", padding: "10px 28px", borderRadius: 10,
-            background: "var(--accent2)", color: "#1a1a2e",
-            fontFamily: "var(--font-syne),sans-serif", fontSize: 13, fontWeight: 800,
+            background: "var(--accent2)", color: "var(--on-accent)",
+            fontFamily: "var(--font-sans),sans-serif", fontSize: 14, fontWeight: 600,
             textDecoration: "none",
           }}
         >
@@ -72,10 +73,10 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="card" style={{ padding: "28px 24px" }}>
-      <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 6 }}>
+      <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 6 }}>
         Passwort vergessen?
       </h1>
-      <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 24 }}>
+      <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 24 }}>
         Gib deine E-Mail-Adresse ein. Wir senden dir einen Link zum
         Zurücksetzen deines Passworts.
       </p>
@@ -96,7 +97,7 @@ export default function ForgotPasswordPage() {
         </div>
 
         {error && (
-          <p style={{ color: "var(--red)", fontSize: 13, background: "color-mix(in srgb, var(--red) 10%, transparent)", padding: "10px 12px", borderRadius: 8 }}>
+          <p style={{ color: "var(--red)", fontSize: 14, background: "color-mix(in srgb, var(--red) 10%, transparent)", padding: "10px 12px", borderRadius: 6 }}>
             {error}
           </p>
         )}
@@ -106,8 +107,8 @@ export default function ForgotPasswordPage() {
         </button>
       </form>
 
-      <p style={{ textAlign: "center", marginTop: 20, color: "var(--muted)", fontSize: 13 }}>
-        <Link href="/login" style={{ color: "var(--accent2)", fontWeight: 700 }}>
+      <p style={{ textAlign: "center", marginTop: 20, color: "var(--muted)", fontSize: 14 }}>
+        <Link href="/login" style={{ color: "var(--accent2)", fontWeight: 600 }}>
           ← Zurück zur Anmeldung
         </Link>
       </p>

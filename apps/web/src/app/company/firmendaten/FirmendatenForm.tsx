@@ -70,12 +70,12 @@ export function FirmendatenForm({ initial, supported, prefilled }: { initial: Br
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={bk.logo} alt="Firmenlogo" style={{ maxHeight: 52, maxWidth: 140, objectFit: "contain", background: "white", padding: 4, borderRadius: 6, border: "1px solid var(--border)" }} />
                 )}
-                <label style={{ display: "flex", alignItems: "center", gap: 8, border: "2px dashed var(--border)", borderRadius: 10, padding: "10px 14px", cursor: "pointer", fontSize: 12, fontWeight: 700, color: "var(--muted)" }}>
-                  🏷 {bk.logo ? "Anderes Logo" : "Logo hochladen (PNG / JPG)"}
+                <label style={{ display: "flex", alignItems: "center", gap: 8, border: "2px dashed var(--border)", borderRadius: 10, padding: "10px 14px", cursor: "pointer", fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>
+                  {bk.logo ? "Anderes Logo" : "Logo hochladen (PNG / JPG)"}
                   <input type="file" accept="image/png,image/jpeg" style={{ display: "none" }} onChange={(e) => void onLogo(e)} />
                 </label>
                 {bk.logo && (
-                  <button type="button" onClick={() => set("logo", null)} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid var(--red)", background: "transparent", color: "var(--red)", fontFamily: "inherit", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>🗑 Entfernen</button>
+                  <button type="button" onClick={() => set("logo", null)} style={{ padding: "8px 12px", borderRadius: 6, border: "1px solid var(--red)", background: "transparent", color: "var(--red)", fontFamily: "inherit", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>Entfernen</button>
                 )}
               </div>
             </div>
@@ -90,17 +90,17 @@ export function FirmendatenForm({ initial, supported, prefilled }: { initial: Br
       </div>
 
       <div>
-        <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", marginBottom: 8 }}>Vorschau Briefkopf</div>
+        <div style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)", marginBottom: 8 }}>Vorschau Briefkopf</div>
         <div style={{ background: "white", color: "#111", borderRadius: 10, padding: "18px 16px", textAlign: "center", border: "1px solid var(--border)" }}>
           {bk.logo && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={bk.logo} alt="" style={{ maxHeight: 56, maxWidth: 160, objectFit: "contain", marginBottom: 6 }} />
           )}
-          <div style={{ fontWeight: 800, fontSize: 15 }}>{bk.name || "Firmenname"}</div>
-          <div style={{ fontSize: 11, color: "#555" }}>{[bk.strasse, ortLine, bk.telefon].filter(Boolean).join(" · ")}</div>
+          <div style={{ fontWeight: 600, fontSize: 16 }}>{bk.name || "Firmenname"}</div>
+          <div style={{ fontSize: 12, color: "#555" }}>{[bk.strasse, ortLine, bk.telefon].filter(Boolean).join(" · ")}</div>
         </div>
-        <p style={{ fontSize: 11, color: "var(--muted)", marginTop: 8, lineHeight: 1.6 }}>
-          🔒 Deine Mitarbeiter sehen den Briefkopf in ihrem Profil, können ihn aber nicht ändern.
+        <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 8, lineHeight: 1.6 }}>
+          Deine Mitarbeiter sehen den Briefkopf in ihrem Profil, können ihn aber nicht ändern.
         </p>
       </div>
     </div>

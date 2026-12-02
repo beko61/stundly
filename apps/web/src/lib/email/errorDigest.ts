@@ -19,12 +19,12 @@ export function buildErrorDigest(groups: ErrorGroup[], total: number) {
     </tr>`).join("");
   const more = groups.length > 10 ? `<p style="color:#666;font-size:13px">+${groups.length - 10} grup daha</p>` : "";
   const html = `
-  <div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;color:#16161d">
+  <div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;color:#fcfcf9">
     <h2 style="margin:0 0 8px">${esc(subject)}</h2>
     <p style="color:#555;font-size:14px;margin:0 0 16px">Aynı hatalar gruplandı. Ayrıntı ve stack süper admin panelinde.</p>
     <table style="border-collapse:collapse;width:100%;font-size:14px">${rows}</table>
     ${more}
-    <p style="margin-top:20px"><a href="${APP_URL}/superadmin/errors" style="background:#4a3aa7;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Hataları aç</a></p>
+    <p style="margin-top:20px"><a href="${APP_URL}/superadmin/errors" style="background:#2f5f8f;color:#fcfcf9;padding:10px 18px;border-radius:8px;text-decoration:none">Hataları aç</a></p>
   </div>`;
   return { subject, html };
 }

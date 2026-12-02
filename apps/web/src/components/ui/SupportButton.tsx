@@ -28,7 +28,7 @@ const BTN_BASE: React.CSSProperties = {
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  boxShadow: "0 4px 16px rgba(0,0,0,0.25)",
+  boxShadow: "0 4px 16px rgba(27,33,39,0.25)",
   transition: "transform 0.2s",
   textDecoration: "none",
   border: "none",
@@ -80,7 +80,7 @@ function EmailPopover() {
         onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.08)"; }}
         onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
       >
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--on-accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
           <polyline points="22,6 12,13 2,6" />
         </svg>
@@ -95,32 +95,32 @@ function EmailPopover() {
             minWidth: 260,
             background: "var(--surface)",
             border: "1px solid color-mix(in srgb, var(--accent2) 35%, transparent)",
-            borderRadius: 12,
+            borderRadius: 10,
             padding: "12px 14px",
-            boxShadow: "0 12px 32px rgba(0,0,0,0.45)",
-            fontFamily: "var(--font-syne), sans-serif",
+            boxShadow: "0 12px 32px rgba(27,33,39,0.45)",
+            fontFamily: "var(--font-sans), sans-serif",
           }}
         >
-          <div style={{ fontSize: 10, fontWeight: 800, color: "var(--accent2)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 8 }}>
-            📧 Schreib mir
+          <div style={{ fontSize: 12, fontWeight: 600, color: "var(--accent2)", marginBottom: 8 }}>
+            Schreib mir
           </div>
           <div
             onClick={copyEmail}
             title="Klick zum Kopieren"
             style={{
-              fontFamily: "var(--font-dm-mono), monospace",
+              fontFamily: "var(--font-sans), sans-serif",
               fontSize: 12,
               padding: "8px 10px",
               background: "var(--surface2)",
               border: "1px solid var(--border)",
-              borderRadius: 8,
+              borderRadius: 6,
               marginBottom: 10,
               cursor: "pointer",
               wordBreak: "break-all",
               color: "var(--text)",
             }}
           >
-            {EMAIL} {copied && <span style={{ color: "var(--green)", fontFamily: "var(--font-syne), sans-serif", fontSize: 10 }}> ✓ kopiert</span>}
+            {EMAIL} {copied && <span style={{ color: "var(--green)", fontFamily: "var(--font-sans), sans-serif", fontSize: 12 }}> ✓ kopiert</span>}
           </div>
 
           <a
@@ -130,16 +130,16 @@ function EmailPopover() {
               display: "block",
               padding: "9px 12px",
               background: "var(--accent2)",
-              color: "white",
-              borderRadius: 8,
+              color: "var(--on-accent)",
+              borderRadius: 6,
               textDecoration: "none",
               fontSize: 12,
-              fontWeight: 700,
+              fontWeight: 600,
               textAlign: "center",
               marginBottom: 6,
             }}
           >
-            📨 Mail-Programm öffnen
+            Mail-Programm öffnen
           </a>
 
           <a
@@ -153,14 +153,14 @@ function EmailPopover() {
               background: "var(--surface2)",
               border: "1px solid var(--border)",
               color: "var(--text)",
-              borderRadius: 8,
+              borderRadius: 6,
               textDecoration: "none",
               fontSize: 12,
-              fontWeight: 700,
+              fontWeight: 600,
               textAlign: "center",
             }}
           >
-            🌐 Gmail (Web) öffnen
+            Gmail (Web) öffnen
           </a>
         </div>
       )}
@@ -202,7 +202,7 @@ export function SupportButton() {
       onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.08)"; }}
       onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
     >
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--on-accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
       </svg>
     </a>

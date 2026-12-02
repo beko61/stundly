@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useMemo, useState } from "react";
 import type React from "react";
 import { inSegment, lastActivity, SOURCE_LABELS, type SaUser, type Segment } from "@/lib/superadmin/metrics";
@@ -85,7 +86,7 @@ export default function UsersTable({ initialUsers, initialSegment = "all" }: { i
         {SEGMENTS.map((s) => (
           <button key={s.key} onClick={() => setSegment(s.key)} className="sa-chip" aria-pressed={segment === s.key}
             style={{ border: "1px solid var(--border)", cursor: "pointer", padding: "6px 12px", fontSize: 12,
-              background: segment === s.key ? "var(--accent)" : "var(--surface2)", color: segment === s.key ? "#fff" : "var(--text)" }}>
+              background: segment === s.key ? "var(--accent)" : "var(--surface2)", color: segment === s.key ? "var(--on-accent)" : "var(--text)" }}>
             {s.label} <span style={{ opacity: 0.7 }}>{counts[s.key]}</span>
           </button>
         ))}
@@ -103,7 +104,7 @@ export default function UsersTable({ initialUsers, initialSegment = "all" }: { i
           <option value="created">Yeni kayıt önce</option>
           <option value="activity">Son aktivite önce</option>
         </select>
-        <button className="btn btn-secondary" onClick={exportCsv}>⬇ CSV ({filtered.length})</button>
+        <button className="btn btn-secondary" onClick={exportCsv}>CSV ({filtered.length})</button>
       </div>
 
       <div className="card" style={{ padding: 0, overflow: "hidden" }}>
@@ -115,7 +116,7 @@ export default function UsersTable({ initialUsers, initialSegment = "all" }: { i
             <button key={u.id} className="sa-row" style={{ gridTemplateColumns: COLS, opacity: u.isActive ? 1 : 0.55 }} onClick={() => setOpenId(u.id)}>
               <span className="sa-wide" style={{ minWidth: 0 }}>
                 <strong style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {u.name || "—"} {!u.emailConfirmed && <span title="E-posta onaysız">✉️</span>} {u.pendingDeletion && <span title="Silme talebi">🗑</span>}
+                  {u.name || "—"} {!u.emailConfirmed && <span title="E-posta onaysız"><Icon name="mail" /></span>} {u.pendingDeletion && <span title="Silme talebi"><Icon name="trash" /></span>}
                 </strong>
                 <span className="sa-muted" style={{ fontSize: 12, display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{u.email ?? "—"}</span>
               </span>
@@ -123,10 +124,10 @@ export default function UsersTable({ initialUsers, initialSegment = "all" }: { i
               <span className="sa-muted" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><span className="sa-cell-label">Firma</span>{u.companyName ?? "—"}</span>
               <span className="sa-muted"><span className="sa-cell-label">Kayıt</span>{dateTR(u.createdAt)}</span>
               <span><span className="sa-cell-label">Son aktivite</span>{ago(lastActivity(u) || null, now)}</span>
-              <span style={{ fontFamily: "var(--font-dm-mono),monospace" }}><span className="sa-cell-label">Gün</span>{u.entryDays}{u.ndCount ? <span className="sa-muted"> +{u.ndCount}N</span> : null}</span>
+              <span style={{ fontFamily: "var(--font-sans),sans-serif" }}><span className="sa-cell-label">Gün</span>{u.entryDays}{u.ndCount ? <span className="sa-muted"> +{u.ndCount}N</span> : null}</span>
             </button>
           ))}
-          {filtered.length === 0 && <div style={{ textAlign: "center", padding: 32, color: "var(--muted)", fontSize: 13 }}>Kullanıcı bulunamadı.</div>}
+          {filtered.length === 0 && <div style={{ textAlign: "center", padding: 32, color: "var(--muted)", fontSize: 14 }}>Kullanıcı bulunamadı.</div>}
         </div>
       </div>
 
@@ -182,8 +183,8 @@ function UserDrawer({ user: u, now, onClose, onPatch, onDeleted }: {
       <aside className="sa-drawer" role="dialog" aria-modal="true" aria-labelledby="sa-user-title">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, marginBottom: 16 }}>
           <div style={{ minWidth: 0 }}>
-            <h2 id="sa-user-title" style={{ fontSize: 18, fontWeight: 800, margin: 0 }}>{u.name || "İsimsiz"}</h2>
-            <div className="sa-muted" style={{ fontSize: 13, overflowWrap: "anywhere" }}>{u.email}</div>
+            <h2 id="sa-user-title" style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>{u.name || "İsimsiz"}</h2>
+            <div className="sa-muted" style={{ fontSize: 14, overflowWrap: "anywhere" }}>{u.email}</div>
           </div>
           <button className="btn btn-ghost" onClick={onClose} aria-label="Kapat" style={{ padding: "6px 10px" }}>✕</button>
         </div>
@@ -197,12 +198,12 @@ function UserDrawer({ user: u, now, onClose, onPatch, onDeleted }: {
           {row("Nereden", u.source ? SOURCE_LABELS[u.source] ?? u.source : "belirtilmemiş")}
           {row("Davet kodu", u.referredBy ?? "—")}
           {row("Reklam / kampanya", u.campaign ?? "—")}
-          {row("E-posta", u.emailConfirmed ? "✓ onaylı" : "✉️ onaysız")}
+          {row("E-posta", u.emailConfirmed ? "✓ onaylı" : "onaysız")}
           {row("Hatırlatma", u.reminderLastType ? `${u.reminderLastType} · ${ago(u.reminderLastSentAt, now)}` : "gönderilmedi")}
           {u.pendingDeletion && row("DSGVO", <span style={{ color: "var(--red)" }}>Silme talebi bekliyor</span>)}
         </dl>
 
-        <h3 style={{ fontSize: 14, fontWeight: 800, margin: "22px 0 10px" }}>İşlemler</h3>
+        <h3 style={{ fontSize: 14, fontWeight: 600, margin: "22px 0 10px" }}>İşlemler</h3>
         <div style={{ display: "grid", gap: 8 }}>
           <label className="label" htmlFor="sa-role" style={{ marginBottom: 0 }}>Rol</label>
           <select id="sa-role" className="input" value={u.role} disabled={busy === "role"}
@@ -219,23 +220,23 @@ function UserDrawer({ user: u, now, onClose, onPatch, onDeleted }: {
                 onPatch({ isActive: !u.isActive }); setMsg({ ok: true, text: u.isActive ? "Hesap pasif yapıldı" : "Hesap aktif yapıldı" });
               }
             }}>
-            {u.isActive ? "⏸ Hesabı pasif yap (giriş engellenir)" : "▶ Hesabı tekrar aktif yap"}
+            {u.isActive ? "Hesabı pasif yap (giriş engellenir)" : "▶ Hesabı tekrar aktif yap"}
           </button>
           <button className="btn btn-secondary" disabled={busy === "reset_password"} onClick={() => void act("reset_password", "Şifre sıfırlama maili gönderildi")}>
-            🔑 Şifre sıfırlama maili gönder
+            Şifre sıfırlama maili gönder
           </button>
           {!tmpOpen ? (
             <button className="btn btn-secondary" onClick={() => { setTmpOpen(true); setTmpPw(genTempPassword()); setTmpSet(null); }}>
-              🔐 Geçici şifre ata
+              Geçici şifre ata
             </button>
           ) : (
             <div style={{ border: "1px solid var(--border)", borderRadius: 10, padding: 12, display: "grid", gap: 8 }}>
               {tmpSet ? (<>
-                <p style={{ fontSize: 13, margin: 0, lineHeight: 1.5 }}>
+                <p style={{ fontSize: 14, margin: 0, lineHeight: 1.5 }}>
                   Geçici şifre atandı. Kullanıcıya güvenli bir yoldan ilet; ilk girişte yeni şifre belirlemek zorunda.
                 </p>
                 <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  <code data-testid="temp-password" style={{ flex: 1, fontSize: 15, fontWeight: 700, overflowWrap: "anywhere" }}>{tmpSet}</code>
+                  <code data-testid="temp-password" style={{ flex: 1, fontSize: 16, fontWeight: 600, overflowWrap: "anywhere" }}>{tmpSet}</code>
                   <button className="btn btn-secondary" onClick={() => void navigator.clipboard.writeText(tmpSet)}>Kopyala</button>
                 </div>
                 <button className="btn btn-ghost" onClick={() => { setTmpOpen(false); setTmpSet(null); setTmpPw(""); }}>Kapat</button>
@@ -243,7 +244,7 @@ function UserDrawer({ user: u, now, onClose, onPatch, onDeleted }: {
                 <label className="label" htmlFor="sa-tmp-pw" style={{ marginBottom: 0 }}>Geçici şifre (8–72 karakter)</label>
                 <div style={{ display: "flex", gap: 8 }}>
                   <input id="sa-tmp-pw" className="input" value={tmpPw} onChange={(e) => setTmpPw(e.target.value)}
-                    autoComplete="off" spellCheck={false} style={{ flex: 1, fontFamily: "var(--font-dm-mono),monospace" }} />
+                    autoComplete="off" spellCheck={false} style={{ flex: 1, fontFamily: "var(--font-sans),sans-serif" }} />
                   <button className="btn btn-secondary" onClick={() => setTmpPw(genTempPassword())} title="Yeni şifre üret">⟲</button>
                 </div>
                 <div style={{ display: "flex", gap: 8 }}>
@@ -262,24 +263,24 @@ function UserDrawer({ user: u, now, onClose, onPatch, onDeleted }: {
           )}
           {!u.emailConfirmed && (
             <button className="btn btn-secondary" disabled={busy === "resend_confirmation"} onClick={() => void act("resend_confirmation", "Onay maili tekrar gönderildi")}>
-              ✉️ Onay mailini tekrar gönder
+              Onay mailini tekrar gönder
             </button>
           )}
           {u.email && (
-            <a className="btn btn-ghost" href={`mailto:${u.email}`} style={{ textDecoration: "none" }}>📧 E-posta yaz</a>
+            <a className="btn btn-ghost" href={`mailto:${u.email}`} style={{ textDecoration: "none" }}>E-posta yaz</a>
           )}
 
           {!confirmDel ? (
-            <button className="btn btn-danger" onClick={() => { setConfirmDel(true); setTyped(""); }}>🗑 Kullanıcıyı sil</button>
+            <button className="btn btn-danger" onClick={() => { setConfirmDel(true); setTyped(""); }}>Kullanıcıyı sil</button>
           ) : (
             <div style={{ border: "1px solid var(--red)", borderRadius: 10, padding: 12 }}>
-              <p style={{ fontSize: 13, color: "var(--red)", marginBottom: 8, lineHeight: 1.5 }}>
+              <p style={{ fontSize: 14, color: "var(--red)", marginBottom: 8, lineHeight: 1.5 }}>
                 Hesap ve tüm verileri (saatler, Notdienst, izinler) kalıcı olarak silinir. Onay için e-postayı yaz:
               </p>
               <input className="input" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={u.email ?? ""} aria-label="E-posta onayı" autoComplete="off" />
               <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
                 <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setConfirmDel(false)}>İptal</button>
-                <button className="btn" style={{ flex: 1, background: "var(--red)", color: "#fff", opacity: typed.trim().toLowerCase() === (u.email ?? "").toLowerCase() ? 1 : 0.5 }}
+                <button className="btn" style={{ flex: 1, background: "var(--red)", color: "var(--on-accent)", opacity: typed.trim().toLowerCase() === (u.email ?? "").toLowerCase() ? 1 : 0.5 }}
                   disabled={typed.trim().toLowerCase() !== (u.email ?? "").toLowerCase() || busy === "delete"}
                   onClick={async () => {
                     if (await call("delete", { method: "DELETE" }, `/api/superadmin/users/${u.id}?confirm=${encodeURIComponent(u.email ?? "")}`)) onDeleted();
@@ -292,8 +293,8 @@ function UserDrawer({ user: u, now, onClose, onPatch, onDeleted }: {
         </div>
 
         {msg && (
-          <p role={msg.ok ? "status" : "alert"} style={{ marginTop: 14, fontSize: 13, color: msg.ok ? "var(--green)" : "var(--red)" }}>
-            {msg.ok ? "✓ " : "⚠️ "}{msg.text}
+          <p role={msg.ok ? "status" : "alert"} style={{ marginTop: 14, fontSize: 14, color: msg.ok ? "var(--green)" : "var(--red)" }}>
+            {msg.ok ? "✓ " : ""}{msg.text}
           </p>
         )}
       </aside>

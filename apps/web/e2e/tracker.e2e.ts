@@ -109,7 +109,7 @@ test("Notdienst mit Kunde und Adresse → beides steht in der Tagesliste", async
   await modal.getByRole("button", { name: "Schließen" }).first().click();
 
   // Notdienst-Karte oben: standardmäßig offen, zu- und wieder aufklappen
-  const card = page.getByRole("button", { name: /🚨 Notdienst/ });
+  const card = page.getByRole("button", { name: /^Notdienst Notdienst/ });
   await expect(page.getByText("Nd-Std")).toBeVisible();
   await card.click();
   await expect(page.getByText("Nd-Std")).toBeHidden();
@@ -253,7 +253,7 @@ test("Basic-Vorschau: Senden und Herunterladen zeigen 🔒 Plus und die Erkläru
   await modal.getByRole("button", { name: /PDF-Bericht erstellen/ }).click();
   // Vorschau mit Wasserzeichen ansehen
   await modal.getByRole("button", { name: /Vorschau ansehen/ }).click();
-  const prev = page.getByRole("dialog", { name: "👁 Vorschau" });
+  const prev = page.getByRole("dialog", { name: "Vorschau" });
   await expect(prev.locator("iframe")).toBeVisible();
   await prev.getByRole("button", { name: "Schließen" }).click();
   await modal.getByRole("button", { name: /Bericht teilen.*Plus/ }).click();
@@ -270,7 +270,7 @@ test("Basic-Vorschau: Senden und Herunterladen zeigen 🔒 Plus und die Erkläru
   await page.locator('input[type="date"]').nth(1).fill(iso);
   // Basic: Vorschau öffnet sich auf dem Bildschirm (Wasserzeichen), Speichern/Senden darin = Plus
   await page.getByRole("button", { name: /Nur PDF-Vorschau/ }).click();
-  const prev2 = page.getByRole("dialog", { name: "👁 Vorschau" });
+  const prev2 = page.getByRole("dialog", { name: "Vorschau" });
   await expect(prev2.locator("iframe")).toBeVisible({ timeout: 20_000 });
   await prev2.getByRole("button", { name: /Senden & Speichern.*Plus/ }).click();
   await expect(page.getByRole("dialog", { name: /Berichte senden — mit Stundly Plus/ })).toBeVisible();

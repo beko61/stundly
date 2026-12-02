@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -8,12 +9,12 @@ import { usePathname } from "next/navigation";
  * alle Bereiche direkt erreichbar, keine Untermenüs.
  */
 const ITEMS = [
-  { href: "/dashboard", label: "Start",    icon: "🏠" },
-  { href: "/tracker",   label: "Zeit",     icon: "⏱" },
-  { href: "/vacation",  label: "Urlaub",   icon: "🏖" },
-  { href: "/salary",    label: "Gehalt",   icon: "💰" },
-  { href: "/reports",   label: "Berichte", icon: "📊" },
-  { href: "/settings",  label: "Profil",   icon: "⚙️" },
+  { href: "/dashboard", label: "Start",    icon: "home" },
+  { href: "/tracker",   label: "Zeit",     icon: "clock" },
+  { href: "/vacation",  label: "Urlaub",   icon: "sun" },
+  { href: "/salary",    label: "Gehalt",   icon: "euro" },
+  { href: "/reports",   label: "Berichte", icon: "chart" },
+  { href: "/settings",  label: "Profil",   icon: "gear" },
 ];
 
 function isRouteActive(pathname: string, href: string): boolean {
@@ -28,7 +29,7 @@ export function BottomNav() {
         const active = isRouteActive(pathname, it.href);
         return (
           <Link key={it.href} href={it.href} aria-current={active ? "page" : undefined} className={active ? "active" : undefined}>
-            <span aria-hidden="true">{it.icon}</span>
+            <span aria-hidden="true"><Icon name={it.icon} /></span>
             <span>{it.label}</span>
           </Link>
         );

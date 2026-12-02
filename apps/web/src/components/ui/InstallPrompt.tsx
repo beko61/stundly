@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
 
 type BeforeInstallPromptEvent = Event & {
@@ -23,7 +24,7 @@ function detectPlatform(): Platform {
 
 /**
  * „App installieren“-Karte im Profil/Einstellungen — nur auf dem Handy und wenn noch nicht installiert.
- * Seit dem Design-Audit 01.12 gibt es kein schwebendes 📲 mehr (lag in der App über Formularfeldern).
+ * Seit dem Design-Audit 01.12 gibt es kein schwebendes mehr (lag in der App über Formularfeldern).
  *  • Android Chrome → if `beforeinstallprompt` fires, button calls prompt().
  *    Otherwise the button opens an instruction modal ("3-Punkt-Menü → App installieren").
  *  • iOS Safari → button opens an instruction modal (Safari has no programmatic
@@ -96,12 +97,12 @@ export function InstallPrompt() {
     <>
       {show && (
         <div className="card" style={{ padding: "14px 16px", display: "flex", alignItems: "center", gap: 12 }}>
-          <span aria-hidden="true" style={{ fontSize: 24 }}>📲</span>
+          <span aria-hidden="true" style={{ fontSize: 22 }}><Icon name="phone" /></span>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontWeight: 700, fontSize: 14 }}>Stundly als App installieren</div>
+            <div style={{ fontWeight: 600, fontSize: 14 }}>Stundly als App installieren</div>
             <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>Auf den Home-Bildschirm — schneller Zugriff, kein App Store.</div>
           </div>
-          <button type="button" onClick={handleClick} className="btn btn-primary" style={{ padding: "8px 14px", fontSize: 13, whiteSpace: "nowrap" }}>
+          <button type="button" onClick={handleClick} className="btn btn-primary" style={{ padding: "8px 14px", fontSize: 14, whiteSpace: "nowrap" }}>
             Installieren
           </button>
         </div>
@@ -115,8 +116,7 @@ export function InstallPrompt() {
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(0,0,0,0.7)",
-            backdropFilter: "blur(6px)",
+            background: "rgba(27,33,39,0.7)",
             zIndex: 1000,
             display: "flex",
             alignItems: "center",
@@ -128,15 +128,15 @@ export function InstallPrompt() {
             onClick={(e) => e.stopPropagation()}
             style={{
               background: "var(--surface)",
-              borderRadius: 16,
+              borderRadius: 10,
               padding: 24,
               maxWidth: 380,
               width: "100%",
               border: "1px solid var(--border)",
             }}
           >
-            <div style={{ fontSize: 32, marginBottom: 12, textAlign: "center" }}>📲</div>
-            <h3 style={{ fontWeight: 800, fontSize: 18, marginBottom: 12, textAlign: "center" }}>
+            <div style={{ fontSize: 28, marginBottom: 12, textAlign: "center" }}><Icon name="phone" /></div>
+            <h3 style={{ fontWeight: 600, fontSize: 18, marginBottom: 12, textAlign: "center" }}>
               {howto === "ios" ? "So installierst du Stundly" : "Stundly als App installieren"}
             </h3>
             {howto === "ios" ? (
@@ -161,10 +161,10 @@ export function InstallPrompt() {
                 width: "100%",
                 padding: "12px",
                 background: "var(--accent)",
-                color: "white",
+                color: "var(--on-accent)",
                 border: "none",
                 borderRadius: 10,
-                fontWeight: 800,
+                fontWeight: 600,
                 fontSize: 14,
                 cursor: "pointer",
               }}

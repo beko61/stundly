@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -404,27 +405,27 @@ export default function DashboardPage() {
     return (
       <div className="dash-wrapper">
         <div className="dash-greet">
-          <h1>{greeting}{name ? `, ${name}` : ""} 👋</h1>
+          <h1>{greeting}{name ? `, ${name}` : ""}</h1>
           <p>Willkommen bei Stundly — in 3 Schritten startklar.</p>
         </div>
 
         {/* Setup guide card */}
         <div style={{
-          background: "linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, var(--surface)) 0%, color-mix(in srgb, var(--accent2) 8%, var(--surface)) 100%)",
+          background: "color-mix(in srgb, var(--accent) 12%, var(--surface))",
           border: "1px solid color-mix(in srgb, var(--accent2) 30%, transparent)",
-          borderRadius: 16,
+          borderRadius: 10,
           padding: "24px 22px",
           marginBottom: 20,
         }}>
-          <div style={{ fontSize: 11, color: "var(--accent2)", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 14 }}>
-            🚀 In 3 Schritten startklar
+          <div style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 600, marginBottom: 14 }}>
+            In 3 Schritten startklar
           </div>
 
           {/* Erst eintragen, dann einstellen — neue Nutzer sollen sofort einen Eintrag haben */}
           {[
             {
               n: 1,
-              icon: "⏱",
+              icon: "clock",
               title: "Heute eintragen",
               desc: "Auf den heutigen Tag tippen, Zeiten prüfen, speichern. Notdienste trägst du am Tag über „+ Notdienst hinzufügen“ ein.",
               cta: "Zur Zeiterfassung",
@@ -433,7 +434,7 @@ export default function DashboardPage() {
             },
             {
               n: 2,
-              icon: "🕐",
+              icon: "clock",
               title: "Standardzeiten festlegen",
               desc: "Beginn / Ende / Pause für Mo–Do und Fr — wird beim Auto-Befüllen und für neue Einträge verwendet.",
               cta: "Standardzeiten einstellen",
@@ -442,7 +443,7 @@ export default function DashboardPage() {
             },
             {
               n: 3,
-              icon: "💰",
+              icon: "euro",
               title: "Stundenlohn & Steuer",
               desc: "Stundenlohn, Sollstunden, Steuerklasse — für die automatische Lohnberechnung.",
               cta: "Lohn einstellen",
@@ -458,7 +459,7 @@ export default function DashboardPage() {
                 padding: "14px 16px",
                 background: "var(--surface)",
                 border: "1px solid var(--border)",
-                borderRadius: 12,
+                borderRadius: 10,
                 marginBottom: 10,
                 textDecoration: "none",
                 color: "var(--text)",
@@ -468,41 +469,41 @@ export default function DashboardPage() {
                 width: 38, height: 38, borderRadius: "50%",
                 background: "color-mix(in srgb, var(--accent2) 18%, transparent)",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                fontWeight: 800, color: "var(--accent2)",
+                fontWeight: 600, color: "var(--accent2)",
                 flexShrink: 0,
                 ...(step.done ? { background: "color-mix(in srgb, var(--green) 18%, transparent)", color: "var(--green)" } : {}),
               }} aria-label={step.done ? `Schritt ${step.n} erledigt` : undefined}>
                 {step.done ? "✓" : step.n}
               </div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 2 }}>
-                  {step.icon} {step.title}
+                <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 2 }}>
+                  <Icon name={step.icon} /> {step.title}
                 </div>
                 <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.5 }}>
                   {step.desc}
                 </div>
               </div>
-              <div style={{ fontSize: 11, color: step.done ? "var(--green)" : "var(--accent2)", fontWeight: 700, flexShrink: 0 }}>
+              <div style={{ fontSize: 12, color: step.done ? "var(--green)" : "var(--accent2)", fontWeight: 600, flexShrink: 0 }}>
                 {step.done ? "Erledigt ✓" : `${step.cta} →`}
               </div>
             </Link>
           ))}
 
-          <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 10, textAlign: "center" }}>
-            💡 Sobald du den ersten Eintrag erfasst hast, siehst du hier dein vollständiges Dashboard.
+          <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 10, textAlign: "center" }}>
+            Sobald du den ersten Eintrag erfasst hast, siehst du hier dein vollständiges Dashboard.
           </div>
         </div>
 
         <div className="dash-panel">
-          <div className="dash-panel-title">⚡ Schnellzugriff</div>
+          <div className="dash-panel-title">Schnellzugriff</div>
           <div className="dash-actions">
             <Link href="/tracker" className="dash-action">
-              <span className="dash-action-icon">⏱</span>
+              <span className="dash-action-icon"><Icon name="clock" /></span>
               <span>Heute erfassen</span>
               <span className="dash-action-arrow">→</span>
             </Link>
             <Link href="/settings" className="dash-action">
-              <span className="dash-action-icon">⚙️</span>
+              <span className="dash-action-icon"><Icon name="gear" /></span>
               <span>Einstellungen</span>
               <span className="dash-action-arrow">→</span>
             </Link>
@@ -516,7 +517,7 @@ export default function DashboardPage() {
     <div className="dash-wrapper">
       {/* Greeting */}
       <div className="dash-greet">
-        <h1>{greeting}{name ? `, ${name}` : ""} 👋</h1>
+        <h1>{greeting}{name ? `, ${name}` : ""}</h1>
         <p>Hier ist deine Übersicht.</p>
       </div>
 
@@ -543,7 +544,7 @@ export default function DashboardPage() {
       {/* Hero row: Differenz + Brutto (selected month) */}
       <div className="dash-hero">
         <div className="dash-hero-card">
-          <span className="label" style={{ color: diffColor }}>📊 Stundensaldo (inkl. Notdienst)</span>
+          <span className="label" style={{ color: diffColor }}>Stundensaldo (inkl. Notdienst)</span>
           <span className="value" style={{ color: diffColor }}>
             {stats.diffMin >= 0 ? "+" : ""}{minsToTime(stats.diffMin)}
           </span>
@@ -552,7 +553,7 @@ export default function DashboardPage() {
           </span>
         </div>
         <div className="dash-hero-card">
-          <span className="label" style={{ color: "var(--accent2)" }}>💰 Brutto-Lohn (geschätzt)</span>
+          <span className="label" style={{ color: "var(--accent2)" }}>Brutto-Lohn (geschätzt)</span>
           {hasWage ? (<>
             <span className="value" style={{ color: "var(--accent2)" }}>{eur(stats.brutto, moneyHidden)}</span>
             <span className="sub">{salarySettings?.hourly_rate} €/Std · {settings.monthly_target_hours}h Soll</span>
@@ -566,25 +567,25 @@ export default function DashboardPage() {
       {/* KPI grid (selected month) */}
       <div className="dash-kpi-grid">
         <div className="dash-kpi">
-          <span className="kpi-icon">⏱</span>
+          <span className="kpi-icon"><Icon name="clock" /></span>
           <span className="kpi-label">Geleistet</span>
           <span className="kpi-value" style={{ color: "var(--blue)" }}>{minsToTime(stats.workedMin)}</span>
           <span className="kpi-sub">ohne Notdienst</span>
         </div>
         <div className="dash-kpi">
-          <span className="kpi-icon">🚨</span>
+          <span className="kpi-icon"><Icon name="siren" /></span>
           <span className="kpi-label">Notdienst</span>
           <span className="kpi-value" style={{ color: "var(--orange)" }}>{stats.ndCount}×</span>
-          <span className="kpi-sub">✅ {stats.ndPaid} · ⏳ {stats.ndCount - stats.ndPaid}</span>
+          <span className="kpi-sub">{stats.ndPaid} bezahlt, {stats.ndCount - stats.ndPaid} offen</span>
         </div>
         <div className="dash-kpi">
-          <span className="kpi-icon">🏖</span>
+          <span className="kpi-icon"><Icon name="sun" /></span>
           <span className="kpi-label">Urlaub übrig</span>
           <span className="kpi-value" style={{ color: "var(--blue)" }}>{urlaubKonto}</span>
           <span className="kpi-sub">von {urlaubAnspruch} Tagen</span>
         </div>
         <div className="dash-kpi">
-          <span className="kpi-icon">🎉</span>
+          <span className="kpi-icon"><Icon name="flag" /></span>
           <span className="kpi-label">Nächster Feiertag</span>
           <span className="kpi-value" style={{ color: "var(--yellow)", fontSize: 16, lineHeight: 1.2 }}>
             {nextHoliday ? nextHoliday.name : "—"}
@@ -598,7 +599,7 @@ export default function DashboardPage() {
       {/* Yearly summary card */}
       <div className="dash-panel">
         <div className="dash-panel-title">
-          🗓 Jahresübersicht {selectedYear}
+          Jahresübersicht {selectedYear}
         </div>
         <div className="dash-year-grid">
           <div className="dash-year-stat">
@@ -630,7 +631,7 @@ export default function DashboardPage() {
 
       {/* 12-month trend chart */}
       {hasWage && <div className="dash-panel">
-        <div className="dash-panel-title">📈 Monatliche Brutto-Entwicklung {selectedYear}</div>
+        <div className="dash-panel-title">Monatliche Brutto-Entwicklung {selectedYear}</div>
         <div className="dash-bars dash-bars-12">
           {monthlyBreakdown.map((m) => {
             const isSelected = m.month === selectedMonth;
@@ -661,7 +662,7 @@ export default function DashboardPage() {
             </div>
           ))}
         </div>
-        <div style={{ marginTop: 14, fontSize: 11, color: "var(--muted)", display: "flex", justifyContent: "space-between" }}>
+        <div style={{ marginTop: 14, fontSize: 12, color: "var(--muted)", display: "flex", justifyContent: "space-between" }}>
           <span>Klick auf einen Monat zum Wechseln</span>
           <span>Gesamt {eur(yearly.bruttoTotal, moneyHidden)}</span>
         </div>
@@ -670,7 +671,7 @@ export default function DashboardPage() {
       {/* Body: 7-day chart + quick actions */}
       <div className="dash-body">
         <div className="dash-panel">
-          <div className="dash-panel-title">📅 Letzte 7 Tage</div>
+          <div className="dash-panel-title">Letzte 7 Tage</div>
           <div className="dash-bars">
             {days7.map((d) => (
               <div
@@ -686,27 +687,27 @@ export default function DashboardPage() {
               <div key={d.dateStr} className="dash-bar-label">{d.label}</div>
             ))}
           </div>
-          <div style={{ marginTop: 14, fontSize: 11, color: "var(--muted)", display: "flex", justifyContent: "space-between" }}>
+          <div style={{ marginTop: 14, fontSize: 12, color: "var(--muted)", display: "flex", justifyContent: "space-between" }}>
             <span>Ø {minsToTime(Math.round(days7.reduce((s, d) => s + d.minutes, 0) / 7))} / Tag</span>
             <span>Gesamt {minsToTime(days7.reduce((s, d) => s + d.minutes, 0))}</span>
           </div>
         </div>
 
         <div className="dash-panel">
-          <div className="dash-panel-title">⚡ Schnellzugriff</div>
+          <div className="dash-panel-title">Schnellzugriff</div>
           <div className="dash-actions">
             <Link href="/tracker" className="dash-action">
-              <span className="dash-action-icon">⏱</span>
+              <span className="dash-action-icon"><Icon name="clock" /></span>
               <span>Heute erfassen</span>
               <span className="dash-action-arrow">→</span>
             </Link>
             <Link href="/salary" className="dash-action">
-              <span className="dash-action-icon">💰</span>
+              <span className="dash-action-icon"><Icon name="euro" /></span>
               <span>Lohn & Steuer</span>
               <span className="dash-action-arrow">→</span>
             </Link>
             <Link href="/vacation" className="dash-action">
-              <span className="dash-action-icon">🏖</span>
+              <span className="dash-action-icon"><Icon name="sun" /></span>
               <span>Urlaub beantragen</span>
               <span className="dash-action-arrow">→</span>
             </Link>

@@ -27,20 +27,20 @@ export default async function ErrorsPage({ searchParams }: { searchParams: Promi
 
       <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
         {(Object.keys(RANGES) as RangeKey[]).map((k) => (
-          <Link key={k} href={`/superadmin/errors?r=${k}`} className="sa-chip" style={{ padding: "6px 12px", textDecoration: "none", background: range === k ? "var(--accent)" : "var(--surface2)", color: range === k ? "#fff" : "var(--text)" }}>
+          <Link key={k} href={`/superadmin/errors?r=${k}`} className="sa-chip" style={{ padding: "6px 12px", textDecoration: "none", background: range === k ? "var(--accent)" : "var(--surface2)", color: range === k ? "var(--on-accent)" : "var(--text)" }}>
             {RANGES[k].label}
           </Link>
         ))}
       </div>
 
       {error && (
-        <p role="alert" style={{ color: "var(--red)", fontSize: 13 }}>
-          ⚠️ {error.message.includes("error_events") ? "Tablo yok — Migration 037'yi Supabase'de çalıştır." : error.message}
+        <p role="alert" style={{ color: "var(--red)", fontSize: 14 }}>
+          {error.message.includes("error_events") ? "Tablo yok — Migration 037'yi Supabase'de çalıştır." : error.message}
         </p>
       )}
 
       {!error && (
-        <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 12 }}>
+        <p style={{ fontSize: 14, color: "var(--muted)", marginBottom: 12 }}>
           {rows.length} hata · {groups.length} farklı
         </p>
       )}
@@ -49,11 +49,11 @@ export default async function ErrorsPage({ searchParams }: { searchParams: Promi
         {groups.map((g) => (
           <div key={g.fingerprint} className="card" style={{ padding: "12px 14px" }}>
             <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-              <span style={{ fontFamily: "var(--font-dm-mono),monospace", fontWeight: 700, color: "var(--red)", minWidth: 36 }}>{g.count}×</span>
+              <span style={{ fontFamily: "var(--font-sans),sans-serif", fontWeight: 600, color: "var(--red)", minWidth: 36 }}>{g.count}×</span>
               <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontWeight: 700, fontSize: 14, overflowWrap: "anywhere" }}>{g.message}</div>
+                <div style={{ fontWeight: 600, fontSize: 14, overflowWrap: "anywhere" }}>{g.message}</div>
                 <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4, display: "flex", flexWrap: "wrap", gap: "2px 10px" }}>
-                  <span>{g.source === "server" ? "🖥 Sunucu" : "📱 Tarayıcı"}</span>
+                  <span>{g.source === "server" ? "Sunucu" : "Tarayıcı"}</span>
                   <span>{g.lastPath ?? "–"}</span>
                   <span>{g.users} kullanıcı</span>
                   <span>son: {fmt(g.lastSeen)}</span>
@@ -63,9 +63,9 @@ export default async function ErrorsPage({ searchParams }: { searchParams: Promi
                 {(g.lastStack || g.location) && (
                   <details style={{ marginTop: 6 }}>
                     <summary style={{ fontSize: 12, cursor: "pointer", color: "var(--accent2)" }}>Ayrıntı</summary>
-                    <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 6 }}>{g.location}</div>
+                    <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>{g.location}</div>
                     {g.lastStack && (
-                      <pre style={{ fontSize: 11, whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "var(--surface2)", padding: 10, borderRadius: 8, marginTop: 6, maxHeight: 260, overflow: "auto" }}>
+                      <pre style={{ fontSize: 12, whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "var(--surface2)", padding: 10, borderRadius: 6, marginTop: 6, maxHeight: 260, overflow: "auto" }}>
                         {g.lastStack}
                       </pre>
                     )}
@@ -76,8 +76,8 @@ export default async function ErrorsPage({ searchParams }: { searchParams: Promi
           </div>
         ))}
         {groups.length === 0 && !error && (
-          <div className="card" style={{ textAlign: "center", padding: 32, color: "var(--muted)", fontSize: 13 }}>
-            ✅ Bu aralıkta hata yok.
+          <div className="card" style={{ textAlign: "center", padding: 32, color: "var(--muted)", fontSize: 14 }}>
+            Bu aralıkta hata yok.
           </div>
         )}
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState, useRef, useEffect } from "react";
 
 interface InfoTooltipProps {
@@ -17,7 +18,7 @@ interface InfoTooltipProps {
  * Hover/tıklama ile açılan info kutusu.
  * Masaüstünde hover, mobilde tap (touch).
  */
-export function InfoTooltip({ title, children, color = "var(--accent2)", icon = "ℹ️" }: InfoTooltipProps) {
+export function InfoTooltip({ title, children, color = "var(--accent2)", icon = "info" }: InfoTooltipProps) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLSpanElement>(null);
 
@@ -50,7 +51,7 @@ export function InfoTooltip({ title, children, color = "var(--accent2)", icon = 
           background: "transparent",
           border: "none",
           padding: 0,
-          fontSize: 13,
+          fontSize: 14,
           lineHeight: 1,
           cursor: "pointer",
           opacity: 0.7,
@@ -60,7 +61,7 @@ export function InfoTooltip({ title, children, color = "var(--accent2)", icon = 
           marginLeft: 4,
         }}
       >
-        {icon}
+        <Icon name={icon} />
       </button>
 
       {open && (
@@ -78,24 +79,22 @@ export function InfoTooltip({ title, children, color = "var(--accent2)", icon = 
             border: `1px solid color-mix(in srgb, ${color} 40%, transparent)`,
             borderRadius: 10,
             padding: "9px 11px",
-            boxShadow: "0 6px 20px rgba(0,0,0,0.45)",
-            fontFamily: "var(--font-syne), sans-serif",
+            boxShadow: "0 6px 20px rgba(27,33,39,0.45)",
+            fontFamily: "var(--font-sans), sans-serif",
             color: "var(--text)",
           }}
         >
           {title && (
             <div style={{
-              fontSize: 10,
-              fontWeight: 800,
-              letterSpacing: "0.05em",
-              textTransform: "uppercase",
+              fontSize: 12,
+              fontWeight: 600,
               color,
               marginBottom: 6,
             }}>
               {title}
             </div>
           )}
-          <div style={{ fontSize: 10.5, lineHeight: 1.45, color: "var(--muted)", whiteSpace: "pre-line" }}>
+          <div style={{ fontSize: 12, lineHeight: 1.45, color: "var(--muted)", whiteSpace: "pre-line" }}>
             {children}
           </div>
         </div>

@@ -80,7 +80,7 @@ export default async function SuperAdminKokpit() {
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--muted)", marginTop: 6 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "var(--muted)", marginTop: 6 }}>
           <span>{c.daily[0]!.date.slice(8, 10)}.{c.daily[0]!.date.slice(5, 7)}.</span>
           <span>bugün</span>
         </div>
@@ -88,10 +88,10 @@ export default async function SuperAdminKokpit() {
 
       <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", marginTop: 12 }}>
         <div className="card" style={{ padding: 16 }}>
-          <h3 style={{ fontSize: 14, fontWeight: 800, marginBottom: 10 }}>Nereden geldiler?</h3>
+          <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>Nereden geldiler?</h3>
           {c.sources.map((s) => (
             <div key={s.key} style={{ marginBottom: 8 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14 }}>
                 <span>{s.label}</span><strong>{s.count}</strong>
               </div>
               <div style={{ height: 6, background: "var(--surface2)", borderRadius: 3, marginTop: 3 }}>
@@ -102,45 +102,45 @@ export default async function SuperAdminKokpit() {
         </div>
 
         <div className="card" style={{ padding: 16 }}>
-          <h3 style={{ fontSize: 14, fontWeight: 800, marginBottom: 10 }}>Reklam / kampanya (utm)</h3>
+          <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>Reklam / kampanya (utm)</h3>
           {c.campaigns.length === 0
-            ? <p className="sa-muted" style={{ fontSize: 13, marginBottom: 18 }}>Henüz reklam linkiyle gelen yok.</p>
+            ? <p className="sa-muted" style={{ fontSize: 14, marginBottom: 18 }}>Henüz reklam linkiyle gelen yok.</p>
             : <div style={{ marginBottom: 18 }}>{c.campaigns.map((k) => (
-              <div key={k.label} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, padding: "6px 0", borderBottom: "1px solid var(--border)" }}>
+              <div key={k.label} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 14, padding: "6px 0", borderBottom: "1px solid var(--border)" }}>
                 <span style={{ overflowWrap: "anywhere" }}>{k.label}</span>
                 <span><strong>{k.count}</strong> <span className="sa-muted">kayıt · {k.activated} kullandı</span></span>
               </div>
             ))}</div>}
 
-          <h3 style={{ fontSize: 14, fontWeight: 800, marginBottom: 10 }}>En çok davet getirenler</h3>
+          <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>En çok davet getirenler</h3>
           {c.topReferrers.length === 0
-            ? <p className="sa-muted" style={{ fontSize: 13 }}>Henüz davet linkiyle gelen yok.</p>
+            ? <p className="sa-muted" style={{ fontSize: 14 }}>Henüz davet linkiyle gelen yok.</p>
             : c.topReferrers.map((r) => (
-              <div key={r.code} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "6px 0", borderBottom: "1px solid var(--border)" }}>
+              <div key={r.code} style={{ display: "flex", justifyContent: "space-between", fontSize: 14, padding: "6px 0", borderBottom: "1px solid var(--border)" }}>
                 <span>{r.name}</span><strong>{r.count}</strong>
               </div>
             ))}
 
-          <h3 style={{ fontSize: 14, fontWeight: 800, margin: "18px 0 10px" }}>Hatırlatma mailleri · 7 gün</h3>
+          <h3 style={{ fontSize: 14, fontWeight: 600, margin: "18px 0 10px" }}>Hatırlatma mailleri · 7 gün</h3>
           {Object.keys(c.reminders7).length === 0
-            ? <p className="sa-muted" style={{ fontSize: 13 }}>Son 7 günde hatırlatma gönderilmedi.</p>
+            ? <p className="sa-muted" style={{ fontSize: 14 }}>Son 7 günde hatırlatma gönderilmedi.</p>
             : Object.entries(c.reminders7).map(([k, v]) => (
-              <div key={k} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "4px 0" }}>
+              <div key={k} style={{ display: "flex", justifyContent: "space-between", fontSize: 14, padding: "4px 0" }}>
                 <span>{REMINDER_LABELS[k] ?? k}</span><strong>{v}</strong>
               </div>
             ))}
         </div>
 
         <div className="card" style={{ padding: 16 }}>
-          <h3 style={{ fontSize: 14, fontWeight: 800, marginBottom: 10 }}>Gelir</h3>
+          <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>Gelir</h3>
           {beta && paying.length === 0 ? (
-            <p className="sa-muted" style={{ fontSize: 13, lineHeight: 1.6 }}>
+            <p className="sa-muted" style={{ fontSize: 14, lineHeight: 1.6 }}>
               Beta boyunca ödeme yok. {BETA_END_TR} sonrası burada MRR / ARR görünecek
               (beta kullanıcıları %50 indirimli).
             </p>
           ) : (
             <>
-              <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 26, fontWeight: 800, color: "var(--green)" }}>{euro(mrr)}</div>
+              <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 28, fontWeight: 600, color: "var(--green)" }}>{euro(mrr)}</div>
               <div className="sa-muted" style={{ fontSize: 12 }}>MRR · {paying.length} aktif abonelik · ARR {euro(mrr * 12)}</div>
             </>
           )}

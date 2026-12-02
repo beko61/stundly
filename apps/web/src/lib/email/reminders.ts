@@ -93,25 +93,25 @@ function esc(s: string): string {
 }
 
 function button(href: string, label: string): string {
-  return `<a href="${href}" style="display: inline-block; background: #7c6af7; color: #fff; padding: 14px 28px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 15px;">${label}</a>`;
+  return `<a href="${href}" style="display: inline-block; background: #2f5f8f; color: #fcfcf9; padding: 14px 28px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 15px;">${label}</a>`;
 }
 
 function layout(body: string, unsubUrl: string): string {
   return `
-      <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; background: #0f0f13; color: #e8e8f0; padding: 40px 32px; border-radius: 16px;">
-        <div style="color: #c084fc; font-weight: 800; font-size: 18px; letter-spacing: 3px; margin-bottom: 32px;">STUNDLY</div>
+      <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; background: #f5f5f0; color: #232b33; padding: 40px 32px; border-radius: 16px;">
+        <div style="color: #2f5f8f; font-weight: 600; font-size: 18px; letter-spacing: 3px; margin-bottom: 32px;">STUNDLY</div>
         ${body}
-        <p style="color: #6b6b80; font-size: 11px; margin-top: 32px; border-top: 1px solid #2e2e3d; padding-top: 16px; line-height: 1.6;">
+        <p style="color: #5a6570; font-size: 11px; margin-top: 32px; border-top: 1px solid #d5d8d0; padding-top: 16px; line-height: 1.6;">
           Du bekommst diese Erinnerung, weil du bei Stundly registriert bist.
-          <a href="${unsubUrl}" style="color: #c084fc;">Erinnerungen abbestellen</a> ·
-          <a href="${APP_URL}/datenschutz" style="color: #c084fc;">Datenschutz</a> ·
-          <a href="${APP_URL}/impressum" style="color: #c084fc;">Impressum</a>
+          <a href="${unsubUrl}" style="color: #2f5f8f;">Erinnerungen abbestellen</a> ·
+          <a href="${APP_URL}/datenschutz" style="color: #2f5f8f;">Datenschutz</a> ·
+          <a href="${APP_URL}/impressum" style="color: #2f5f8f;">Impressum</a>
         </p>
       </div>`;
 }
 
-const p = (html: string) => `<p style="color: #9a9ab0; font-size: 14px; line-height: 1.7; margin: 0 0 16px;">${html}</p>`;
-const strong = (t: string) => `<strong style="color: #e8e8f0;">${t}</strong>`;
+const p = (html: string) => `<p style="color: #5a6570; font-size: 14px; line-height: 1.7; margin: 0 0 16px;">${html}</p>`;
+const strong = (t: string) => `<strong style="color: #232b33;">${t}</strong>`;
 
 export function buildReminderEmail(
   type: ReminderType,
@@ -127,13 +127,13 @@ export function buildReminderEmail(
       ? `${hallo} schön, dass du dich bei Stundly registriert hast! Du hast aber noch keine Arbeitszeit eingetragen — so geht's am schnellsten:`
       : `${hallo} dein Stundly-Konto ist noch leer. Wer seine Stunden nicht aufschreibt, verschenkt am Monatsende oft Überstunden und Notdienste. Der Einstieg dauert nur zwei Minuten:`;
     const steps = `
-        <ol style="color: #9a9ab0; font-size: 14px; line-height: 1.9; padding-left: 20px; margin: 0 0 24px;">
+        <ol style="color: #5a6570; font-size: 14px; line-height: 1.9; padding-left: 20px; margin: 0 0 24px;">
           <li>${strong("Profil & Bundesland")} eintragen — für die richtigen Feiertage</li>
           <li>${strong("Monatsbefüllung")}: das ganze Jahr mit einem Klick mit deinen Standardzeiten füllen</li>
           <li>Abweichungen, ${strong("Urlaub")} und ${strong("Notdienste")} einfach antippen und ändern</li>
         </ol>`;
     const html = layout(`
-        <h1 style="font-size: 22px; font-weight: 800; margin: 0 0 12px;">${type === "start" ? "Los geht's 🚀" : "Noch nicht angefangen? 🙂"}</h1>
+        <h1 style="font-size: 22px; font-weight: 600; margin: 0 0 12px;">${type === "start" ? "Los geht's" : "Noch nicht angefangen?"}</h1>
         ${p(intro)}
         ${steps}
         ${button(`${APP_URL}/tracker`, "Jetzt Zeiten eintragen →")}
@@ -148,7 +148,7 @@ export function buildReminderEmail(
   const intro = `${hallo} in Stundly wurde seit ${strong(`${days} Tagen`)} nichts mehr eingetragen.
     Überstunden, Notdienste und Urlaub zählen nur, wenn sie erfasst sind — trag die fehlenden Tage am besten jetzt nach, solange du sie noch weißt.`;
   const html = layout(`
-        <h1 style="font-size: 22px; font-weight: 800; margin: 0 0 12px;">Deine Stunden warten ⏱</h1>
+        <h1 style="font-size: 22px; font-weight: 600; margin: 0 0 12px;">Deine Stunden warten</h1>
         ${p(intro)}
         ${button(`${APP_URL}/tracker`, "Zeiten nachtragen →")}
         ${p(`<span style="font-size: 12px;"><br>Keine Zeit? Mit der Monatsbefüllung füllst du ganze Monate mit einem Klick und änderst nur die Ausnahmen.</span>`)}

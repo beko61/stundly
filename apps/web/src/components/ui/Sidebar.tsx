@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -14,27 +15,27 @@ const BASE_GROUPS: NavGroup[] = [
   {
     title: "Übersicht",
     items: [
-      { href: "/dashboard", label: "Dashboard", icon: "🏠" },
+      { href: "/dashboard", label: "Dashboard", icon: "home" },
     ],
   },
   {
     title: "Erfassung",
     items: [
-      { href: "/tracker",  label: "Zeiterfassung", icon: "⏱" },
-      { href: "/vacation", label: "Urlaub",        icon: "🏖" },
+      { href: "/tracker",  label: "Zeiterfassung", icon: "clock" },
+      { href: "/vacation", label: "Urlaub",        icon: "sun" },
     ],
   },
   {
     title: "Auswertung",
     items: [
-      { href: "/salary",  label: "Gehalt",   icon: "💰" },
-      { href: "/reports", label: "Berichte", icon: "📊" },
+      { href: "/salary",  label: "Gehalt",   icon: "euro" },
+      { href: "/reports", label: "Berichte", icon: "chart" },
     ],
   },
   {
     title: "Konto",
     items: [
-      { href: "/settings", label: "Profil & Settings", icon: "⚙️" },
+      { href: "/settings", label: "Profil & Settings", icon: "gear" },
     ],
   },
 ];
@@ -82,7 +83,7 @@ export function Sidebar() {
       {/* Brand */}
       <div className="sidebar-brand">
         <span className="sidebar-logo">S</span>
-        <span className="sidebar-title">STUNDLY</span>
+        <span className="sidebar-title">Stundly</span>
       </div>
 
       {/* Firma-Panel CTA — company_admin için */}
@@ -95,10 +96,10 @@ export function Sidebar() {
               padding: "12px 14px", borderRadius: 10, textDecoration: "none",
               background: "color-mix(in srgb, var(--accent2) 14%, transparent)",
               border: "1px solid color-mix(in srgb, var(--accent2) 35%, transparent)",
-              color: "var(--accent2)", fontSize: 13, fontWeight: 800,
+              color: "var(--accent2)", fontSize: 14, fontWeight: 600,
             }}
           >
-            <span style={{ fontSize: 15 }}>🏢</span> Firma-Panel
+            <span style={{ fontSize: 16 }}><Icon name="building" /></span> Firma-Panel
           </Link>
         </div>
       )}
@@ -110,13 +111,13 @@ export function Sidebar() {
             href="/superadmin"
             style={{
               display: "flex", alignItems: "center", gap: 8,
-              padding: "10px 12px", borderRadius: 8, textDecoration: "none",
+              padding: "10px 12px", borderRadius: 6, textDecoration: "none",
               background: "color-mix(in srgb, var(--red) 12%, transparent)",
               border: "1px solid color-mix(in srgb, var(--red) 25%, transparent)",
-              color: "var(--red)", fontSize: 12, fontWeight: 700,
+              color: "var(--red)", fontSize: 12, fontWeight: 600,
             }}
           >
-            <span>🛡</span> Admin Panel
+            <span><Icon name="shield" /></span> Admin Panel
           </Link>
         </div>
       )}
@@ -134,7 +135,7 @@ export function Sidebar() {
                   href={item.href}
                   className={`sidebar-link ${active ? "active" : ""}`}
                 >
-                  <span className="sidebar-icon">{item.icon}</span>
+                  <span className="sidebar-icon"><Icon name={item.icon} /></span>
                   <span className="sidebar-label">{item.label}</span>
                 </Link>
               );
@@ -151,7 +152,7 @@ export function Sidebar() {
             <div style={{ display: "flex", flexDirection: "column", overflow: "hidden", flex: 1 }}>
               <span className="sidebar-user-name">{userName}</span>
               {userEmail && (
-                <span style={{ fontSize: 10, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <span style={{ fontSize: 12, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {userEmail}
                 </span>
               )}
@@ -161,9 +162,8 @@ export function Sidebar() {
         {(isSuperAdmin || role === "company_admin") && (
           <div style={{ padding: "0 2px" }}>
             <span style={{
-              fontSize: 9, fontWeight: 700, letterSpacing: 1,
+              fontSize: 12, fontWeight: 600,
               color: isSuperAdmin ? "var(--red)" : "var(--accent2)",
-              textTransform: "uppercase",
             }}>
               {isSuperAdmin ? "Super Admin" : "Firma Admin"}
             </span>
@@ -175,7 +175,7 @@ export function Sidebar() {
             className="sidebar-logout"
             style={{ flex: 1 }}
           >
-            🚪 Abmelden
+            Abmelden
           </button>
           <button
             onClick={toggleTheme}
@@ -186,7 +186,7 @@ export function Sidebar() {
               padding: "8px 0",
               background: "var(--surface2)",
               border: "1px solid var(--border)",
-              borderRadius: 8,
+              borderRadius: 6,
               color: "var(--muted)",
               cursor: "pointer",
               fontSize: 14,
@@ -194,7 +194,7 @@ export function Sidebar() {
               flexShrink: 0,
             }}
           >
-            {theme === "dark" ? "☀" : "🌙"}
+            <Icon name={theme === "dark" ? "sun" : "moon"} />
           </button>
         </div>
         <div className="sidebar-version">{STUNDLY_VERSION_LABEL}</div>

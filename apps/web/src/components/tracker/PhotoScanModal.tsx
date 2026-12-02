@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState, useRef, useEffect } from "react";
 import type { TimeEntry } from "@workly/shared";
 import { useModalA11y } from "@/hooks/useModalA11y";
@@ -172,7 +173,7 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
         {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
           <div>
-            <h2 id="photo-scan-modal-title" style={{ fontSize: 18, fontWeight: 800 }}>📷 Foto scannen</h2>
+            <h2 id="photo-scan-modal-title" style={{ fontSize: 18, fontWeight: 600 }}>Foto scannen</h2>
             <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>KI liest Stundenzettel automatisch ein</p>
           </div>
           <button className="btn btn-ghost" onClick={onClose} aria-label="Schließen" style={{ padding: "6px 10px" }}>✕</button>
@@ -193,24 +194,24 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
             <div
               onClick={() => cameraRef.current?.click()}
               style={{
-                border: "2px dashed var(--border)", borderRadius: 12, padding: "20px 10px",
+                border: "2px dashed var(--border)", borderRadius: 10, padding: "20px 10px",
                 textAlign: "center", cursor: "pointer",
               }}
             >
-              <div style={{ fontSize: 28, marginBottom: 6 }}>📷</div>
-              <div style={{ fontSize: 12, fontWeight: 700 }}>Kamera</div>
+              <div style={{ fontSize: 28, marginBottom: 6 }}><Icon name="camera" /></div>
+              <div style={{ fontSize: 12, fontWeight: 600 }}>Kamera</div>
               <input ref={cameraRef} type="file" accept="image/*" capture="environment"
                 style={{ display: "none" }} onChange={handleFile} />
             </div>
             <div
               onClick={() => galleryRef.current?.click()}
               style={{
-                border: "2px dashed var(--border)", borderRadius: 12, padding: "20px 10px",
+                border: "2px dashed var(--border)", borderRadius: 10, padding: "20px 10px",
                 textAlign: "center", cursor: "pointer",
               }}
             >
-              <div style={{ fontSize: 28, marginBottom: 6 }}>🖼️</div>
-              <div style={{ fontSize: 12, fontWeight: 700 }}>Galerie</div>
+              <div style={{ fontSize: 28, marginBottom: 6 }}><Icon name="image" /></div>
+              <div style={{ fontSize: 12, fontWeight: 600 }}>Galerie</div>
               <input ref={galleryRef} type="file" accept="image/*"
                 style={{ display: "none" }} onChange={handleFile} />
             </div>
@@ -223,15 +224,15 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
             style={{
               background: "color-mix(in srgb, var(--accent2) 8%, var(--surface))",
               border: "1px solid color-mix(in srgb, var(--accent2) 30%, transparent)",
-              borderRadius: 12,
+              borderRadius: 10,
               padding: "12px 14px",
               marginBottom: 12,
               fontSize: 12,
               lineHeight: 1.55,
             }}
           >
-            <div style={{ fontWeight: 700, color: "var(--text)", marginBottom: 8, fontSize: 13 }}>
-              🔒 Einwilligung: Foto an Anthropic (USA) senden
+            <div style={{ fontWeight: 600, color: "var(--text)", marginBottom: 8, fontSize: 14 }}>
+              Einwilligung: Foto an Anthropic (USA) senden
             </div>
             <div style={{ color: "var(--muted)", marginBottom: 10 }}>
               Für die OCR-Erkennung wird dein Foto an <strong style={{ color: "var(--text)" }}>Anthropic PBC (Claude API, USA)</strong> übertragen.
@@ -260,8 +261,8 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
                 width: "100%", padding: 12,
                 background: consentChecked ? "var(--accent)" : "var(--surface2)",
                 border: "none", borderRadius: 10,
-                color: consentChecked ? "white" : "var(--muted)",
-                fontFamily: "var(--font-syne),sans-serif", fontSize: 13, fontWeight: 700,
+                color: consentChecked ? "var(--on-accent)" : "var(--muted)",
+                fontFamily: "var(--font-sans),sans-serif", fontSize: 14, fontWeight: 600,
                 cursor: consentChecked ? "pointer" : "not-allowed",
               }}
             >
@@ -276,22 +277,22 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
             onClick={handleScan}
             style={{
               width: "100%", padding: 14, background: "var(--accent)", border: "none",
-              borderRadius: 12, color: "white", fontFamily: "var(--font-syne),sans-serif",
-              fontSize: 15, fontWeight: 800, cursor: "pointer", marginBottom: 10,
+              borderRadius: 10, color: "var(--on-accent)", fontFamily: "var(--font-sans),sans-serif",
+              fontSize: 16, fontWeight: 600, cursor: "pointer", marginBottom: 10,
             }}
           >
-            🔍 KI scannen
+            KI scannen
           </button>
         )}
         {imageData && !loading && !result && consent?.granted && (
-          <div style={{ fontSize: 10, color: "var(--muted)", textAlign: "center", marginBottom: 10, lineHeight: 1.5 }}>
-            🔒 OCR-Einwilligung erteilt am {new Date(consent.timestamp).toLocaleDateString("de-DE")}
+          <div style={{ fontSize: 12, color: "var(--muted)", textAlign: "center", marginBottom: 10, lineHeight: 1.5 }}>
+            OCR-Einwilligung erteilt am {new Date(consent.timestamp).toLocaleDateString("de-DE")}
             {" · "}
             <button
               onClick={() => { revokeConsent(); setConsent(null); setConsentChecked(false); }}
               style={{
                 background: "none", border: "none", color: "var(--accent2)",
-                textDecoration: "underline", cursor: "pointer", fontSize: 10, padding: 0,
+                textDecoration: "underline", cursor: "pointer", fontSize: 12, padding: 0,
               }}
             >
               widerrufen
@@ -302,7 +303,7 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
         {/* Loading */}
         {loading && (
           <div style={{ textAlign: "center", padding: "24px 0" }}>
-            <div style={{ fontSize: 32, marginBottom: 8, display: "inline-block", animation: "spin 1s linear infinite" }}>⏳</div>
+            <div style={{ fontSize: 28, marginBottom: 8, display: "inline-block", animation: "spin 1s linear infinite" }}><Icon name="hourglass" /></div>
             <div style={{ fontSize: 14, color: "var(--muted)" }}>KI liest...</div>
           </div>
         )}
@@ -310,9 +311,9 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
         {/* Error */}
         {error && (
           <p style={{
-            color: "var(--red)", fontSize: 13,
+            color: "var(--red)", fontSize: 14,
             background: "color-mix(in srgb, var(--red) 10%, transparent)",
-            padding: "10px 12px", borderRadius: 8, marginBottom: 10,
+            padding: "10px 12px", borderRadius: 6, marginBottom: 10,
           }}>
             {error}
           </p>
@@ -324,9 +325,9 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
             {result.hinweis && (
               <div style={{
                 background: "var(--surface2)", border: "1px solid var(--border)", borderRadius: 10,
-                padding: "10px 12px", marginBottom: 12, fontSize: 13, color: "var(--muted)",
+                padding: "10px 12px", marginBottom: 12, fontSize: 14, color: "var(--muted)",
               }}>
-                💬 {result.hinweis}
+                {result.hinweis}
               </div>
             )}
 
@@ -339,20 +340,20 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
                     borderRadius: 10, padding: "10px 12px", marginBottom: 8,
                     display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap",
                   }}>
-                    <span style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 13, color: "var(--green)", fontWeight: 700 }}>
+                    <span style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 14, color: "var(--green)", fontWeight: 600 }}>
                       {e.datum !== "unbekannt" ? e.datum : "?"}
                     </span>
-                    <span style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 13 }}>
+                    <span style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 14 }}>
                       {e.beginn} – {e.ende}
                     </span>
-                    <span style={{ fontSize: 11, color: "var(--muted)" }}>Pause: {e.pause_minuten} min</span>
-                    {e.notiz && <span style={{ fontSize: 11, color: "var(--muted)", whiteSpace: "pre-line" }}>📝 {e.notiz}</span>}
+                    <span style={{ fontSize: 12, color: "var(--muted)" }}>Pause: {e.pause_minuten} min</span>
+                    {e.notiz && <span style={{ fontSize: 12, color: "var(--muted)", whiteSpace: "pre-line" }}>{e.notiz}</span>}
                   </div>
                 ))}
 
                 {applied > 0 ? (
-                  <div style={{ textAlign: "center", padding: "12px 0", color: "var(--green)", fontWeight: 700 }}>
-                    ✅ {applied} Einträge übernommen!
+                  <div style={{ textAlign: "center", padding: "12px 0", color: "var(--green)", fontWeight: 600 }}>
+                    {applied} Einträge übernommen!
                   </div>
                 ) : (
                   <button
@@ -360,11 +361,11 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
                     disabled={applying}
                     style={{
                       width: "100%", padding: 14, background: "var(--green)", border: "none",
-                      borderRadius: 12, color: "white", fontFamily: "var(--font-syne),sans-serif",
-                      fontSize: 15, fontWeight: 800, cursor: "pointer",
+                      borderRadius: 10, color: "var(--on-accent)", fontFamily: "var(--font-sans),sans-serif",
+                      fontSize: 16, fontWeight: 600, cursor: "pointer",
                     }}
                   >
-                    {applying ? "Übernehme..." : "✅ Einträge übernehmen"}
+                    {applying ? "Übernehme..." : "Einträge übernehmen"}
                   </button>
                 )}
               </>
@@ -379,8 +380,8 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
               onClick={() => { setResult(null); setRawText(""); setPreview(null); setImageData(null); }}
               style={{
                 width: "100%", marginTop: 10, padding: 12, background: "transparent",
-                border: "1px solid var(--border)", borderRadius: 12,
-                color: "var(--muted)", fontFamily: "var(--font-syne),sans-serif", fontSize: 13, cursor: "pointer",
+                border: "1px solid var(--border)", borderRadius: 10,
+                color: "var(--muted)", fontFamily: "var(--font-sans),sans-serif", fontSize: 14, cursor: "pointer",
               }}
             >
               Neues Foto scannen
@@ -394,8 +395,8 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
             background: "var(--surface2)", border: "1px solid var(--border)", borderRadius: 10,
             padding: "10px 12px", marginTop: 10, maxHeight: 160, overflowY: "auto",
           }}>
-            <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700, marginBottom: 6 }}>KI-ANTWORT</div>
-            <pre style={{ fontSize: 11, color: "var(--text)", whiteSpace: "pre-wrap", fontFamily: "var(--font-dm-mono),monospace" }}>
+            <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 6 }}>KI-ANTWORT</div>
+            <pre style={{ fontSize: 12, color: "var(--text)", whiteSpace: "pre-wrap", fontFamily: "var(--font-sans),sans-serif" }}>
               {rawText}
             </pre>
           </div>

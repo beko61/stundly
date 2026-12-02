@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -32,7 +33,7 @@ export function AdminPanelLinks() {
 
   const base = {
     flex: 1, minWidth: 150, display: "flex", alignItems: "center", gap: 8,
-    padding: "14px 16px", borderRadius: 12, textDecoration: "none", fontSize: 14, fontWeight: 800,
+    padding: "14px 16px", borderRadius: 10, textDecoration: "none", fontSize: 14, fontWeight: 600,
   } as const;
 
   return (
@@ -43,7 +44,7 @@ export function AdminPanelLinks() {
           background: "color-mix(in srgb, var(--accent2) 14%, transparent)",
           border: "1px solid color-mix(in srgb, var(--accent2) 35%, transparent)",
         }}>
-          <span aria-hidden="true">🏢</span> Firma-Panel <span style={{ marginLeft: "auto" }} aria-hidden="true">→</span>
+          <span aria-hidden="true"><Icon name="building" /></span> Firma-Panel <span style={{ marginLeft: "auto" }} aria-hidden="true">→</span>
         </Link>
       )}
       {isSuperAdmin && (
@@ -52,7 +53,7 @@ export function AdminPanelLinks() {
           background: "color-mix(in srgb, var(--red) 12%, transparent)",
           border: "1px solid color-mix(in srgb, var(--red) 25%, transparent)",
         }}>
-          <span aria-hidden="true">🛡</span> Admin Panel <span style={{ marginLeft: "auto" }} aria-hidden="true">→</span>
+          <span aria-hidden="true"><Icon name="shield" /></span> Admin Panel <span style={{ marginLeft: "auto" }} aria-hidden="true">→</span>
         </Link>
       )}
     </div>

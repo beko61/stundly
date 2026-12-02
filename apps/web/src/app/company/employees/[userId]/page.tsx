@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { getCompanyAdminContext, netMinutesForEntry, formatMinutes } from "@/lib/company/admin";
@@ -26,11 +27,11 @@ import { getMemberAccess, inRanges } from "@/lib/company/membership";
 import { memberWindow, sollForWindow } from "@/lib/company/lohn";
 
 const FINDING_LABEL: Record<CheckKind, { icon: string; label: string; color: string }> = {
-  over10h:  { icon: "⏱", label: "Über 10 Stunden",  color: "var(--red)" },
-  ruhezeit: { icon: "🌙", label: "Ruhezeit",         color: "var(--red)" },
-  pause:    { icon: "☕", label: "Pause zu kurz",    color: "var(--orange)" },
-  missing:  { icon: "❔", label: "Fehlender Tag",    color: "var(--yellow)" },
-  autofill: { icon: "⚡", label: "Automatisch",      color: "var(--yellow)" },
+  over10h:  { icon: "clock", label: "Über 10 Stunden",  color: "var(--red)" },
+  ruhezeit: { icon: "moon", label: "Ruhezeit",         color: "var(--red)" },
+  pause:    { icon: "coffee", label: "Pause zu kurz",    color: "var(--orange)" },
+  missing:  { icon: "help", label: "Fehlender Tag",    color: "var(--yellow)" },
+  autofill: { icon: "bolt", label: "Automatisch",      color: "var(--yellow)" },
 };
 
 function describeCorr(e: Record<string, unknown> | null): string {
@@ -53,7 +54,7 @@ const STATUS_LABEL: Record<string, string> = {
   frei:      "Frei",
 };
 const STATUS_ICON: Record<string, string> = {
-  arbeiten:"✓", urlaub:"🏖", krank:"🤒", notdienst:"🚨", feiertag:"🎉", frei:"—",
+  arbeiten:"✓", urlaub:"sun", krank:"medical", notdienst:"siren", feiertag:"flag", frei:"—",
 };
 const STATUS_COLOR: Record<string, string> = {
   arbeiten:  "var(--green)",
@@ -287,7 +288,7 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
         marginBottom: 28, gap: 16, flexWrap: "wrap",
       }}>
         <div>
-          <h1 style={{ fontSize: 26, fontWeight: 800, marginBottom: 4 }}>
+          <h1 style={{ fontSize: 28, fontWeight: 600, marginBottom: 4 }}>
             {employee.full_name ?? employee.email ?? "–"}
           </h1>
           <div style={{ fontSize: 12, color: "var(--muted)" }}>
@@ -308,7 +309,7 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
                 className="btn" style={{ padding: "6px 10px", fontSize: 12 }}>
             ‹
           </Link>
-          <div style={{ fontSize: 14, fontWeight: 700, minWidth: 130, textAlign: "center" }}>
+          <div style={{ fontSize: 14, fontWeight: 600, minWidth: 130, textAlign: "center" }}>
             {MONTHS[month - 1]} {year}
           </div>
           <Link href={`/company/employees/${userId}?year=${nextMonth.y}&month=${nextMonth.m}`}
@@ -319,9 +320,9 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
       </div>
 
       {readOnly && (
-        <div className="card" role="status" style={{ padding: "12px 16px", marginBottom: 20, fontSize: 13,
+        <div className="card" role="status" style={{ padding: "12px 16px", marginBottom: 20, fontSize: 14,
           border: "1px solid color-mix(in srgb, var(--orange) 40%, transparent)" }}>
-          🚪 Ausgeschieden am {access.leftAt ? new Date(`${access.leftAt}T12:00:00`).toLocaleDateString("de-DE") : "–"} —
+          Ausgeschieden am {access.leftAt ? new Date(`${access.leftAt}T12:00:00`).toLocaleDateString("de-DE") : "–"} —
           nur Ansicht. Sichtbar sind Daten aus der Zeit der Firmenzugehörigkeit (Berichte weiter unter „Berichte“).
         </div>
       )}
@@ -342,25 +343,25 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
       {/* Auffälligkeiten */}
       {findings.length > 0 && (
         <div className="card" style={{ padding: "14px 18px", marginBottom: 20 }}>
-          <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 8 }}>
-            ⚠️ {findings.length} Auffälligkeit{findings.length === 1 ? "" : "en"}
+          <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 8 }}>
+            {findings.length} Auffälligkeit{findings.length === 1 ? "" : "en"}
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {findings.map((f, i) => {
               const fl = FINDING_LABEL[f.kind];
               return (
-                <div key={`${f.kind}-${f.date}-${i}`} style={{ display: "flex", gap: 8, fontSize: 13, alignItems: "baseline", flexWrap: "wrap" }}>
-                  <span style={{ color: fl.color, fontWeight: 700, minWidth: 150 }}>{fl.icon} {fl.label}</span>
+                <div key={`${f.kind}-${f.date}-${i}`} style={{ display: "flex", gap: 8, fontSize: 14, alignItems: "baseline", flexWrap: "wrap" }}>
+                  <span style={{ color: fl.color, fontWeight: 600, minWidth: 150 }}><Icon name={fl.icon} /> {fl.label}</span>
                   {f.kind !== "autofill" && (
-                    <span style={{ fontWeight: 700 }}>{f.date.slice(8, 10)}.{f.date.slice(5, 7)}.</span>
+                    <span style={{ fontWeight: 600 }}>{f.date.slice(8, 10)}.{f.date.slice(5, 7)}.</span>
                   )}
                   <span style={{ color: "var(--muted)" }}>{f.text}</span>
                 </div>
               );
             })}
           </div>
-          <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 10 }}>
-            Mit ✎ in der Tabelle korrigieren — der Mitarbeiter sieht Änderung und Grund.
+          <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 10 }}>
+            Mit dem Stift in der Tabelle korrigieren — der Mitarbeiter sieht Änderung und Grund.
           </div>
         </div>
       )}
@@ -379,26 +380,26 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
           { label: "Krank",      value: `${stats.krankDays} T`,  color: "var(--red)",  sub: null },
         ].map((stat) => (
           <div key={stat.label} className="card" style={{ padding: "14px" }}>
-            <div style={{ fontSize: 11, color: "var(--muted)", marginBottom: 4, textTransform: "uppercase", letterSpacing: 0.5 }}>
+            <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 4 }}>
               {stat.label}
             </div>
-            <div style={{ fontSize: 18, fontWeight: 800, color: stat.color }}>
+            <div style={{ fontSize: 18, fontWeight: 600, color: stat.color }}>
               {stat.value}
             </div>
-            {stat.sub && <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 2 }}>{stat.sub}</div>}
+            {stat.sub && <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>{stat.sub}</div>}
           </div>
         ))}
       </div>
 
       {/* Vertrag — Soll-Stunden, Urlaubsanspruch, Beschäftigungsbeginn (Migration 033) */}
-      <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>Vertrag</h2>
+      <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12 }}>Vertrag</h2>
       {!readOnly && <ContractCard userId={userId} contract={contract} supported={contractSupported} />}
       {!readOnly && employee.role === "employee" && (
         <YearFillCard userId={userId} name={employee.full_name ?? employee.email ?? "Mitarbeiter"} suggested={suggestedWeek} />
       )}
 
       {/* Zeitkonto (Urlaub + Krankheit) — YIL bazlı */}
-      <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>
+      <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12 }}>
         Zeitkonto · {now.getFullYear()}
       </h2>
       <div
@@ -416,45 +417,45 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
       >
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 16, marginBottom: entitlement.isProrated || konto.carryOverAvailable > 0 || konto.verfallWarning || krankheitOverLimit.length > 0 ? 12 : 0 }}>
           <div>
-            <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>
               Anspruch
             </div>
-            <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 18, fontWeight: 700, marginTop: 2 }}>
+            <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 18, fontWeight: 600, marginTop: 2 }}>
               {entitlement.anspruch} Tage
             </div>
             {entitlement.isProrated && (
-              <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
                 {entitlement.fullMonths}/12 Monate (§5 BUrlG)
               </div>
             )}
           </div>
           {konto.carryOverAvailable > 0 && (
             <div>
-              <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>
                 Übertrag
               </div>
-              <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 18, fontWeight: 700, marginTop: 2 }}>
+              <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 18, fontWeight: 600, marginTop: 2 }}>
                 +{konto.carryOverAvailable}
               </div>
-              <div style={{ fontSize: 10, color: konto.verfallWarning ? "var(--red)" : "var(--muted)", marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: konto.verfallWarning ? "var(--red)" : "var(--muted)", marginTop: 2 }}>
                 Verfall {konto.verfallDate}
               </div>
             </div>
           )}
           <div>
-            <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>
               Genommen
             </div>
-            <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 18, fontWeight: 700, marginTop: 2 }}>
+            <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 18, fontWeight: 600, marginTop: 2 }}>
               {usedThisYear} Tage
             </div>
           </div>
           <div>
-            <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>
               Rest
             </div>
             <div style={{
-              fontFamily: "var(--font-dm-mono),monospace", fontSize: 18, fontWeight: 700, marginTop: 2,
+              fontFamily: "var(--font-sans),sans-serif", fontSize: 18, fontWeight: 600, marginTop: 2,
               color: konto.remaining < 0 ? "var(--red)" : "var(--green)",
             }}>
               {konto.remaining} Tage
@@ -463,12 +464,12 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
         </div>
 
         {konto.verfallWarning && (
-          <div style={{ marginTop: 8, fontSize: 12, color: "var(--red)", fontWeight: 700 }}>
-            ⚠️ §7 III BUrlG: {konto.carryOverAvailable} Übertrag-Tag(e) verfallen in {konto.daysUntilVerfall} Tagen (31.03.)
+          <div style={{ marginTop: 8, fontSize: 12, color: "var(--red)", fontWeight: 600 }}>
+            §7 III BUrlG: {konto.carryOverAvailable} Übertrag-Tag(e) verfallen in {konto.daysUntilVerfall} Tagen (31.03.)
           </div>
         )}
         {entitlement.waitingPeriodActive && (
-          <div style={{ marginTop: 8, fontSize: 11, color: "var(--muted)" }}>
+          <div style={{ marginTop: 8, fontSize: 12, color: "var(--muted)" }}>
             ℹ️ §4 BUrlG Wartezeit: Voller Urlaubsanspruch erst nach 6 Monaten Beschäftigung.
           </div>
         )}
@@ -478,7 +479,7 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
             borderTop: "1px solid color-mix(in srgb, var(--border) 60%, transparent)",
             fontSize: 12, color: "var(--red)", lineHeight: 1.6,
           }}>
-            🩺 <strong>§3 EntgFG:</strong> Lohnfortzahlung endet für {krankheitOverLimit.length}{" "}
+            <strong>§3 EntgFG:</strong> Lohnfortzahlung endet für {krankheitOverLimit.length}{" "}
             Krank-Episode{krankheitOverLimit.length === 1 ? "" : "n"}:
             {" "}
             {krankheitOverLimit.map((ep, i) => (
@@ -491,18 +492,18 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
       </div>
 
       {/* Tage Tabelle (read-only) */}
-      <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>
+      <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12 }}>
         Arbeitszeit · {MONTHS[month - 1]} {year}
       </h2>
       <div className="card" style={{ padding: 0, marginBottom: 32, overflow: "hidden" }}>
         <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
             <thead>
               <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--surface2)" }}>
                 {["Datum","Tag","Status","Start","Ende","Pause","Stunden",""].map((h) => (
                   <th key={h} style={{
                     textAlign: "left", padding: "10px 14px",
-                    fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase",
+                    fontSize: 12, fontWeight: 600, color: "var(--muted)",
                   }}>{h}</th>
                 ))}
               </tr>
@@ -521,26 +522,26 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
                     borderBottom: "1px solid var(--border)",
                     background: flagged
                       ? "color-mix(in srgb, var(--red) 7%, transparent)"
-                      : isWeekend && !e ? "rgba(255,255,255,0.015)" : "transparent",
+                      : isWeekend && !e ? "color-mix(in srgb, var(--text) 3%, transparent)" : "transparent",
                     opacity: isWeekend && !e && !flagged ? 0.55 : 1,
                   }}>
-                    <td style={{ padding: "10px 14px", fontWeight: 700 }}>
+                    <td style={{ padding: "10px 14px", fontWeight: 600 }}>
                       {String(d.dayNum).padStart(2, "0")}.{String(month).padStart(2, "0")}.
                     </td>
                     <td style={{ padding: "10px 14px", color: "var(--muted)" }}>{WEEKDAYS_SHORT[d.dow]}</td>
                     <td style={{ padding: "10px 14px" }}>
                       {dt ? (
-                        <span style={{ color: STATUS_COLOR[dt] ?? "var(--muted)", fontWeight: 700 }}>
-                          {STATUS_ICON[dt] ?? "?"} {STATUS_LABEL[dt] ?? dt}
+                        <span style={{ color: STATUS_COLOR[dt] ?? "var(--muted)", fontWeight: 600 }}>
+                          <Icon name={STATUS_ICON[dt] ?? "?"} /> {STATUS_LABEL[dt] ?? dt}
                         </span>
                       ) : (
                         <span style={{ color: "var(--muted)" }}>—</span>
                       )}
                       {isAuto && (
-                        <span title="Automatisch mit Standardzeiten befüllt" style={{ marginLeft: 6, fontSize: 10, fontWeight: 800, color: "var(--yellow)" }}>AUTO</span>
+                        <span title="Automatisch mit Standardzeiten befüllt" style={{ marginLeft: 6, fontSize: 12, fontWeight: 600, color: "var(--yellow)" }}>AUTO</span>
                       )}
                       {correctedDates.has(d.dateStr) && (
-                        <span title="Von der Firma korrigiert" style={{ marginLeft: 6, fontSize: 10, fontWeight: 800, color: "var(--accent2)" }}>✎ KORR.</span>
+                        <span title="Von der Firma korrigiert" style={{ marginLeft: 6, fontSize: 12, fontWeight: 600, color: "var(--accent2)" }}>korrigiert</span>
                       )}
                     </td>
                     <td style={{ padding: "10px 14px" }}>{e?.start_time?.slice(0, 5) ?? "—"}</td>
@@ -550,7 +551,7 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
                         ? `${e.break_minutes}m`
                         : "—"}
                     </td>
-                    <td style={{ padding: "10px 14px", fontWeight: 700, color: nm > 0 ? "var(--accent2)" : "var(--muted)" }}>
+                    <td style={{ padding: "10px 14px", fontWeight: 600, color: nm > 0 ? "var(--accent2)" : "var(--muted)" }}>
                       {nm > 0 ? formatMinutes(nm) : "—"}
                     </td>
                     <td style={{ padding: "6px 10px", textAlign: "right" }}>
@@ -571,13 +572,13 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
       {/* Korrekturen dieses Monats — transparent, mit Grund und Gelesen-Status */}
       {corrections.length > 0 && (
         <>
-          <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>Korrekturen · {MONTHS[month - 1]} {year}</h2>
+          <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12 }}>Korrekturen · {MONTHS[month - 1]} {year}</h2>
           <div className="card" style={{ padding: 0, marginBottom: 32, overflow: "hidden" }}>
             {corrections.map((c, i) => (
-              <div key={c.id} style={{ padding: "10px 14px", borderBottom: i < corrections.length - 1 ? "1px solid var(--border)" : "none", fontSize: 13 }}>
+              <div key={c.id} style={{ padding: "10px 14px", borderBottom: i < corrections.length - 1 ? "1px solid var(--border)" : "none", fontSize: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
                   <strong>{c.entry_date.slice(8, 10)}.{c.entry_date.slice(5, 7)}.</strong>
-                  <span style={{ fontSize: 11, color: c.seen_at ? "var(--green)" : "var(--muted)" }}>
+                  <span style={{ fontSize: 12, color: c.seen_at ? "var(--green)" : "var(--muted)" }}>
                     {c.seen_at ? "✓ vom Mitarbeiter gesehen" : "noch nicht gesehen"}
                   </span>
                 </div>
@@ -593,39 +594,37 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
 
       {/* Notdienst — Einsätze mit Details, Fotos, Unterschrift, PDF; Bezahlt setzt die Firma */}
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-        <h2 style={{ fontSize: 16, fontWeight: 700 }}>Notdienst · {MONTHS[month - 1]} {year}</h2>
+        <h2 style={{ fontSize: 16, fontWeight: 600 }}>Notdienst · {MONTHS[month - 1]} {year}</h2>
         {ndOffen > 0 && (
           <span style={{
             background: "color-mix(in srgb, var(--orange) 15%, transparent)",
             color: "var(--orange)",
-            fontSize: 10, fontWeight: 800, padding: "3px 8px", borderRadius: 999,
-            letterSpacing: "0.04em",
+            fontSize: 12, fontWeight: 600, padding: "3px 8px", borderRadius: 999,
           }}>
             {ndOffen} UNBEZAHLT
           </span>
         )}
       </div>
-      <p style={{ fontSize: 11, color: "var(--muted)", marginTop: -6, marginBottom: 10 }}>
+      <p style={{ fontSize: 12, color: "var(--muted)", marginTop: -6, marginBottom: 10 }}>
         Eine Notdienst-Woche zählt zu dem Monat, in dem ihr Sonntag liegt.
       </p>
       <TeamNotdienstList key={`nd-${year}-${month}`} userId={userId} entries={ndEntries} readOnly={readOnly} />
 
       {/* Urlaubsanträge */}
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-        <h2 style={{ fontSize: 16, fontWeight: 700 }}>Urlaubsanträge</h2>
+        <h2 style={{ fontSize: 16, fontWeight: 600 }}>Urlaubsanträge</h2>
         {pendingCount > 0 && (
           <span style={{
             background: "color-mix(in srgb, var(--yellow) 15%, transparent)",
             color: "var(--yellow)",
-            fontSize: 10, fontWeight: 800, padding: "3px 8px", borderRadius: 999,
-            letterSpacing: "0.04em",
+            fontSize: 12, fontWeight: 600, padding: "3px 8px", borderRadius: 999,
           }}>
             {pendingCount} ZU PRÜFEN
           </span>
         )}
       </div>
       {(vacations?.length ?? 0) === 0 ? (
-        <div className="card" style={{ padding: 24, color: "var(--muted)", fontSize: 13 }}>
+        <div className="card" style={{ padding: 24, color: "var(--muted)", fontSize: 14 }}>
           Noch keine Urlaubsanträge.
         </div>
       ) : (
@@ -636,43 +635,41 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
             return (
               <div key={v.id} className="card" style={{
                 padding: "14px 18px",
-                borderLeft: `3px solid ${st.color}`,
                 display: "flex", justifyContent: "space-between", alignItems: "flex-start",
                 gap: 12, flexWrap: "wrap",
               }}>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
-                    <div style={{ fontWeight: 700, fontSize: 13 }}>
+                    <div style={{ fontWeight: 600, fontSize: 14 }}>
                       {new Date(v.start_date).toLocaleDateString("de-DE")} – {new Date(v.end_date).toLocaleDateString("de-DE")}
                       {" · "}{v.days_count} Tage
                     </div>
                     {v.urlaub_art && v.urlaub_art !== "Erholungsurlaub" && (
                       <span style={{
-                        fontSize: 9, fontWeight: 700, padding: "2px 7px", borderRadius: 999,
+                        fontSize: 12, fontWeight: 600, padding: "2px 7px", borderRadius: 999,
                         background: "color-mix(in srgb, var(--accent2) 15%, transparent)",
                         color: "var(--accent2)",
-                        letterSpacing: "0.04em",
                       }}>
                         {v.urlaub_art.toUpperCase()}
                       </span>
                     )}
                   </div>
                   {v.vertretung && (
-                    <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
                       Vertretung: <strong style={{ color: "var(--text)" }}>{v.vertretung}</strong>
                     </div>
                   )}
                   {v.reason && (
-                    <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 4 }}>
+                    <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>
                       „{v.reason}&ldquo;
                     </div>
                   )}
                   {v.status === "rejected" && v.rejection_reason && (
-                    <div style={{ fontSize: 11, color: "var(--red)", marginTop: 4 }}>
+                    <div style={{ fontSize: 12, color: "var(--red)", marginTop: 4 }}>
                       Begründung: {v.rejection_reason}
                     </div>
                   )}
-                  <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 4 }}>
+                  <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>
                     Eingereicht: {new Date(v.created_at).toLocaleDateString("de-DE")}
                     {v.status === "approved" && v.approved_at && (
                       <> · Genehmigt: {new Date(v.approved_at).toLocaleDateString("de-DE")}</>
@@ -693,7 +690,7 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
                   )}
                 </div>
                 <span style={{
-                  fontSize: 11, fontWeight: 700, padding: "5px 10px", borderRadius: 8,
+                  fontSize: 12, fontWeight: 600, padding: "5px 10px", borderRadius: 6,
                   background: `color-mix(in srgb, ${st.color} 14%, transparent)`,
                   color: st.color,
                   border: `1px solid color-mix(in srgb, ${st.color} 30%, transparent)`,

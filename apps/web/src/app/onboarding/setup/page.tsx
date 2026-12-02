@@ -142,10 +142,10 @@ function SetupForm() {
 
       <DemoDataBadge />
 
-      <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 8 }}>
+      <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 8 }}>
         {isCompany ? "Unternehmen einrichten" : "Dein Profil einrichten"}
       </h1>
-      <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 28 }}>
+      <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 28 }}>
         {isCompany
           ? "Gib die Grunddaten deines Unternehmens ein."
           : "Ein paar Angaben, damit Stundly optimal für dich funktioniert."}
@@ -203,7 +203,7 @@ function SetupForm() {
               <option key={bl.code} value={bl.code}>{bl.name}</option>
             ))}
           </select>
-          <p style={{ fontSize: 11, color: "var(--muted)", marginTop: 4 }}>
+          <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>
             Bestimmt die gesetzlichen Feiertage in deinem Bundesland.
           </p>
         </div>
@@ -216,7 +216,7 @@ function SetupForm() {
               ["Fr",    "friStart",    "friEnd",    "friPause"],
             ] as const).map(([day, s, e, p]) => (
               <div key={day} style={{ display: "grid", gridTemplateColumns: "40px minmax(0,1fr) minmax(0,1fr) 56px", gap: 6, alignItems: "center", marginBottom: 8 }}>
-                <span style={{ fontSize: 13, fontWeight: 700 }}>{day}</span>
+                <span style={{ fontSize: 14, fontWeight: 600 }}>{day}</span>
                 {/* minWidth 0 + wenig Innenabstand: sonst sind time-Felder zu breit und die Pause ragt am Handy raus */}
                 <input className="input" type="time" aria-label={`${day} Beginn`} value={times[s]}
                   style={{ minWidth: 0, paddingInline: 8 }}
@@ -230,7 +230,7 @@ function SetupForm() {
                   onChange={(ev) => setTime(p, ev.target.value)} />
               </div>
             ))}
-            <p style={{ fontSize: 11, color: "var(--muted)", marginTop: 4 }}>
+            <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>
               Beginn · Ende · Pause (Min.).{" "}
               {timesValid
                 ? <>= <strong>{formatDur(weeklyNetMinutes(times))}</strong> pro Woche → Soll {formatDur(monthlyTargetHoursFromStandard(times) * 60)} im Monat.</>
@@ -242,9 +242,9 @@ function SetupForm() {
 
         {error && (
           <p style={{
-            color: "var(--red)", fontSize: 13,
+            color: "var(--red)", fontSize: 14,
             background: "color-mix(in srgb, var(--red) 10%, transparent)",
-            padding: "10px 12px", borderRadius: 8,
+            padding: "10px 12px", borderRadius: 6,
           }}>
             {error}
           </p>
@@ -268,7 +268,7 @@ function SetupForm() {
         {!isCompany && (
           <p style={{ fontSize: 12, color: "var(--muted)", textAlign: "center" }}>
             Du verwaltest ein Team?{" "}
-            <Link href="/onboarding/setup?type=company" style={{ color: "var(--accent2)", fontWeight: 700 }}>
+            <Link href="/onboarding/setup?type=company" style={{ color: "var(--accent2)", fontWeight: 600 }}>
               Als Unternehmen einrichten
             </Link>
           </p>

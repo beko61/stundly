@@ -1,18 +1,19 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const ITEMS = [
-  { href: "/company/dashboard", label: "Übersicht",   short: "Start",    icon: "📊", mobile: true },
-  { href: "/company/employees", label: "Mitarbeiter", short: "Team",     icon: "👥", mobile: true },
-  { href: "/company/notdienst", label: "Notdienst",   short: "Notdienst", icon: "🚨", mobile: true },
-  { href: "/company/lohn",      label: "Lohn",        short: "Lohn",     icon: "💶", mobile: true },
-  { href: "/company/reports",   label: "Berichte",    short: "Berichte", icon: "📋", mobile: true },
-  { href: "/company/import",    label: "Foto-Import", short: "Import",   icon: "📷", mobile: false },
-  { href: "/company/firmendaten", label: "Firmendaten", short: "Firma",  icon: "🏢", mobile: false },
-  { href: "/company/billing",   label: "Abonnement",  short: "Abo",      icon: "💳", mobile: false },
-  { href: "/company/audit",     label: "Audit-Log",   short: "Log",      icon: "🔒", mobile: false },
+  { href: "/company/dashboard", label: "Übersicht",   short: "Start",    icon: "chart", mobile: true },
+  { href: "/company/employees", label: "Mitarbeiter", short: "Team",     icon: "users", mobile: true },
+  { href: "/company/notdienst", label: "Notdienst",   short: "Notdienst", icon: "siren", mobile: true },
+  { href: "/company/lohn",      label: "Lohn",        short: "Lohn",     icon: "euro", mobile: true },
+  { href: "/company/reports",   label: "Berichte",    short: "Berichte", icon: "clipboard", mobile: true },
+  { href: "/company/import",    label: "Foto-Import", short: "Import",   icon: "camera", mobile: false },
+  { href: "/company/firmendaten", label: "Firmendaten", short: "Firma",  icon: "building", mobile: false },
+  { href: "/company/billing",   label: "Abonnement",  short: "Abo",      icon: "card", mobile: false },
+  { href: "/company/audit",     label: "Audit-Log",   short: "Log",      icon: "lock", mobile: false },
 ];
 
 /**
@@ -30,7 +31,7 @@ export function CompanyNav({ variant }: { variant: "side" | "bottom" }) {
         const active = path.startsWith(it.href);
         return (
           <Link key={it.href} href={it.href} aria-current={active ? "page" : undefined} className={active ? "active" : undefined}>
-            <span aria-hidden="true">{it.icon}</span>
+            <span aria-hidden="true"><Icon name={it.icon} /></span>
             <span>{variant === "side" ? it.label : it.short}</span>
           </Link>
         );

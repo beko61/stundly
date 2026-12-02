@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { headers } from "next/headers";
-import { Syne, DM_Mono } from "next/font/google";
+import { Barlow } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { CookieBanner } from "@/components/ui/CookieBanner";
@@ -15,18 +15,12 @@ import { QueryProvider } from "@/providers/QueryProvider";
 import "./globals.css";
 
 // Schriften werden beim Build heruntergeladen und von unserer eigenen Domain ausgeliefert
-// (keine Anfrage an Google → DSGVO, LG München 20.01.2022). Genutzt über var(--font-syne) / var(--font-dm-mono).
-const syne = Syne({
+// (keine Anfrage an Google → DSGVO, LG München 20.01.2022). Genutzt über var(--font-sans).
+const barlow = Barlow({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "600", "700", "800"],
+  weight: ["400", "500", "600"],
   display: "swap",
-  variable: "--font-syne",
-});
-const dmMono = DM_Mono({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500"],
-  display: "swap",
-  variable: "--font-dm-mono",
+  variable: "--font-sans",
 });
 
 const APP_URL = process.env["NEXT_PUBLIC_APP_URL"] ?? "https://stundly.de";
@@ -87,8 +81,8 @@ export async function generateViewport(): Promise<Viewport> {
     ...(IOS_UA.test(ua) ? { maximumScale: 1 } : {}),
     viewportFit: "cover",
     themeColor: [
-      { media: "(prefers-color-scheme: light)", color: "#7c6af7" },
-      { media: "(prefers-color-scheme: dark)", color: "#0f0f13" },
+      { media: "(prefers-color-scheme: light)", color: "#f5f5f0" },
+      { media: "(prefers-color-scheme: dark)", color: "#1b2127" },
     ],
   };
 }
@@ -102,7 +96,7 @@ export default async function RootLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} className={`${syne.variable} ${dmMono.variable}`} suppressHydrationWarning>
+    <html lang={locale} className={`${barlow.variable}`} suppressHydrationWarning>
       <head>
         {/* Theme FOUC-önlemi: React hydration'dan ÖNCE data-theme'i ayarla.
             localStorage öncelik, sonra prefers-color-scheme, fallback dark. */}

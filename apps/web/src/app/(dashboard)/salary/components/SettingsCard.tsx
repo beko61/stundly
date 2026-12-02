@@ -33,7 +33,7 @@ const INPUT_ROWS: { key: keyof SalarySettings; label: string; tipTitle: string; 
   {
     key: "notdienst_bonus", label: "Notdienst €/Tag",
     tipTitle: "Notdienst-Bonus",
-    tipBody: "Pauschal pro Einsatz (unabhängig von der Dauer).\n\n⏱ Auszahlungs-Zeitpunkt:\nNotdienst aus Vormonat wird im aktuellen Monat ausgezahlt. Beispiel: Januar-Notdienst → Februar-Brutto.",
+    tipBody: "Pauschal pro Einsatz (unabhängig von der Dauer).\n\nAuszahlungs-Zeitpunkt:\nNotdienst aus Vormonat wird im aktuellen Monat ausgezahlt. Beispiel: Januar-Notdienst → Februar-Brutto.",
   },
   {
     key: "urlaub_anspruch", label: "Urlaubsanspruch / Jahr",
@@ -64,7 +64,7 @@ type Props = {
 const lockedStyle = { opacity: 0.75, cursor: "not-allowed" } as const;
 
 function LockNote() {
-  return <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 4 }}>🔒 Von deiner Firma festgelegt</div>;
+  return <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>Von deiner Firma festgelegt</div>;
 }
 
 export function SettingsCard({
@@ -76,8 +76,8 @@ export function SettingsCard({
       {/* ── Settings ── */}
       <div className="card">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-          <span className="label">⚙️ Einstellungen</span>
-          {settingsSaved && <span style={{ fontSize: 10, color: "var(--green)", fontWeight: 700 }}>✓ Gespeichert</span>}
+          <span className="label">Einstellungen</span>
+          {settingsSaved && <span style={{ fontSize: 12, color: "var(--green)", fontWeight: 600 }}>✓ Gespeichert</span>}
         </div>
 
         {/* Live preview — Settings değişince anında güncellenir */}
@@ -89,16 +89,16 @@ export function SettingsCard({
             background: "color-mix(in srgb, var(--accent2) 8%, transparent)",
             border: "1px solid color-mix(in srgb, var(--accent2) 25%, transparent)",
             borderRadius: 10,
-            fontFamily: "var(--font-dm-mono),monospace",
+            fontFamily: "var(--font-sans),sans-serif",
             fontSize: 12,
           }}>
-            <span style={{ fontSize: 10, color: "var(--muted)", fontFamily: "var(--font-syne),sans-serif", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>
-              ⚡ Live {MONTHS[month-1]}
+            <span style={{ fontSize: 12, color: "var(--muted)", fontFamily: "var(--font-sans),sans-serif", fontWeight: 600 }}>
+              Live {MONTHS[month-1]}
             </span>
-            <span style={{ color: "var(--green)" }}>{fmtEur(totalGross)} <span style={{ fontSize: 9, color: "var(--muted)" }}>Brutto</span></span>
+            <span style={{ color: "var(--green)" }}>{fmtEur(totalGross)} <span style={{ fontSize: 12, color: "var(--muted)" }}>Brutto</span></span>
             {!simple && <>
               <span style={{ color: "var(--muted)" }}>→</span>
-              <span style={{ color: "var(--accent2)" }}>{fmtEur(netto)} <span style={{ fontSize: 9, color: "var(--muted)" }}>Netto</span></span>
+              <span style={{ color: "var(--accent2)" }}>{fmtEur(netto)} <span style={{ fontSize: 12, color: "var(--muted)" }}>Netto</span></span>
             </>}
           </div>
         )}
@@ -124,17 +124,17 @@ export function SettingsCard({
                 />
                 {isLocked && <LockNote />}
                 {isHourly && (
-                  <div style={{ fontSize: 10, marginTop: 4, lineHeight: 1.5 }}>
+                  <div style={{ fontSize: 12, marginTop: 4, lineHeight: 1.5 }}>
                     <div style={{ color: belowMindestlohn ? "var(--red)" : "var(--muted)" }}>
                       {belowMindestlohn ? (
-                        <>⚠️ Unter dem gesetzlichen Mindestlohn ({formatMindestlohn()}/h) — bitte prüfen.</>
+                        <>Unter dem gesetzlichen Mindestlohn ({formatMindestlohn()}/h) — bitte prüfen.</>
                       ) : (
-                        <>💶 Gesetzlicher Mindestlohn {new Date().getFullYear()}: <strong style={{ color: "var(--text)" }}>{formatMindestlohn()}/h</strong></>
+                        <>Gesetzlicher Mindestlohn {new Date().getFullYear()}: <strong style={{ color: "var(--text)" }}>{formatMindestlohn()}/h</strong></>
                       )}
                     </div>
                     {!simple && entriesCount > 0 && whatIfNettoDelta > 0 && (
                       <div style={{ color: "var(--green)", marginTop: 2 }}>
-                        💡 <strong>+1 €/h</strong> ≈ +{fmtEur(whatIfNettoDelta)} / Monat Netto
+                        <strong>+1 €/h</strong> ≈ +{fmtEur(whatIfNettoDelta)} / Monat Netto
                       </div>
                     )}
                   </div>
@@ -147,7 +147,7 @@ export function SettingsCard({
 
       {/* ── Beschäftigung & Urlaub (BUrlG) ── */}
       <div className="card">
-        <div className="label" style={{ marginBottom: 12 }}>💼 Beschäftigung & Urlaub</div>
+        <div className="label" style={{ marginBottom: 12 }}>Beschäftigung & Urlaub</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10 }}>
           <div>
             <label className="label" style={{ display: "inline-flex", alignItems: "center" }}>
@@ -224,10 +224,10 @@ export function SettingsCard({
                 }}
               />
               {settings.ueberstunden_uebertrag == null ? (
-                <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 4 }}>automatisch aus {overtimeCarry.year - 1}</div>
+                <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>automatisch aus {overtimeCarry.year - 1}</div>
               ) : (
                 <button type="button" onClick={() => onChange(s => ({ ...s, ueberstunden_uebertrag: null }))}
-                  style={{ marginTop: 4, padding: 0, background: "none", border: "none", color: "var(--accent2)", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>
+                  style={{ marginTop: 4, padding: 0, background: "none", border: "none", color: "var(--accent2)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
                   ↺ automatisch ({overtimeCarry.autoHours} Std.)
                 </button>
               )}

@@ -52,7 +52,7 @@ export function YearlyCharts({
     <>
       {/* ── Auto-Jahresübersicht (Stundly berechnet) ── */}
       <div className="card purple">
-        <div className="label" style={{ marginBottom: 8 }}>🤖 Jahres-Schätzung {year} (automatisch)</div>
+        <div className="label" style={{ marginBottom: 8 }}>Jahres-Schätzung {year} (automatisch)</div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 14 }}>
           {[
@@ -61,8 +61,8 @@ export function YearlyCharts({
             { label: "Ø Netto/Mon", val: fmtEurNoCents(yearlyAutoNettoTotal/12), color: "var(--blue)" },
           ].map(c => (
             <div key={c.label} style={{ textAlign: "center", background: "var(--surface2)", borderRadius: 10, padding: "10px 6px" }}>
-              <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700, marginBottom: 4 }}>{c.label}</div>
-              <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 14, fontWeight: 500, color: c.color }}>{c.val}</div>
+              <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 4 }}>{c.label}</div>
+              <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 14, fontWeight: 500, color: c.color }}>{c.val}</div>
             </div>
           ))}
         </div>
@@ -79,19 +79,19 @@ export function YearlyCharts({
             const isEmpty = a.brutto === 0;
             return (
               <div key={a.month} style={{ marginBottom: 7, opacity: isEmpty ? 0.3 : 1 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 3 }}>
-                  <span style={{ color: a.month === month ? "var(--accent2)" : "var(--muted)", fontWeight: 700, width: 28 }}>{MONTHS_S[i]}</span>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 3 }}>
+                  <span style={{ color: a.month === month ? "var(--accent2)" : "var(--muted)", fontWeight: 600, width: 28 }}>{MONTHS_S[i]}</span>
                   {isEmpty ? (
-                    <span style={{ fontSize: 10, color: "var(--muted)" }}>—</span>
+                    <span style={{ fontSize: 12, color: "var(--muted)" }}>—</span>
                   ) : (
-                    <span style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 10, color: "var(--muted)" }}>
+                    <span style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 12, color: "var(--muted)" }}>
                       B: {fmtEurNoCents(a.brutto)} · N: {fmtEurNoCents(a.netto)}
                     </span>
                   )}
                 </div>
-                <div style={{ position: "relative", height: 8, background: "var(--surface2)", borderRadius: 4, overflow: "hidden" }}>
-                  <div style={{ position: "absolute", left: 0, top: 0, height: "100%", width: `${bPct}%`, background: "var(--green)", borderRadius: 4, transition: "width 0.4s" }} />
-                  <div style={{ position: "absolute", left: 0, top: 0, height: "100%", width: `${nPct}%`, background: "var(--accent2)", borderRadius: 4, opacity: 0.7, transition: "width 0.4s" }} />
+                <div style={{ position: "relative", height: 8, background: "var(--surface2)", borderRadius: 6, overflow: "hidden" }}>
+                  <div style={{ position: "absolute", left: 0, top: 0, height: "100%", width: `${bPct}%`, background: "var(--green)", borderRadius: 6, transition: "width 0.4s" }} />
+                  <div style={{ position: "absolute", left: 0, top: 0, height: "100%", width: `${nPct}%`, background: "var(--accent2)", borderRadius: 6, opacity: 0.7, transition: "width 0.4s" }} />
                 </div>
               </div>
             );
@@ -103,13 +103,13 @@ export function YearlyCharts({
             {[["var(--green)","Brutto"],["var(--accent2)","Netto"]].map(([c,l]) => (
               <div key={l} style={{ display: "flex", alignItems: "center", gap: 4 }}>
                 <div style={{ width: 8, height: 8, background: c, borderRadius: 2 }} />
-                <span style={{ fontSize: 10, color: "var(--muted)", fontWeight: 600 }}>{l}</span>
+                <span style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>{l}</span>
               </div>
             ))}
           </div>
         )}
 
-        <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 8, lineHeight: 1.4 }}>
+        <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8, lineHeight: 1.4 }}>
           ℹ️ Basierend auf Zeiteinträgen × Stundenlohn × Steuereinstellungen.
           Schätzung — die echte Lohnabrechnung kann ±5% abweichen.
         </div>
@@ -117,7 +117,7 @@ export function YearlyCharts({
 
       {/* ── Manuelle Jahresübersicht (Abrechnungen) ── */}
       <div className="card">
-        <div className="label" style={{ marginBottom: 6 }}>📊 Echte Abrechnungen {year}</div>
+        <div className="label" style={{ marginBottom: 6 }}>Echte Abrechnungen {year}</div>
 
         {/* Totals */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 14 }}>
@@ -127,8 +127,8 @@ export function YearlyCharts({
             { label: "Steuer",  val: fmtEurNoCents(yearlyBrutto - yearlyNetto), color: "var(--red)" },
           ].map(c => (
             <div key={c.label} style={{ textAlign: "center", background: "var(--surface2)", borderRadius: 10, padding: "10px 6px" }}>
-              <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700, marginBottom: 4 }}>{c.label}</div>
-              <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 14, fontWeight: 500, color: c.color }}>{c.val}</div>
+              <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 4 }}>{c.label}</div>
+              <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 14, fontWeight: 500, color: c.color }}>{c.val}</div>
             </div>
           ))}
         </div>
@@ -146,19 +146,19 @@ export function YearlyCharts({
             const nPct = rec ? Math.round((rec.netto  / yearlyMax) * 100) : 0;
             return (
               <div key={m} style={{ marginBottom: 7, opacity: rec ? 1 : 0.35 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 3 }}>
-                  <span style={{ color: m === month ? "var(--accent2)" : "var(--muted)", fontWeight: 700, width: 28 }}>{MONTHS_S[i]}</span>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 3 }}>
+                  <span style={{ color: m === month ? "var(--accent2)" : "var(--muted)", fontWeight: 600, width: 28 }}>{MONTHS_S[i]}</span>
                   {rec ? (
-                    <span style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 10, color: "var(--muted)" }}>
+                    <span style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 12, color: "var(--muted)" }}>
                       B: {fmtEurNoCents(rec.brutto)} · N: {fmtEurNoCents(rec.netto)}
                     </span>
                   ) : (
-                    <span style={{ fontSize: 10, color: "var(--muted)" }}>—</span>
+                    <span style={{ fontSize: 12, color: "var(--muted)" }}>—</span>
                   )}
                 </div>
-                <div style={{ position: "relative", height: 8, background: "var(--surface2)", borderRadius: 4, overflow: "hidden" }}>
-                  <div style={{ position: "absolute", left: 0, top: 0, height: "100%", width: `${bPct}%`, background: "var(--green)", borderRadius: 4, transition: "width 0.4s" }} />
-                  <div style={{ position: "absolute", left: 0, top: 0, height: "100%", width: `${nPct}%`, background: "var(--blue)", borderRadius: 4, opacity: 0.6, transition: "width 0.4s" }} />
+                <div style={{ position: "relative", height: 8, background: "var(--surface2)", borderRadius: 6, overflow: "hidden" }}>
+                  <div style={{ position: "absolute", left: 0, top: 0, height: "100%", width: `${bPct}%`, background: "var(--green)", borderRadius: 6, transition: "width 0.4s" }} />
+                  <div style={{ position: "absolute", left: 0, top: 0, height: "100%", width: `${nPct}%`, background: "var(--blue)", borderRadius: 6, opacity: 0.6, transition: "width 0.4s" }} />
                 </div>
               </div>
             );
@@ -171,7 +171,7 @@ export function YearlyCharts({
             {[["var(--green)","Brutto"],["var(--blue)","Netto"]].map(([c,l]) => (
               <div key={l} style={{ display: "flex", alignItems: "center", gap: 4 }}>
                 <div style={{ width: 8, height: 8, background: c, borderRadius: 2 }} />
-                <span style={{ fontSize: 10, color: "var(--muted)", fontWeight: 600 }}>{l}</span>
+                <span style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>{l}</span>
               </div>
             ))}
           </div>

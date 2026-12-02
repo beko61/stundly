@@ -26,7 +26,7 @@ type Props = {
 export function TaxSettingsCard({ settings, onChange }: Props) {
   return (
     <div className="card">
-      <div className="label" style={{ marginBottom: 12 }}>🇩🇪 Steuer & Abzüge</div>
+      <div className="label" style={{ marginBottom: 12 }}>Steuer & Abzüge</div>
 
       {/* Steuerklasse — visual buttons */}
       <div style={{ marginBottom: 14 }}>
@@ -55,17 +55,17 @@ export function TaxSettingsCard({ settings, onChange }: Props) {
                   padding: "10px 4px",
                   background: active ? "var(--accent)" : "var(--surface2)",
                   border: `1px solid ${active ? "var(--accent)" : "var(--border)"}`,
-                  borderRadius: 8,
-                  color: active ? "white" : "var(--muted)",
-                  fontFamily: "var(--font-syne),sans-serif",
-                  fontWeight: 800,
+                  borderRadius: 6,
+                  color: active ? "var(--on-accent)" : "var(--muted)",
+                  fontFamily: "var(--font-sans),sans-serif",
+                  fontWeight: 600,
                   fontSize: 14,
                   cursor: "pointer",
                   lineHeight: 1.1,
                 }}
               >
                 <div>{label}</div>
-                <div style={{ fontSize: 8, fontWeight: 600, opacity: 0.8, marginTop: 2 }}>{hint}</div>
+                <div style={{ fontSize: 12, fontWeight: 600, opacity: 0.8, marginTop: 2 }}>{hint}</div>
               </button>
             );
           })}
@@ -114,10 +114,10 @@ export function TaxSettingsCard({ settings, onChange }: Props) {
               background: settings.hat_kinder ? "var(--green)" : "var(--surface2)",
               border: `1px solid ${settings.hat_kinder ? "var(--green)" : "var(--border)"}`,
               borderRadius: 10,
-              color: settings.hat_kinder ? "white" : "var(--muted)",
-              fontFamily: "var(--font-syne),sans-serif",
-              fontWeight: 700,
-              fontSize: 13,
+              color: settings.hat_kinder ? "var(--on-accent)" : "var(--muted)",
+              fontFamily: "var(--font-sans),sans-serif",
+              fontWeight: 600,
+              fontSize: 14,
               cursor: "pointer",
               textAlign: "left",
             }}
@@ -131,7 +131,7 @@ export function TaxSettingsCard({ settings, onChange }: Props) {
       <div style={{ background: "var(--surface2)", borderRadius: 10, padding: 12 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: settings.tax_mode === "manual" ? 10 : 0 }}>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text)", display: "inline-flex", alignItems: "center" }}>
+            <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)", display: "inline-flex", alignItems: "center" }}>
               Manueller Modus
               <InfoTooltip title="Manueller Abzugs-Modus">
                 Wenn die automatische Berechnung stark von deiner echten Abrechnung abweicht, kannst du einen festen Gesamt-Abzugssatz eingeben.{"\n\n"}
@@ -139,7 +139,7 @@ export function TaxSettingsCard({ settings, onChange }: Props) {
                 Stundly nutzt dann diesen Prozentsatz statt EStG-Berechnung + SV-Beiträge.
               </InfoTooltip>
             </div>
-            <div style={{ fontSize: 11, color: "var(--muted)" }}>Fester % statt echte Berechnung</div>
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>Fester % statt echte Berechnung</div>
           </div>
           <button
             type="button"
@@ -149,10 +149,10 @@ export function TaxSettingsCard({ settings, onChange }: Props) {
               background: settings.tax_mode === "manual" ? "var(--accent)" : "var(--surface)",
               border: `1px solid ${settings.tax_mode === "manual" ? "var(--accent)" : "var(--border)"}`,
               borderRadius: 999,
-              color: settings.tax_mode === "manual" ? "white" : "var(--muted)",
-              fontFamily: "var(--font-syne),sans-serif",
-              fontWeight: 700,
-              fontSize: 11,
+              color: settings.tax_mode === "manual" ? "var(--on-accent)" : "var(--muted)",
+              fontFamily: "var(--font-sans),sans-serif",
+              fontWeight: 600,
+              fontSize: 12,
               cursor: "pointer",
             }}
           >
@@ -176,7 +176,7 @@ export function TaxSettingsCard({ settings, onChange }: Props) {
       <div style={{ background: "var(--surface2)", borderRadius: 10, padding: 12, marginTop: 10 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text)", display: "inline-flex", alignItems: "center" }}>
+            <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)", display: "inline-flex", alignItems: "center" }}>
               §3b Zuschlag (SFN)
               <InfoTooltip title="Sonntag/Feiertag/Nacht-Zuschläge">
                 §3b EStG: Zuschläge für Arbeit an Sonntagen, Feiertagen und in der Nacht
@@ -191,7 +191,7 @@ export function TaxSettingsCard({ settings, onChange }: Props) {
                 Vereinfacht — exakte Payroll nur mit Steuerberater.
               </InfoTooltip>
             </div>
-            <div style={{ fontSize: 11, color: "var(--muted)" }}>Steuerfreie Zuschläge automatisch berechnen</div>
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>Steuerfreie Zuschläge automatisch berechnen</div>
           </div>
           <button
             type="button"
@@ -201,10 +201,10 @@ export function TaxSettingsCard({ settings, onChange }: Props) {
               background: settings.sfn_enabled ? "var(--accent)" : "var(--surface)",
               border: `1px solid ${settings.sfn_enabled ? "var(--accent)" : "var(--border)"}`,
               borderRadius: 999,
-              color: settings.sfn_enabled ? "white" : "var(--muted)",
-              fontFamily: "var(--font-syne),sans-serif",
-              fontWeight: 700,
-              fontSize: 11,
+              color: settings.sfn_enabled ? "var(--on-accent)" : "var(--muted)",
+              fontFamily: "var(--font-sans),sans-serif",
+              fontWeight: 600,
+              fontSize: 12,
               cursor: "pointer",
             }}
           >
@@ -218,12 +218,12 @@ export function TaxSettingsCard({ settings, onChange }: Props) {
         padding: "10px 12px",
         background: "color-mix(in srgb, var(--yellow) 8%, transparent)",
         border: "1px solid color-mix(in srgb, var(--yellow) 25%, transparent)",
-        borderRadius: 8,
-        fontSize: 11,
+        borderRadius: 6,
+        fontSize: 12,
         color: "var(--muted)",
         lineHeight: 1.55,
       }}>
-        ⚠️ <strong style={{ color: "var(--text)" }}>Wichtig:</strong> Alle Brutto/Netto-Werte sind <strong style={{ color: "var(--yellow)" }}>Schätzungen</strong>.
+        <strong style={{ color: "var(--text)" }}>Wichtig:</strong> Alle Brutto/Netto-Werte sind <strong style={{ color: "var(--yellow)" }}>Schätzungen</strong>.
         Die echte Lohnabrechnung kann abweichen — Krankenkassen-Zusatzbeitrag (kassenspezifisch),
         geldwerte Vorteile, Pauschalsteuer und Freibeträge werden nicht berücksichtigt.
         Für exakte Werte bitte deine echte Gehaltsabrechnung verwenden.

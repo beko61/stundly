@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -483,7 +484,7 @@ export default function SalaryPage() {
           <button type="button" className="card" onClick={() => setPlusOpen(true)} style={{
             textAlign: "left", cursor: "pointer", display: "flex", flexDirection: "column", gap: 6, color: "var(--text)",
           }}>
-            <span style={{ fontSize: 15, fontWeight: 700 }}>💶 Lohn im Detail <PlusBadge /></span>
+            <span style={{ fontSize: 16, fontWeight: 600 }}>Lohn im Detail <PlusBadge /></span>
             <span style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.5 }}>
               Netto, Steuerklasse, Zuschläge, Monats- und Jahresübersicht — mit Stundly Plus.
             </span>
@@ -494,16 +495,16 @@ export default function SalaryPage() {
         {/* ── Year-to-Date Übersicht ── */}
         {detail && !loading && ytd.brutto > 0 && (
           <div style={{
-            background: "linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--surface)) 0%, color-mix(in srgb, var(--accent2) 8%, var(--surface)) 100%)",
+            background: "color-mix(in srgb, var(--accent) 14%, var(--surface))",
             border: "1px solid color-mix(in srgb, var(--accent2) 30%, transparent)",
-            borderRadius: 16,
+            borderRadius: 10,
             padding: "18px 20px",
           }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <div style={{ fontSize: 10, fontWeight: 800, color: "var(--accent2)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
-                📊 Year-to-Date {year}
+              <div style={{ fontSize: 12, fontWeight: 600, color: "var(--accent2)" }}>
+                Year-to-Date {year}
               </div>
-              <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 600 }}>
+              <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>
                 {ytd.completedMonths > 0
                   ? `${MONTHS_S[0]} – ${MONTHS_S[ytd.completedMonths - 1]}`
                   : "—"}
@@ -512,20 +513,20 @@ export default function SalaryPage() {
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 14 }}>
               <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--green) 12%, transparent)", borderRadius: 10, padding: "10px 6px" }}>
-                <div style={{ fontSize: 9, color: "var(--muted)", fontWeight: 700, marginBottom: 3 }}>BRUTTO</div>
-                <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 18, fontWeight: 700, color: "var(--green)" }}>
+                <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 3 }}>BRUTTO</div>
+                <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 18, fontWeight: 600, color: "var(--green)" }}>
                   {fmtEur(ytd.brutto)}
                 </div>
               </div>
               <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--accent2) 14%, transparent)", borderRadius: 10, padding: "10px 6px" }}>
-                <div style={{ fontSize: 9, color: "var(--muted)", fontWeight: 700, marginBottom: 3 }}>NETTO</div>
-                <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 18, fontWeight: 700, color: "var(--accent2)" }}>
+                <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 3 }}>NETTO</div>
+                <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 18, fontWeight: 600, color: "var(--accent2)" }}>
                   {fmtEur(ytd.netto)}
                 </div>
               </div>
               <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--blue) 10%, transparent)", borderRadius: 10, padding: "10px 6px" }}>
-                <div style={{ fontSize: 9, color: "var(--muted)", fontWeight: 700, marginBottom: 3 }}>Ø NETTO / MO</div>
-                <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 18, fontWeight: 700, color: "var(--blue)" }}>
+                <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 3 }}>Ø NETTO / MO</div>
+                <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 18, fontWeight: 600, color: "var(--blue)" }}>
                   {fmtEur(ytd.withData > 0 ? ytd.netto / ytd.withData : 0)}
                 </div>
               </div>
@@ -553,7 +554,7 @@ export default function SalaryPage() {
                 );
               })}
             </div>
-            <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 6, textAlign: "center" }}>
+            <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6, textAlign: "center" }}>
               {ytd.withData} von {ytd.completedMonths} abgeschlossenen Monaten haben Daten
               {!yearlyAuto[(new Date()).getMonth()]?.brutto && year === new Date().getFullYear() && (
                 <> · {MONTHS[(new Date()).getMonth()]} läuft noch</>
@@ -576,31 +577,31 @@ export default function SalaryPage() {
         ) : entries.length === 0 && yearEntries.length === 0 ? (
           /* Yeni kullanıcı: bu yıl henüz hiç entry yok → setup hint */
           <div style={{
-            background: "linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--surface)) 0%, color-mix(in srgb, var(--accent2) 8%, var(--surface)) 100%)",
+            background: "color-mix(in srgb, var(--accent) 14%, var(--surface))",
             border: "1px solid color-mix(in srgb, var(--accent2) 30%, transparent)",
-            borderRadius: 16,
+            borderRadius: 10,
             padding: "24px 22px",
             textAlign: "center",
           }}>
-            <div style={{ fontSize: 40, marginBottom: 10 }}>💰</div>
-            <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 8 }}>
+            <div style={{ fontSize: 40, marginBottom: 10 }}><Icon name="euro" /></div>
+            <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 8 }}>
               Noch keine Berechnung möglich
             </div>
-            <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.6, marginBottom: 18, maxWidth: 460, margin: "0 auto 18px" }}>
+            <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.6, marginBottom: 18, maxWidth: 460, margin: "0 auto 18px" }}>
               Stelle oben deinen <strong style={{ color: "var(--text)" }}>Stundenlohn</strong> ein und erfasse anschließend deinen ersten Arbeitstag im Tracker. Stundly berechnet dann automatisch dein geschätztes Brutto- und Netto-Gehalt.
             </p>
             <Link href="/tracker" style={{
               display: "inline-block",
               padding: "12px 24px",
               background: "var(--accent)",
-              color: "white",
+              color: "var(--on-accent)",
               borderRadius: 10,
-              fontFamily: "var(--font-syne),sans-serif",
-              fontSize: 13,
-              fontWeight: 800,
+              fontFamily: "var(--font-sans),sans-serif",
+              fontSize: 14,
+              fontWeight: 600,
               textDecoration: "none",
             }}>
-              ⏱ Zur Zeiterfassung →
+              Zur Zeiterfassung →
             </Link>
           </div>
         ) : entries.length === 0 ? (
@@ -610,10 +611,10 @@ export default function SalaryPage() {
             background: "color-mix(in srgb, var(--accent2) 6%, var(--surface))",
             border: "1px solid color-mix(in srgb, var(--accent2) 25%, transparent)",
           }}>
-            <div style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.6 }}>
+            <div style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.6 }}>
               ℹ️ Für <strong style={{ color: "var(--text)" }}>{MONTHS[month-1]} {year}</strong> gibt es noch keine Zeiteinträge — daher wird kein Lohn berechnet.
               <br />
-              <Link href="/tracker" style={{ color: "var(--accent2)", fontWeight: 700, textDecoration: "none" }}>
+              <Link href="/tracker" style={{ color: "var(--accent2)", fontWeight: 600, textDecoration: "none" }}>
                 Arbeitstage erfassen →
               </Link>
             </div>

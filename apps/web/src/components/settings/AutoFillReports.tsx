@@ -128,7 +128,7 @@ export function AutoFillReports() {
       // gespeicherten Offline-Cache noch ohne die neuen Tage
       void qc.invalidateQueries({ queryKey: ["time_entries"] });
       void qc.invalidateQueries({ queryKey: ["time_entries_range"] });
-      setYearFillResult(`✅ ${inserted} Tage in ${year} ausgefüllt.`);
+      setYearFillResult(`${inserted} Tage in ${year} ausgefüllt.`);
       setTimeout(() => setYearFillResult(null), 4000);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Fehler beim Befüllen");
@@ -141,8 +141,8 @@ export function AutoFillReports() {
 
   return (
     <div className="card">
-      <div className="label" style={{ marginBottom: 6, fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", display: "inline-flex", alignItems: "center" }}>
-        ⚡ Jahres-Befüllung
+      <div className="label" style={{ marginBottom: 6, fontSize: 12, display: "inline-flex", alignItems: "center" }}>
+        Jahres-Befüllung
         <InfoTooltip title="Was macht dieser Knopf?">
           Trägt alle leeren Mo–Fr-Werktage (ohne Feiertage) im
           ausgewählten Jahr mit deinen Standardzeiten ein.
@@ -156,10 +156,10 @@ export function AutoFillReports() {
           <strong> Berichte</strong> (Sidebar).
         </InfoTooltip>
       </div>
-      <p style={{ fontSize: 11, color: "var(--muted)", lineHeight: 1.6, marginBottom: 14 }}>
+      <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6, marginBottom: 14 }}>
         Fülle ein ganzes Jahr Werktage in einem Schritt mit deinen
         Standardzeiten. PDF-Reports findest du unter{" "}
-        <Link href="/reports" style={{ color: "var(--accent2)", fontWeight: 700 }}>Berichte</Link>.
+        <Link href="/reports" style={{ color: "var(--accent2)", fontWeight: 600 }}>Berichte</Link>.
       </p>
 
       {/* Standardzeiten config */}
@@ -170,31 +170,31 @@ export function AutoFillReports() {
         marginBottom: 14,
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: "var(--text)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-            🕐 Standardzeiten
+          <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text)" }}>
+            Standardzeiten
           </span>
-          {stdSaved && <span style={{ fontSize: 10, color: "var(--green)", fontWeight: 700 }}>✓ Gespeichert</span>}
+          {stdSaved && <span style={{ fontSize: 12, color: "var(--green)", fontWeight: 600 }}>✓ Gespeichert</span>}
         </div>
-        <p style={{ fontSize: 11, color: "var(--muted)", lineHeight: 1.5, marginBottom: 12 }}>
+        <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.5, marginBottom: 12 }}>
           Diese Zeiten werden beim <strong>Auto-Befüllen</strong> und für neue <strong>Arbeiten</strong>-Einträge im Tracker verwendet.
         </p>
 
         {/* Mo-Do block */}
         <div style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 11, color: "var(--accent2)", fontWeight: 700, marginBottom: 6 }}>Montag – Donnerstag</div>
+          <div style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 600, marginBottom: 6 }}>Montag – Donnerstag</div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
             <div>
-              <label className="label" style={{ fontSize: 10 }}>Beginn</label>
+              <label className="label" style={{ fontSize: 12 }}>Beginn</label>
               <input className="input" type="time" value={std.monThuStart}
                 onChange={e => updateStd("monThuStart", e.target.value)} />
             </div>
             <div>
-              <label className="label" style={{ fontSize: 10 }}>Ende</label>
+              <label className="label" style={{ fontSize: 12 }}>Ende</label>
               <input className="input" type="time" value={std.monThuEnd}
                 onChange={e => updateStd("monThuEnd", e.target.value)} />
             </div>
             <div>
-              <label className="label" style={{ fontSize: 10 }}>Pause (min)</label>
+              <label className="label" style={{ fontSize: 12 }}>Pause (min)</label>
               <input className="input" type="number" min={0} max={240}
                 value={std.monThuPause}
                 onChange={e => updateStd("monThuPause", parseInt(e.target.value, 10) || 0)} />
@@ -204,20 +204,20 @@ export function AutoFillReports() {
 
         {/* Fr block */}
         <div>
-          <div style={{ fontSize: 11, color: "var(--accent2)", fontWeight: 700, marginBottom: 6 }}>Freitag</div>
+          <div style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 600, marginBottom: 6 }}>Freitag</div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
             <div>
-              <label className="label" style={{ fontSize: 10 }}>Beginn</label>
+              <label className="label" style={{ fontSize: 12 }}>Beginn</label>
               <input className="input" type="time" value={std.friStart}
                 onChange={e => updateStd("friStart", e.target.value)} />
             </div>
             <div>
-              <label className="label" style={{ fontSize: 10 }}>Ende</label>
+              <label className="label" style={{ fontSize: 12 }}>Ende</label>
               <input className="input" type="time" value={std.friEnd}
                 onChange={e => updateStd("friEnd", e.target.value)} />
             </div>
             <div>
-              <label className="label" style={{ fontSize: 10 }}>Pause (min)</label>
+              <label className="label" style={{ fontSize: 12 }}>Pause (min)</label>
               <input className="input" type="number" min={0} max={240}
                 value={std.friPause}
                 onChange={e => updateStd("friPause", parseInt(e.target.value, 10) || 0)} />
@@ -240,7 +240,7 @@ export function AutoFillReports() {
           padding: "12px 14px", borderRadius: 10, fontSize: 12, lineHeight: 1.5, color: "var(--muted)",
           background: "var(--surface2)", border: "1px solid var(--border)",
         }}>
-          🔒 Die Jahres-Befüllung ist bei Firmenkonten ausgeschaltet — deine Firma braucht deine echten Zeiten.
+          Die Jahres-Befüllung ist bei Firmenkonten ausgeschaltet — deine Firma braucht deine echten Zeiten.
           Die Standardzeiten oben werden weiter für neue Einträge im Tracker vorgeschlagen.
         </div>
       ) : (
@@ -257,9 +257,9 @@ export function AutoFillReports() {
           border: `1px solid ${fullyFilled ? "var(--green)" : "var(--accent)"}`,
           color: fullyFilled ? "var(--green)" : "var(--accent2)",
           borderRadius: 10,
-          fontFamily: "var(--font-syne), sans-serif",
-          fontSize: 13,
-          fontWeight: 800,
+          fontFamily: "var(--font-sans), sans-serif",
+          fontSize: 14,
+          fontWeight: 600,
           cursor: (loadingYear || yearFilling || fullyFilled) ? "not-allowed" : "pointer",
           marginBottom: 10,
         }}
@@ -270,7 +270,7 @@ export function AutoFillReports() {
             ? "Wird ausgefüllt..."
             : fullyFilled
               ? `✓ ${year} ist komplett befüllt`
-              : `⚡ ${year} komplett befüllen${remaining !== null ? ` · ${remaining} Werktage offen` : ""}`}
+              : `${year} komplett befüllen${remaining !== null ? ` · ${remaining} Werktage offen` : ""}`}
       </button>
       )}
       {yearFillResult && (
@@ -278,7 +278,7 @@ export function AutoFillReports() {
           padding: "10px 12px",
           background: "color-mix(in srgb, var(--green) 12%, transparent)",
           border: "1px solid color-mix(in srgb, var(--green) 30%, transparent)",
-          color: "var(--green)", borderRadius: 8, fontSize: 12,
+          color: "var(--green)", borderRadius: 6, fontSize: 12,
         }}>
           {yearFillResult}
         </div>
@@ -289,9 +289,9 @@ export function AutoFillReports() {
           marginTop: 10, padding: "10px 12px",
           background: "color-mix(in srgb, var(--red) 12%, transparent)",
           border: "1px solid color-mix(in srgb, var(--red) 30%, transparent)",
-          color: "var(--red)", borderRadius: 8, fontSize: 12,
+          color: "var(--red)", borderRadius: 6, fontSize: 12,
         }}>
-          ❌ {error}
+          {error}
         </div>
       )}
     </div>

@@ -12,7 +12,7 @@ export default function ImpressumPage() {
       <SiteNav />
       <div style={{ maxWidth: 700, margin: "0 auto", padding: "0 24px 40px" }}>
 
-        <h1 style={{ fontSize: 32, fontWeight: 800, margin: "28px 0 32px" }}>Impressum</h1>
+        <h1 style={{ fontSize: 28, fontWeight: 600, margin: "28px 0 32px" }}>Impressum</h1>
 
         <div
           className="card"
@@ -23,7 +23,7 @@ export default function ImpressumPage() {
             color: "var(--muted)",
           }}
         >
-          <h2 style={{ color: "var(--text)", fontWeight: 700, fontSize: 16, marginBottom: 12 }}>
+          <h2 style={{ color: "var(--text)", fontWeight: 600, fontSize: 16, marginBottom: 12 }}>
             Angaben gemäß § 5 TMG
           </h2>
           <p>
@@ -36,7 +36,7 @@ export default function ImpressumPage() {
             Deutschland
           </p>
 
-          <h2 style={{ color: "var(--text)", fontWeight: 700, fontSize: 16, margin: "24px 0 12px" }}>
+          <h2 style={{ color: "var(--text)", fontWeight: 600, fontSize: 16, margin: "24px 0 12px" }}>
             Kontakt
           </h2>
           <p>
@@ -46,7 +46,7 @@ export default function ImpressumPage() {
             </a>
           </p>
 
-          <h2 style={{ color: "var(--text)", fontWeight: 700, fontSize: 16, margin: "24px 0 12px" }}>
+          <h2 style={{ color: "var(--text)", fontWeight: 600, fontSize: 16, margin: "24px 0 12px" }}>
             Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV
           </h2>
           <p>
@@ -55,7 +55,7 @@ export default function ImpressumPage() {
             Tiergarten 122, 30559 Hannover
           </p>
 
-          <h2 style={{ color: "var(--text)", fontWeight: 700, fontSize: 16, margin: "24px 0 12px" }}>
+          <h2 style={{ color: "var(--text)", fontWeight: 600, fontSize: 16, margin: "24px 0 12px" }}>
             EU-Streitschlichtung
           </h2>
           <p>
@@ -73,7 +73,7 @@ export default function ImpressumPage() {
             Unsere E-Mail-Adresse finden Sie oben im Impressum.
           </p>
 
-          <h2 style={{ color: "var(--text)", fontWeight: 700, fontSize: 16, margin: "24px 0 12px" }}>
+          <h2 style={{ color: "var(--text)", fontWeight: 600, fontSize: 16, margin: "24px 0 12px" }}>
             Verbraucherstreitbeilegung / Universalschlichtungsstelle
           </h2>
           <p>
@@ -81,7 +81,7 @@ export default function ImpressumPage() {
             Verbraucherschlichtungsstelle teilzunehmen.
           </p>
 
-          <h2 style={{ color: "var(--text)", fontWeight: 700, fontSize: 16, margin: "24px 0 12px" }}>
+          <h2 style={{ color: "var(--text)", fontWeight: 600, fontSize: 16, margin: "24px 0 12px" }}>
             Haftung für Inhalte
           </h2>
           <p>
@@ -92,7 +92,7 @@ export default function ImpressumPage() {
             Tätigkeit hinweisen.
           </p>
 
-          <h2 style={{ color: "var(--text)", fontWeight: 700, fontSize: 16, margin: "24px 0 12px" }}>
+          <h2 style={{ color: "var(--text)", fontWeight: 600, fontSize: 16, margin: "24px 0 12px" }}>
             Haftung für Links
           </h2>
           <p>
@@ -102,7 +102,7 @@ export default function ImpressumPage() {
             Betreiber der Seiten verantwortlich.
           </p>
 
-          <h2 style={{ color: "var(--text)", fontWeight: 700, fontSize: 16, margin: "24px 0 12px" }}>
+          <h2 style={{ color: "var(--text)", fontWeight: 600, fontSize: 16, margin: "24px 0 12px" }}>
             Urheberrecht
           </h2>
           <p>

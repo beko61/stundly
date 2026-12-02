@@ -60,11 +60,11 @@ export default function RufbereitschaftPage() {
 
       <SiteNav registerHref={RUF_REGISTER_HREF} />
 
-      <section style={{ padding: "24px 16px 8px", maxWidth: 860, margin: "0 auto", textAlign: "center" }}>
-        <h1 style={{ fontSize: "clamp(22px, 5vw, 40px)", fontWeight: 800, lineHeight: 1.15, marginBottom: 14 }}>
+      <section style={{ padding: "24px 16px 8px", maxWidth: 860, margin: "0 auto" }}>
+        <h1 style={{ fontSize: "clamp(22px, 5vw, 40px)", fontWeight: 600, lineHeight: 1.15, marginBottom: 14 }}>
           Ruf{"­"}bereitschafts{"­"}vergütung
         </h1>
-        <p style={{ fontSize: 15, color: "var(--muted)", lineHeight: 1.7, maxWidth: 640, margin: "0 auto 24px" }}>
+        <p style={{ fontSize: 16, color: "var(--muted)", lineHeight: 1.7, maxWidth: 640, margin: "0 0 24px" }}>
           Eine Woche Notdienst oder Rufbereitschaft — was kommt am Ende brutto raus? Trag deine Bereitschaftstage,
           die Pauschale und die Einsätze ein. Kostenlos, ohne Anmeldung.
         </p>
@@ -72,14 +72,14 @@ export default function RufbereitschaftPage() {
 
       <section style={{ padding: "0 16px 32px", maxWidth: 860, margin: "0 auto" }}>
         <RufbereitschaftRechner />
-        <p style={{ fontSize: 13, color: "var(--muted)", marginTop: 12, lineHeight: 1.6 }}>
+        <p style={{ fontSize: 14, color: "var(--muted)", marginTop: 12, lineHeight: 1.6 }}>
           Einsätze nachts, sonntags oder an Feiertagen? Welche Zuschläge dafür steuerfrei sind, zeigt der{" "}
-          <Link href="/zuschlagsrechner" style={{ color: "var(--accent2)", fontWeight: 700 }}>Zuschlagsrechner</Link>.
+          <Link href="/zuschlagsrechner" style={{ color: "var(--accent2)", fontWeight: 600 }}>Zuschlagsrechner</Link>.
         </p>
       </section>
 
       <section style={{ padding: "24px 16px", maxWidth: 760, margin: "0 auto" }}>
-        <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 14 }}>Rufbereitschaft auf einen Blick</h2>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 14 }}>Rufbereitschaft auf einen Blick</h2>
         <div className="card" style={{ padding: "18px 20px", fontSize: 14, color: "var(--muted)", lineHeight: 1.8 }}>
           <p>• <strong style={{ color: "var(--text)" }}>Arbeitszeit:</strong> nur die Einsätze, nicht das Warten</p>
           <p>• <strong style={{ color: "var(--text)" }}>Einsätze:</strong> normaler Stundenlohn, mindestens Mindestlohn</p>
@@ -90,11 +90,11 @@ export default function RufbereitschaftPage() {
       </section>
 
       <section style={{ padding: "24px 16px 32px", maxWidth: 760, margin: "0 auto" }}>
-        <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 14 }}>Häufige Fragen zur Rufbereitschaft</h2>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 14 }}>Häufige Fragen zur Rufbereitschaft</h2>
         <div style={{ display: "grid", gap: 12 }}>
           {faq.map((f) => (
             <div key={f.q} className="card" style={{ padding: "16px 20px" }}>
-              <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>{f.q}</h3>
+              <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 8 }}>{f.q}</h3>
               <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.7 }}>{f.a}</p>
             </div>
           ))}
@@ -105,9 +105,9 @@ export default function RufbereitschaftPage() {
         </p>
       </section>
 
-      <section style={{ padding: "16px 16px 80px", maxWidth: 700, margin: "0 auto", textAlign: "center" }}>
+      <section style={{ padding: "16px 16px 80px", maxWidth: 700, margin: "0 auto" }}>
         <div className="card" style={{ padding: "32px 24px", background: "color-mix(in srgb, var(--accent) 8%, var(--surface))" }}>
-          <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 10 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 10 }}>
             Jeden Einsatz sauber festhalten
           </h2>
           <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.7, marginBottom: 20 }}>
@@ -115,8 +115,8 @@ export default function RufbereitschaftPage() {
             mit Uhrzeit, Fotos und Kundenunterschrift, auch ohne Netz. Am Monatsende fertig als PDF.
             {FREE_UNTIL_TEXT}.
           </p>
-          <Link href={RUF_REGISTER_HREF} className="btn btn-primary" style={{ fontSize: 15, padding: "12px 28px", display: "inline-block" }}>
-            Kostenlos starten →
+          <Link href={RUF_REGISTER_HREF} className="btn btn-primary" style={{ fontSize: 16, padding: "12px 28px", display: "inline-block" }}>
+            Kostenlos starten
           </Link>
           <div style={{ marginTop: 12, fontSize: 12, color: "var(--muted)" }}>
             <Link href="/notdienst-verwaltung" style={{ color: "var(--accent2)" }}>Notdienst-Verwaltung</Link>

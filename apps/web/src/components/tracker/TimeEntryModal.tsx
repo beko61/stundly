@@ -193,7 +193,7 @@ export function TimeEntryModal({ date, dayOfWeek, feiertag, entry, previousEntry
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
           <div>
-            <h2 id="time-entry-modal-title" style={{ fontSize: 18, fontWeight: 800 }}>
+            <h2 id="time-entry-modal-title" style={{ fontSize: 18, fontWeight: 600 }}>
               {entry ? "Eintrag bearbeiten" : "Eintrag hinzufügen"}
             </h2>
             <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>{date}</p>
@@ -220,17 +220,17 @@ export function TimeEntryModal({ date, dayOfWeek, feiertag, entry, previousEntry
                 if (previousEntry.note) setNote(previousEntry.note);
               }}
               style={{
-                padding: "8px 12px", borderRadius: 8, cursor: "pointer",
+                padding: "8px 12px", borderRadius: 6, cursor: "pointer",
                 background: "color-mix(in srgb, var(--accent2) 12%, transparent)",
                 border:     "1px dashed color-mix(in srgb, var(--accent2) 40%, transparent)",
                 color:      "var(--accent2)",
-                fontFamily: "var(--font-syne), sans-serif",
-                fontSize: 12, fontWeight: 700,
+                fontFamily: "var(--font-sans), sans-serif",
+                fontSize: 12, fontWeight: 600,
                 display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6,
               }}
               title={`Vortag übernehmen: ${previousEntry.start_time}–${previousEntry.end_time}, ${previousEntry.break_minutes ?? 0} min Pause`}
             >
-              📋 Vom Vortag kopieren ({previousEntry.start_time}–{previousEntry.end_time})
+              Vom Vortag kopieren ({previousEntry.start_time}–{previousEntry.end_time})
             </button>
           )}
 
@@ -243,11 +243,11 @@ export function TimeEntryModal({ date, dayOfWeek, feiertag, entry, previousEntry
                   key={value}
                   onClick={() => setDayType(value)}
                   style={{
-                    padding: "6px 12px", borderRadius: 8, cursor: "pointer",
+                    padding: "6px 12px", borderRadius: 6, cursor: "pointer",
                     border:      `1px solid ${dayType === value ? "var(--accent)" : "var(--border)"}`,
                     background:  dayType === value ? "color-mix(in srgb, var(--accent) 20%, transparent)" : "var(--surface2)",
                     color:       dayType === value ? "var(--accent2)" : "var(--muted)",
-                    fontFamily: "var(--font-syne), sans-serif", fontSize: 12, fontWeight: 700,
+                    fontFamily: "var(--font-sans), sans-serif", fontSize: 12, fontWeight: 600,
                   }}
                 >
                   {label}
@@ -280,15 +280,15 @@ export function TimeEntryModal({ date, dayOfWeek, feiertag, entry, previousEntry
                     style={{
                       marginTop: 6,
                       padding: "8px 10px",
-                      borderRadius: 8,
-                      background: "color-mix(in srgb, var(--orange, #f59e0b) 12%, transparent)",
-                      border: "1px solid color-mix(in srgb, var(--orange, #f59e0b) 35%, transparent)",
-                      fontSize: 11,
-                      color: "var(--orange, #f59e0b)",
+                      borderRadius: 6,
+                      background: "color-mix(in srgb, var(--orange, var(--yellow)) 12%, transparent)",
+                      border: "1px solid color-mix(in srgb, var(--orange, var(--yellow)) 35%, transparent)",
+                      fontSize: 12,
+                      color: "var(--orange, var(--yellow))",
                       lineHeight: 1.4,
                     }}
                   >
-                    ⚠️ §4 ArbZG: Bei über {pauseCheck.brutto > 9 * 60 ? "9 h" : "6 h"} Arbeit sind
+                    §4 ArbZG: Bei über {pauseCheck.brutto > 9 * 60 ? "9 h" : "6 h"} Arbeit sind
                     mindestens <strong>{pauseCheck.required} Min. Pause</strong> Pflicht (für Arbeitnehmer).
                   </div>
                 )}
@@ -298,15 +298,15 @@ export function TimeEntryModal({ date, dayOfWeek, feiertag, entry, previousEntry
                     style={{
                       marginTop: 6,
                       padding: "8px 10px",
-                      borderRadius: 8,
-                      background: "color-mix(in srgb, var(--red, #ef4444) 12%, transparent)",
-                      border: "1px solid color-mix(in srgb, var(--red, #ef4444) 40%, transparent)",
-                      fontSize: 11,
-                      color: "var(--red, #ef4444)",
+                      borderRadius: 6,
+                      background: "color-mix(in srgb, var(--red, var(--red)) 12%, transparent)",
+                      border: "1px solid color-mix(in srgb, var(--red, var(--red)) 40%, transparent)",
+                      fontSize: 12,
+                      color: "var(--red, var(--red))",
                       lineHeight: 1.4,
                     }}
                   >
-                    🚫 §3 ArbZG: Werktägliche Arbeitszeit von <strong>10 h</strong> überschritten
+                    §3 ArbZG: Werktägliche Arbeitszeit von <strong>10 h</strong> überschritten
                     ({Math.floor(dailyCapCheck.netto / 60)}h {dailyCapCheck.netto % 60}m netto).
                     Nur zulässig, wenn Ø innerhalb 6 Monaten ≤ 8h/Werktag.
                   </div>
@@ -317,15 +317,15 @@ export function TimeEntryModal({ date, dayOfWeek, feiertag, entry, previousEntry
                     style={{
                       marginTop: 6,
                       padding: "8px 10px",
-                      borderRadius: 8,
-                      background: "color-mix(in srgb, var(--orange, #f59e0b) 12%, transparent)",
-                      border: "1px solid color-mix(in srgb, var(--orange, #f59e0b) 35%, transparent)",
-                      fontSize: 11,
-                      color: "var(--orange, #f59e0b)",
+                      borderRadius: 6,
+                      background: "color-mix(in srgb, var(--orange, var(--yellow)) 12%, transparent)",
+                      border: "1px solid color-mix(in srgb, var(--orange, var(--yellow)) 35%, transparent)",
+                      fontSize: 12,
+                      color: "var(--orange, var(--yellow))",
                       lineHeight: 1.4,
                     }}
                   >
-                    ⚠️ §5 ArbZG: Nur{" "}
+                    §5 ArbZG: Nur{" "}
                     <strong>
                       {Math.floor(ruhezeitCheck.ruhezeit / 60)}h {ruhezeitCheck.ruhezeit % 60}m
                     </strong>{" "}
@@ -338,7 +338,7 @@ export function TimeEntryModal({ date, dayOfWeek, feiertag, entry, previousEntry
               <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
                 <input type="checkbox" checked={isNightShift} onChange={(e) => setIsNightShift(e.target.checked)}
                   style={{ width: 16, height: 16, accentColor: "var(--accent)" }} />
-                <span style={{ fontSize: 13 }}>Nachtschicht</span>
+                <span style={{ fontSize: 14 }}>Nachtschicht</span>
               </label>
             </>
           )}
@@ -351,12 +351,12 @@ export function TimeEntryModal({ date, dayOfWeek, feiertag, entry, previousEntry
               onChange={(e) => setNote(e.target.value)}
               placeholder="Kurze Notiz... (Enter = neue Zeile)"
               rows={2}
-              style={{ resize: "vertical", minHeight: 44, fontFamily: "var(--font-syne), sans-serif" }}
+              style={{ resize: "vertical", minHeight: 44, fontFamily: "var(--font-sans), sans-serif" }}
             />
           </div>
 
           {error && (
-            <p style={{ color: "var(--red)", fontSize: 13, background: "color-mix(in srgb, var(--red) 10%, transparent)", padding: "10px 12px", borderRadius: 8 }}>
+            <p style={{ color: "var(--red)", fontSize: 14, background: "color-mix(in srgb, var(--red) 10%, transparent)", padding: "10px 12px", borderRadius: 6 }}>
               {error}
             </p>
           )}

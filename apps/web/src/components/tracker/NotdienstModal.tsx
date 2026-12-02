@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState, useEffect } from "react";
 import type React from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -36,7 +37,7 @@ export interface NotdienstEntry {
   erledigt: boolean;
   /** Firma hat überwiesen; bezahlt (erledigt) erst nach Bestätigung des Mitarbeiters (Migration 041) */
   ueberwiesen_am?: string | null;
-  /** Bericht zuletzt geteilt (Migration 045) → ✉️ */
+  /** Bericht zuletzt geteilt (Migration 045) → */
   bericht_gesendet_am?: string | null;
 }
 
@@ -147,7 +148,7 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
   /** Adresse kopieren — z. B. zum Einfügen in Blitzer.de (übernimmt keine Ziele aus anderen Apps) */
   function copyAdr() {
     void copyAddress(adresse).then((ok) => {
-      setMapsMsg(ok ? "📋 Adresse kopiert — z. B. in Blitzer.de einfügen" : "Kopieren nicht möglich — Adresse bitte markieren und kopieren");
+      setMapsMsg(ok ? "Adresse kopiert — z. B. in Blitzer.de einfügen" : "Kopieren nicht möglich — Adresse bitte markieren und kopieren");
       setTimeout(() => setMapsMsg(null), 5000);
     });
   }
@@ -269,7 +270,7 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
   const taStyle: React.CSSProperties = {
     width: "100%", background: "var(--surface2)", border: "1px solid var(--border)",
     borderRadius: 10, padding: "11px 14px", color: "var(--text)",
-    fontFamily: "var(--font-syne),sans-serif", fontSize: 13, outline: "none",
+    fontFamily: "var(--font-sans),sans-serif", fontSize: 14, outline: "none",
     resize: "none", lineHeight: 1.5, boxSizing: "border-box",
   };
 
@@ -288,10 +289,10 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
         {/* Header */}
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
           <div>
-            <h2 id="notdienst-modal-title" style={{ fontSize:18, fontWeight:800, color:"var(--orange)" }}>🚨 Notdienst</h2>
+            <h2 id="notdienst-modal-title" style={{ fontSize:18, fontWeight:600, color:"var(--orange)" }}>Notdienst</h2>
             <p style={{ fontSize:12, color:"var(--muted)", marginTop:2 }}>{date}</p>
             {notdienstOtherMonthHint(date) && (
-              <p style={{ fontSize:11, color:"var(--orange)", marginTop:2 }}>📅 {notdienstOtherMonthHint(date)}</p>
+              <p style={{ fontSize:12, color:"var(--orange)", marginTop:2 }}>{notdienstOtherMonthHint(date)}</p>
             )}
           </div>
           <button className="btn btn-ghost" onClick={onClose} aria-label="Schließen" style={{ padding:"6px 10px" }}>✕</button>
@@ -317,7 +318,7 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
                 <a href={`tel:${kundeTelefon.replace(/[^\d+]/g, "")}`} aria-label="Kunde anrufen" title="Anrufen" style={{
                   background:"var(--surface2)", border:"1px solid var(--green)", color:"var(--green)",
                   padding:"11px 13px", borderRadius:10, fontSize:16, flexShrink:0, textDecoration:"none",
-                }}>📞</a>
+                }}><Icon name="call" /></a>
               )}
             </div>
           </div>
@@ -349,7 +350,7 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
                     position:"absolute", top:"calc(100% + 4px)", left:0, right:0, zIndex:5,
                     margin:0, padding:4, listStyle:"none",
                     background:"var(--surface)", border:"1px solid var(--border)", borderRadius:10,
-                    boxShadow:"0 8px 24px rgba(0,0,0,0.35)",
+                    boxShadow:"0 8px 24px rgba(27,33,39,0.35)",
                   }}>
                     {suggestions.map(s => (
                       // mousedown statt click: sonst verliert das Input zuerst den Fokus und die Liste verschwindet
@@ -358,11 +359,11 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
                         onMouseEnter={e => { e.currentTarget.style.background = "var(--surface2)"; }}
                         onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}
                         style={{
-                          padding:"9px 10px", borderRadius:8, cursor:"pointer", fontSize:13,
+                          padding:"9px 10px", borderRadius:6, cursor:"pointer", fontSize:14,
                           display:"flex", justifyContent:"space-between", gap:8,
                         }}>
                         <span>{s.name}</span>
-                        {s.ort && s.ort !== ort && <span style={{ color:"var(--muted)", fontSize:11 }}>{s.ort}</span>}
+                        {s.ort && s.ort !== ort && <span style={{ color:"var(--muted)", fontSize:12 }}>{s.ort}</span>}
                       </li>
                     ))}
                   </ul>
@@ -371,11 +372,11 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
               <button onClick={openMaps} title={`In ${navAppLabel()} öffnen`} aria-label={`In ${navAppLabel()} öffnen`} style={{
                 background:"var(--surface2)", border:"1px solid var(--green)", color:"var(--green)",
                 padding:"11px 13px", borderRadius:10, cursor:"pointer", fontSize:16, flexShrink:0,
-              }}>📍</button>
+              }}><Icon name="pin" /></button>
               <button onClick={copyAdr} title="Adresse kopieren" aria-label="Adresse kopieren" style={{
                 background:"var(--surface2)", border:"1px solid var(--border)", color:"var(--text)",
                 padding:"11px 13px", borderRadius:10, cursor:"pointer", fontSize:16, flexShrink:0,
-              }}>📋</button>
+              }}><Icon name="clipboard" /></button>
             </div>
             {mapsMsg && <div role="status" style={{ fontSize:12, color:"var(--green)", marginTop:6 }}>{mapsMsg}</div>}
           </div>
@@ -399,15 +400,15 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
 
           {/* Schnellauswahl */}
           <div style={{ borderTop:"1px solid var(--border)", paddingTop:14 }}>
-            <label className="label">⏰ Schnellauswahl</label>
+            <label className="label">Schnellauswahl</label>
             <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:12 }}>
               {PRESETS.map(([s, e, label]) => (
                 <button key={`${s}-${e}`} onClick={() => { setStart(s); setEnd(e); setEndTouched(true); }}
                   style={{
                     background: start===s && end===e ? "rgba(251,146,60,0.2)" : "var(--surface2)",
                     border:"1px solid var(--orange)", color:"var(--orange)",
-                    padding:"7px 11px", borderRadius:8,
-                    fontFamily:"var(--font-dm-mono),monospace", fontSize:11, cursor:"pointer",
+                    padding:"7px 11px", borderRadius:6,
+                    fontFamily:"var(--font-sans),sans-serif", fontSize:12, cursor:"pointer",
                   }}>
                   {label}
                 </button>
@@ -424,7 +425,7 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
               </div>
               <div>
                 <label className="label">Arbeitszeit</label>
-                <div className="input" style={{ color:"var(--orange)", fontFamily:"var(--font-dm-mono),monospace" }}>{duration}</div>
+                <div className="input" style={{ color:"var(--orange)", fontFamily:"var(--font-sans),sans-serif" }}>{duration}</div>
               </div>
             </div>
           </div>
@@ -439,7 +440,7 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
               onChange={e => setNote(e.target.value)}
               placeholder="Kurze Notiz... (Enter = neue Zeile)"
               rows={2}
-              style={{ resize: "vertical", minHeight: 44, fontFamily: "var(--font-syne), sans-serif" }}
+              style={{ resize: "vertical", minHeight: 44, fontFamily: "var(--font-sans), sans-serif" }}
             />
           </div>
 
@@ -451,7 +452,7 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
             border: `1px solid ${erledigt
               ? "color-mix(in srgb, var(--green) 35%, transparent)"
               : "color-mix(in srgb, var(--orange) 30%, transparent)"}`,
-            borderRadius: 12,
+            borderRadius: 10,
             padding: "12px 14px",
             display: "flex",
             alignItems: "center",
@@ -459,10 +460,10 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
             gap: 12,
           }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 800, color: erledigt ? "var(--green)" : "var(--orange)" }}>
-                {erledigt ? "✅ Bezahlt" : paidByCompany && entry?.ueberwiesen_am ? "💸 Überwiesen – bitte bestätigen" : "⏳ Noch offen"}
+              <div style={{ fontSize: 14, fontWeight: 600, color: erledigt ? "var(--green)" : "var(--orange)" }}>
+                {erledigt ? "Bezahlt" : paidByCompany && entry?.ueberwiesen_am ? "Überwiesen – bitte bestätigen" : "Noch offen"}
               </div>
-              <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
                 {paidByCompany
                   ? erledigt
                     ? "Von deiner Firma überwiesen und von dir als erhalten bestätigt."
@@ -480,7 +481,7 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
                 position: "relative",
                 width: 50,
                 height: 28,
-                borderRadius: 14,
+                borderRadius: 10,
                 background: erledigt ? "var(--green)" : "var(--surface2)",
                 border: `1px solid ${erledigt ? "var(--green)" : "var(--border)"}`,
                 cursor: "pointer",
@@ -498,7 +499,7 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
                 borderRadius: "50%",
                 background: "white",
                 transition: "left 0.18s",
-                boxShadow: "0 1px 3px rgba(0,0,0,0.3)",
+                boxShadow: "0 1px 3px rgba(27,33,39,0.3)",
               }} />
             </button>
             )}
@@ -511,7 +512,7 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
               borderRadius: 10, padding: "10px 12px",
               color: "var(--red)", fontSize: 12, fontWeight: 600,
             }}>
-              ⚠️ {saveError}
+              {saveError}
             </div>
           )}
 
@@ -523,8 +524,8 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
               color: "var(--green)", fontSize: 12, fontWeight: 600,
             }}>
               {savedOffline
-                ? "📴 Offline gespeichert — wird automatisch übertragen, sobald wieder Internet da ist."
-                : "✅ Gespeichert — Fotos, Unterschrift und Bericht kannst du jetzt direkt hinzufügen."}
+                ? "Offline gespeichert — wird automatisch übertragen, sobald wieder Internet da ist."
+                : "Gespeichert — Fotos, Unterschrift und Bericht kannst du jetzt direkt hinzufügen."}
             </div>
           )}
 
@@ -533,10 +534,10 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
           {/* Speichern */}
           <button onClick={handleSave} disabled={saving} style={{
             width:"100%", padding:14, background:"var(--orange)", border:"none",
-            borderRadius:12, color:"white", fontFamily:"var(--font-syne),sans-serif",
-            fontSize:15, fontWeight:800, cursor:"pointer",
+            borderRadius:10, color:"var(--on-accent)", fontFamily:"var(--font-sans),sans-serif",
+            fontSize:16, fontWeight:600, cursor:"pointer",
           }}>
-            {saving ? "Speichern..." : savedId ? "💾 Aktualisieren" : "💾 Speichern"}
+            {saving ? "Speichern..." : savedId ? "Aktualisieren" : "Speichern"}
           </button>
 
           {/* Fotos, Kundenunterschrift, PDF-Bericht (braucht gespeicherten Einsatz) */}
@@ -550,11 +551,11 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
           {savedId && (
             <button onClick={handleDelete} style={{
               width:"100%", padding:12, background:"transparent",
-              border:"1px solid var(--red)", borderRadius:12,
-              color:"var(--red)", fontFamily:"var(--font-syne),sans-serif",
-              fontSize:13, fontWeight:700, cursor:"pointer",
+              border:"1px solid var(--red)", borderRadius:10,
+              color:"var(--red)", fontFamily:"var(--font-sans),sans-serif",
+              fontSize:14, fontWeight:600, cursor:"pointer",
             }}>
-              🗑 Eintrag löschen
+              Eintrag löschen
             </button>
           )}
         </div>

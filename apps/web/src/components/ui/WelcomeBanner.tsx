@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
 
 interface Props {
@@ -37,9 +38,9 @@ export function WelcomeBanner({ storageKey, title, text, cta = "Verstanden" }: P
         marginLeft: "auto",
         marginRight: "auto",
         background:
-          "linear-gradient(135deg, color-mix(in srgb, var(--accent2) 18%, transparent), color-mix(in srgb, var(--accent2) 6%, transparent))",
+          "color-mix(in srgb, var(--accent2) 18%, transparent)",
         border: "1px solid color-mix(in srgb, var(--accent2) 40%, transparent)",
-        borderRadius: 14,
+        borderRadius: 10,
         padding: "16px 18px",
         display: "flex",
         alignItems: "center",
@@ -48,20 +49,20 @@ export function WelcomeBanner({ storageKey, title, text, cta = "Verstanden" }: P
       }}
     >
       <div style={{ fontSize: 28, lineHeight: 1, flexShrink: 0 }} aria-hidden="true">
-        👋
+        <Icon name="clock" />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div
           style={{
             fontSize: 14,
-            fontWeight: 800,
+            fontWeight: 600,
             color: "var(--text)",
             marginBottom: 4,
           }}
         >
           {title}
         </div>
-        <div style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.5 }}>{text}</div>
+        <div style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.5 }}>{text}</div>
       </div>
       <button
         type="button"

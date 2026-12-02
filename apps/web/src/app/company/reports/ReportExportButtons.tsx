@@ -141,7 +141,7 @@ export function EmployeeExportButtons({
       >
         {busy === "jahr" ? "..." : `Jahr ${year}`}
       </button>
-      {err && <span style={{ fontSize: 10, color: "var(--red)" }}>{err}</span>}
+      {err && <span style={{ fontSize: 12, color: "var(--red)" }}>{err}</span>}
     </div>
   );
 }
@@ -195,16 +195,15 @@ export function DatevBulkButton({ year, month }: { year: number; month: number }
         onClick={downloadDatev} disabled={busy}
         title="Aylık DATEV-uyumlu Lohnjournal CSV — Steuerberater'a gönderilebilir"
         style={{
-          padding: "9px 16px", borderRadius: 999,
-          background: "var(--blue)", color: "white", border: "none",
-          fontWeight: 800, fontSize: 12, cursor: busy ? "wait" : "pointer",
-          fontFamily: "var(--font-syne),sans-serif",
-          boxShadow: "0 4px 16px color-mix(in srgb, var(--blue) 30%, transparent)",
+          padding: "9px 16px", borderRadius: 6,
+          background: "var(--blue)", color: "var(--on-accent)", border: "none",
+          fontWeight: 600, fontSize: 12, cursor: busy ? "wait" : "pointer",
+          fontFamily: "var(--font-sans),sans-serif",
         }}
       >
-        {busy ? "Wird erstellt..." : "📊 DATEV Export"}
+        {busy ? "Wird erstellt..." : "DATEV Export"}
       </button>
-      {err && <span style={{ fontSize: 11, color: "var(--red)" }}>{err}</span>}
+      {err && <span style={{ fontSize: 12, color: "var(--red)" }}>{err}</span>}
     </div>
   );
 }
@@ -242,26 +241,25 @@ export function BulkCsvButton({ year, month }: { year: number; month: number }) 
       <button
         onClick={downloadAll} disabled={busy}
         style={{
-          padding: "9px 16px", borderRadius: 999,
-          background: "var(--accent2)", color: "#1a1a2e", border: "none",
-          fontWeight: 800, fontSize: 12, cursor: busy ? "wait" : "pointer",
-          fontFamily: "var(--font-syne),sans-serif",
-          boxShadow: "0 4px 16px color-mix(in srgb, var(--accent2) 30%, transparent)",
+          padding: "9px 16px", borderRadius: 6,
+          background: "var(--accent2)", color: "var(--on-accent)", border: "none",
+          fontWeight: 600, fontSize: 12, cursor: busy ? "wait" : "pointer",
+          fontFamily: "var(--font-sans),sans-serif",
         }}
       >
         {busy ? "Wird erstellt..." : "Alle als CSV"}
       </button>
-      {err && <span style={{ fontSize: 11, color: "var(--red)" }}>{err}</span>}
+      {err && <span style={{ fontSize: 12, color: "var(--red)" }}>{err}</span>}
     </div>
   );
 }
 
 function btnStyle(color: string): React.CSSProperties {
   return {
-    padding: "6px 12px", borderRadius: 8,
+    padding: "6px 12px", borderRadius: 6,
     background: `color-mix(in srgb, ${color} 14%, transparent)`,
     color, border: `1px solid color-mix(in srgb, ${color} 30%, transparent)`,
-    fontWeight: 800, fontSize: 11, cursor: "pointer",
-    fontFamily: "var(--font-syne),sans-serif",
+    fontWeight: 600, fontSize: 12, cursor: "pointer",
+    fontFamily: "var(--font-sans),sans-serif",
   };
 }

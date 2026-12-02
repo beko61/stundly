@@ -70,8 +70,8 @@ export function ContractCard({ userId, contract, supported }: Props) {
 
   if (!supported) {
     return (
-      <div className="card" style={{ padding: "16px 20px", marginBottom: 28, fontSize: 13, color: "var(--muted)" }}>
-        📄 Vertragsdaten sind in Kürze verfügbar.
+      <div className="card" style={{ padding: "16px 20px", marginBottom: 28, fontSize: 14, color: "var(--muted)" }}>
+        Vertragsdaten sind in Kürze verfügbar.
       </div>
     );
   }
@@ -87,7 +87,7 @@ export function ContractCard({ userId, contract, supported }: Props) {
           <label className="label" htmlFor="ct-weekly">Wochenstunden</label>
           <input id="ct-weekly" className="input" inputMode="decimal" placeholder="z. B. 40"
             value={weekly} onChange={e => setWeekly(e.target.value)} />
-          <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 4 }}>
+          <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>
             {weeklyNum != null && weeklyNum >= 1 && weeklyNum <= 60
               ? `= ${monthlyTargetFromWeekly(weeklyNum).toLocaleString("de-DE")} h Soll pro Monat`
               : "Soll pro Monat = Wochenstunden × 52 ÷ 12"}
@@ -104,17 +104,17 @@ export function ContractCard({ userId, contract, supported }: Props) {
         </div>
       </div>
       <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 14, flexWrap: "wrap" }}>
-        <button type="button" className="btn btn-primary" onClick={onSave} disabled={busy} style={{ fontSize: 13 }}>
+        <button type="button" className="btn btn-primary" onClick={onSave} disabled={busy} style={{ fontSize: 14 }}>
           {busy ? "Speichert…" : "Speichern"}
         </button>
         {contract && (
-          <button type="button" className="btn" onClick={onReset} disabled={busy} style={{ fontSize: 13 }}>
+          <button type="button" className="btn" onClick={onReset} disabled={busy} style={{ fontSize: 14 }}>
             Zurücksetzen
           </button>
         )}
         {msg && (
           <span role={msg.ok ? "status" : "alert"} style={{ fontSize: 12, color: msg.ok ? "var(--green)" : "var(--red)" }}>
-            {msg.ok ? "✓ " : "⚠️ "}{msg.text}
+            {msg.ok ? "✓ " : ""}{msg.text}
           </span>
         )}
       </div>

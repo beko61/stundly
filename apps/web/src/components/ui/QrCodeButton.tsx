@@ -42,7 +42,7 @@ export function QrCodeButton({ url, title, hint, fileName, primary = false }: {
   return (
     <>
       <button type="button" className={primary ? "btn btn-primary" : "btn btn-secondary"} onClick={() => setOpen(true)}>
-        📱 QR-Code zeigen
+        QR-Code zeigen
       </button>
       {open && (
         <div
@@ -54,26 +54,26 @@ export function QrCodeButton({ url, title, hint, fileName, primary = false }: {
             padding: "calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px)", textAlign: "center",
           }}
         >
-          <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: 2, color: "#6b5cdb", marginBottom: 6 }}>STUNDLY</div>
-          <div style={{ fontSize: 20, fontWeight: 800, marginBottom: 18, maxWidth: 360 }}>{title}</div>
+          <div style={{ fontSize: 14, fontWeight: 600, color: "#2f5f8f", marginBottom: 6 }}>Stundly</div>
+          <div style={{ fontSize: 22, fontWeight: 600, marginBottom: 18, maxWidth: 360 }}>{title}</div>
           <div
             aria-label="QR-Code"
             style={{ width: "min(78vw, 46vh, 380px)", aspectRatio: "1 / 1" }}
             // SVG stammt aus der qrcode-Bibliothek (kein Nutzer-HTML)
             dangerouslySetInnerHTML={{ __html: svg }}
           />
-          <div style={{ fontSize: 15, fontWeight: 700, marginTop: 18 }}>{hint}</div>
-          <div style={{ fontSize: 11, color: "#666", marginTop: 6, overflowWrap: "anywhere", maxWidth: 360 }}>{url}</div>
+          <div style={{ fontSize: 16, fontWeight: 600, marginTop: 18 }}>{hint}</div>
+          <div style={{ fontSize: 12, color: "#666", marginTop: 6, overflowWrap: "anywhere", maxWidth: 360 }}>{url}</div>
           <div style={{ display: "flex", gap: 10, marginTop: 22, flexWrap: "wrap", justifyContent: "center" }} onClick={(e) => e.stopPropagation()}>
             {png && (
               <a href={png} download={fileName} style={{
                 padding: "11px 16px", borderRadius: 10, border: "1px solid #ccc", color: "#111",
-                textDecoration: "none", fontSize: 14, fontWeight: 700,
-              }}>⬇ Als Bild speichern</a>
+                textDecoration: "none", fontSize: 14, fontWeight: 600,
+              }}>Als Bild speichern</a>
             )}
             <button type="button" onClick={() => setOpen(false)} style={{
-              padding: "11px 18px", borderRadius: 10, border: 0, background: "#111", color: "#fff",
-              fontFamily: "inherit", fontSize: 14, fontWeight: 700, cursor: "pointer",
+              padding: "11px 18px", borderRadius: 10, border: 0, background: "#111", color: "var(--on-accent)",
+              fontFamily: "inherit", fontSize: 14, fontWeight: 600, cursor: "pointer",
             }}>Schließen</button>
           </div>
         </div>

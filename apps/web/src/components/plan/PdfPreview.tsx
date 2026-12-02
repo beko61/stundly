@@ -19,7 +19,7 @@ export function PdfPreview({ file, onClose, preview }: { file: Blob; onClose: ()
 
   return (
     <div onClick={onClose} style={{
-      position: "fixed", inset: 0, zIndex: 1050, background: "rgba(0,0,0,0.7)",
+      position: "fixed", inset: 0, zIndex: 1050, background: "rgba(27,33,39,0.7)",
       display: "flex", alignItems: "center", justifyContent: "center", padding: 12,
     }}>
       <div
@@ -27,18 +27,18 @@ export function PdfPreview({ file, onClose, preview }: { file: Blob; onClose: ()
         onClick={(e) => e.stopPropagation()}
         style={{
           width: "100%", maxWidth: 560, height: "min(86vh, 820px)", background: "var(--surface)",
-          border: "1px solid var(--border)", borderRadius: 16, padding: 12,
+          border: "1px solid var(--border)", borderRadius: 10, padding: 12,
           display: "flex", flexDirection: "column", gap: 10,
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-          <div id="pdf-preview-title" style={{ fontSize: 15, fontWeight: 800 }}>👁 Vorschau</div>
+          <div id="pdf-preview-title" style={{ fontSize: 16, fontWeight: 600 }}>Vorschau</div>
           <button type="button" onClick={onClose} aria-label="Schließen" style={{
-            background: "transparent", border: "none", fontSize: 20, cursor: "pointer", color: "var(--muted)",
+            background: "transparent", border: "none", fontSize: 22, cursor: "pointer", color: "var(--muted)",
           }}>✕</button>
         </div>
         {url && (
-          <iframe src={url} title="PDF-Vorschau" style={{ flex: 1, width: "100%", border: "1px solid var(--border)", borderRadius: 8, background: "white" }} />
+          <iframe src={url} title="PDF-Vorschau" style={{ flex: 1, width: "100%", border: "1px solid var(--border)", borderRadius: 6, background: "white" }} />
         )}
         <button type="button" onClick={() => setPlusOpen(true)} className="btn btn-primary" style={{ width: "100%" }}>
           Senden &amp; Speichern <PlusBadge />

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import type { DemoStats } from "./state";
 import { fmtMins, fmtEUR, DEMO_MONTH } from "./state";
 
@@ -12,10 +13,10 @@ export function UebersichtTab({ stats, hasEdits }: Props) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div>
-        <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 4 }}>
-          Guten Morgen, Max 👋
+        <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 4 }}>
+          Guten Morgen, Max
         </h1>
-        <p style={{ fontSize: 13, color: "var(--muted)" }}>
+        <p style={{ fontSize: 14, color: "var(--muted)" }}>
           {hasEdits
             ? "Deine Daten — live berechnet."
             : "So sieht dein Monat aus."
@@ -42,7 +43,7 @@ export function UebersichtTab({ stats, hasEdits }: Props) {
       {/* 4 KPIs */}
       <div className="demo-kpi-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 10 }}>
         <KpiSmall
-          icon="⏱"
+          icon="clock"
           label="Gearbeitet"
           value={`${Math.floor(stats.workedMin / 60)}h ${stats.workedMin % 60}`}
           sub={`von ${Math.round(stats.sollMin / 60)}h Soll`}
@@ -54,13 +55,13 @@ export function UebersichtTab({ stats, hasEdits }: Props) {
           sub="erfasst"
         />
         <KpiSmall
-          icon="🏖"
+          icon="sun"
           label="Urlaub"
           value={String(stats.urlaubCnt)}
           sub="Tage"
         />
         <KpiSmall
-          icon="🤒"
+          icon="medical"
           label="Krank"
           value={String(stats.krankCnt)}
           sub="Tage"
@@ -72,10 +73,10 @@ export function UebersichtTab({ stats, hasEdits }: Props) {
           ? "color-mix(in srgb, var(--accent2) 8%, var(--surface))"
           : "var(--surface)",
         border: `1px solid ${hasEdits ? "color-mix(in srgb, var(--accent2) 35%, transparent)" : "var(--border)"}`,
-        borderRadius: 12, padding: 16,
+        borderRadius: 10, padding: 16,
       }}>
-        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
-          {hasEdits ? "🎯 So funktioniert dein Stundly" : "💡 Probier es aus"}
+        <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>
+          {hasEdits ? "So funktioniert dein Stundly" : "Probier es aus"}
         </div>
         <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6 }}>
           Geh auf <strong style={{ color: "var(--text)" }}>Zeit</strong>, tippe einen Tag und setze deine Zeiten.
@@ -91,14 +92,14 @@ function KpiHero({ label, value, sub, color }: { label: string; value: string; s
   return (
     <div style={{
       background: "var(--surface)", border: "1px solid var(--border)",
-      borderRadius: 16, padding: 22,
+      borderRadius: 10, padding: 22,
     }}>
-      <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.1em" }}>
+      <div style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>
         {label}
       </div>
       <div style={{
-        fontFamily: "var(--font-dm-mono), monospace", fontSize: 38, fontWeight: 700,
-        lineHeight: 1.1, letterSpacing: "-0.02em", color, marginTop: 4,
+        fontFamily: "var(--font-sans), sans-serif", fontSize: 40, fontWeight: 600,
+        lineHeight: 1.1, color, marginTop: 4,
       }}>{value}</div>
       <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>{sub}</div>
     </div>
@@ -109,12 +110,12 @@ function KpiSmall({ icon, label, value, sub }: { icon: string; label: string; va
   return (
     <div style={{
       background: "var(--surface)", border: "1px solid var(--border)",
-      borderRadius: 12, padding: 14,
+      borderRadius: 10, padding: 14,
     }}>
-      <div style={{ fontSize: 18, marginBottom: 2 }}>{icon}</div>
-      <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.08em" }}>{label}</div>
-      <div style={{ fontFamily: "var(--font-dm-mono), monospace", fontSize: 22, fontWeight: 700, lineHeight: 1.1, marginTop: 2 }}>{value}</div>
-      <div style={{ fontSize: 11, color: "var(--muted)" }}>{sub}</div>
+      <div style={{ fontSize: 18, marginBottom: 2 }}><Icon name={icon} /></div>
+      <div style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>{label}</div>
+      <div style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 22, fontWeight: 600, lineHeight: 1.1, marginTop: 2 }}>{value}</div>
+      <div style={{ fontSize: 12, color: "var(--muted)" }}>{sub}</div>
     </div>
   );
 }

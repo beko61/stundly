@@ -15,10 +15,10 @@ function page(title: string, body: string, status = 200): Response {
   const html = `<!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>${title} · Stundly</title>
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f0f13;color:#e8e8f0;font-family:system-ui,sans-serif;padding:24px;text-align:center}
-.box{max-width:420px}h1{font-size:22px}p{color:#9a9ab0;line-height:1.6}
-button,a.btn{display:inline-block;margin-top:12px;padding:12px 22px;border-radius:10px;border:none;background:#7c6af7;color:#fff;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}</style>
-</head><body><div class="box"><div style="color:#c084fc;font-weight:800;letter-spacing:3px;margin-bottom:24px">STUNDLY</div>${body}</div></body></html>`;
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f5f5f0;color:#232b33;font-family:system-ui,sans-serif;padding:24px;text-align:center}
+.box{max-width:420px}h1{font-size:22px}p{color:#5a6570;line-height:1.6}
+button,a.btn{display:inline-block;margin-top:12px;padding:12px 22px;border-radius:10px;border:none;background:#2f5f8f;color:#fcfcf9;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}</style>
+</head><body><div class="box"><div style="color:#2f5f8f;font-weight:800;letter-spacing:3px;margin-bottom:24px">STUNDLY</div>${body}</div></body></html>`;
   return new Response(html, { status, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
 

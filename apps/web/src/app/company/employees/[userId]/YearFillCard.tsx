@@ -73,7 +73,7 @@ export function YearFillCard({ userId, name, suggested }: { userId: string; name
       setMsg({
         ok: true,
         text: parts.length
-          ? `✅ ${year}: ${parts.join(", ")}.`
+          ? `${year}: ${parts.join(", ")}.`
           : `${year}: keine freien Tage (alles selbst eingetragen, Urlaub oder Feiertag).`,
       });
       router.refresh();
@@ -96,7 +96,7 @@ export function YearFillCard({ userId, name, suggested }: { userId: string; name
       if (!res.ok) { setMsg({ ok: false, text: json.error ?? "Fehlgeschlagen" }); return; }
       setMsg({
         ok: true,
-        text: json.removed ? `🗑 ${json.removed} automatisch gefüllte Tage in ${year} gelöscht.` : `${year}: keine automatisch gefüllten Tage.`,
+        text: json.removed ? `${json.removed} automatisch gefüllte Tage in ${year} gelöscht.` : `${year}: keine automatisch gefüllten Tage.`,
       });
       router.refresh();
     } catch {
@@ -106,11 +106,11 @@ export function YearFillCard({ userId, name, suggested }: { userId: string; name
     }
   }
 
-  const cell = { padding: "6px 8px", fontSize: 13, minWidth: 0 } as const;
+  const cell = { padding: "6px 8px", fontSize: 14, minWidth: 0 } as const;
 
   return (
     <div className="card" style={{ padding: 16, marginBottom: 24 }}>
-      <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 4 }}>⚡ Jahr mit festen Zeiten füllen</div>
+      <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>Jahr mit festen Zeiten füllen</div>
       <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.5, margin: "0 0 12px" }}>
         Trägt alle freien Tage ab heute mit diesen Zeiten ein (ohne Feiertage und Urlaub).
         Schon automatisch gefüllte Tage werden aktualisiert (abgewählte Tage entfernt), selbst eingetragene bleiben.
@@ -118,14 +118,14 @@ export function YearFillCard({ userId, name, suggested }: { userId: string; name
 
       <div style={{ display: "grid", gridTemplateColumns: "52px 1fr 1fr 64px", gap: 6, alignItems: "center", marginBottom: 12 }}>
         <span />
-        <span style={{ fontSize: 11, color: "var(--muted)" }}>Beginn</span>
-        <span style={{ fontSize: 11, color: "var(--muted)" }}>Ende</span>
-        <span style={{ fontSize: 11, color: "var(--muted)" }}>Pause</span>
+        <span style={{ fontSize: 12, color: "var(--muted)" }}>Beginn</span>
+        <span style={{ fontSize: 12, color: "var(--muted)" }}>Ende</span>
+        <span style={{ fontSize: 12, color: "var(--muted)" }}>Pause</span>
         {WEEKDAYS.map(({ dow, label }) => {
           const r = rows[dow];
           return (
             <div key={dow} style={{ display: "contents" }}>
-              <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+              <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
                 <input type="checkbox" checked={r.on} onChange={(e) => set(dow, { on: e.target.checked })}
                   aria-label={`${label} arbeitet`} style={{ width: 16, height: 16, accentColor: "var(--accent)" }} />
                 {label}
@@ -141,7 +141,7 @@ export function YearFillCard({ userId, name, suggested }: { userId: string; name
           );
         })}
       </div>
-      <p style={{ fontSize: 11, color: "var(--muted)", margin: "0 0 12px" }}>Pause in Minuten. Sonntag bleibt immer frei.</p>
+      <p style={{ fontSize: 12, color: "var(--muted)", margin: "0 0 12px" }}>Pause in Minuten. Sonntag bleibt immer frei.</p>
 
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <select className="input" aria-label="Jahr" value={year} onChange={(e) => setYear(Number(e.target.value))}
@@ -156,9 +156,9 @@ export function YearFillCard({ userId, name, suggested }: { userId: string; name
       <button type="button" onClick={() => void removeYear()} disabled={busy}
         style={{
           width: "100%", marginTop: 8, padding: 10, background: "transparent", borderRadius: 10, cursor: "pointer",
-          border: "1px solid color-mix(in srgb, var(--red) 40%, transparent)", color: "var(--red)", fontSize: 13, fontWeight: 700,
+          border: "1px solid color-mix(in srgb, var(--red) 40%, transparent)", color: "var(--red)", fontSize: 14, fontWeight: 600,
         }}>
-        🗑 Automatisch gefüllte Tage in {year} löschen
+        Automatisch gefüllte Tage in {year} löschen
       </button>
       {msg && (
         <div role={msg.ok ? "status" : "alert"} style={{ marginTop: 10, fontSize: 12, color: msg.ok ? "var(--green)" : "var(--red)" }}>

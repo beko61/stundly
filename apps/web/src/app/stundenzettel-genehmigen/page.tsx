@@ -66,24 +66,24 @@ export default function StundenzettelGenehmigenPage() {
 
       <SiteNav registerHref={REGISTER_HREF} />
 
-      <section style={{ padding: "24px 16px 8px", maxWidth: 860, margin: "0 auto", textAlign: "center" }}>
-        <h1 style={{ fontSize: "clamp(26px, 5vw, 40px)", fontWeight: 800, lineHeight: 1.15, marginBottom: 14 }}>
+      <section style={{ padding: "24px 16px 8px", maxWidth: 860, margin: "0 auto" }}>
+        <h1 style={{ fontSize: "clamp(26px, 5vw, 40px)", fontWeight: 600, lineHeight: 1.15, marginBottom: 14 }}>
           Stundenzettel genehmigen
         </h1>
-        <p style={{ fontSize: 15, color: "var(--muted)", lineHeight: 1.7, maxWidth: 620, margin: "0 auto 24px" }}>
+        <p style={{ fontSize: 16, color: "var(--muted)", lineHeight: 1.7, maxWidth: 620, margin: "0 0 24px" }}>
           Worauf du als Chef vor der Freigabe achten musst — und wie der Monatsabschluss
           in Minuten erledigt ist, statt Zettel für Zettel nachzurechnen.
         </p>
       </section>
 
       <section style={{ padding: "8px 16px 24px", maxWidth: 860, margin: "0 auto" }}>
-        <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 14 }}>Checkliste: Das prüfst du vor der Freigabe</h2>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 14 }}>Checkliste: Das prüfst du vor der Freigabe</h2>
         <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
           {checks.map((c) => (
             <div key={c.title} className="card" style={{ padding: 18 }}>
               <div style={{ marginBottom: 10 }}><LineIcon name={c.icon} size={36} /></div>
-              <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6 }}>{c.title}</h3>
-              <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.6 }}>{c.desc}</p>
+              <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>{c.title}</h3>
+              <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.6 }}>{c.desc}</p>
             </div>
           ))}
         </div>
@@ -94,7 +94,7 @@ export default function StundenzettelGenehmigenPage() {
       </section>
 
       <section style={{ padding: "24px 16px", maxWidth: 860, margin: "0 auto" }}>
-        <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 14 }}>So läuft die Freigabe mit Stundly</h2>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 14 }}>So läuft die Freigabe mit Stundly</h2>
         <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
           {[
             { n: "1", title: "Mitarbeiter reicht ein", desc: "Zeiten, Urlaub und Notdienste trägt jeder am Handy ein. Am Monatsende tippt er auf „Einreichen“." },
@@ -103,22 +103,22 @@ export default function StundenzettelGenehmigenPage() {
           ].map((s) => (
             <div key={s.n} className="card" style={{ padding: 20 }}>
               <div style={{
-                width: 30, height: 30, borderRadius: 15, background: "var(--accent)", color: "white", fontWeight: 800,
+                width: 30, height: 30, borderRadius: 10, background: "var(--accent)", color: "var(--on-accent)", fontWeight: 600,
                 display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 10,
               }}>{s.n}</div>
-              <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6 }}>{s.title}</h3>
-              <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.6 }}>{s.desc}</p>
+              <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>{s.title}</h3>
+              <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.6 }}>{s.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
       <section style={{ padding: "24px 16px 32px", maxWidth: 760, margin: "0 auto" }}>
-        <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 14 }}>Häufige Fragen</h2>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 14 }}>Häufige Fragen</h2>
         <div style={{ display: "grid", gap: 12 }}>
           {faq.map((f) => (
             <div key={f.q} className="card" style={{ padding: "16px 20px" }}>
-              <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>{f.q}</h3>
+              <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 8 }}>{f.q}</h3>
               <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.7 }}>{f.a}</p>
             </div>
           ))}
@@ -128,16 +128,16 @@ export default function StundenzettelGenehmigenPage() {
         </p>
       </section>
 
-      <section style={{ padding: "16px 16px 80px", maxWidth: 700, margin: "0 auto", textAlign: "center" }}>
+      <section style={{ padding: "16px 16px 80px", maxWidth: 700, margin: "0 auto" }}>
         <div className="card" style={{ padding: "32px 24px", background: "color-mix(in srgb, var(--accent) 8%, var(--surface))" }}>
-          <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 10 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 10 }}>
             Monatsabschluss in 5 Minuten
           </h2>
           <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.7, marginBottom: 20 }}>
             Betrieb anlegen, Mitarbeiter einladen, fertig. Bis {BETA_END_DATE_LABEL} kostenlos. {BETA_PRICE_LINE}.
           </p>
-          <Link href={REGISTER_HREF} className="btn btn-primary" style={{ fontSize: 15, padding: "12px 28px", display: "inline-block" }}>
-            Betrieb kostenlos anlegen →
+          <Link href={REGISTER_HREF} className="btn btn-primary" style={{ fontSize: 16, padding: "12px 28px", display: "inline-block" }}>
+            Betrieb kostenlos anlegen
           </Link>
           <div style={{ marginTop: 12, fontSize: 12, color: "var(--muted)" }}>
             <Link href="/firma" style={{ color: "var(--accent2)" }}>Stundly für Betriebe</Link>

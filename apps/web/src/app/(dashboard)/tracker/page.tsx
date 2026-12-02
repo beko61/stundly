@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useMemo, useEffect, useState } from "react";
 import type { TimeEntry } from "@workly/shared";
 import { useTrackerStore } from "@/store/trackerStore";
@@ -195,18 +196,18 @@ export default function TrackerPage() {
           }}
         >
           <span style={{ color: "var(--muted)", lineHeight: 1.5 }}>
-            📊 <strong style={{ color: "var(--accent2)" }}>Beispieldaten aktiv</strong>
+            <strong style={{ color: "var(--accent2)" }}>Beispieldaten aktiv</strong>
             {" · "}{sampleCount} Eintr{sampleCount === 1 ? "ag" : "äge"} zur Ansicht
           </span>
           <button
             onClick={handleClearSample}
             disabled={clearingSample}
             style={{
-              padding: "6px 12px", borderRadius: 8, cursor: clearingSample ? "wait" : "pointer",
+              padding: "6px 12px", borderRadius: 6, cursor: clearingSample ? "wait" : "pointer",
               background: "transparent",
               border: "1px solid color-mix(in srgb, var(--accent2) 30%, transparent)",
-              color: "var(--accent2)", fontSize: 11, fontWeight: 700,
-              fontFamily: "var(--font-syne),sans-serif",
+              color: "var(--accent2)", fontSize: 12, fontWeight: 600,
+              fontFamily: "var(--font-sans),sans-serif",
             }}
           >
             {clearingSample ? "Wird gelöscht…" : "Alle löschen"}
@@ -269,7 +270,7 @@ export default function TrackerPage() {
         title={plan.can("ocr") ? "Stundenzettel scannen" : "Stundenzettel scannen (Plus)"}
         aria-label={plan.can("ocr") ? "Stundenzettel scannen" : "Stundenzettel scannen (Plus)"}
       >
-        📷
+        <Icon name="camera" />
       </button>
       {plusOcr && <PlusSheet feature="ocr" onClose={() => setPlusOcr(false)} preview={plan.preview} />}
 

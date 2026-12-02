@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
 import type React from "react";
 
@@ -20,7 +21,7 @@ const CONFIRM_WORD = "LÖSCHEN";
 
 const btn: React.CSSProperties = {
   width: "100%", padding: "12px", borderRadius: 10,
-  fontFamily: "var(--font-syne),sans-serif", fontSize: 13, fontWeight: 700, cursor: "pointer",
+  fontFamily: "var(--font-sans),sans-serif", fontSize: 14, fontWeight: 600, cursor: "pointer",
 };
 
 function formatDate(iso: string): string {
@@ -30,7 +31,7 @@ function formatDate(iso: string): string {
 function Notice({ tone, children }: { tone: "red" | "green" | "orange"; children: React.ReactNode }) {
   return (
     <div role={tone === "red" ? "alert" : "status"} style={{
-      marginBottom: 12, padding: "10px 12px", borderRadius: 8, fontSize: 12, lineHeight: 1.6,
+      marginBottom: 12, padding: "10px 12px", borderRadius: 6, fontSize: 12, lineHeight: 1.6,
       background: `color-mix(in srgb, var(--${tone}) 12%, transparent)`,
       border: `1px solid color-mix(in srgb, var(--${tone}) 30%, transparent)`,
       color: `var(--${tone})`,
@@ -111,7 +112,7 @@ export function PrivacyAccountCard() {
       const res = await fetch("/api/dsgvo/delete", { method: "DELETE" });
       if (!res.ok) { setError("Widerruf fehlgeschlagen."); return; }
       setStatus(s => ({ selfService: s?.selfService ?? true, pending: null }));
-      setInfo("✅ Löschantrag widerrufen — dein Konto bleibt bestehen.");
+      setInfo("Löschantrag widerrufen — dein Konto bleibt bestehen.");
     } catch {
       setError("Netzwerkfehler — bitte erneut versuchen.");
     }
@@ -121,9 +122,9 @@ export function PrivacyAccountCard() {
 
   return (
     <div className="card">
-      <div className="label" style={{ marginBottom: 8 }}>🔒 Datenschutz & Konto</div>
+      <div className="label" style={{ marginBottom: 8 }}>Datenschutz & Konto</div>
 
-      {error && <Notice tone="red">❌ {error}</Notice>}
+      {error && <Notice tone="red">{error}</Notice>}
       {info && <Notice tone="green">{info}</Notice>}
 
       <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6, marginBottom: 10 }}>
@@ -135,13 +136,13 @@ export function PrivacyAccountCard() {
         background: "var(--surface2)", border: "1px solid var(--border)", color: "var(--text)",
         cursor: exportBusy ? "wait" : "pointer",
       }}>
-        {exportBusy ? "Wird erstellt…" : "📦 Meine Daten herunterladen"}
+        {exportBusy ? "Wird erstellt…" : "Meine Daten herunterladen"}
       </button>
 
       {status?.pending ? (
         <>
           <Notice tone="orange">
-            ⏳ Dein Konto wird am <strong>{formatDate(status.pending.scheduled_for)}</strong> mit
+            Dein Konto wird am <strong>{formatDate(status.pending.scheduled_for)}</strong> mit
             allen Daten endgültig gelöscht. Bis dahin kannst du den Antrag widerrufen.
           </Notice>
           <button type="button" onClick={() => void handleRevoke()} style={{
@@ -160,29 +161,29 @@ export function PrivacyAccountCard() {
         <button type="button" onClick={() => { setConfirmOpen(true); setConfirmText(""); setError(null); setInfo(null); }} style={{
           ...btn, background: "transparent", border: "1px solid var(--red)", color: "var(--red)",
         }}>
-          🗑 Konto löschen…
+          Konto löschen…
         </button>
       ) : null}
 
       {confirmOpen && (
         <div className="modal-backdrop" onClick={e => { if (e.target === e.currentTarget && !deleteBusy) setConfirmOpen(false); }}>
           <div className="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="delete-account-title" style={{ maxWidth: 480 }}>
-            <div style={{ fontSize: 36, textAlign: "center", marginBottom: 12 }}>⚠️</div>
-            <h2 id="delete-account-title" style={{ fontSize: 18, fontWeight: 800, textAlign: "center", marginBottom: 12 }}>
+            <div style={{ fontSize: 40, textAlign: "center", marginBottom: 12 }}><Icon name="alert" /></div>
+            <h2 id="delete-account-title" style={{ fontSize: 18, fontWeight: 600, textAlign: "center", marginBottom: 12 }}>
               Konto wirklich löschen?
             </h2>
-            <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.7, marginBottom: 14, textAlign: "center" }}>
+            <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.7, marginBottom: 14, textAlign: "center" }}>
               Dein Konto und <strong style={{ color: "var(--red)" }}>alle Daten</strong> werden nach
               30 Tagen unwiderruflich gelöscht. Bis dahin kannst du den Antrag hier widerrufen.
               <br />
               Tipp: Lade vorher deine Daten herunter.
             </p>
-            <label htmlFor="delete-confirm" style={{ display: "block", fontSize: 12, color: "var(--text)", fontWeight: 700, marginBottom: 6 }}>
-              Tippe <code style={{ background: "var(--surface2)", padding: "2px 8px", borderRadius: 4, color: "var(--red)" }}>{CONFIRM_WORD}</code> ein, um fortzufahren:
+            <label htmlFor="delete-confirm" style={{ display: "block", fontSize: 12, color: "var(--text)", fontWeight: 600, marginBottom: 6 }}>
+              Tippe <code style={{ background: "var(--surface2)", padding: "2px 8px", borderRadius: 6, color: "var(--red)" }}>{CONFIRM_WORD}</code> ein, um fortzufahren:
             </label>
             <input id="delete-confirm" className="input" value={confirmText} onChange={e => setConfirmText(e.target.value)}
               placeholder={CONFIRM_WORD} autoComplete="off" spellCheck={false} style={{ marginBottom: 12 }} />
-            {error && <Notice tone="red">❌ {error}</Notice>}
+            {error && <Notice tone="red">{error}</Notice>}
             <div style={{ display: "flex", gap: 8 }}>
               <button type="button" onClick={() => setConfirmOpen(false)} disabled={deleteBusy} style={{
                 ...btn, flex: 1, background: "transparent", border: "1px solid var(--border)", color: "var(--muted)",
@@ -190,7 +191,7 @@ export function PrivacyAccountCard() {
                 Abbrechen
               </button>
               <button type="button" onClick={() => void handleDelete()} disabled={deleteBusy || !confirmed} style={{
-                ...btn, flex: 1, border: "1px solid var(--red)", color: "white",
+                ...btn, flex: 1, border: "1px solid var(--red)", color: "var(--on-accent)",
                 background: confirmed ? "var(--red)" : "color-mix(in srgb, var(--red) 30%, transparent)",
                 cursor: deleteBusy || !confirmed ? "not-allowed" : "pointer",
                 opacity: deleteBusy || !confirmed ? 0.6 : 1,

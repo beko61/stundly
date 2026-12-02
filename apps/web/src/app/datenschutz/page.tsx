@@ -11,8 +11,8 @@ export default function DatenschutzPage() {
     <div style={{ background: "var(--bg)", minHeight: "100dvh" }}>
       <SiteNav />
       <div style={{ maxWidth: 760, margin: "0 auto", padding: "0 24px 40px" }}>
-        <h1 style={{ fontSize: 32, fontWeight: 800, margin: "28px 0 8px" }}>Datenschutzerklärung</h1>
-        <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 32 }}>Gemäß DSGVO (Datenschutz-Grundverordnung) · Stand: Juli 2026</p>
+        <h1 style={{ fontSize: 28, fontWeight: 600, margin: "28px 0 8px" }}>Datenschutzerklärung</h1>
+        <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 32 }}>Gemäß DSGVO (Datenschutz-Grundverordnung) · Stand: Juli 2026</p>
 
         {[
           {
@@ -61,8 +61,8 @@ export default function DatenschutzPage() {
           },
         ].map((section) => (
           <div key={section.title} className="card" style={{ padding: "22px 24px", marginBottom: 12 }}>
-            <h2 style={{ fontWeight: 700, fontSize: 15, marginBottom: 12, color: "var(--text)" }}>{section.title}</h2>
-            <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.9, whiteSpace: "pre-line" }}>{section.content}</p>
+            <h2 style={{ fontWeight: 600, fontSize: 16, marginBottom: 12, color: "var(--text)" }}>{section.title}</h2>
+            <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.9, whiteSpace: "pre-line" }}>{section.content}</p>
           </div>
         ))}
       </div>

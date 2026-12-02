@@ -34,7 +34,7 @@ export function PauschaleCard({ value, count, offen, supported }: { value: numbe
 
   return (
     <div className="card" style={{ padding: "16px 18px" }}>
-      <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 10 }}>💶 Pauschale pro Einsatz</div>
+      <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 10 }}>Pauschale pro Einsatz</div>
       {!supported ? (
         <div style={{ fontSize: 12, color: "var(--muted)" }}>In Kürze verfügbar.</div>
       ) : (
@@ -42,14 +42,14 @@ export function PauschaleCard({ value, count, offen, supported }: { value: numbe
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <input className="input" inputMode="decimal" aria-label="Pauschale in Euro" placeholder="z. B. 80"
               value={input} onChange={(e) => setInput(e.target.value)} style={{ maxWidth: 140 }} />
-            <span style={{ color: "var(--muted)", fontSize: 13 }}>€</span>
-            <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={busy} style={{ fontSize: 13 }}>
+            <span style={{ color: "var(--muted)", fontSize: 14 }}>€</span>
+            <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={busy} style={{ fontSize: 14 }}>
               {busy ? "…" : "Speichern"}
             </button>
           </div>
           {msg && <div role={msg.ok ? "status" : "alert"} style={{ fontSize: 12, marginTop: 6, color: msg.ok ? "var(--green)" : "var(--red)" }}>{msg.text}</div>}
           {value != null && (
-            <div style={{ fontSize: 13, marginTop: 12, display: "grid", gridTemplateColumns: "1fr auto", gap: 4 }}>
+            <div style={{ fontSize: 14, marginTop: 12, display: "grid", gridTemplateColumns: "1fr auto", gap: 4 }}>
               <span style={{ color: "var(--muted)" }}>Diesen Monat · {count} Einsätze</span><strong>{euro(count * value)}</strong>
               <span style={{ color: "var(--muted)" }}>davon noch offen · {offen}</span>
               <strong style={{ color: offen ? "var(--orange)" : "var(--green)" }}>{euro(offen * value)}</strong>
@@ -100,13 +100,13 @@ export function RotaCard({ weeks, current, employees, rota, previous, supported 
   const free = weeks.filter((w) => w >= current && !plan[w]).length;
 
   if (!supported) {
-    return <div className="card" style={{ padding: "16px 18px", fontSize: 12, color: "var(--muted)" }}>📅 Rufbereitschafts-Plan in Kürze verfügbar.</div>;
+    return <div className="card" style={{ padding: "16px 18px", fontSize: 12, color: "var(--muted)" }}>Rufbereitschafts-Plan in Kürze verfügbar.</div>;
   }
 
   return (
     <div className="card" style={{ padding: "16px 18px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
-        <div style={{ fontWeight: 800, fontSize: 14, flex: 1 }}>📅 Rufbereitschaft</div>
+        <div style={{ fontWeight: 600, fontSize: 14, flex: 1 }}>Rufbereitschaft</div>
         {free > 0 && employees.length > 0 && (
           <button type="button" className="btn" style={{ fontSize: 12 }} disabled={busy !== null}
             onClick={() => void send(autoDistribute(weeks.filter((w) => w >= current), employees.map((e) => e.user_id), plan, previous), "auto")}>
@@ -114,7 +114,7 @@ export function RotaCard({ weeks, current, employees, rota, previous, supported 
           </button>
         )}
       </div>
-      {error && <div role="alert" style={{ fontSize: 12, color: "var(--red)", marginBottom: 8 }}>⚠️ {error}</div>}
+      {error && <div role="alert" style={{ fontSize: 12, color: "var(--red)", marginBottom: 8 }}>{error}</div>}
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         {weeks.map((w) => {
           const isNow = w === current;
@@ -127,11 +127,11 @@ export function RotaCard({ weeks, current, employees, rota, previous, supported 
               opacity: past ? 0.6 : 1,
             }}>
               <div style={{ minWidth: 118, fontSize: 12 }}>
-                <div style={{ fontWeight: 800 }}>{isNow ? "Diese Woche" : past ? "Letzte Woche" : `ab ${dateDE(w)}`}</div>
+                <div style={{ fontWeight: 600 }}>{isNow ? "Diese Woche" : past ? "Letzte Woche" : `ab ${dateDE(w)}`}</div>
                 <div style={{ color: "var(--muted)" }}>{dateDE(w)} – {dateDE(addDaysLocal(w, 6))}</div>
               </div>
               {past ? (
-                <span style={{ fontSize: 13, fontWeight: 700 }}>{nameOf(plan[w])}</span>
+                <span style={{ fontSize: 14, fontWeight: 600 }}>{nameOf(plan[w])}</span>
               ) : (
                 <select className="input" aria-label={`Rufbereitschaft ab ${dateDE(w)}`} value={plan[w] ?? ""}
                   disabled={busy !== null}
@@ -159,9 +159,9 @@ function addDaysLocal(iso: string, days: number): string {
 
 export function CsvButton({ rows, pauschale, fileName }: { rows: CsvEinsatz[]; pauschale: number | null; fileName: string }) {
   return (
-    <button type="button" className="btn" style={{ fontSize: 13 }} disabled={rows.length === 0}
+    <button type="button" className="btn" style={{ fontSize: 14 }} disabled={rows.length === 0}
       onClick={() => downloadFile(new File([einsaetzeCsv(rows, pauschale)], fileName, { type: "text/csv;charset=utf-8" }))}>
-      📥 Einsätze abrechnen (CSV)
+      Einsätze abrechnen (CSV)
     </button>
   );
 }

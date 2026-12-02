@@ -52,10 +52,10 @@ export function PasswordChangeForm({ email, fullName, role }: Props) {
 
   return (
     <div className="card" style={{ padding: "28px 24px" }}>
-      <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 6 }}>
+      <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 6 }}>
         Passwort festlegen
       </h1>
-      <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.6, marginBottom: 20 }}>
+      <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.6, marginBottom: 20 }}>
         Willkommen{fullName ? `, ${fullName}` : ""}! Dein Konto wurde von deinem Administrator
         eingerichtet. Bitte wähle ein neues Passwort, bevor du fortfährst.
       </p>
@@ -63,7 +63,7 @@ export function PasswordChangeForm({ email, fullName, role }: Props) {
       {email && (
         <div style={{
           background: "var(--surface2)", border: "1px solid var(--border)",
-          borderRadius: 8, padding: "10px 12px", marginBottom: 16,
+          borderRadius: 6, padding: "10px 12px", marginBottom: 16,
           fontSize: 12, color: "var(--muted)",
         }}>
           Angemeldet als <strong style={{ color: "var(--text)" }}>{email}</strong>
@@ -102,9 +102,9 @@ export function PasswordChangeForm({ email, fullName, role }: Props) {
 
         {error && (
           <p style={{
-            color: "var(--red)", fontSize: 13,
+            color: "var(--red)", fontSize: 14,
             background: "color-mix(in srgb, var(--red) 10%, transparent)",
-            padding: "10px 12px", borderRadius: 8,
+            padding: "10px 12px", borderRadius: 6,
           }}>
             {error}
           </p>
@@ -120,7 +120,7 @@ export function PasswordChangeForm({ email, fullName, role }: Props) {
         </button>
       </form>
 
-      <p style={{ marginTop: 20, fontSize: 11, color: "var(--muted)", textAlign: "center" }}>
+      <p style={{ marginTop: 20, fontSize: 12, color: "var(--muted)", textAlign: "center" }}>
         Tipp: Mind. 8 Zeichen. Verwende eine Kombination aus Buchstaben, Zahlen und Sonderzeichen.
       </p>
     </div>

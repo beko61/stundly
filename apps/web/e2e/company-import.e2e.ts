@@ -65,7 +65,7 @@ test("Foto → Tabelle prüfen/korrigieren → bei allen gespeichert", async ({ 
   await page.waitForURL((u) => !u.pathname.startsWith("/login"));
 
   await page.goto("/company/reports");
-  await page.getByRole("link", { name: "📷 Foto-Import" }).click();
+  await page.getByRole("link", { name: "Foto-Import" }).click();
   await page.getByText("Ich bestätige als Arbeitgeber").click();
   await page.getByLabel("Woche ab Montag").fill("2026-11-04"); // Mittwoch → Woche ab Mo 02.11.
   await page.getByLabel("Foto aus Galerie").setInputFiles({

@@ -67,7 +67,7 @@ test("Einrichtung: Arbeitszeiten → Standardzeiten + Soll gespeichert, Stundenl
 
   // 3.5: Dashboard-Guide hakt Standardzeiten ab; Stundenlohn (0) noch offen
   await page.goto("/dashboard");
-  await expect(page.getByText("🚀 In 3 Schritten startklar")).toBeVisible();
+  await expect(page.getByText("In 3 Schritten startklar", { exact: true })).toBeVisible();
   await expect(page.getByText("Erledigt ✓")).toHaveCount(1);
   await expect(page.getByLabel("Schritt 2 erledigt")).toBeVisible();
   await expect(page.getByText("Lohn einstellen →")).toBeVisible();

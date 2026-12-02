@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { formatDur } from "@/lib/utils/formatDur";
 import { useMemo, useEffect, useState } from "react";
 import { useTrackerStore } from "@/store/trackerStore";
@@ -99,7 +100,7 @@ export function MonthlySummary({ feiertage }: MonthlySummaryProps = {}) {
       <div style={{
         background: `color-mix(in srgb, ${color} 10%, var(--surface))`,
         border: `1px solid color-mix(in srgb, ${color} 30%, transparent)`,
-        borderRadius: 12,
+        borderRadius: 10,
         padding: "10px 12px",
         minWidth: 120,
         flex: "1 1 130px",
@@ -108,24 +109,23 @@ export function MonthlySummary({ feiertage }: MonthlySummaryProps = {}) {
         gap: 2,
       }}>
         <div style={{
-          fontSize: 10, fontWeight: 700, color, textTransform: "uppercase",
-          letterSpacing: "0.06em", display: "flex", alignItems: "center", gap: 4,
+          fontSize: 12, fontWeight: 600, color, display: "flex", alignItems: "center", gap: 4,
         }}>
-          {icon && <span style={{ fontSize: 12 }}>{icon}</span>} {title}
+          {icon && <span style={{ fontSize: 12 }}><Icon name={icon} /></span>} {title}
         </div>
         <div style={{
-          fontFamily: "var(--font-dm-mono),monospace", fontSize: 17, fontWeight: 700, color,
+          fontFamily: "var(--font-sans),sans-serif", fontSize: 18, fontWeight: 600, color,
           lineHeight: 1.1, marginTop: 2,
         }}>
           {big}
         </div>
         {mid && (
-          <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 10, color: "var(--muted)" }}>
+          <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 12, color: "var(--muted)" }}>
             {mid}
           </div>
         )}
         {sub && (
-          <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 10, color: "var(--muted)" }}>
+          <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 12, color: "var(--muted)" }}>
             {sub}
           </div>
         )}
@@ -151,7 +151,7 @@ export function MonthlySummary({ feiertage }: MonthlySummaryProps = {}) {
             lineHeight: 1.45,
           }}
         >
-          🚫 <strong>§3 ArbZG:</strong> An {stats.dailyCapViolations.length}{" "}
+          <strong>§3 ArbZG:</strong> An {stats.dailyCapViolations.length}{" "}
           {stats.dailyCapViolations.length === 1 ? "Tag" : "Tagen"} wurde die
           werktägliche Höchst­arbeits­zeit von <strong>10 h</strong> überschritten
           {" — "}
@@ -174,7 +174,7 @@ export function MonthlySummary({ feiertage }: MonthlySummaryProps = {}) {
             lineHeight: 1.45,
           }}
         >
-          ⚠️ <strong>§3 ArbZG (Wöchentlich):</strong> {stats.weeklyViolations.length}{" "}
+          <strong>§3 ArbZG (Wöchentlich):</strong> {stats.weeklyViolations.length}{" "}
           {stats.weeklyViolations.length === 1 ? "Woche" : "Wochen"} mit mehr als{" "}
           <strong>48 h</strong> Arbeit
           {" — "}
@@ -191,7 +191,7 @@ export function MonthlySummary({ feiertage }: MonthlySummaryProps = {}) {
         {/* 1. Differenz (Notdienst dahil) */}
         <Card
           title="Differenz"
-          icon="📊"
+          icon="chart"
           color={diffColor}
           big={`${stats.diffMin >= 0 ? "+" : ""}${minsToTime(stats.diffMin)}`}
           mid={stats.diffMin >= 0 ? "Überstunden" : "unter Soll"}
@@ -201,7 +201,7 @@ export function MonthlySummary({ feiertage }: MonthlySummaryProps = {}) {
         {/* 2. Gearbeitet */}
         <Card
           title="Gearbeitet"
-          icon="⏱"
+          icon="clock"
           color="var(--blue)"
           big={minsToTime(stats.workedMin)}
           mid={`von ${minsToTime(stats.targetMin)}`}
@@ -211,7 +211,7 @@ export function MonthlySummary({ feiertage }: MonthlySummaryProps = {}) {
         <div style={{
           background: "var(--surface)",
           border: "1px solid var(--border)",
-          borderRadius: 12,
+          borderRadius: 10,
           padding: "10px 12px",
           minWidth: 120,
           flex: "1 1 130px",
@@ -220,24 +220,24 @@ export function MonthlySummary({ feiertage }: MonthlySummaryProps = {}) {
           gap: 8,
         }}>
           <div style={{ borderRight: "1px solid var(--border)", paddingRight: 6 }}>
-            <div style={{ fontSize: 10, fontWeight: 700, color: "var(--blue)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-              🏖 Urlaub
+            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--blue)" }}>
+              Urlaub
             </div>
-            <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 16, fontWeight: 700, color: "var(--blue)", lineHeight: 1.1, marginTop: 2 }}>
+            <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 16, fontWeight: 600, color: "var(--blue)", lineHeight: 1.1, marginTop: 2 }}>
               {stats.urlaubDays} T
             </div>
-            <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 10, color: "var(--muted)", marginTop: 1 }}>
+            <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 12, color: "var(--muted)", marginTop: 1 }}>
               {minsToTime(stats.urlaubMin)}
             </div>
           </div>
           <div>
-            <div style={{ fontSize: 10, fontWeight: 700, color: "var(--red)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-              🤒 Krank
+            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--red)" }}>
+              Krank
             </div>
-            <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 16, fontWeight: 700, color: "var(--red)", lineHeight: 1.1, marginTop: 2 }}>
+            <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 16, fontWeight: 600, color: "var(--red)", lineHeight: 1.1, marginTop: 2 }}>
               {stats.krankDays} T
             </div>
-            <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 10, color: "var(--muted)", marginTop: 1 }}>
+            <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 12, color: "var(--muted)", marginTop: 1 }}>
               {minsToTime(stats.krankMin)}
             </div>
           </div>
@@ -248,7 +248,7 @@ export function MonthlySummary({ feiertage }: MonthlySummaryProps = {}) {
         {/* 4. Urlaubskonto */}
         <Card
           title="Urlaubskonto"
-          icon="🌴"
+          icon="sun"
           color="var(--accent2)"
           big={`${konto.remaining} Tage`}
           mid={`von ${konto.totalEntitlement} verfügbar`}

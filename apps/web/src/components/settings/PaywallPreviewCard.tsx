@@ -19,7 +19,7 @@ export function PaywallPreviewCard() {
 
   return (
     <div className="card" style={{ borderColor: "color-mix(in srgb, var(--orange) 40%, transparent)" }}>
-      <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 4 }}>🔒 Ücretli katmanlar (Basic / Plus / Firma)</div>
+      <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 4 }}>Ücretli katmanlar (Basic / Plus / Firma)</div>
       <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 10, lineHeight: 1.5 }}>
         Kilitler şu an {PAYWALL_ACTIVE ? "AÇIK (herkes için)" : "kapalı — herkes her şeyi kullanıyor"}.
         Aşağıdaki anahtar sadece bu cihazda uygulamayı Basic kullanıcısı gibi gösterir.
@@ -33,7 +33,7 @@ export function PaywallPreviewCard() {
         Basic görünümünü önizle
       </label>
       {plan.preview && (
-        <Link href="/tracker" style={{ display: "inline-block", marginTop: 10, fontSize: 13, color: "var(--accent2)" }}>
+        <Link href="/tracker" style={{ display: "inline-block", marginTop: 10, fontSize: 14, color: "var(--accent2)" }}>
           Uygulamada dene → (Notdienst raporu, Urlaub)
         </Link>
       )}

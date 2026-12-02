@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type React from "react";
 import SignatureCanvas from "react-signature-canvas";
@@ -45,17 +46,17 @@ function gesendetText(iso: string): string {
 }
 
 const box: React.CSSProperties = {
-  border: "1px solid var(--border)", borderRadius: 12, padding: 14,
+  border: "1px solid var(--border)", borderRadius: 10, padding: 14,
   display: "flex", flexDirection: "column", gap: 12,
 };
 const smallBtn: React.CSSProperties = {
-  padding: "9px 12px", borderRadius: 10, fontFamily: "var(--font-syne),sans-serif",
-  fontSize: 12, fontWeight: 700, cursor: "pointer", background: "var(--surface2)",
+  padding: "9px 12px", borderRadius: 10, fontFamily: "var(--font-sans),sans-serif",
+  fontSize: 12, fontWeight: 600, cursor: "pointer", background: "var(--surface2)",
   border: "1px solid var(--border)", color: "var(--text)",
 };
 const bigBtn: React.CSSProperties = {
-  width: "100%", padding: 14, borderRadius: 12, border: "none", color: "white",
-  fontFamily: "var(--font-syne),sans-serif", fontSize: 14, fontWeight: 800, cursor: "pointer",
+  width: "100%", padding: 14, borderRadius: 10, border: "none", color: "var(--on-accent)",
+  fontFamily: "var(--font-sans),sans-serif", fontSize: 14, fontWeight: 600, cursor: "pointer",
   display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
 };
 
@@ -127,7 +128,7 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
   if (offline && id) {
     return (
       <div style={{ ...box, color: "var(--muted)", fontSize: 12, lineHeight: 1.6 }}>
-        📴 Kein Internet — Fotos, Unterschrift und PDF-Bericht gehen wieder, sobald die
+        Kein Internet — Fotos, Unterschrift und PDF-Bericht gehen wieder, sobald die
         Verbindung da ist und der Einsatz übertragen wurde.
       </div>
     );
@@ -136,7 +137,7 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
   if (!notdienstId) {
     return (
       <div style={{ ...box, color: "var(--muted)", fontSize: 12, lineHeight: 1.6 }}>
-        📎 Speichere den Notdienst zuerst — danach kannst du Fotos, die Unterschrift des Kunden
+        Speichere den Notdienst zuerst — danach kannst du Fotos, die Unterschrift des Kunden
         und einen PDF-Bericht hinzufügen.
       </div>
     );
@@ -226,18 +227,18 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
       if (r === "downloaded") {
         setDownloaded(true);
         setShareInfo(report.length > 1
-          ? `📥 PDF + ${report.length - 1} Fotos heruntergeladen — im Mail-Programm als Anhänge hinzufügen.`
-          : "📥 PDF heruntergeladen — im Mail-Programm als Anhang hinzufügen.");
+          ? `PDF + ${report.length - 1} Fotos heruntergeladen — im Mail-Programm als Anhänge hinzufügen.`
+          : "PDF heruntergeladen — im Mail-Programm als Anhang hinzufügen.");
       }
     });
   }
 
-  /** Zeitpunkt merken → "✉️ Gesendet" hier und in der Tagesliste. Fehler (z.B. Monat abgeschlossen) still. */
+  /** Zeitpunkt merken → "Gesendet" hier und in der Tagesliste. Fehler (z.B. Monat abgeschlossen) still. */
   async function markGesendet() {
     const now = new Date().toISOString();
     const { error: e } = await createClient().from("notdienst_entries")
       .update({ bericht_gesendet_am: now }).eq("id", notdienstId!);
-    // Erst nach dem DB-Erfolg anzeigen — sonst steht "✉️ gesendet" da, obwohl nichts gespeichert wurde
+    // Erst nach dem DB-Erfolg anzeigen — sonst steht "gesendet" da, obwohl nichts gespeichert wurde
     if (!e) {
       setGesendet(now);
       void qc.invalidateQueries({ queryKey: notdienstEntriesPrefix(userId) });
@@ -248,13 +249,13 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
 
   return (
     <div style={box}>
-      <div className="label" style={{ margin: 0 }}>📎 Fotos, Unterschrift &amp; Bericht</div>
+      <div className="label" style={{ margin: 0 }}>Fotos, Unterschrift &amp; Bericht</div>
 
       {error && (
         <div role="alert" style={{
-          padding: "8px 10px", borderRadius: 8, fontSize: 12, color: "var(--red)",
+          padding: "8px 10px", borderRadius: 6, fontSize: 12, color: "var(--red)",
           background: "color-mix(in srgb, var(--red) 12%, transparent)",
-        }}>⚠️ {error}</div>
+        }}>{error}</div>
       )}
       {dbFehler && (
         <div style={{ fontSize: 12, color: "var(--muted)" }}>
@@ -267,30 +268,30 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
         <div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(72px, 1fr))", gap: 8, marginBottom: 8 }}>
             {fotos.map((f, i) => (
-              <div key={f.id} style={{ position: "relative", aspectRatio: "1", borderRadius: 8, overflow: "hidden", background: "var(--surface2)" }}>
+              <div key={f.id} style={{ position: "relative", aspectRatio: "1", borderRadius: 6, overflow: "hidden", background: "var(--surface2)" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={f.data} alt={`Foto ${i + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 <button type="button" aria-label={`Foto ${i + 1} löschen`} onClick={() => delAnhang.mutate(f.id)} style={{
-                  position: "absolute", top: 2, right: 2, width: 26, height: 26, borderRadius: 13,
-                  border: "none", background: "rgba(0,0,0,0.65)", color: "white", fontSize: 13, cursor: "pointer",
+                  position: "absolute", top: 2, right: 2, width: 26, height: 26, borderRadius: 10,
+                  border: "none", background: "rgba(27,33,39,0.65)", color: "var(--on-accent)", fontSize: 14, cursor: "pointer",
                 }}>✕</button>
               </div>
             ))}
             {Array.from({ length: uploading }).map((_, i) => (
               <div key={`up-${i}`} role="status" aria-label="Foto wird gespeichert" style={{
-                aspectRatio: "1", borderRadius: 8, background: "var(--surface2)",
-                display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: "var(--muted)",
+                aspectRatio: "1", borderRadius: 6, background: "var(--surface2)",
+                display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: "var(--muted)",
               }}>…</div>
             ))}
           </div>
           {fotos.length + uploading < MAX_FOTOS ? (
             <label style={{ ...smallBtn, display: "inline-flex", gap: 6, alignItems: "center" }}>
-              📷 Foto hinzufügen
+              Foto hinzufügen
               <input type="file" accept="image/*" multiple onChange={handleFiles}
                 aria-label="Foto hinzufügen" style={{ display: "none" }} />
             </label>
           ) : (
-            <span style={{ fontSize: 11, color: "var(--muted)" }}>Maximal {MAX_FOTOS} Fotos.</span>
+            <span style={{ fontSize: 12, color: "var(--muted)" }}>Maximal {MAX_FOTOS} Fotos.</span>
           )}
         </div>
       )}
@@ -305,13 +306,13 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
             <SignatureCanvas ref={sigRef} penColor="#111"
               canvasProps={{ width: sigWidth, height: 160, "aria-label": "Unterschriftfeld", style: { display: "block", width: "100%", height: 160, touchAction: "none" } }} />
           </div>
-          <div style={{ fontSize: 11, color: "var(--muted)", margin: "6px 0 8px" }}>
+          <div style={{ fontSize: 12, color: "var(--muted)", margin: "6px 0 8px" }}>
             Kunde unterschreibt mit dem Finger im weißen Feld.
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             <button type="button" style={{ ...smallBtn, flex: 1 }} onClick={() => sigRef.current?.clear()}>Leeren</button>
             <button type="button" style={{ ...smallBtn, flex: 1 }} onClick={() => setSigOpen(false)}>Abbrechen</button>
-            <button type="button" style={{ ...smallBtn, flex: 1, background: "var(--green)", color: "white", border: "none" }}
+            <button type="button" style={{ ...smallBtn, flex: 1, background: "var(--green)", color: "var(--on-accent)", border: "none" }}
               onClick={() => void handleSaveSig()} disabled={saveSig.isPending}>
               {saveSig.isPending ? "Speichert…" : "Übernehmen"}
             </button>
@@ -319,12 +320,12 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
         </div>
       ) : unterschrift ? (
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          <div style={{ background: "white", borderRadius: 8, padding: 4, flexShrink: 0 }}>
+          <div style={{ background: "white", borderRadius: 6, padding: 4, flexShrink: 0 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={unterschrift.data} alt="Unterschrift des Kunden" style={{ height: 40, maxWidth: 120, display: "block" }} />
           </div>
           <div style={{ flex: 1, minWidth: 0, fontSize: 12, color: "var(--muted)" }}>
-            ✅ Unterschrieben{unterschrift.unterzeichner ? ` von ${unterschrift.unterzeichner}` : ""}
+            Unterschrieben{unterschrift.unterzeichner ? ` von ${unterschrift.unterzeichner}` : ""}
           </div>
           <button type="button" style={smallBtn} onClick={() => { setSigName(unterschrift.unterzeichner ?? bericht.kunde); setSigOpen(true); }}>
             Neu
@@ -332,7 +333,7 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
         </div>
       ) : (
         <button type="button" style={smallBtn} onClick={() => { setSigName(bericht.kunde); setSigOpen(true); }}>
-          ✍️ Kunde unterschreiben lassen
+          Kunde unterschreiben lassen
         </button>
       ))}
 
@@ -341,27 +342,27 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
         <>
           {plan.can("share") ? (
             <button type="button" onClick={handleShare} style={{ ...bigBtn, background: "var(--green)" }}>
-              📤 Bericht teilen
+              Bericht teilen
             </button>
           ) : (
             <>
               <button type="button" onClick={() => setPreviewOpen(true)} style={{ ...bigBtn, background: "var(--accent)" }}>
-                👁 Vorschau ansehen
+                Vorschau ansehen
               </button>
               <button type="button" onClick={() => setPlusOpen(true)} style={{ ...bigBtn, background: "var(--surface2)", color: "var(--text)" }}>
-                📤 Bericht teilen <PlusBadge />
+                Bericht teilen <PlusBadge />
               </button>
             </>
           )}
           {previewOpen && report[0] && <PdfPreview file={report[0]} onClose={() => setPreviewOpen(false)} preview={plan.preview} />}
           {plusOpen && <PlusSheet feature="share" onClose={() => setPlusOpen(false)} preview={plan.preview} />}
-          <div style={{ fontSize: 11, color: "var(--muted)", textAlign: "center" }}>
+          <div style={{ fontSize: 12, color: "var(--muted)", textAlign: "center" }}>
             {shareInfo ?? `PDF${report.length > 1 ? ` + ${report.length - 1} Foto${report.length > 2 ? "s" : ""} als einzelne Dateien` : ""} · per Mail, WhatsApp … senden`}
           </div>
           {downloaded && !gesendet && (
             <button type="button" onClick={() => void markGesendet()} aria-label="Als gesendet markieren"
               title="Als gesendet markieren" style={{ ...smallBtn, alignSelf: "center" }}>
-              ✉️✓
+              <Icon name="mail" /> ✓
             </button>
           )}
         </>
@@ -369,7 +370,7 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
         <button type="button" onClick={() => void handleGenerate()} disabled={generating || anhaenge.isLoading} style={{
           ...bigBtn, background: "var(--accent)", cursor: generating ? "wait" : "pointer", opacity: generating ? 0.7 : 1,
         }}>
-          {generating ? "Bericht wird erstellt…" : "📄 PDF-Bericht erstellen"}
+          {generating ? "Bericht wird erstellt…" : "PDF-Bericht erstellen"}
         </button>
       )}
 
@@ -378,7 +379,7 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
         <span role="img" aria-label={`Bericht gesendet am ${gesendetText(gesendet)}`}
           title={`Gesendet am ${gesendetText(gesendet)}`}
           style={{ alignSelf: "center", fontSize: 18, lineHeight: 1 }}>
-          ✉️✓
+          <Icon name="mail" /> ✓
         </span>
       )}
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon as UiIcon } from "@/components/ui/Icon";
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
 import SignatureCanvas from "react-signature-canvas";
@@ -746,51 +747,45 @@ export default function VacationPage() {
         {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 18 }}>
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 11, color: "var(--muted)", fontWeight: 700, letterSpacing: "0.08em", fontFamily: "var(--font-syne),sans-serif" }}>
-              URLAUB · <YearPicker value={year} onChange={setYear} />
+            <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--muted)", fontWeight: 600, fontFamily: "var(--font-sans),sans-serif" }}>
+              Urlaub <YearPicker value={year} onChange={setYear} />
             </div>
-            <h1 style={{ fontSize: 22, fontWeight: 700, marginTop: 2, fontFamily: "var(--font-syne),sans-serif" }}>
+            <h1 style={{ fontSize: 22, fontWeight: 600, marginTop: 2, fontFamily: "var(--font-sans),sans-serif" }}>
               Deine freie Zeit
             </h1>
           </div>
           <button
             onClick={() => setShowForm(true)}
             style={{
-              padding: "10px 18px", background: "var(--accent2)", color: "#1a1a2e",
-              border: "none", borderRadius: 999, fontWeight: 800, fontSize: 12,
+              padding: "10px 18px", background: "var(--accent2)", color: "var(--on-accent)",
+              border: "none", borderRadius: 6, fontWeight: 600, fontSize: 12,
               cursor: "pointer", display: "flex", alignItems: "center", gap: 6,
               whiteSpace: "nowrap", flexShrink: 0, // brach auf dem Handy in 2 Zeilen
-              fontFamily: "var(--font-syne),sans-serif",
-              boxShadow: "0 4px 16px color-mix(in srgb, var(--accent2) 35%, transparent)",
+              fontFamily: "var(--font-sans),sans-serif",
             }}
           >
-            <Icon name="plus" size={14} color="#1a1a2e" strokeWidth={2.5} />
+            <Icon name="plus" size={14} color="var(--on-accent)" strokeWidth={2.5} />
             Neuer Antrag
           </button>
         </div>
 
         {/* ── HERO CARD ─────────────────────────────────────────────────── */}
         <div style={{
-          background: "linear-gradient(135deg, color-mix(in srgb, var(--accent2) 18%, var(--surface)) 0%, color-mix(in srgb, var(--blue) 12%, var(--surface)) 100%)",
+          background: "color-mix(in srgb, var(--accent2) 18%, var(--surface))",
           border: "1px solid color-mix(in srgb, var(--accent2) 25%, transparent)",
-          borderRadius: 18, padding: "22px 24px", marginBottom: 14,
+          borderRadius: 10, padding: "22px 24px", marginBottom: 14,
           position: "relative", overflow: "hidden",
         }}>
-          <div style={{
-            position: "absolute", top: -40, right: -30, width: 180, height: 180,
-            background: "radial-gradient(circle, color-mix(in srgb, var(--accent2) 35%, transparent) 0%, transparent 70%)",
-            pointerEvents: "none",
-          }} />
           <div style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
             <div>
-              <div style={{ fontSize: 10, color: "color-mix(in srgb, var(--accent2) 75%, white)", fontWeight: 800, letterSpacing: "0.1em", marginBottom: 4 }}>
-                VERFÜGBAR
+              <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 4 }}>
+                Verfügbar
               </div>
-              <div style={{ fontFamily: "var(--font-dm-mono), monospace", fontSize: 64, fontWeight: 500, lineHeight: 1, color: "white" }}>
+              <div style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 40, fontWeight: 500, lineHeight: 1, color: "var(--text)" }}>
                 {totalAvailable}
-                <span style={{ fontSize: 22, color: "color-mix(in srgb, var(--accent2) 75%, white)", marginLeft: 6 }}>Tage</span>
+                <span style={{ fontSize: 22, color: "var(--muted)", marginLeft: 6 }}>Tage</span>
               </div>
-              <div style={{ fontSize: 12, color: "color-mix(in srgb, var(--accent2) 70%, white)", marginTop: 8 }}>
+              <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8 }}>
                 {yearUsedDays} genommen
                 {overtimeDays > 0 && (
                   <>
@@ -803,14 +798,14 @@ export default function VacationPage() {
             <div style={{ position: "relative" }}>
               <svg width="84" height="84" viewBox="0 0 84 84">
                 <circle cx="42" cy="42" r="36" fill="none"
-                  stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
+                  stroke="var(--border)" strokeWidth="6" />
                 <circle cx="42" cy="42" r="36" fill="none"
                   stroke="var(--accent2)" strokeWidth="6" strokeLinecap="round"
                   strokeDasharray={`${(remainingPercent / 100) * 2 * Math.PI * 36} ${2 * Math.PI * 36}`}
                   transform="rotate(-90 42 42)"
                 />
-                <text x="42" y="47" textAnchor="middle" fontSize="14" fill="white"
-                  fontWeight="700" fontFamily="var(--font-dm-mono), monospace">
+                <text x="42" y="47" textAnchor="middle" fontSize="14" fill="var(--text)"
+                  fontWeight="600" fontFamily="var(--font-sans), sans-serif">
                   {remainingPercent}%
                 </text>
               </svg>
@@ -819,14 +814,14 @@ export default function VacationPage() {
 
           {/* Progress pill bar */}
           <div style={{
-            marginTop: 18, height: 6, background: "rgba(255,255,255,0.06)",
+            marginTop: 18, height: 6, background: "var(--border)",
             borderRadius: 999, overflow: "hidden", display: "flex",
           }}>
             <div style={{ width: `${usedPercent}%`, background: "var(--accent2)", borderRadius: 999 }} />
           </div>
           <div style={{
             display: "flex", justifyContent: "space-between", marginTop: 6,
-            fontSize: 10, color: "var(--muted)", fontWeight: 600,
+            fontSize: 12, color: "var(--muted)", fontWeight: 600,
           }}>
             <span>{yearUsedDays} von {VAC_TOTAL}</span>
             <span>{VAC_TOTAL} Tage Jahresanspruch</span>
@@ -836,13 +831,13 @@ export default function VacationPage() {
         {/* ── 12-MONTH BAR TIMELINE ────────────────────────────────────── */}
         <div style={{
           background: "var(--surface)", border: "1px solid var(--border)",
-          borderRadius: 14, padding: "14px 16px", marginBottom: 14,
+          borderRadius: 10, padding: "14px 16px", marginBottom: 14,
         }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-            <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 700, letterSpacing: "0.08em" }}>
-              JAHR · {year}
+            <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>
+              Jahr {year}
             </div>
-            <div style={{ fontSize: 10, color: "var(--muted)" }}>
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>
               {allUrlaubDates.size} Urlaubstage gesamt
             </div>
           </div>
@@ -853,20 +848,20 @@ export default function VacationPage() {
               return (
                 <div key={m} style={{
                   flex: 1, position: "relative",
-                  background: isCurrent ? "color-mix(in srgb, var(--accent2) 18%, transparent)" : "rgba(255,255,255,0.04)",
+                  background: isCurrent ? "color-mix(in srgb, var(--accent2) 18%, transparent)" : "color-mix(in srgb, var(--text) 3%, transparent)",
                   border: isCurrent ? "1px solid var(--accent2)" : "1px solid transparent",
-                  borderRadius: 4, display: "flex", flexDirection: "column", justifyContent: "flex-end",
+                  borderRadius: 6, display: "flex", flexDirection: "column", justifyContent: "flex-end",
                 }} title={`${c} Urlaubstage`}>
                   {c > 0 && (
                     <div style={{
                       height: `${heightPct}%`,
                       background: "var(--blue)",
-                      borderRadius: 4,
+                      borderRadius: 6,
                       display: "flex", alignItems: "flex-start", justifyContent: "center",
                       paddingTop: heightPct > 30 ? 4 : 0,
                     }}>
                       {heightPct > 30 && (
-                        <span style={{ fontSize: 9, color: "#0f0f13", fontWeight: 700, fontFamily: "var(--font-dm-mono),monospace" }}>{c}</span>
+                        <span style={{ fontSize: 12, color: "var(--on-accent)", fontWeight: 600, fontFamily: "var(--font-sans),sans-serif" }}>{c}</span>
                       )}
                     </div>
                   )}
@@ -876,7 +871,7 @@ export default function VacationPage() {
           </div>
           <div style={{
             display: "flex", justifyContent: "space-between", marginTop: 6,
-            fontSize: 9, color: "var(--muted)", fontWeight: 700,
+            fontSize: 12, color: "var(--muted)", fontWeight: 600,
           }}>
             {["J","F","M","A","M","J","J","A","S","O","N","D"].map((l, i) => (
               <span key={i} style={{ flex: 1, textAlign: "center", color: i === currentMonth ? "var(--accent2)" : "var(--muted)" }}>{l}</span>
@@ -887,44 +882,44 @@ export default function VacationPage() {
         {/* ── 3 KPI CARDS ─────────────────────────────────────────────── */}
         {/* minmax(0,1fr): Karten dürfen schrumpfen — auf 375px lief die dritte Karte sonst aus dem Bild */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10, marginBottom: 18 }}>
-          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: "12px 10px", minWidth: 0 }}>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 3, fontSize: 10, color: "var(--muted)", fontWeight: 700, letterSpacing: "0.02em", marginBottom: 6 }}>
-              <Icon name="clock" size={11} /> ÜBERSTUNDEN
+          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: "12px 10px", minWidth: 0 }}>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 3, fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 6 }}>
+              <Icon name="clock" size={11} /> Überstunden
             </div>
-            <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 20, fontWeight: 500, color: "var(--blue)" }}>
+            <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 22, fontWeight: 500, color: "var(--blue)" }}>
               {overtimeHours}h
             </div>
-            <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 2 }}>
+            <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
               = {overtimeDays} Tag{overtimeDays === 1 ? "" : "e"}
             </div>
           </div>
-          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: "12px 10px", minWidth: 0 }}>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 3, fontSize: 10, color: "var(--muted)", fontWeight: 700, letterSpacing: "0.02em", marginBottom: 6 }}>
-              <Icon name="hourglass" size={11} /> WARTEN
+          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: "12px 10px", minWidth: 0 }}>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 3, fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 6 }}>
+              <Icon name="hourglass" size={11} /> Warten
             </div>
-            <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 20, fontWeight: 500, color: pendingCount > 0 ? "var(--yellow)" : "var(--muted)" }}>
+            <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 22, fontWeight: 500, color: pendingCount > 0 ? "var(--yellow)" : "var(--muted)" }}>
               {pendingCount}
             </div>
-            <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 2 }}>
+            <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
               {pendingCount === 1 ? "Antrag offen" : "Anträge offen"}
             </div>
           </div>
-          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: "12px 10px", minWidth: 0 }}>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 3, fontSize: 10, color: "var(--muted)", fontWeight: 700, letterSpacing: "0.02em", marginBottom: 6 }}>
-              <Icon name="flag" size={11} /> NÄCHSTER
+          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, padding: "12px 10px", minWidth: 0 }}>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 3, fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 6 }}>
+              <Icon name="flag" size={11} /> Nächster
             </div>
-            <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 20, fontWeight: 500, color: "var(--text)" }}>
+            <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 22, fontWeight: 500, color: "var(--text)" }}>
               {nextVacation ? (daysUntilNext === 0 ? "heute" : `in ${daysUntilNext}T`) : "—"}
             </div>
-            <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 2 }}>
+            <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
               {nextVacation ? fmtDateShort(nextVacation.start_date) : "Keiner geplant"}
             </div>
           </div>
         </div>
 
         {/* ── ANTRAG LIST ──────────────────────────────────────────────── */}
-        <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 700, letterSpacing: "0.08em", marginBottom: 10, paddingLeft: 4 }}>
-          DEINE ANTRÄGE
+        <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 10, paddingLeft: 4 }}>
+          Deine Anträge
         </div>
 
         {loading ? (
@@ -941,21 +936,21 @@ export default function VacationPage() {
           <div style={{
             background: "color-mix(in srgb, var(--accent2) 8%, var(--surface))",
             border: "1px dashed color-mix(in srgb, var(--accent2) 30%, transparent)",
-            borderRadius: 16, padding: "32px 22px", textAlign: "center",
+            borderRadius: 10, padding: "32px 22px", textAlign: "center",
           }}>
             <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 56, height: 56, borderRadius: "50%", background: "color-mix(in srgb, var(--accent2) 15%, transparent)", marginBottom: 14 }}>
               <Icon name="umbrella" size={28} color="var(--accent2)" />
             </div>
-            <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>Noch keine Anträge</div>
+            <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>Noch keine Anträge</div>
             <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6, marginBottom: 18, maxWidth: 360, margin: "0 auto 18px" }}>
               Plane deinen ersten Urlaub. Stundly generiert das PDF und füllt die Tracker-Tage automatisch.
             </p>
             <button
               onClick={() => setShowForm(true)}
               style={{
-                padding: "10px 20px", background: "var(--accent2)", color: "#1a1a2e",
-                border: "none", borderRadius: 999, fontWeight: 800, fontSize: 12, cursor: "pointer",
-                fontFamily: "var(--font-syne),sans-serif",
+                padding: "10px 20px", background: "var(--accent2)", color: "var(--on-accent)",
+                border: "none", borderRadius: 6, fontWeight: 600, fontSize: 12, cursor: "pointer",
+                fontFamily: "var(--font-sans),sans-serif",
               }}
             >+ Ersten Antrag</button>
           </div>
@@ -965,7 +960,7 @@ export default function VacationPage() {
               const status = STATUS_INFO[r.status];
               const art = (r.urlaub_art as UrlaubArt) ?? "Erholungsurlaub";
               const startD = new Date(r.start_date);
-              const monthLabel = startD.toLocaleString("de-DE", { month: "short" }).toUpperCase();
+              const monthLabel = startD.toLocaleString("de-DE", { month: "short" });
               const dayNum = String(startD.getDate()).padStart(2, "0");
               const sameMonth = r.start_date.slice(0, 7) === r.end_date.slice(0, 7);
               const rangeLabel = sameMonth
@@ -979,17 +974,16 @@ export default function VacationPage() {
                 <div key={r.id} style={{
                   background: "var(--surface)",
                   border: "1px solid var(--border)",
-                  borderLeft: `3px solid ${status.color}`,
-                  borderRadius: 12,
+                  borderRadius: 10,
                   padding: "14px 16px",
                   display: "flex", alignItems: "center", gap: 14,
                 }}>
                   {/* Date block */}
                   <div style={{ flexShrink: 0, textAlign: "center", minWidth: 48 }}>
-                    <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 22, fontWeight: 500, lineHeight: 1, color: "white" }}>
+                    <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 22, fontWeight: 500, lineHeight: 1, color: "var(--text)" }}>
                       {dayNum}
                     </div>
-                    <div style={{ fontSize: 9, color: "var(--muted)", fontWeight: 700, marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginTop: 2 }}>
                       {monthLabel}
                     </div>
                   </div>
@@ -998,19 +992,18 @@ export default function VacationPage() {
                   {/* Middle */}
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4, flexWrap: "wrap" }}>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text)" }}>
+                      <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)" }}>
                         {rangeLabel}
                       </div>
                       <span style={{
-                        fontSize: 9, padding: "2px 8px", borderRadius: 999, fontWeight: 700,
+                        fontSize: 12, padding: "2px 8px", borderRadius: 999, fontWeight: 600,
                         background: `color-mix(in srgb, ${URLAUB_ART_COLORS[art]} 15%, transparent)`,
                         color: URLAUB_ART_COLORS[art],
-                        letterSpacing: "0.04em",
                       }}>
                         {URLAUB_ART_SHORT[art]}
                       </span>
                     </div>
-                    <div style={{ fontSize: 11, color: "var(--muted)", display: "flex", gap: 14, flexWrap: "wrap" }}>
+                    <div style={{ fontSize: 12, color: "var(--muted)", display: "flex", gap: 14, flexWrap: "wrap" }}>
                       <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
                         <Icon name="calendar" size={11} /> {r.days_count} Tag{r.days_count === 1 ? "" : "e"}
                       </span>
@@ -1030,7 +1023,7 @@ export default function VacationPage() {
                   {/* Right: status + actions */}
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, flexShrink: 0 }}>
                     <span style={{
-                      fontSize: 10, padding: "4px 10px", borderRadius: 999, fontWeight: 700,
+                      fontSize: 12, padding: "4px 10px", borderRadius: 6, fontWeight: 600,
                       background: status.bg, color: status.color,
                       display: "flex", alignItems: "center", gap: 4,
                     }}>
@@ -1048,8 +1041,8 @@ export default function VacationPage() {
                           padding: "3px 8px",
                           borderRadius: 6,
                           display: "flex", alignItems: "center", gap: 4,
-                          fontSize: 10, fontWeight: 700,
-                          fontFamily: "var(--font-syne),sans-serif",
+                          fontSize: 12, fontWeight: 600,
+                          fontFamily: "var(--font-sans),sans-serif",
                         }}
                         title="PDF neu erstellen & Mail senden"
                       >
@@ -1077,8 +1070,7 @@ export default function VacationPage() {
           <div
             onClick={() => setShowForm(false)}
             style={{
-              position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)",
-              backdropFilter: "blur(4px)", zIndex: 99,
+              position: "fixed", inset: 0, background: "rgba(27,33,39,0.55)", zIndex: 99,
               animation: "fadeIn 180ms ease-out",
             }}
           />
@@ -1088,14 +1080,14 @@ export default function VacationPage() {
             background: "var(--bg)", borderLeft: "1px solid var(--border)",
             zIndex: 100, overflowY: "auto",
             animation: "slideInRight 240ms cubic-bezier(0.16, 1, 0.3, 1)",
-            boxShadow: "-12px 0 40px rgba(0,0,0,0.4)",
+            boxShadow: "-12px 0 40px rgba(27,33,39,0.4)",
           }}>
             <div style={{ padding: "20px 22px 60px" }}>
               {/* Panel header */}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
                 <div>
-                  <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700, letterSpacing: "0.1em" }}>NEUER ANTRAG</div>
-                  <h2 style={{ fontSize: 20, fontWeight: 700, marginTop: 2 }}>Urlaub planen</h2>
+                  <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>NEUER ANTRAG</div>
+                  <h2 style={{ fontSize: 22, fontWeight: 600, marginTop: 2 }}>Urlaub planen</h2>
                 </div>
                 <button
                   onClick={() => setShowForm(false)}
@@ -1114,22 +1106,22 @@ export default function VacationPage() {
               {profile && (profile.vorname || profile.nachname) && (
                 <div style={{
                   background: "var(--surface)", border: "1px solid var(--border)",
-                  borderRadius: 12, padding: "10px 14px", marginBottom: 18,
+                  borderRadius: 10, padding: "10px 14px", marginBottom: 18,
                   display: "flex", alignItems: "center", gap: 10,
                 }}>
                   <div style={{
                     width: 36, height: 36, borderRadius: "50%",
                     background: "color-mix(in srgb, var(--accent2) 20%, transparent)",
-                    color: "var(--accent2)", fontWeight: 800, fontSize: 13,
+                    color: "var(--accent2)", fontWeight: 600, fontSize: 14,
                     display: "flex", alignItems: "center", justifyContent: "center",
                     flexShrink: 0,
                   }}>
                     {(profile.vorname?.[0] ?? "") + (profile.nachname?.[0] ?? "")}
                   </div>
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 700 }}>{profile.vorname} {profile.nachname}</div>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>{profile.vorname} {profile.nachname}</div>
                     {profile.personal_nr && (
-                      <div style={{ fontSize: 10, color: "var(--muted)" }}>Nr. {profile.personal_nr}</div>
+                      <div style={{ fontSize: 12, color: "var(--muted)" }}>Nr. {profile.personal_nr}</div>
                     )}
                   </div>
                 </div>
@@ -1139,7 +1131,7 @@ export default function VacationPage() {
 
                 {/* Quick presets */}
                 <div>
-                  <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700, letterSpacing: "0.08em", marginBottom: 8 }}>
+                  <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 8 }}>
                     SCHNELLAUSWAHL
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -1153,10 +1145,10 @@ export default function VacationPage() {
                       <button
                         key={p.k} type="button" onClick={() => applyPreset(p.k)}
                         style={{
-                          padding: "7px 13px", borderRadius: 999,
+                          padding: "7px 13px", borderRadius: 6,
                           background: "var(--surface)", border: "1px solid var(--border)",
-                          color: "var(--text)", fontSize: 11, fontWeight: 700, cursor: "pointer",
-                          fontFamily: "var(--font-syne),sans-serif",
+                          color: "var(--text)", fontSize: 12, fontWeight: 600, cursor: "pointer",
+                          fontFamily: "var(--font-sans),sans-serif",
                         }}
                       >{p.label}</button>
                     ))}
@@ -1166,12 +1158,12 @@ export default function VacationPage() {
                 {/* Dates */}
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                   <div>
-                    <label className="label" style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", color: "var(--muted)" }}>VON</label>
+                    <label className="label" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>VON</label>
                     <input className="input" type="date" value={startDate}
                       onChange={e => setStartDate(e.target.value)} required />
                   </div>
                   <div>
-                    <label className="label" style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", color: "var(--muted)" }}>BIS</label>
+                    <label className="label" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>BIS</label>
                     <input className="input" type="date" value={endDate} min={startDate}
                       onChange={e => setEndDate(e.target.value)} required />
                   </div>
@@ -1193,7 +1185,7 @@ export default function VacationPage() {
                   }}>
                     <div style={{
                       display: "flex", alignItems: "center", gap: 6,
-                      fontSize: 13, fontWeight: 700,
+                      fontSize: 14, fontWeight: 600,
                       color: validation.kind === "error" ? "var(--red)"
                            : validation.kind === "warn"  ? "var(--yellow)"
                            :                                "var(--green)",
@@ -1209,22 +1201,22 @@ export default function VacationPage() {
                       )}
                     </div>
                     {validation.feiertageInRange.length > 0 && (
-                      <div style={{ fontSize: 11, color: "var(--muted)" }}>
+                      <div style={{ fontSize: 12, color: "var(--muted)" }}>
                         {validation.feiertageInRange.join(" · ")}
                       </div>
                     )}
                     {validation.inPast && (
-                      <div style={{ fontSize: 11, color: "var(--yellow)", display: "flex", alignItems: "center", gap: 4 }}>
+                      <div style={{ fontSize: 12, color: "var(--yellow)", display: "flex", alignItems: "center", gap: 4 }}>
                         <Icon name="info" size={10} /> Startdatum in der Vergangenheit
                       </div>
                     )}
                     {validation.overlaps.length > 0 && (
-                      <div style={{ fontSize: 11, color: "var(--red)" }}>
+                      <div style={{ fontSize: 12, color: "var(--red)" }}>
                         Überlappt mit Antrag vom {validation.overlaps.map(o => fmtDateShort(o.start_date)).join(", ")}
                       </div>
                     )}
                     {validation.insufficient && (
-                      <div style={{ fontSize: 11, color: "var(--red)" }}>
+                      <div style={{ fontSize: 12, color: "var(--red)" }}>
                         Nur {validation.totalAvailableForArt} Tag{validation.totalAvailableForArt === 1 ? "" : "e"} verfügbar
                       </div>
                     )}
@@ -1233,7 +1225,7 @@ export default function VacationPage() {
 
                 {/* Urlaubsart pills */}
                 <div>
-                  <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700, letterSpacing: "0.08em", marginBottom: 8 }}>
+                  <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 8 }}>
                     URLAUBSART
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
@@ -1247,8 +1239,8 @@ export default function VacationPage() {
                             background: active ? `color-mix(in srgb, ${URLAUB_ART_COLORS[a]} 18%, var(--surface))` : "var(--surface)",
                             border: `1px solid ${active ? URLAUB_ART_COLORS[a] : "var(--border)"}`,
                             color: active ? URLAUB_ART_COLORS[a] : "var(--text)",
-                            fontSize: 11, fontWeight: 700, cursor: "pointer",
-                            textAlign: "left", fontFamily: "var(--font-syne),sans-serif",
+                            fontSize: 12, fontWeight: 600, cursor: "pointer",
+                            textAlign: "left", fontFamily: "var(--font-sans),sans-serif",
                           }}
                         >{a}</button>
                       );
@@ -1258,7 +1250,7 @@ export default function VacationPage() {
 
                 {/* Vertretung */}
                 <div>
-                  <label className="label" style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", color: "var(--muted)" }}>
+                  <label className="label" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>
                     VERTRETUNG (OPTIONAL)
                   </label>
                   <input className="input" type="text" value={vertretung}
@@ -1268,7 +1260,7 @@ export default function VacationPage() {
 
                 {/* Bemerkung */}
                 <div>
-                  <label className="label" style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", color: "var(--muted)" }}>
+                  <label className="label" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>
                     BEMERKUNGEN (OPTIONAL)
                   </label>
                   <input className="input" type="text" value={bemerkung}
@@ -1278,7 +1270,7 @@ export default function VacationPage() {
 
                 {/* Mail */}
                 <div>
-                  <label className="label" style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", color: "var(--muted)", display: "flex", alignItems: "center", gap: 4 }}>
+                  <label className="label" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)", display: "flex", alignItems: "center", gap: 4 }}>
                     <Icon name="send" size={10} /> MAIL-EMPFÄNGER
                   </label>
                   <input className="input" type="email" value={mailTo}
@@ -1287,7 +1279,7 @@ export default function VacationPage() {
 
                 {/* Signature */}
                 <div style={{ borderTop: "1px solid var(--border)", paddingTop: 14 }}>
-                  <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700, letterSpacing: "0.08em", marginBottom: 8 }}>
+                  <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 8 }}>
                     UNTERSCHRIFT
                   </div>
                   <div style={{ border: "1px solid var(--border)", borderRadius: 10, overflow: "hidden", background: "white" }}>
@@ -1299,24 +1291,24 @@ export default function VacationPage() {
                   </div>
                   <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
                     <button type="button" onClick={() => { sigRef.current?.clear(); setSigData(null); }} style={{
-                      flex: 1, padding: 8, borderRadius: 8, border: "1px solid var(--border)",
+                      flex: 1, padding: 8, borderRadius: 6, border: "1px solid var(--border)",
                       background: "var(--surface)", color: "var(--muted)",
-                      fontFamily: "var(--font-syne),sans-serif", fontSize: 11, fontWeight: 700, cursor: "pointer",
+                      fontFamily: "var(--font-sans),sans-serif", fontSize: 12, fontWeight: 600, cursor: "pointer",
                       display: "flex", alignItems: "center", justifyContent: "center", gap: 4,
                     }}><Icon name="trash" size={12} /> Löschen</button>
                     <button type="button" onClick={handleSaveSignature} style={{
-                      flex: 1, padding: 8, borderRadius: 8, border: "1px solid var(--green)",
+                      flex: 1, padding: 8, borderRadius: 6, border: "1px solid var(--green)",
                       background: "color-mix(in srgb, var(--green) 12%, transparent)", color: "var(--green)",
-                      fontFamily: "var(--font-syne),sans-serif", fontSize: 11, fontWeight: 700, cursor: "pointer",
+                      fontFamily: "var(--font-sans),sans-serif", fontSize: 12, fontWeight: 600, cursor: "pointer",
                       display: "flex", alignItems: "center", justifyContent: "center", gap: 4,
                     }}><Icon name="check" size={12} strokeWidth={2.5} /> Übernehmen</button>
                   </div>
                   {sigData && (
                     <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 8 }}>
                       <Icon name="check" size={12} color="var(--green)" strokeWidth={2.5} />
-                      <span style={{ fontSize: 11, color: "var(--green)", fontWeight: 700 }}>Unterschrift bereit</span>
+                      <span style={{ fontSize: 12, color: "var(--green)", fontWeight: 600 }}>Unterschrift bereit</span>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={sigData} alt="Unterschrift" style={{ maxWidth: 80, maxHeight: 28, marginLeft: "auto", border: "1px solid var(--border)", borderRadius: 4, background: "white", padding: 2 }} />
+                      <img src={sigData} alt="Unterschrift" style={{ maxWidth: 80, maxHeight: 28, marginLeft: "auto", border: "1px solid var(--border)", borderRadius: 6, background: "white", padding: 2 }} />
                     </div>
                   )}
                 </div>
@@ -1330,8 +1322,8 @@ export default function VacationPage() {
                     disabled={!startDate || !endDate}
                     style={{
                       width: "100%", padding: 12, background: "var(--surface)",
-                      border: "1px solid var(--border)", borderRadius: 12, color: "var(--text)",
-                      fontFamily: "var(--font-syne),sans-serif", fontSize: 13, fontWeight: 700, cursor: "pointer",
+                      border: "1px solid var(--border)", borderRadius: 10, color: "var(--text)",
+                      fontFamily: "var(--font-sans),sans-serif", fontSize: 14, fontWeight: 600, cursor: "pointer",
                       display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                     }}
                   >
@@ -1341,14 +1333,13 @@ export default function VacationPage() {
                     type="submit" disabled={saving || !startDate || !endDate}
                     style={{
                       width: "100%", padding: 14, background: "var(--accent2)",
-                      border: "none", borderRadius: 12, color: "#1a1a2e",
-                      fontFamily: "var(--font-syne),sans-serif", fontSize: 14, fontWeight: 800, cursor: "pointer",
+                      border: "none", borderRadius: 10, color: "var(--on-accent)",
+                      fontFamily: "var(--font-sans),sans-serif", fontSize: 14, fontWeight: 600, cursor: "pointer",
                       display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                      boxShadow: "0 4px 16px color-mix(in srgb, var(--accent2) 35%, transparent)",
                     }}
                   >
                     {saving ? "Wird gespeichert..." : (
-                      <><Icon name="check" size={16} color="#1a1a2e" strokeWidth={2.5} />
+                      <><Icon name="check" size={16} color="var(--on-accent)" strokeWidth={2.5} />
                         Speichern {mailTo ? "+ PDF & Mail senden" : ""}</>
                     )}
                   </button>
@@ -1369,7 +1360,7 @@ export default function VacationPage() {
 
       {shareReady && (
         <div onClick={() => setShareReady(null)} style={{
-          position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.6)",
+          position: "fixed", inset: 0, zIndex: 1000, background: "rgba(27,33,39,0.6)",
           display: "flex", alignItems: "flex-end", justifyContent: "center", padding: 12,
         }}>
           <div
@@ -1377,11 +1368,11 @@ export default function VacationPage() {
             onClick={(e) => e.stopPropagation()}
             style={{
               width: "100%", maxWidth: 440, background: "var(--surface)", border: "1px solid var(--border)",
-              borderRadius: 16, padding: "18px 16px calc(16px + env(safe-area-inset-bottom))",
+              borderRadius: 10, padding: "18px 16px calc(16px + env(safe-area-inset-bottom))",
               display: "flex", flexDirection: "column", gap: 10,
             }}
           >
-            <div id="urlaub-share-title" style={{ fontSize: 16, fontWeight: 800 }}>📄 Urlaubsantrag ist fertig</div>
+            <div id="urlaub-share-title" style={{ fontSize: 16, fontWeight: 600 }}>Urlaubsantrag ist fertig</div>
             <p style={{ fontSize: 12, color: "var(--muted)", margin: 0, lineHeight: 1.5 }}>
               „Per Mail senden“ öffnet das Teilen-Menü — Outlook (oder eine andere Mail-App) wählen,
               das PDF ist schon angehängt.
@@ -1392,25 +1383,25 @@ export default function VacationPage() {
                 <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere", fontWeight: 600 }}>{shareReady.mailTo}</span>
                 <button type="button" onClick={() => void copyAddress(shareReady.mailTo).then(setToCopied)}
                   aria-label="Empfänger kopieren" title="Empfänger kopieren"
-                  style={{ background: "var(--surface2)", border: "1px solid var(--border)", borderRadius: 8, padding: "6px 9px", cursor: "pointer", fontSize: 13 }}>
-                  {toCopied ? "✓" : "📋"}
+                  style={{ background: "var(--surface2)", border: "1px solid var(--border)", borderRadius: 6, padding: "6px 9px", cursor: "pointer", fontSize: 14 }}>
+                  <UiIcon name={toCopied ? "check" : "clipboard"} />
                 </button>
               </div>
             )}
             <button type="button" onClick={() => plan.can("share") ? sendShareReady() : setPlusFor("share")} style={{
-              width: "100%", padding: 14, background: "var(--accent2)", border: "none", borderRadius: 12, color: "#1a1a2e",
-              fontFamily: "var(--font-syne),sans-serif", fontSize: 14, fontWeight: 800, cursor: "pointer",
+              width: "100%", padding: 14, background: "var(--accent2)", border: "none", borderRadius: 10, color: "var(--on-accent)",
+              fontFamily: "var(--font-sans),sans-serif", fontSize: 14, fontWeight: 600, cursor: "pointer",
             }}>
-              📧 Per Mail senden{!plan.can("share") && <PlusBadge />}
+              Per Mail senden{!plan.can("share") && <PlusBadge />}
             </button>
             <div style={{ display: "flex", gap: 8 }}>
               <button type="button" onClick={() => plan.can("download") ? downloadFile(shareReady.file) : setPlusFor("download")} style={{
                 flex: 1, padding: 10, background: "var(--surface2)", border: "1px solid var(--border)", borderRadius: 10,
-                color: "var(--text)", fontSize: 13, fontWeight: 700, cursor: "pointer",
-              }}>⬇️ PDF speichern{!plan.can("download") && <PlusBadge />}</button>
+                color: "var(--text)", fontSize: 14, fontWeight: 600, cursor: "pointer",
+              }}>PDF speichern{!plan.can("download") && <PlusBadge />}</button>
               <button type="button" onClick={() => setShareReady(null)} style={{
                 flex: 1, padding: 10, background: "transparent", border: "1px solid var(--border)", borderRadius: 10,
-                color: "var(--muted)", fontSize: 13, fontWeight: 700, cursor: "pointer",
+                color: "var(--muted)", fontSize: 14, fontWeight: 600, cursor: "pointer",
               }}>Schließen</button>
             </div>
           </div>

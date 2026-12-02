@@ -24,8 +24,8 @@ function describe(op: OutboxOp): string {
 const pill: React.CSSProperties = {
   position: "fixed", top: "calc(env(safe-area-inset-top, 0px) + 8px)", left: "50%",
   transform: "translateX(-50%)", zIndex: 1000, maxWidth: "calc(100vw - 32px)",
-  padding: "7px 14px", borderRadius: 999, fontSize: 12, fontWeight: 700,
-  fontFamily: "var(--font-syne),sans-serif", boxShadow: "0 4px 16px rgba(0,0,0,.25)",
+  padding: "7px 14px", borderRadius: 999, fontSize: 12, fontWeight: 600,
+  fontFamily: "var(--font-sans),sans-serif", boxShadow: "0 4px 16px rgba(27,33,39,.25)",
   display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "center",
 };
 
@@ -97,9 +97,9 @@ export function OfflineSync() {
 
   if (failed.length > 0) {
     return (
-      <div role="alert" style={{ ...pill, background: "var(--surface)", border: "1px solid var(--red)", color: "var(--red)", borderRadius: 14 }}>
-        <span>⚠️ {failed.length} {plural(failed.length)} nicht übertragen</span>
-        <button onClick={() => setShowFailed((v) => !v)} className="btn btn-ghost" style={{ padding: "2px 8px", fontSize: 11 }}>
+      <div role="alert" style={{ ...pill, background: "var(--surface)", border: "1px solid var(--red)", color: "var(--red)", borderRadius: 10 }}>
+        <span>{failed.length} {plural(failed.length)} nicht übertragen</span>
+        <button onClick={() => setShowFailed((v) => !v)} className="btn btn-ghost" style={{ padding: "2px 8px", fontSize: 12 }}>
           {showFailed ? "Weniger" : "Details"}
         </button>
         <button
@@ -113,12 +113,12 @@ export function OfflineSync() {
               void qc?.invalidateQueries({ queryKey: ["notdienst_entries"] });
             }
           }}
-          className="btn btn-ghost" style={{ padding: "2px 8px", fontSize: 11, color: "var(--red)" }}
+          className="btn btn-ghost" style={{ padding: "2px 8px", fontSize: 12, color: "var(--red)" }}
         >
           Verwerfen
         </button>
         {showFailed && (
-          <ul style={{ width: "100%", margin: "4px 0 0", paddingLeft: 18, fontWeight: 500, color: "var(--text)", fontSize: 11 }}>
+          <ul style={{ width: "100%", margin: "4px 0 0", paddingLeft: 18, fontWeight: 500, color: "var(--text)", fontSize: 12 }}>
             {failed.map((f, i) => <li key={i}>{describe(f.op)}: {f.error}</li>)}
           </ul>
         )}
@@ -129,7 +129,7 @@ export function OfflineSync() {
   if (!online) {
     return (
       <div role="status" style={{ ...pill, background: "var(--surface)", border: "1px solid var(--yellow)", color: "var(--yellow)" }}>
-        📴 Offline{n > 0 ? ` · ${n} ${plural(n)} gespeichert` : " — Eingaben werden gespeichert"}
+        Offline{n > 0 ? ` · ${n} ${plural(n)} gespeichert` : " — Eingaben werden gespeichert"}
       </div>
     );
   }
@@ -137,7 +137,7 @@ export function OfflineSync() {
   if (n > 0) {
     return (
       <div role="status" style={{ ...pill, background: "var(--surface)", border: "1px solid var(--accent2)", color: "var(--accent2)" }}>
-        🔄 {n} {plural(n)} {n === 1 ? "wird" : "werden"} übertragen…
+        {n} {plural(n)} {n === 1 ? "wird" : "werden"} übertragen…
       </div>
     );
   }

@@ -50,8 +50,8 @@ export function MonthClosingCard({ userId, year, month, monthLabel, status, subm
       background: `color-mix(in srgb, ${color} 7%, var(--surface))`,
     }}>
       <div style={{ flex: 1, minWidth: 200 }}>
-        <div style={{ fontWeight: 800, fontSize: 14, color }}>
-          {status === "approved" ? `🔒 ${monthLabel} freigegeben` : status === "submitted" ? `📤 ${monthLabel} eingereicht` : `${monthLabel} noch nicht eingereicht`}
+        <div style={{ fontWeight: 600, fontSize: 14, color }}>
+          {status === "approved" ? `${monthLabel} freigegeben` : status === "submitted" ? `${monthLabel} eingereicht` : `${monthLabel} noch nicht eingereicht`}
         </div>
         <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
           {status === "approved"
@@ -60,14 +60,14 @@ export function MonthClosingCard({ userId, year, month, monthLabel, status, subm
               ? `Am ${submittedAt ? dateDE(submittedAt) : "–"} · ${findingsCount ? `${findingsCount} Auffälligkeit${findingsCount === 1 ? "" : "en"} prüfen` : "keine Auffälligkeiten"}`
               : "Du kannst trotzdem freigeben, wenn alles stimmt."}
         </div>
-        {error && <div role="alert" style={{ fontSize: 12, color: "var(--red)", marginTop: 4 }}>⚠️ {error}</div>}
+        {error && <div role="alert" style={{ fontSize: 12, color: "var(--red)", marginTop: 4 }}>{error}</div>}
       </div>
       {status === "approved" ? (
-        <button type="button" className="btn" onClick={() => void send("reopen")} disabled={busy} style={{ fontSize: 13 }}>
+        <button type="button" className="btn" onClick={() => void send("reopen")} disabled={busy} style={{ fontSize: 14 }}>
           {busy ? "…" : "Wieder öffnen"}
         </button>
       ) : (
-        <button type="button" className="btn btn-primary" onClick={() => void send("approve")} disabled={busy} style={{ fontSize: 13 }}>
+        <button type="button" className="btn btn-primary" onClick={() => void send("approve")} disabled={busy} style={{ fontSize: 14 }}>
           {busy ? "…" : "✓ Monat freigeben"}
         </button>
       )}

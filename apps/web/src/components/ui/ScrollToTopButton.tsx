@@ -31,7 +31,7 @@ export function ScrollToTopButton() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        boxShadow: "0 4px 16px rgba(0,0,0,0.25)",
+        boxShadow: "0 4px 16px rgba(27,33,39,0.25)",
         transition: "transform 0.2s, opacity 0.2s",
         border: "1px solid var(--border)",
         background: "var(--surface)",

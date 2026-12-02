@@ -5,29 +5,31 @@ import { BETA_PRICE_LINE } from "@/lib/pricing";
 import { isReferralCode } from "@/lib/marketing/referral";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { FotoTabelleMock } from "@/components/marketing/FotoTabelleMock";
 import { LineIcon, type LineIconName } from "@/components/marketing/LineIcon";
 export const metadata: Metadata = {
-  title: "Für Betriebe — Stundenzettel ohne Abtippen",
+  title: "Für Betriebe — Stundenzettel fotografieren",
   description:
-    "Mitarbeiter erfassen ihre Zeiten und Notdienste am Handy, du gibst den Monat frei und schickst die Lohn-Vorbereitung an den Steuerberater. Für Handwerksbetriebe.",
+    "Papier-Stundenzettel fotografieren, Tabelle prüfen, Lohn-Vorbereitung ans Lohnbüro schicken. Zeiterfassung für Handwerksbetriebe.",
   alternates: { canonical: "/firma" },
   openGraph: {
     title: "Stundly für Betriebe",
-    description: "Monatsabschluss in 5 Minuten: Zeiten, Notdienste, Urlaub — fertig für das Lohnbüro.",
+    description: "Stundenzettel fotografieren, prüfen, ans Lohnbüro schicken.",
     type: "website",
   },
 };
 
 const steps = [
-  { n: "1", title: "Mitarbeiter erfassen am Handy", desc: "Arbeitszeit, Urlaub, Krank und Notdienst-Einsätze mit Fotos und Kundenunterschrift — auch ohne Netz auf der Baustelle." },
-  { n: "2", title: "Du prüfst nur das Auffällige", desc: "Stundly markiert über 10 Stunden, fehlende Pausen, zu kurze Ruhezeit nach dem Notdienst und fehlende Tage. Der Rest ist mit einem Klick freigegeben." },
-  { n: "3", title: "Lohnbüro bekommt alles fertig", desc: "Soll, Ist, Überstunden, Urlaub, Krank und Notdienst-Pauschalen pro Mitarbeiter — als CSV und PDF, auf Wunsch automatisch am 5." },
+  { n: "1", title: "Zettel fotografieren", desc: "Wochenliste oder Stundenzettel, auch mit mehreren Namen. Die KI liest Namen, Tage, Zeiten, Urlaub und Krank." },
+  { n: "2", title: "Tabelle prüfen", desc: "Unklare Zeilen sind rot markiert. Du korrigierst und speicherst für alle. Ohne dich wird nichts übernommen." },
+  { n: "3", title: "Ans Lohnbüro schicken", desc: "Soll, Ist, Überstunden, Urlaub, Krank und Notdienst-Pauschalen pro Mitarbeiter — als CSV und PDF, auf Wunsch automatisch am 5." },
 ];
 
 const features: { icon: LineIconName; title: string; desc: string }[] = [
+  { icon: "phone", title: "Später direkt am Handy", desc: "Deine Leute können Zeiten, Urlaub, Krank und Notdienste auch selbst eintragen — auch ohne Netz auf der Baustelle." },
   { icon: "siren", title: "Notdienst-Zentrale", desc: "Rufbereitschaft planen (auch reihum automatisch), alle Einsätze mit Fotos, Unterschrift und PDF-Bericht, Bezahlt-Status, CSV für die Rechnung." },
   { icon: "pencil", title: "Korrekturen nur mit Grund", desc: "Du kannst Zeiten korrigieren — der Mitarbeiter sieht Vorher, Nachher und deinen Grund. Das schafft Vertrauen statt Streit." },
-  { icon: "lock", title: "Monat freigeben", desc: "Mitarbeiter reichen ihren Monat ein, du gibst frei. Danach ist er gesperrt — wichtig für Lohn und Betriebsprüfung." },
+  { icon: "lock", title: "Monat freigeben", desc: "Mitarbeiter reichen ihren Monat ein, Stundly markiert lange Tage, fehlende Pausen und fehlende Tage, du gibst frei. Danach ist er gesperrt — wichtig für Lohn und Betriebsprüfung." },
   { icon: "file", title: "Verträge im Griff", desc: "Wochenstunden, Urlaubsanspruch und Beschäftigungsbeginn legst du fest — Soll und Urlaubskonto rechnen sich daraus." },
   { icon: "mail", title: "Montags-Überblick", desc: "Jeden Montag eine kurze Mail: Team-Stunden, wer Rufbereitschaft hat, was zu erledigen ist." },
   { icon: "shield", title: "Kein GPS, keine Überwachung", desc: "Stundly erfasst Zeiten, nicht Standorte. Server in Frankfurt (EU), AVV auf Anfrage." },
@@ -42,62 +44,69 @@ export default async function FirmaPage({ searchParams }: { searchParams: Promis
     <div style={{ background: "var(--bg)", minHeight: "100dvh" }}>
       <SiteNav registerHref={registerHref} />
 
-      <section style={{ padding: "40px 24px 24px", maxWidth: 860, margin: "0 auto", textAlign: "center" }}>
+      <section style={{ padding: "40px 24px 24px", maxWidth: 860, margin: "0 auto" }}>
         {ref && (
           <div style={{
             display: "inline-block", background: "color-mix(in srgb, var(--green) 12%, transparent)",
-            border: "1px solid color-mix(in srgb, var(--green) 30%, transparent)", borderRadius: 20, padding: "6px 14px",
-            marginBottom: 20, fontSize: 12, fontWeight: 700, color: "var(--green)",
+            border: "1px solid color-mix(in srgb, var(--green) 30%, transparent)", borderRadius: 10, padding: "6px 14px",
+            marginBottom: 20, fontSize: 12, fontWeight: 600, color: "var(--green)",
           }}>
-            👋 Einer deiner Mitarbeiter nutzt Stundly schon
+            Einer deiner Mitarbeiter nutzt Stundly schon
           </div>
         )}
-        <h1 style={{ fontSize: "clamp(28px, 5vw, 44px)", fontWeight: 800, lineHeight: 1.15, marginBottom: 18 }}>
-          Stundenzettel <span style={{ color: "var(--accent2)" }}>ohne Abtippen</span> —<br />
-          Monats{"­"}abschluss in 5 Minuten.
+        <h1 style={{ fontSize: "clamp(28px, 5vw, 44px)", fontWeight: 600, lineHeight: 1.15, marginBottom: 18 }}>
+          Stundenzettel fotografieren.<br />
+          Monats{"­"}tabelle fertig.
         </h1>
-        <p style={{ fontSize: 17, color: "var(--muted)", lineHeight: 1.7, maxWidth: 620, margin: "0 auto 28px" }}>
-          Deine Leute tragen Zeiten und Notdienste am Handy ein. Du siehst nur, was auffällig ist, gibst den Monat frei —
-          und das Lohnbüro bekommt alles fertig.
+        <p style={{ fontSize: 18, color: "var(--muted)", lineHeight: 1.7, maxWidth: 620, margin: "0 0 28px" }}>
+          Deine Leute schreiben auf Papier? Kein Problem: Foto machen, kurz prüfen,
+          ans Lohnbüro schicken.
         </p>
-        <Link href={registerHref} className="btn btn-primary" style={{ fontSize: 15, padding: "12px 26px" }}>Betrieb kostenlos anlegen</Link>
+        <Link href={registerHref} className="btn btn-cta" style={{ fontSize: 16, padding: "12px 26px" }}>Betrieb kostenlos anlegen</Link>
         <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 12 }}>Bis {BETA_END_DATE_LABEL} kostenlos · keine Kreditkarte</p>
+      </section>
+
+      <section style={{ padding: "16px 24px 24px", maxWidth: 900, margin: "0 auto" }}>
+        <FotoTabelleMock />
+        <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 12, lineHeight: 1.6 }}>
+          Beispiel mit erfundenen Daten. Das Foto wird zur Texterkennung an Anthropic (USA) übertragen, erst nach deiner Bestätigung.
+        </p>
       </section>
 
       <section style={{ padding: "32px 24px", maxWidth: 900, margin: "0 auto" }}>
         <div style={{ display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
           {steps.map((s) => (
             <div key={s.n} className="card" style={{ padding: 20 }}>
-              <div style={{ width: 30, height: 30, borderRadius: 15, background: "var(--accent)", color: "white", fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 10 }}>{s.n}</div>
-              <h2 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6 }}>{s.title}</h2>
-              <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.6 }}>{s.desc}</p>
+              <div style={{ width: 30, height: 30, borderRadius: 10, background: "var(--accent)", color: "var(--on-accent)", fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 10 }}>{s.n}</div>
+              <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>{s.title}</h2>
+              <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.6 }}>{s.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
       <section style={{ padding: "24px 24px 48px", maxWidth: 1100, margin: "0 auto" }}>
-        <h2 style={{ textAlign: "center", fontSize: 24, fontWeight: 800, marginBottom: 28 }}>Was dein Büro davon hat</h2>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 28 }}>Was dein Büro davon hat</h2>
         <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}>
           {features.map((f) => (
             <div key={f.title} className="card" style={{ padding: 20 }}>
               <div style={{ marginBottom: 12 }}><LineIcon name={f.icon} /></div>
-              <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6 }}>{f.title}</h3>
-              <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.6 }}>{f.desc}</p>
+              <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>{f.title}</h3>
+              <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.6 }}>{f.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section style={{ padding: "16px 24px 80px", maxWidth: 700, margin: "0 auto", textAlign: "center" }}>
+      <section style={{ padding: "16px 24px 80px", maxWidth: 700, margin: "0 auto" }}>
         <div className="card" style={{ padding: "32px 24px" }}>
-          <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 10 }}>In 2 Minuten eingerichtet</h2>
+          <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 10 }}>In 2 Minuten eingerichtet</h2>
           <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.6, marginBottom: 22 }}>
             Betrieb anlegen, Mitarbeiter hinzufügen, fertig. Wer Stundly schon privat nutzt, behält seine Einträge.
             Bis {BETA_END_DATE_LABEL} kostenlos. {BETA_PRICE_LINE}.
           </p>
-          <Link href={registerHref} className="btn btn-primary" style={{ fontSize: 15, padding: "12px 28px", display: "inline-block" }}>Jetzt starten →</Link>
-          <div style={{ marginTop: 12, fontSize: 11, color: "var(--muted)" }}>
+          <Link href={registerHref} className="btn btn-primary" style={{ fontSize: 16, padding: "12px 28px", display: "inline-block" }}>Jetzt starten</Link>
+          <div style={{ marginTop: 12, fontSize: 12, color: "var(--muted)" }}>
             <Link href="/pricing" style={{ color: "var(--accent2)" }}>Preise</Link>{" · "}
             <Link href="/notdienst-verwaltung" style={{ color: "var(--accent2)" }}>Notdienst-Details</Link>{" · "}
             <Link href="/stundenzettel-genehmigen" style={{ color: "var(--accent2)" }}>Stundenzettel genehmigen</Link>{" · "}

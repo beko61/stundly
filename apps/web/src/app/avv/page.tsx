@@ -12,16 +12,16 @@ export default function AvvPage() {
     <div style={{ background: "var(--bg)", minHeight: "100dvh" }}>
       <SiteNav />
       <div style={{ maxWidth: 760, margin: "0 auto", padding: "0 24px 40px" }}>
-        <h1 style={{ fontSize: 32, fontWeight: 800, margin: "28px 0 8px" }}>
+        <h1 style={{ fontSize: 28, fontWeight: 600, margin: "28px 0 8px" }}>
           Auftragsverarbeitungsvereinbarung (AVV)
         </h1>
-        <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 32 }}>
+        <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 32 }}>
           Nach Art. 28 DSGVO · Stand: Juli 2026
         </p>
 
         <div className="card" style={{ padding: "22px 24px", marginBottom: 12 }}>
-          <h2 style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>Für wen relevant?</h2>
-          <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.75 }}>
+          <h2 style={{ fontWeight: 600, fontSize: 16, marginBottom: 12 }}>Für wen relevant?</h2>
+          <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.75 }}>
             Wenn Sie Stundly als <strong style={{ color: "var(--text)" }}>Geschäftskunde</strong>{" "}
             (Team- oder Business-Tarif) einsetzen und mit dem Dienst
             personenbezogene Daten Ihrer Mitarbeitenden verarbeiten, sind Sie
@@ -32,8 +32,8 @@ export default function AvvPage() {
         </div>
 
         <div className="card" style={{ padding: "22px 24px", marginBottom: 12 }}>
-          <h2 style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>Inhalt der Vereinbarung</h2>
-          <ul style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.85, paddingLeft: 20 }}>
+          <h2 style={{ fontWeight: 600, fontSize: 16, marginBottom: 12 }}>Inhalt der Vereinbarung</h2>
+          <ul style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.85, paddingLeft: 20 }}>
             <li>Gegenstand, Art und Zweck der Verarbeitung</li>
             <li>Betroffene Personen und Datenkategorien</li>
             <li>Weisungsrecht des Verantwortlichen</li>
@@ -48,8 +48,8 @@ export default function AvvPage() {
         </div>
 
         <div className="card" style={{ padding: "22px 24px", marginBottom: 12 }}>
-          <h2 style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>Unterauftragsverarbeiter</h2>
-          <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.75, marginBottom: 8 }}>
+          <h2 style={{ fontWeight: 600, fontSize: 16, marginBottom: 12 }}>Unterauftragsverarbeiter</h2>
+          <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.75, marginBottom: 8 }}>
             Stundly setzt folgende Unterauftragsverarbeiter ein. Alle EU-Verarbeitung ist Standard;
             US-Anbieter sind unter dem EU-US Data Privacy Framework zertifiziert bzw. es gelten
             EU-Standardvertragsklauseln (SCC 2021/914).
@@ -103,21 +103,21 @@ export default function AvvPage() {
             border: "1px solid color-mix(in srgb, var(--accent2) 30%, transparent)",
           }}
         >
-          <h2 style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>AVV anfordern</h2>
-          <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.75, marginBottom: 12 }}>
+          <h2 style={{ fontWeight: 600, fontSize: 16, marginBottom: 12 }}>AVV anfordern</h2>
+          <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.75, marginBottom: 12 }}>
             Wir stellen Ihnen eine für Ihren Anwendungsfall zugeschnittene AVV
             zur Verfügung. Nennen Sie uns bitte:
           </p>
-          <ul style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.85, paddingLeft: 20, marginBottom: 12 }}>
+          <ul style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.85, paddingLeft: 20, marginBottom: 12 }}>
             <li>Firma, Anschrift, Rechtsform</li>
             <li>Anzahl der zu verarbeitenden Mitarbeiterprofile</li>
             <li>Ansprechperson für Datenschutzfragen</li>
           </ul>
-          <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.75 }}>
+          <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.75 }}>
             Kontakt:{" "}
             <a
               href="mailto:datenschutz@stundly.de?subject=AVV%20nach%20Art.%2028%20DSGVO"
-              style={{ color: "var(--accent2)", fontWeight: 700 }}
+              style={{ color: "var(--accent2)", fontWeight: 600 }}
             >
               datenschutz@stundly.de
             </a>
@@ -126,8 +126,8 @@ export default function AvvPage() {
         </div>
 
         <div className="card" style={{ padding: "22px 24px", marginBottom: 12 }}>
-          <h2 style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>Technische und organisatorische Maßnahmen</h2>
-          <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.75 }}>
+          <h2 style={{ fontWeight: 600, fontSize: 16, marginBottom: 12 }}>Technische und organisatorische Maßnahmen</h2>
+          <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.75 }}>
             Details zu unseren TOM (Verschlüsselung in Transit und at Rest,
             Zugangskontrolle, Backup, Löschkonzept, Meldeprozesse) sind
             Bestandteil der AVV und werden mit der Vereinbarung übermittelt.

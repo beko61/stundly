@@ -22,7 +22,7 @@ export function PlusSheet({ feature, onClose, preview }: { feature: Feature; onC
   }
   return (
     <div onClick={onClose} style={{
-      position: "fixed", inset: 0, zIndex: 1100, background: "rgba(0,0,0,0.6)",
+      position: "fixed", inset: 0, zIndex: 1100, background: "rgba(27,33,39,0.6)",
       display: "flex", alignItems: "flex-end", justifyContent: "center", padding: 12,
     }}>
       <div
@@ -30,21 +30,21 @@ export function PlusSheet({ feature, onClose, preview }: { feature: Feature; onC
         onClick={(e) => e.stopPropagation()}
         style={{
           width: "100%", maxWidth: 420, background: "var(--surface)", border: "1px solid var(--border)",
-          borderRadius: 16, padding: "18px 16px calc(16px + env(safe-area-inset-bottom))",
+          borderRadius: 10, padding: "18px 16px calc(16px + env(safe-area-inset-bottom))",
           display: "flex", flexDirection: "column", gap: 10,
         }}
       >
-        <div id="plus-sheet-title" style={{ fontSize: 16, fontWeight: 800 }}>🔒 {info.title} — mit Stundly Plus</div>
-        <p style={{ fontSize: 13, color: "var(--muted)", margin: 0, lineHeight: 1.5 }}>{info.text}</p>
-        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.7 }}>
+        <div id="plus-sheet-title" style={{ fontSize: 16, fontWeight: 600 }}>{info.title} — mit Stundly Plus</div>
+        <p style={{ fontSize: 14, color: "var(--muted)", margin: 0, lineHeight: 1.5 }}>{info.text}</p>
+        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14, lineHeight: 1.7 }}>
           {PLUS_BENEFITS.map((b) => <li key={b}>{b}</li>)}
         </ul>
-        <div style={{ fontSize: 13 }}>
+        <div style={{ fontSize: 14 }}>
           <strong>{euro(PLAN_PRICES.individual.monthly)}</strong>/Monat · monatlich kündbar
           <span style={{ color: "var(--muted)" }}> · {EARLY_NAME} {euro(PLAN_PRICES.individual.beta)}</span>
         </div>
         {preview && (
-          <div style={{ fontSize: 11, color: "var(--orange)" }}>Vorschau (Super-Admin): so sieht es ein Basic-Nutzer.</div>
+          <div style={{ fontSize: 12, color: "var(--orange)" }}>Vorschau (Super-Admin): so sieht es ein Basic-Nutzer.</div>
         )}
         {msg && <div role="alert" style={{ fontSize: 12, color: "var(--orange)", lineHeight: 1.5 }}>{msg}</div>}
         <div style={{ display: "flex", gap: 8 }}>
@@ -54,7 +54,7 @@ export function PlusSheet({ feature, onClose, preview }: { feature: Feature; onC
           </button>
           <button type="button" onClick={onClose} style={{
             flex: 1, padding: 10, background: "transparent", border: "1px solid var(--border)", borderRadius: 10,
-            color: "var(--muted)", fontSize: 13, fontWeight: 700, cursor: "pointer",
+            color: "var(--muted)", fontSize: 14, fontWeight: 600, cursor: "pointer",
           }}>Später</button>
         </div>
         <Link href="/pricing" style={{ fontSize: 12, color: "var(--muted)", textAlign: "center" }}>Alle Preise vergleichen</Link>
@@ -67,8 +67,8 @@ export function PlusSheet({ feature, onClose, preview }: { feature: Feature; onC
 export function PlusBadge() {
   return (
     <span style={{
-      fontSize: 10, fontWeight: 800, padding: "2px 6px", borderRadius: 999, marginLeft: 6,
+      fontSize: 12, fontWeight: 600, padding: "2px 6px", borderRadius: 999, marginLeft: 6,
       background: "color-mix(in srgb, var(--accent) 20%, transparent)", color: "var(--accent2)", whiteSpace: "nowrap",
-    }}>🔒 Plus</span>
+    }}>Plus</span>
   );
 }

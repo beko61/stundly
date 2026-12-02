@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState, useEffect, useRef } from "react";
 import { InviteColleaguesCard } from "@/components/ui/InviteColleaguesCard";
 import { ChefEinladenCard } from "@/components/ui/ChefEinladenCard";
@@ -141,7 +142,7 @@ export default function SettingsPage() {
         ndInserted += batch.length;
       }
 
-      setImportResult(`✅ Erfolgreich importiert: ${teInserted} Tage, ${ndInserted} Notdienst-Einträge`
+      setImportResult(`Erfolgreich importiert: ${teInserted} Tage, ${ndInserted} Notdienst-Einträge`
         + (ndSkipped > 0 ? ` (${ndSkipped} schon vorhanden, übersprungen).` : "."));
       // Zeiterfassung/Dashboard sofort mit den neuen Daten (auch der gespeicherte Offline-Cache)
       void qc.invalidateQueries({ queryKey: ["time_entries"] });
@@ -314,7 +315,7 @@ export default function SettingsPage() {
         return;
       }
       setResetResult(
-        `✅ ${data.total} Datensätze gelöscht (Zeiteinträge: ${data.deleted?.time_entries ?? 0}, ` +
+        `${data.total} Datensätze gelöscht (Zeiteinträge: ${data.deleted?.time_entries ?? 0}, ` +
         `Notdienst: ${data.deleted?.notdienst_entries ?? 0}, ` +
         `Urlaub: ${data.deleted?.vacation_requests ?? 0}, ` +
         `Lohnaufzeichnungen: ${data.deleted?.salary_records ?? 0}).`
@@ -359,7 +360,7 @@ export default function SettingsPage() {
     <>
       <div className="page-header">
 
-        <h1 style={{ fontSize: 26, fontWeight: 800, marginTop: 12 }}>Einstellungen</h1>
+        <h1 style={{ fontSize: 28, fontWeight: 600, marginTop: 12 }}>Einstellungen</h1>
       </div>
 
       <div style={{ padding: "20px 16px", display: "flex", flexDirection: "column", gap: 16, paddingBottom: 40, maxWidth: 960, margin: "0 auto" }}>
@@ -367,15 +368,15 @@ export default function SettingsPage() {
         {/* Firmen-/Admin-Panel — mobil sonst nicht erreichbar (Sidebar ausgeblendet) */}
         <AdminPanelLinks />
 
-        {/* App installieren — ersetzt das schwebende 📲 (nur Handy, nicht wenn schon installiert) */}
+        {/* App installieren — ersetzt das schwebende (nur Handy, nicht wenn schon installiert) */}
         <InstallPrompt />
 
         {/* ── Firmendaten ── */}
         <div className="card">
-          <div className="label" style={{ marginBottom: 6, fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase" }}>
-            🏢 Firmendaten
+          <div className="label" style={{ marginBottom: 6, fontSize: 12 }}>
+            Firmendaten
           </div>
-          <p style={{ fontSize: 11, color: "var(--muted)", lineHeight: 1.6, marginBottom: 14 }}>
+          <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6, marginBottom: 14 }}>
             Diese Angaben erscheinen im Briefkopf deiner Urlaubsanträge und Monatsberichte (PDF).
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -385,15 +386,15 @@ export default function SettingsPage() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={firmaBk.logo} alt="Firmenlogo" style={{ maxHeight: 44, maxWidth: 90, objectFit: "contain", background: "white", padding: 4, borderRadius: 6, flexShrink: 0 }} />
                 )}
-                <div style={{ fontSize: 13, lineHeight: 1.5, minWidth: 0 }}>
-                  <div style={{ fontWeight: 800 }}>{firmaBk.name}</div>
+                <div style={{ fontSize: 14, lineHeight: 1.5, minWidth: 0 }}>
+                  <div style={{ fontWeight: 600 }}>{firmaBk.name}</div>
                   {(firmaBk.strasse || firmaBk.plz || firmaBk.ort) && (
                     <div style={{ color: "var(--muted)" }}>{[firmaBk.strasse, [firmaBk.plz, firmaBk.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</div>
                   )}
                   {firmaBk.telefon && <div style={{ color: "var(--muted)" }}>{firmaBk.telefon}</div>}
-                  <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 4 }}>
-                    🔒 {isChef
-                      ? <>Gilt für das ganze Team. <a href="/company/firmendaten" style={{ color: "var(--accent2)", fontWeight: 700 }}>Im Firmen-Panel bearbeiten →</a></>
+                  <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>
+                    {isChef
+                      ? <>Gilt für das ganze Team. <a href="/company/firmendaten" style={{ color: "var(--accent2)", fontWeight: 600 }}>Im Firmen-Panel bearbeiten →</a></>
                       : "Wird von deiner Firma verwaltet."}
                   </div>
                   {membership.data?.isCompanyEmployee && (
@@ -413,12 +414,12 @@ export default function SettingsPage() {
                       }}
                       style={{
                         marginTop: 10, minHeight: 44, padding: "0 14px", borderRadius: 10, cursor: "pointer",
-                        background: "transparent", color: "var(--orange)", fontSize: 12, fontWeight: 700,
+                        background: "transparent", color: "var(--orange)", fontSize: 12, fontWeight: 600,
                         border: "1px solid color-mix(in srgb, var(--orange) 35%, transparent)",
-                        fontFamily: "var(--font-syne),sans-serif",
+                        fontFamily: "var(--font-sans),sans-serif",
                       }}
                     >
-                      🚪 Firma verlassen
+                      Firma verlassen
                     </button>
                   )}
                 </div>
@@ -484,12 +485,12 @@ export default function SettingsPage() {
                     type="button"
                     onClick={() => set("logo_data", null)}
                     style={{
-                      padding: "6px 10px", borderRadius: 8, border: "1px solid var(--red)",
+                      padding: "6px 10px", borderRadius: 6, border: "1px solid var(--red)",
                       background: "transparent", color: "var(--red)",
-                      fontFamily: "var(--font-syne),sans-serif", fontSize: 11, fontWeight: 700, cursor: "pointer",
+                      fontFamily: "var(--font-sans),sans-serif", fontSize: 12, fontWeight: 600, cursor: "pointer",
                     }}
                   >
-                    🗑 Entfernen
+                    Entfernen
                   </button>
                 </div>
               ) : (
@@ -498,8 +499,8 @@ export default function SettingsPage() {
                   border: "2px dashed var(--border)", borderRadius: 10,
                   padding: "12px 14px", cursor: "pointer",
                 }}>
-                  <span style={{ fontSize: 20 }}>🏷</span>
-                  <span style={{ fontSize: 12, color: "var(--muted)", fontWeight: 700 }}>Logo hochladen (PNG / JPG)</span>
+                  <span style={{ fontSize: 22 }}><Icon name="tag" /></span>
+                  <span style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>Logo hochladen (PNG / JPG)</span>
                   <input type="file" accept="image/png,image/jpeg,image/svg+xml" style={{ display: "none" }} onChange={handleLogoUpload} />
                 </label>
               )}
@@ -509,8 +510,8 @@ export default function SettingsPage() {
 
         {/* ── Mitarbeiter ── */}
         <div className="card">
-          <div className="label" style={{ marginBottom: 12, fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase" }}>
-            👤 Mitarbeiterdaten
+          <div className="label" style={{ marginBottom: 12, fontSize: 12 }}>
+            Mitarbeiterdaten
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <div className="settings-grid-3" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
@@ -531,8 +532,8 @@ export default function SettingsPage() {
 
         {/* ── Unterschrift (nur Zeichnen) ── */}
         <div className="card">
-          <div className="label" style={{ marginBottom: 12, fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase" }}>
-            ✍️ Unterschrift
+          <div className="label" style={{ marginBottom: 12, fontSize: 12 }}>
+            Unterschrift
           </div>
 
           <div style={{ border: "1px solid var(--border)", borderRadius: 10, overflow: "hidden", background: "white" }}>
@@ -544,20 +545,20 @@ export default function SettingsPage() {
           </div>
           <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
             <button onClick={handleClearSignature} style={{
-              flex: 1, padding: "8px", borderRadius: 8, border: "1px solid var(--red)",
+              flex: 1, padding: "8px", borderRadius: 6, border: "1px solid var(--red)",
               background: "transparent", color: "var(--red)",
-              fontFamily: "var(--font-syne),sans-serif", fontSize: 11, fontWeight: 700, cursor: "pointer",
-            }}>🗑 Löschen</button>
+              fontFamily: "var(--font-sans),sans-serif", fontSize: 12, fontWeight: 600, cursor: "pointer",
+            }}>Löschen</button>
             <button onClick={handleSaveSignature} style={{
-              flex: 1, padding: "8px", borderRadius: 8, border: "1px solid var(--green)",
+              flex: 1, padding: "8px", borderRadius: 6, border: "1px solid var(--green)",
               background: "transparent", color: "var(--green)",
-              fontFamily: "var(--font-syne),sans-serif", fontSize: 11, fontWeight: 700, cursor: "pointer",
-            }}>💾 Übernehmen</button>
+              fontFamily: "var(--font-sans),sans-serif", fontSize: 12, fontWeight: 600, cursor: "pointer",
+            }}>Übernehmen</button>
           </div>
 
           {sigSaved && profile.signature_data && (
             <div style={{ marginTop: 10 }}>
-              <div style={{ fontSize: 10, color: "var(--green)", fontWeight: 700, marginBottom: 4 }}>✅ Unterschrift gespeichert</div>
+              <div style={{ fontSize: 12, color: "var(--green)", fontWeight: 600, marginBottom: 4 }}>Unterschrift gespeichert</div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={profile.signature_data}
@@ -573,7 +574,7 @@ export default function SettingsPage() {
 
         {/* E-Mail Nachrichten */}
         <div id="digest" className="card" style={{ padding: 20 }}>
-          <h2 style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>📬 E-Mail Nachrichten</h2>
+          <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 8 }}>E-Mail Nachrichten</h2>
           <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6, marginBottom: 14 }}>
             Optionale E-Mails von Stundly. Kannst du jederzeit ändern.
           </p>
@@ -594,10 +595,10 @@ export default function SettingsPage() {
               aria-label="Weekly digest opt-in"
             />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text)" }}>
+              <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)" }}>
                 Wöchentlicher Bericht
               </div>
-              <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2, lineHeight: 1.5 }}>
+              <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2, lineHeight: 1.5 }}>
                 Jeden Montag um 06:00 eine Zusammenfassung der letzten Woche —
                 Arbeitszeit, Urlaub, Notdienst und wichtige Compliance-Hinweise
                 (§3 ArbZG, §3 EntgFG). Kein Spam.
@@ -620,10 +621,10 @@ export default function SettingsPage() {
               aria-label="Monthly report opt-in"
             />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text)" }}>
+              <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)" }}>
                 Monatsbericht
               </div>
-              <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2, lineHeight: 1.5 }}>
+              <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2, lineHeight: 1.5 }}>
                 Am 1. jedes Monats um 06:00 die Zusammenfassung des Vormonats —
                 mit Direkt-Link zum PDF-Export für deinen Steuerberater.
               </div>
@@ -647,10 +648,10 @@ export default function SettingsPage() {
                 aria-label="Erinnerungen"
               />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text)" }}>
+                <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)" }}>
                   Erinnerungen
                 </div>
-                <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2, lineHeight: 1.5 }}>
+                <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2, lineHeight: 1.5 }}>
                   Eine kurze Mail, wenn du länger als 14 Tage nichts eingetragen hast —
                   damit keine Überstunden oder Notdienste verloren gehen.
                 </div>
@@ -666,7 +667,7 @@ export default function SettingsPage() {
           disabled={saving}
           style={{ width: "100%", padding: "14px" }}
         >
-          {saved ? "✅ Gespeichert!" : saving ? "Speichern..." : "💾 Einstellungen speichern"}
+          {saved ? "Gespeichert!" : saving ? "Speichern..." : "Einstellungen speichern"}
         </button>
         {saveError && (
           <div style={{
@@ -674,11 +675,11 @@ export default function SettingsPage() {
             background: "color-mix(in srgb, var(--red) 12%, transparent)",
             border: "1px solid color-mix(in srgb, var(--red) 30%, transparent)",
             color: "var(--red)",
-            borderRadius: 8,
+            borderRadius: 6,
             fontSize: 12,
             lineHeight: 1.6,
           }}>
-            ❌ <strong>Speichern fehlgeschlagen:</strong> {saveError}
+            <strong>Speichern fehlgeschlagen:</strong> {saveError}
             {/column.*does not exist|firma_/.test(saveError) && (
               <>
                 <br />
@@ -699,10 +700,10 @@ export default function SettingsPage() {
 
         {/* ── Import aus alter App ── */}
         <div className="card">
-          <div className="label" style={{ marginBottom: 8 }}>📥 Daten importieren</div>
+          <div className="label" style={{ marginBottom: 8 }}>Daten importieren</div>
           <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6, marginBottom: 12 }}>
             Übernimm deine Daten aus der alten Offline-App
-            (<code style={{ background: "var(--surface2)", padding: "1px 5px", borderRadius: 3, fontSize: 11 }}>arbeitszeit_backup_*.json</code>).
+            (<code style={{ background: "var(--surface2)", padding: "1px 5px", borderRadius: 3, fontSize: 12 }}>arbeitszeit_backup_*.json</code>).
             Tage werden zusammengeführt (existierende Tage bleiben erhalten und werden aktualisiert),
             Notdienst-Einträge werden hinzugefügt.
           </p>
@@ -712,8 +713,8 @@ export default function SettingsPage() {
             border: "2px dashed var(--border)", borderRadius: 10,
             padding: "12px 14px", cursor: "pointer",
           }}>
-            <span style={{ fontSize: 20 }}>📁</span>
-            <span style={{ fontSize: 12, color: "var(--muted)", fontWeight: 700 }}>
+            <span style={{ fontSize: 22 }}><Icon name="folder" /></span>
+            <span style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>
               JSON-Datei wählen…
             </span>
             <input
@@ -731,9 +732,9 @@ export default function SettingsPage() {
               background: "color-mix(in srgb, var(--red) 10%, transparent)",
               border: "1px solid color-mix(in srgb, var(--red) 30%, transparent)",
               color: "var(--red)",
-              borderRadius: 8, padding: "10px 12px", fontSize: 12,
+              borderRadius: 6, padding: "10px 12px", fontSize: 12,
             }}>
-              ❌ {importError}
+              {importError}
             </div>
           )}
 
@@ -743,7 +744,7 @@ export default function SettingsPage() {
               background: "color-mix(in srgb, var(--green) 10%, transparent)",
               border: "1px solid color-mix(in srgb, var(--green) 30%, transparent)",
               color: "var(--green)",
-              borderRadius: 8, padding: "10px 12px", fontSize: 12,
+              borderRadius: 6, padding: "10px 12px", fontSize: 12,
             }}>
               {importResult}
             </div>
@@ -756,29 +757,29 @@ export default function SettingsPage() {
               borderRadius: 10,
               padding: 14,
             }}>
-              <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>
+              <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 10 }}>
                 Vorschau
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
-                <div style={{ textAlign: "center", background: "var(--surface)", borderRadius: 8, padding: "8px 6px" }}>
-                  <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700, marginBottom: 2 }}>TAGE</div>
-                  <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 18, fontWeight: 700, color: "var(--accent2)" }}>{importPreview.preview.totalDays}</div>
+                <div style={{ textAlign: "center", background: "var(--surface)", borderRadius: 6, padding: "8px 6px" }}>
+                  <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 2 }}>TAGE</div>
+                  <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 18, fontWeight: 600, color: "var(--accent2)" }}>{importPreview.preview.totalDays}</div>
                 </div>
-                <div style={{ textAlign: "center", background: "var(--surface)", borderRadius: 8, padding: "8px 6px" }}>
-                  <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700, marginBottom: 2 }}>NOTDIENST</div>
-                  <div style={{ fontFamily: "var(--font-dm-mono),monospace", fontSize: 18, fontWeight: 700, color: "var(--orange)" }}>{importPreview.preview.totalNd}</div>
+                <div style={{ textAlign: "center", background: "var(--surface)", borderRadius: 6, padding: "8px 6px" }}>
+                  <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 2 }}>NOTDIENST</div>
+                  <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 18, fontWeight: 600, color: "var(--orange)" }}>{importPreview.preview.totalNd}</div>
                 </div>
               </div>
 
-              <div style={{ fontSize: 11, color: "var(--muted)", marginBottom: 10 }}>
+              <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 10 }}>
                 Zeitraum: <strong style={{ color: "var(--text)" }}>{importPreview.preview.earliestDate ?? "—"}</strong> bis <strong style={{ color: "var(--text)" }}>{importPreview.preview.latestDate ?? "—"}</strong>
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 4, marginBottom: 14 }}>
                 {(Object.entries(importPreview.preview.byDayType) as [string, number][]).map(([t, count]) => (
                   count > 0 ? (
-                    <div key={t} style={{ background: "var(--surface)", borderRadius: 6, padding: "5px 8px", fontSize: 10 }}>
+                    <div key={t} style={{ background: "var(--surface)", borderRadius: 6, padding: "5px 8px", fontSize: 12 }}>
                       <span style={{ color: "var(--muted)" }}>{t}: </span>
                       <strong style={{ color: "var(--text)" }}>{count}</strong>
                     </div>
@@ -793,8 +794,8 @@ export default function SettingsPage() {
                   style={{
                     flex: 1, padding: "10px 12px",
                     background: "transparent", border: "1px solid var(--border)",
-                    borderRadius: 8, color: "var(--muted)",
-                    fontFamily: "var(--font-syne),sans-serif", fontSize: 12, fontWeight: 700, cursor: "pointer",
+                    borderRadius: 6, color: "var(--muted)",
+                    fontFamily: "var(--font-sans),sans-serif", fontSize: 12, fontWeight: 600, cursor: "pointer",
                   }}
                 >
                   Abbrechen
@@ -818,7 +819,7 @@ export default function SettingsPage() {
 
         {/* ── Daten zurücksetzen ── */}
         <div className="card" style={{ borderColor: "color-mix(in srgb, var(--red) 30%, transparent)" }}>
-          <div className="label" style={{ marginBottom: 8, color: "var(--red)" }}>🗑 Daten zurücksetzen</div>
+          <div className="label" style={{ marginBottom: 8, color: "var(--red)" }}>Daten zurücksetzen</div>
           <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6, marginBottom: 12 }}>
             Löscht <strong style={{ color: "var(--text)" }}>alle</strong> deine Zeiteinträge,
             Notdienst-Einträge, Urlaubsanträge und Lohnaufzeichnungen. Profil, Lohn-Einstellungen
@@ -831,7 +832,7 @@ export default function SettingsPage() {
               marginBottom: 12, padding: "10px 12px",
               background: "color-mix(in srgb, var(--green) 12%, transparent)",
               border: "1px solid color-mix(in srgb, var(--green) 30%, transparent)",
-              color: "var(--green)", borderRadius: 8, fontSize: 12,
+              color: "var(--green)", borderRadius: 6, fontSize: 12,
             }}>
               {resetResult}
             </div>
@@ -845,7 +846,7 @@ export default function SettingsPage() {
               border: "1px solid var(--red)",
               color: "var(--red)",
               borderRadius: 10,
-              fontFamily: "var(--font-syne),sans-serif", fontSize: 13, fontWeight: 700,
+              fontFamily: "var(--font-sans),sans-serif", fontSize: 14, fontWeight: 600,
               cursor: "pointer",
             }}
           >
@@ -857,18 +858,18 @@ export default function SettingsPage() {
         {resetOpen && (
           <div className="modal-backdrop" onClick={(e) => { if (e.target === e.currentTarget && !resetBusy) setResetOpen(false); }}>
             <div className="modal-sheet" style={{ maxWidth: 480 }}>
-              <div style={{ fontSize: 36, textAlign: "center", marginBottom: 12 }}>⚠️</div>
-              <h2 style={{ fontSize: 18, fontWeight: 800, textAlign: "center", marginBottom: 12 }}>
+              <div style={{ fontSize: 40, textAlign: "center", marginBottom: 12 }}><Icon name="alert" /></div>
+              <h2 style={{ fontSize: 18, fontWeight: 600, textAlign: "center", marginBottom: 12 }}>
                 Wirklich alle Daten löschen?
               </h2>
-              <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.7, marginBottom: 18, textAlign: "center" }}>
+              <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.7, marginBottom: 18, textAlign: "center" }}>
                 Alle Zeiteinträge, Notdienst-Einträge, Urlaubsanträge und Lohnaufzeichnungen
                 werden <strong style={{ color: "var(--red)" }}>unwiderruflich</strong> gelöscht.
                 <br />
                 Dein Profil, Lohn-Einstellungen und dein Konto bleiben bestehen.
               </p>
-              <p style={{ fontSize: 12, color: "var(--text)", fontWeight: 700, marginBottom: 6 }}>
-                Tippe <code style={{ background: "var(--surface2)", padding: "2px 8px", borderRadius: 4, color: "var(--red)" }}>LÖSCHEN</code> ein, um fortzufahren:
+              <p style={{ fontSize: 12, color: "var(--text)", fontWeight: 600, marginBottom: 6 }}>
+                Tippe <code style={{ background: "var(--surface2)", padding: "2px 8px", borderRadius: 6, color: "var(--red)" }}>LÖSCHEN</code> ein, um fortzufahren:
               </p>
               <input
                 className="input"
@@ -884,9 +885,9 @@ export default function SettingsPage() {
                   marginBottom: 12, padding: "10px 12px",
                   background: "color-mix(in srgb, var(--red) 12%, transparent)",
                   border: "1px solid color-mix(in srgb, var(--red) 30%, transparent)",
-                  color: "var(--red)", borderRadius: 8, fontSize: 12,
+                  color: "var(--red)", borderRadius: 6, fontSize: 12,
                 }}>
-                  ❌ {resetError}
+                  {resetError}
                 </div>
               )}
               <div style={{ display: "flex", gap: 8 }}>
@@ -900,7 +901,7 @@ export default function SettingsPage() {
                     border: "1px solid var(--border)",
                     color: "var(--muted)",
                     borderRadius: 10,
-                    fontFamily: "var(--font-syne),sans-serif", fontSize: 13, fontWeight: 700,
+                    fontFamily: "var(--font-sans),sans-serif", fontSize: 14, fontWeight: 600,
                     cursor: resetBusy ? "not-allowed" : "pointer",
                   }}
                 >
@@ -914,9 +915,9 @@ export default function SettingsPage() {
                     flex: 1, padding: "12px",
                     background: resetText === "LÖSCHEN" ? "var(--red)" : "color-mix(in srgb, var(--red) 30%, transparent)",
                     border: "1px solid var(--red)",
-                    color: "white",
+                    color: "var(--on-accent)",
                     borderRadius: 10,
-                    fontFamily: "var(--font-syne),sans-serif", fontSize: 13, fontWeight: 700,
+                    fontFamily: "var(--font-sans),sans-serif", fontSize: 14, fontWeight: 600,
                     cursor: (resetBusy || resetText !== "LÖSCHEN") ? "not-allowed" : "pointer",
                     opacity: (resetBusy || resetText !== "LÖSCHEN") ? 0.6 : 1,
                   }}
@@ -935,28 +936,26 @@ export default function SettingsPage() {
             width: "100%",
             padding: "14px",
             marginTop: 8,
-            borderRadius: 12,
+            borderRadius: 10,
             border: "1px solid var(--red)",
             background: "transparent",
             color: "var(--red)",
-            fontFamily: "var(--font-syne),sans-serif",
+            fontFamily: "var(--font-sans),sans-serif",
             fontSize: 14,
-            fontWeight: 700,
+            fontWeight: 600,
             cursor: "pointer",
-            letterSpacing: "0.05em",
           }}
         >
-          🚪 Abmelden
+          Abmelden
         </button>
 
         {/* Version footer */}
         <div style={{
           textAlign: "center",
-          fontSize: 11,
+          fontSize: 12,
           color: "var(--muted)",
           marginTop: 14,
-          fontFamily: "var(--font-dm-mono),monospace",
-          letterSpacing: "0.04em",
+          fontFamily: "var(--font-sans),sans-serif",
         }}>
           {STUNDLY_VERSION_LABEL}
         </div>

@@ -56,11 +56,11 @@ export default function UeberstundenrechnerPage() {
 
       <SiteNav />
 
-      <section style={{ padding: "24px 16px 8px", maxWidth: 860, margin: "0 auto", textAlign: "center" }}>
-        <h1 style={{ fontSize: "clamp(26px, 5vw, 40px)", fontWeight: 800, lineHeight: 1.15, marginBottom: 14 }}>
+      <section style={{ padding: "24px 16px 8px", maxWidth: 860, margin: "0 auto" }}>
+        <h1 style={{ fontSize: "clamp(26px, 5vw, 40px)", fontWeight: 600, lineHeight: 1.15, marginBottom: 14 }}>
           Überstundenrechner
         </h1>
-        <p style={{ fontSize: 15, color: "var(--muted)", lineHeight: 1.7, maxWidth: 620, margin: "0 auto 24px" }}>
+        <p style={{ fontSize: 16, color: "var(--muted)", lineHeight: 1.7, maxWidth: 620, margin: "0 0 24px" }}>
           Trag deine Arbeitszeiten ein — der Rechner zeigt sofort deine Überstunden, wie viele
           Arbeitstage das sind und was sie in Euro wert sind. Kostenlos, ohne Anmeldung.
         </p>
@@ -71,7 +71,7 @@ export default function UeberstundenrechnerPage() {
       </section>
 
       <section style={{ padding: "24px 16px", maxWidth: 760, margin: "0 auto" }}>
-        <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 14 }}>So rechnet der Überstundenrechner</h2>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 14 }}>So rechnet der Überstundenrechner</h2>
         <div className="card" style={{ padding: "18px 20px", fontSize: 14, color: "var(--muted)", lineHeight: 1.8 }}>
           <p><strong style={{ color: "var(--text)" }}>Überstunden = Ist-Stunden − Soll-Stunden</strong></p>
           <p>• <strong style={{ color: "var(--text)" }}>Pro Tag:</strong> Ende − Beginn − Pause, für jeden Wochentag. Endet die Schicht nach Mitternacht, wird richtig über den Tageswechsel gerechnet.</p>
@@ -82,11 +82,11 @@ export default function UeberstundenrechnerPage() {
       </section>
 
       <section style={{ padding: "24px 16px 32px", maxWidth: 760, margin: "0 auto" }}>
-        <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 14 }}>Häufige Fragen zu Überstunden</h2>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 14 }}>Häufige Fragen zu Überstunden</h2>
         <div style={{ display: "grid", gap: 12 }}>
           {faq.map((f) => (
             <div key={f.q} className="card" style={{ padding: "16px 20px" }}>
-              <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>{f.q}</h3>
+              <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 8 }}>{f.q}</h3>
               <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.7 }}>{f.a}</p>
             </div>
           ))}
@@ -97,17 +97,17 @@ export default function UeberstundenrechnerPage() {
         </p>
       </section>
 
-      <section style={{ padding: "16px 16px 80px", maxWidth: 700, margin: "0 auto", textAlign: "center" }}>
+      <section style={{ padding: "16px 16px 80px", maxWidth: 700, margin: "0 auto" }}>
         <div className="card" style={{ padding: "32px 24px", background: "color-mix(in srgb, var(--accent) 8%, var(--surface))" }}>
-          <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 10 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 10 }}>
             Überstunden nie wieder vergessen
           </h2>
           <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.7, marginBottom: 20 }}>
             Mit Stundly erfasst du Arbeitszeit, Urlaub und Notdienste in Sekunden auf dem Handy —
             deine Überstunden stehen jederzeit fest, samt PDF-Monatsbericht. {FREE_UNTIL_TEXT}.
           </p>
-          <Link href="/register" className="btn btn-primary" style={{ fontSize: 15, padding: "12px 28px", display: "inline-block" }}>
-            Kostenlos starten →
+          <Link href="/register" className="btn btn-primary" style={{ fontSize: 16, padding: "12px 28px", display: "inline-block" }}>
+            Kostenlos starten
           </Link>
           <div style={{ marginTop: 12, fontSize: 12, color: "var(--muted)" }}>
             <Link href="/handwerker" style={{ color: "var(--accent2)" }}>Für Handwerker</Link>

@@ -275,7 +275,7 @@ export default async function LandingPage() {
       <section style={{ padding: "0 24px 64px", maxWidth: 900, margin: "0 auto", textAlign: "center" }}>
         <h2 style={{ fontSize: "clamp(24px, 6vw, 32px)", fontWeight: 800, marginBottom: 12 }}>Vom Papierzettel zur Tabelle</h2>
         <p style={{ color: "var(--muted)", marginBottom: 32, fontSize: 15, lineHeight: 1.6 }}>
-          Foto machen, kurz prüfen, speichern. Unklare Zeilen sind rot markiert.
+          Foto machen, prüfen, speichern. Unklare Namen sind rot markiert, nicht lesbare Zeiten ergänzt du selbst.
         </p>
         <FotoTabelleMock />
         <Link href="/firma" style={{ display: "inline-block", marginTop: 20, padding: "8px 0", fontSize: 14, color: "var(--accent2)", fontWeight: 700 }}>

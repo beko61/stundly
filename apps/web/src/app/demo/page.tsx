@@ -9,6 +9,7 @@ import { UebersichtTab } from "./UebersichtTab";
 import { ZeitTab } from "./ZeitTab";
 import { LohnTab } from "./LohnTab";
 import { UrlaubTab } from "./UrlaubTab";
+import { FotoTab } from "./FotoTab";
 
 /**
  * Stundly Demo v2 — interactive.
@@ -23,10 +24,11 @@ import { UrlaubTab } from "./UrlaubTab";
  *        Interactive demo = WOW moment = "kayıt ol" friction kalkar.
  */
 
-type Tab = "uebersicht" | "zeit" | "lohn" | "urlaub";
-const VALID_TABS: Tab[] = ["uebersicht", "zeit", "lohn", "urlaub"];
+type Tab = "uebersicht" | "zeit" | "lohn" | "urlaub" | "foto";
+const VALID_TABS: Tab[] = ["uebersicht", "zeit", "lohn", "urlaub", "foto"];
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
+  { id: "foto",       label: "Betrieb",   icon: "📷" },
   { id: "uebersicht", label: "Übersicht", icon: "🏠" },
   { id: "zeit",       label: "Zeit",      icon: "⏱"  },
   { id: "lohn",       label: "Lohn",      icon: "💰" },
@@ -100,7 +102,7 @@ function DemoPage() {
           </>
         ) : (
           <>
-            <span>👀 <strong>Demo</strong> · Tippe einen Tag → eigene Zeiten setzen</span>
+            <span>👀 <strong>Demo</strong> · {tab === "foto" ? "Beispielzettel auslesen und prüfen" : "Tippe einen Tag → eigene Zeiten setzen"}</span>
             <Link href="/register" style={{
               background: "white", color: "var(--accent)",
               padding: "7px 14px", borderRadius: 8,
@@ -195,6 +197,7 @@ function DemoPage() {
             {tab === "zeit"       && <ZeitTab state={state} onUpsert={upsertEntry} onRemove={removeEntry} />}
             {tab === "lohn"       && <LohnTab stats={stats} state={state} />}
             {tab === "urlaub"     && <UrlaubTab stats={stats} />}
+            {tab === "foto"       && <FotoTab />}
           </>
         )}
       </div>

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 const steps = [
   { n: "1", title: "Zettel fotografieren", desc: "Wochenliste oder Stundenzettel, auch mit mehreren Namen. Die KI liest Namen, Tage, Zeiten, Urlaub und Krank." },
-  { n: "2", title: "Tabelle prüfen", desc: "Unklare Zeilen sind rot markiert. Du korrigierst und speicherst für alle. Ohne dich wird nichts übernommen." },
+  { n: "2", title: "Tabelle prüfen", desc: "Unklare Namen sind rot markiert. Nicht lesbare Zeiten trägst du nach, dann speicherst du für alle. Ohne dich wird nichts übernommen." },
   { n: "3", title: "Ans Lohnbüro schicken", desc: "Soll, Ist, Überstunden, Urlaub, Krank und Notdienst-Pauschalen pro Mitarbeiter — als CSV und PDF, auf Wunsch automatisch am 5." },
 ];
 
@@ -68,6 +68,9 @@ export default async function FirmaPage({ searchParams }: { searchParams: Promis
 
       <section style={{ padding: "16px 24px 24px", maxWidth: 900, margin: "0 auto", textAlign: "center" }}>
         <FotoTabelleMock />
+        <Link href="/demo?tab=foto" style={{ display: "inline-block", marginTop: 16, padding: "8px 0", fontSize: 14, color: "var(--accent2)", fontWeight: 700 }}>
+          Beispiel selbst ausprobieren →
+        </Link>
         <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 12, lineHeight: 1.6 }}>
           Beispiel mit erfundenen Daten. Das Foto wird zur Texterkennung an Anthropic (USA) übertragen, erst nach deiner Bestätigung.
         </p>

@@ -1,3 +1,11 @@
+## 2026-12-02 (234) – v0.109.0: Demoda "Betrieb" sekmesi, foto metni düzeltmesi
+
+Kullanıcı: "Evet, demoyu yap" → "Yayinla".
+- /demo?tab=foto (`FotoTab`): örnek kâğıt → tablo → toplam saat. Sabit uydurma veri, yükleme ve yapay zekâ yok. Sekme başta, varsayılan sekme hâlâ Zeit. /firma'dan link.
+- Düzeltme: v0.108.0'daki "Unklare Zeilen sind rot markiert" yanlıştı. `toRows` saati okunamayan iş gününü kırmızı yapmıyor, atıyor; kırmızı olan örn. tanınmayan isim. Ana sayfa, /firma ve `FotoTabelleMock` düzeltildi.
+- Açık iş: okunamayan günler tabloda kırmızı boş satır olarak görünsün.
+- Test: vitest, tsc, lint. Tarayıcıda 375px baştan sona denendi; E2E çalıştırılmadı.
+
 ## 2026-12-02 (233) – v0.108.0: Vitrin tek mesaja indi (foto → tablo)
 
 Kullanıcı: "tamam ilk önceyi yapmaya basla" → "E2E çalıştır" → "Evet, yayınla" (product-lens değerlendirmesi, 1–4. maddeler).

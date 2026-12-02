@@ -9,7 +9,7 @@ Kullanıcı: "ec den planlamayi baslat" → plan (PROJE_OZETI sıradaki iş 5+6)
 - Destek balonu: mobilde `.dashboard-content` alt boşluğu 90 → 156px (tracker'da floating-scan varken 220px). Ölçüm (375px, giriş yapılmış): tracker/vacation/salary/reports/dashboard/settings'te son satır balonun 12–20px üstünde.
 - Dikkat (dokunulmadı): handwerker "Deutsches Arbeitsrecht ready" başlığı — 21.11 UWG kuralına göre kaldırılması gereken türden.
 - E2E eskimiş iki test güncellendi (tracker.e2e): 📲 yüzen düğme yerine Profil kartı; mobilde Nach-oben-Button gizli (tasarım denetimi kararı).
-- Test: vitest 864 ✓, tsc, lint. E2E 34/35: tek kalan **austritt.e2e:89** (firma, ayrılan çalışanın birlikte çalıştıkları dönemdeki kaydını göremiyor — beklenen [during], gelen []). Değişikliklerim stash'lenip HEAD (v0.106.3) üzerinde de aynı şekilde düştü → önceden var; test DB'si (restore sonrası) RLS/migration 042 durumu kontrol edilmeli. utm.e2e bir kez düştü, tekrarında geçti (kararsız).
+- Test: vitest 864 ✓, tsc, lint. E2E 34/35: tek kalan **austritt.e2e:89** (firma, ayrılan çalışanın birlikte çalıştıkları dönemdeki kaydını göremiyor — beklenen [during], gelen []). Değişikliklerim stash'lenip HEAD (v0.106.3) üzerinde de aynı şekilde düştü → önceden var; Sebep testin kendisi (02.12 bulundu): ayın 1'inde test tarihi ayın 2'si, yani ayrılıştan sonrası oluyordu; kayıt doğru olarak gizlendi. Veritabanı kuralı doğru. Testte tarih "dün" yapıldı. utm.e2e bir kez düştü, tekrarında geçti (kararsız).
 
 ## 2026-12-01 (230) – v0.106.3: Uygulama içi açık bulgular (5 madde)
 

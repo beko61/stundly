@@ -21,8 +21,8 @@ let companyId = "";
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const today = new Date();
-// Datum im aktuellen Monat, das nicht heute ist (Eintrag "während der Zugehörigkeit")
-const during = iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() === 1 ? 2 : 1));
+// Gestern = "während der Zugehörigkeit" (nie nach dem Austritt heute; vorher am Monatsersten der 2. → Test rot)
+const during = iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1));
 const OLD = "2025-03-03";            // Vorgeschichte von "alt" vor dem Beitritt
 const LATER = "2099-01-05";          // nach dem Austritt
 

@@ -1,3 +1,11 @@
+## 2026-12-07 (237) – v0.110.2: Clockodo-Vergleich ohne DATEV-Versprechen
+
+Kullanıcı: "/vergleich/clockodo sayfasında "DATEV-Export" yerine "CSV und PDF" yaz" → "Tmm".
+- Tablo satırı "DATEV-Export / Monatliches Lohnjournal / tie" → "Export / CSV und PDF / avantaj Clockodo" (onlarda DATEV-Schnittstelle var, bizde yok). Meta açıklamasında "DATEV-Export" → "Export".
+- Dokunulmadı: firma paneli Berichte'deki "DATEV Export" düğmesi (Lohnjournal CSV indiriyor).
+- Test: tsc, lint, vitest; yerel sunucuda sayfa kontrol edildi. E2E çalıştırılmadı (sadece metin).
+- Not: v0.110.1 (03.12, iPhone başlık + ay seçimi) için ayrı kayıt yok; ayrıntı commit 6fba83f.
+
 ## 2026-12-02 (236) – v0.110.0: Yeni tasarım
 
 Kullanıcı: "/unslop … 9 geçiş" → "Onay, başla" → "devam".

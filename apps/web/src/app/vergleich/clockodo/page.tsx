@@ -6,7 +6,7 @@ import { BETA_PRICE_LINE } from "@/lib/pricing";
 import { SiteNav } from "@/components/marketing/SiteNav";
 export const metadata: Metadata = {
   title: "Stundly vs. Clockodo — Zeiterfassung für Handwerker",
-  description: "Ehrlicher Vergleich Stundly und Clockodo für deutsche Handwerksbetriebe: Preis, Notdienst, Brutto→Netto, DATEV-Export.",
+  description: "Ehrlicher Vergleich Stundly und Clockodo für deutsche Handwerksbetriebe: Preis, Notdienst, Brutto→Netto, Export.",
   keywords: [
     "Stundly Clockodo Vergleich",
     "Zeiterfassung Vergleich Handwerker",
@@ -44,7 +44,7 @@ const rows: Row[] = [
   { category: "§3 ArbZG 10h-Warnung",        stundly: "inline im Tracker",  clockodo: "nicht dokumentiert", advantage: "stundly" },
   { category: "§3 EntgFG 6-Wochen Krank",    stundly: "automatisch",        clockodo: "nicht dokumentiert", advantage: "stundly" },
   { category: "§5+§7 BUrlG Urlaubskonto",    stundly: "Zwölftelung + Verfall", clockodo: "Urlaubsverwaltung generisch", advantage: "stundly" },
-  { category: "DATEV-Export",                stundly: "Monatliches Lohnjournal", clockodo: "DATEV-Schnittstelle (Add-On)", advantage: "tie" },
+  { category: "Export",                      stundly: "CSV und PDF",        clockodo: "DATEV-Schnittstelle (Add-On)", advantage: "clockodo" },
   { category: "Foto-Scan (KI-OCR)",          stundly: "inklusive",          clockodo: "kein KI-Scan",      advantage: "stundly" },
   { category: "Projekt-/Zeitkonto-Tracking", stundly: "Basis (Zeitkonto)",     clockodo: "ausführlich",     advantage: "clockodo" },
   { category: "GPS-Standort-Erfassung",      stundly: "(bewusst weggelassen)", clockodo: "Ja",              advantage: "clockodo" },

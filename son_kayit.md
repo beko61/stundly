@@ -1,3 +1,9 @@
+## 2026-12-11 (239) – v0.111.1: Rufbereitschaft nur Tageszahl + Streifen
+
+Kullanıcı: "o günü komple boyama, başındaki yeri boya" + (ekran görüntüsü) "burası kalsın" → "Evet, yayınla".
+- Rufbereitschaft haftasında satırın turuncu tonu kalktı; soldaki turuncu şerit kaldı; gün numarası turuncu kutu (beyaz yazı, genişlik aynı 24px).
+- Test: vitest, tsc, lint, E2E. Giriş gerektiği için görsel bakılmadı.
+
 ## 2026-12-11 (238) – v0.111.0: Notdienst: PLZ-Vorschlag, Rufbereitschafts-Woche markiert, zurück zum Tag
 
 Kullanıcı: "/ecc:orch-fix-defect" (3 madde) → "Evet, yayınla".

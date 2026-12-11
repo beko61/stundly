@@ -151,11 +151,8 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
     <>
       <div ref={rowRef} className="day-entry" style={{
         opacity: isWeekend && !entry && ndEntries.length===0 && !rufbereitschaft ? 0.55 : 1, ...borderStyle,
-        // Rufbereitschafts-Woche: ganze Woche orange getönt + Streifen links (Nutzerwunsch 11.12.2026)
-        ...(rufbereitschaft ? {
-          background: "color-mix(in srgb, var(--orange) 9%, var(--surface))",
-          boxShadow: "inset 4px 0 0 var(--orange)",
-        } : {}),
+        // Rufbereitschafts-Woche: Streifen links bleibt, Zeile selbst nicht getönt (Nutzerwunsch 11.12.2026)
+        ...(rufbereitschaft ? { boxShadow: "inset 4px 0 0 var(--orange)" } : {}),
       }}>
         {/* Main row */}
         <div style={{ display:"flex", alignItems:"center", padding:"12px 14px", gap:12, cursor: locked ? "default" : "pointer" }}
@@ -163,7 +160,9 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
           onClick={() => { if (!locked) setModalOpen(true); }}>
           {/* Tageszahl und Wochentag gleich groß (Nutzerwunsch 11.11.2026) */}
           <div style={{ fontFamily:"var(--font-sans),sans-serif", fontSize:16, fontWeight:600, lineHeight:"22px",
-            color: isToday?"var(--accent2)":"var(--muted)", width:24, textAlign:"center", flexShrink:0, alignSelf:"flex-start" }}>
+            color: isToday?"var(--accent2)":"var(--muted)", width:24, textAlign:"center", flexShrink:0, alignSelf:"flex-start",
+            // Rufbereitschafts-Woche: nur die Tageszahl orange hinterlegt (Nutzerwunsch 11.12.2026, statt ganzer Zeile)
+            ...(rufbereitschaft ? { background:"var(--orange)", color:"var(--on-accent)", borderRadius:6 } : {}) }}>
             {String(dayNum).padStart(2,"0")}
           </div>
 

@@ -44,8 +44,13 @@ describe("DayEntry — nach dem Notdienst-Fenster zurück zum Tag (Nutzer 11.12.
 
 describe("DayEntry — Rufbereitschaft", () => {
   it("Tag in einer Rufbereitschafts-Woche ist markiert", () => {
-    renderDay({ rufbereitschaft: true });
+    const { container } = renderDay({ rufbereitschaft: true });
     expect(screen.getByText("Rufbereitschaft")).toBeInTheDocument();
+    // Tageszahl farbig + Streifen links, nicht die ganze Zeile (Nutzerwunsch 11.12.2026)
+    expect(screen.getByText("20").style.background).toBe("var(--orange)");
+    const row = container.querySelector(".day-entry") as HTMLElement;
+    expect(row.style.background).toBe("");
+    expect(row.style.boxShadow).toContain("var(--orange)"); // Streifen links bleibt
   });
   it("sonst keine Markierung", () => {
     renderDay();

@@ -25,6 +25,7 @@ vi.mock("@/hooks/queries/useCompanyWorkflow", () => ({
   monthKey: (y: number, m: number) => `${y}-${m}`,
   useMonthClosings: () => ({ data: undefined }),
   useEntryCorrections: () => ({ data: undefined }),
+  useMyRota: () => ({ data: undefined }),
 }));
 vi.mock("@/components/tracker/CompanyMonthBar", () => ({ CompanyMonthBar: () => null }));
 // Tarif: alles frei (Bezahlschranke aus)

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  addDays, autoDistribute, berlinNowLocal, einsaetzeCsv, mondayOf, restUntil, upcomingWeeks,
+  addDays, autoDistribute, berlinNowLocal, einsaetzeCsv, mondayOf, restUntil, rotaDays, upcomingWeeks,
 } from "@/lib/company/notdienstZentrale";
 
 describe("Wochen", () => {
@@ -10,6 +10,19 @@ describe("Wochen", () => {
     expect(mondayOf("2026-09-28")).toBe("2026-09-28");
     expect(upcomingWeeks("2026-12-30", 3)).toEqual(["2026-12-28", "2027-01-04", "2027-01-11"]);
     expect(addDays("2026-02-27", 2)).toBe("2026-03-01");
+  });
+});
+
+describe("rotaDays (Rufbereitschaft im Tracker markieren)", () => {
+  it("jede Woche Mo–So, auch über den Monatswechsel", () => {
+    const d = rotaDays(["2026-11-30"]);
+    expect(d.size).toBe(7);
+    expect(d.has("2026-11-30")).toBe(true);
+    expect(d.has("2026-12-06")).toBe(true); // Sonntag
+    expect(d.has("2026-12-07")).toBe(false);
+  });
+  it("keine Wochen → leer", () => {
+    expect(rotaDays([]).size).toBe(0);
   });
 });
 

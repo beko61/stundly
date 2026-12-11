@@ -371,3 +371,16 @@ describe("NotdienstModal — Validierung", () => {
     expect(mockInsert).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("NotdienstModal — Freitext ohne Adress-Vorschläge (Nutzer 11.12.2026)", () => {
+  // iOS rät den Feldtyp aus Platzhalter/Beschriftung: "Vor Ort" in Ergebnis → Vorschlag PLZ
+  it("Problem/Ergebnis/Notiz: keine Adresswörter im Platzhalter, autoComplete aus", () => {
+    const { container } = render(<NotdienstModal date="2026-09-27" entry={null} onSave={vi.fn()} onClose={vi.fn()} />);
+    const areas = Array.from(container.querySelectorAll("textarea"));
+    expect(areas).toHaveLength(3);
+    for (const ta of areas) {
+      expect(ta.getAttribute("autocomplete")).toBe("off");
+      expect(ta.placeholder).not.toMatch(/\b(Ort|PLZ|Postleitzahl|Straße|Adresse|Stadt)\b/i);
+    }
+  });
+});

@@ -21,7 +21,8 @@ import { useNotdienstEntriesQuery } from "@/hooks/queries/useNotdienstEntries";
 import { useCompanyMembership } from "@/hooks/queries/useCompanyMembership";
 import { getFeiertage } from "@/lib/utils/feiertage";
 import { notdienstLoadRange, notdienstMonthOf } from "@/lib/utils/weekMonth";
-import { monthKey, useEntryCorrections, useMonthClosings } from "@/hooks/queries/useCompanyWorkflow";
+import { monthKey, useEntryCorrections, useMonthClosings, useMyRota } from "@/hooks/queries/useCompanyWorkflow";
+import { mondayOf, rotaDays } from "@/lib/company/notdienstZentrale";
 import { CompanyMonthBar } from "@/components/tracker/CompanyMonthBar";
 import type { NotdienstEntry } from "@/components/tracker/NotdienstModal";
 import { createClient } from "@/lib/supabase/client";
@@ -62,6 +63,14 @@ export default function TrackerPage() {
   const correctionsQ = useEntryCorrections(paidByCompany);
   const isApproved = (y: number, m: number) => closingsQ.data?.get(monthKey(y, m))?.status === "approved";
   const monthLocked = paidByCompany && isApproved(year, month);
+  // Rufbereitschafts-Wochen dieses Monats → Tageszeilen markieren (oben im Hinweis allein wurde sie übersehen)
+  const rotaRange = useMemo(() => {
+    const mm = String(month).padStart(2, "0");
+    const last = new Date(year, month, 0).getDate();
+    return { from: mondayOf(`${year}-${mm}-01`), to: mondayOf(`${year}-${mm}-${last}`) };
+  }, [year, month]);
+  const rotaQ = useMyRota(paidByCompany, rotaRange.from, rotaRange.to);
+  const dutyDays = useMemo(() => rotaDays(rotaQ.data ?? []), [rotaQ.data]);
   const correctedDates = useMemo(
     () => new Set((correctionsQ.data ?? []).map((c) => c.entry_date)),
     [correctionsQ.data],
@@ -254,6 +263,7 @@ export default function TrackerPage() {
                 locked={monthLocked}
                 ndLocked={paidByCompany && (() => { const m = notdienstMonthOf(dateStr); return isApproved(m.year, m.month); })()}
                 corrected={correctedDates.has(dateStr)}
+                rufbereitschaft={dutyDays.has(dateStr)}
                 onCreate={create}
                 onUpdate={update}
                 onDelete={async (id) => { await remove(id, dateStr); }}

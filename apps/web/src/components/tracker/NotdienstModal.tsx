@@ -395,7 +395,8 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
             <label className="label">Ergebnis / Feststellungen (jede Zeile = ein Punkt)</label>
             <textarea name="nd-ergebnis" autoComplete="off" autoCorrect="on" autoCapitalize="sentences" spellCheck style={{ ...taStyle, minHeight:90 }} rows={4} value={ergebnis}
               onChange={e => setErgebnis(e.target.value)}
-              placeholder={"Laut telefonischer Auskunft wurde...\nNach der Reparatur trat erneut...\nVor Ort wurde festgestellt..."} />
+              // Kein "Ort"/"PLZ" im Platzhalter: iOS hält das Feld sonst für eine Adresse und schlägt die PLZ vor
+              placeholder={"Laut telefonischer Auskunft wurde...\nNach der Reparatur trat erneut...\nBeim Einsatz wurde festgestellt..."} />
           </div>
 
           {/* Schnellauswahl */}

@@ -22,6 +22,10 @@ export function useModalA11y<T extends HTMLElement = HTMLDivElement>({
 }: { onClose: () => void; active?: boolean; }) {
   const containerRef = useRef<T | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  // onClose kommt meist inline (neue Funktion je Render) — über Ref lesen, sonst lief der Effekt
+  // bei jedem Neu-Rendern erneut und setzte den Fokus ins erste Feld zurück (Fenster sprang nach oben).
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!active) return;
@@ -44,7 +48,7 @@ export function useModalA11y<T extends HTMLElement = HTMLDivElement>({
 
       if (e.key === "Escape") {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -78,7 +82,7 @@ export function useModalA11y<T extends HTMLElement = HTMLDivElement>({
         prev.focus();
       }
     };
-  }, [active, onClose]);
+  }, [active]);
 
   return containerRef;
 }

@@ -34,6 +34,13 @@ export function addDays(iso: string, days: number): string {
   return isoUTC(d);
 }
 
+/** Alle Tage (Mo–So) der Rufbereitschafts-Wochen — zum Markieren im Tracker */
+export function rotaDays(weekStarts: string[]): Set<string> {
+  const days = new Set<string>();
+  for (const mo of weekStarts) for (let i = 0; i < 7; i++) days.add(addDays(mo, i));
+  return days;
+}
+
 /** n Wochen-Montage ab der Woche von `fromISO` */
 export function upcomingWeeks(fromISO: string, n: number): string[] {
   const start = mondayOf(fromISO);

@@ -1,3 +1,12 @@
+## 2026-12-11 (238) – v0.111.0: Notdienst: PLZ-Vorschlag, Rufbereitschafts-Woche markiert, zurück zum Tag
+
+Kullanıcı: "/ecc:orch-fix-defect" (3 madde) → "Evet, yayınla".
+- Ergebnis alanında iOS posta kodu öneriyordu: yer tutucuda "Vor Ort" → "Beim Einsatz". (iOS'un tahmini kodda görülemez; en güçlü şüphe, telefonda denenmedi.)
+- Rufbereitschaft (Notdienst-Zentrale nöbet sırası) haftasının her günü tracker'da turuncu ton + sol şerit + "Rufbereitschaft" etiketi (`rotaDays`, `useMyRota` ay aralığıyla; sadece firma çalışanı). Üstteki kutu kaldı.
+- Notdienst penceresi kapanınca o günün satırı ortaya kaydırılıyor (iPhone klavyesi sayfayı kaydırıyordu, yeni kayıt üstteki haftalık listeyi uzatıyordu).
+- `useModalA11y`: onClose ref'ten okunuyor; önceden her yeniden çizimde (kayıttan sonra) odak ilk alana atlıyor, pencere üste zıplıyordu. Tüm 4 pencereyi etkiler.
+- Test: önce kırmızı 6 yeni test → yeşil; vitest 898, tsc, lint, E2E. Giriş gerektiği için görsel bakılmadı.
+
 ## 2026-12-07 (237) – v0.110.2: Clockodo-Vergleich ohne DATEV-Versprechen
 
 Kullanıcı: "/vergleich/clockodo sayfasında "DATEV-Export" yerine "CSV und PDF" yaz" → "Tmm".

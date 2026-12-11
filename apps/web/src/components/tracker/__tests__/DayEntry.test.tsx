@@ -1,9 +1,13 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DayEntry } from "../DayEntry";
 
 vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({}) }));
+// Fenster selbst hat eigene Tests — hier nur Öffnen/Schließen
+vi.mock("../NotdienstModal", () => ({
+  NotdienstModal: ({ onClose }: { onClose: () => void }) => <button onClick={onClose}>Fenster schließen</button>,
+}));
 
 const noop = async () => ({ error: null });
 function renderDay(props: Partial<Parameters<typeof DayEntry>[0]> = {}) {
@@ -24,5 +28,27 @@ describe("DayEntry — Notdienst", () => {
   it("freigegebener Notdienst-Monat: kein Hinzufügen", () => {
     renderDay({ ndLocked: true });
     expect(screen.queryByRole("button", { name: /Notdienst hinzufügen/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("DayEntry — nach dem Notdienst-Fenster zurück zum Tag (Nutzer 11.12.2026)", () => {
+  it("Schließen scrollt die eigene Tageszeile wieder ins Bild", () => {
+    const scrolled: Element[] = [];
+    Element.prototype.scrollIntoView = vi.fn(function (this: Element) { scrolled.push(this); });
+    const { container } = renderDay();
+    fireEvent.click(screen.getByRole("button", { name: /Notdienst hinzufügen/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Fenster schließen" }));
+    expect(scrolled).toEqual([container.querySelector(".day-entry")]);
+  });
+});
+
+describe("DayEntry — Rufbereitschaft", () => {
+  it("Tag in einer Rufbereitschafts-Woche ist markiert", () => {
+    renderDay({ rufbereitschaft: true });
+    expect(screen.getByText("Rufbereitschaft")).toBeInTheDocument();
+  });
+  it("sonst keine Markierung", () => {
+    renderDay();
+    expect(screen.queryByText("Rufbereitschaft")).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/ui/Icon";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TimeEntry, DayType } from "@workly/shared";
 import { calculateWorkDuration, DAY_TYPES } from "@workly/shared";
@@ -84,15 +84,24 @@ interface Props {
   ndLocked?: boolean;
   /** Firma hat diesen Tag korrigiert */
   corrected?: boolean;
+  /** Tag liegt in einer Rufbereitschafts-Woche des Mitarbeiters (Notdienst-Zentrale) */
+  rufbereitschaft?: boolean;
   onCreate: (e: Omit<TimeEntry,"id"|"user_id"|"created_at"|"updated_at"|"synced_at">) => Promise<{error:string|null}|undefined>;
   onUpdate:   (id:string, patch:Partial<TimeEntry>) => Promise<{error:string|null}>;
   onDelete:   (id:string) => Promise<void>;
 }
 
-export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feiertag, ndEntries, paidByCompany = false, locked = false, ndLocked = false, corrected = false, onCreate, onUpdate, onDelete }: Props) {
+export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feiertag, ndEntries, paidByCompany = false, locked = false, ndLocked = false, corrected = false, rufbereitschaft = false, onCreate, onUpdate, onDelete }: Props) {
   const [modalOpen, setModalOpen]   = useState(false);
   const [ndModal, setNdModal]       = useState<"new" | NotdienstEntry | null>(null);
   const [ndBusy, setNdBusy]         = useState<string | null>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  // Nach dem Notdienst-Fenster zurück zu diesem Tag: auf dem iPhone verschiebt die Tastatur die
+  // Seite, und neue Einträge oben (Wochenübersicht) schieben die Liste — sonst landet man woanders.
+  function closeNd() {
+    setNdModal(null);
+    rowRef.current?.scrollIntoView({ block: "center" });
+  }
   const qc = useQueryClient();
   // Früher lud jede Tageszeile ihre Notdienste selbst (~30 Requests, nach dem Scroll-zu-heute
   // → Zeilen wuchsen nachträglich und schoben "heute" aus dem Bild). Jetzt: Monats-Query im
@@ -140,7 +149,14 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
 
   return (
     <>
-      <div className="day-entry" style={{ opacity: isWeekend && !entry && ndEntries.length===0 ? 0.55 : 1, ...borderStyle }}>
+      <div ref={rowRef} className="day-entry" style={{
+        opacity: isWeekend && !entry && ndEntries.length===0 && !rufbereitschaft ? 0.55 : 1, ...borderStyle,
+        // Rufbereitschafts-Woche: ganze Woche orange getönt + Streifen links (Nutzerwunsch 11.12.2026)
+        ...(rufbereitschaft ? {
+          background: "color-mix(in srgb, var(--orange) 9%, var(--surface))",
+          boxShadow: "inset 4px 0 0 var(--orange)",
+        } : {}),
+      }}>
         {/* Main row */}
         <div style={{ display:"flex", alignItems:"center", padding:"12px 14px", gap:12, cursor: locked ? "default" : "pointer" }}
           title={locked ? "Monat von deiner Firma freigegeben — Änderungen nur durch die Firma" : undefined}
@@ -155,6 +171,7 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
             <div style={{ fontSize:16, lineHeight:"22px", color:"var(--muted)", fontWeight:600 }}>
               {WEEKDAYS[dayOfWeek]}
               {isToday && <span style={{ display:"inline-block", width:7, height:7, background:"var(--accent2)", borderRadius:"50%", marginLeft:6, verticalAlign:"middle" }} />}
+              {rufbereitschaft && <span style={{ marginLeft:6, fontSize:12, color:"var(--orange)", fontWeight:600 }}>Rufbereitschaft</span>}
               {corrected && <span title="Von deiner Firma korrigiert" style={{ marginLeft:6, fontSize:12, color:"var(--yellow)", fontWeight:600 }}>korrigiert</span>}
               {locked && <span aria-label="Gesperrt" style={{ marginLeft:6, fontSize:12 }}><Icon name="lock" /></span>}
             </div>
@@ -420,7 +437,7 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
           paidByCompany={paidByCompany}
           onSave={refreshNd}
           onDelete={refreshNd}
-          onClose={() => setNdModal(null)}
+          onClose={closeNd}
         />
       )}
     </>

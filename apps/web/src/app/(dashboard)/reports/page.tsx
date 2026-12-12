@@ -10,7 +10,6 @@ import { calendarYears } from "@/lib/utils/years";
 import { calculateWorkDuration, DAY_TYPES } from "@workly/shared";
 import { formatDur, formatDayMonth } from "@/lib/utils/formatDur";
 import type { TimeEntry } from "@workly/shared";
-import { YearPicker } from "@/components/ui/YearPicker";
 // generateMonthlyReportPDF: dynamic import — ~200KB @react-pdf/renderer + jspdf
 // initial bundle'da yer almaz, PDF butonuna basınca yüklenir.
 import type { NotdienstEntry, ProfileInfo } from "@/lib/pdf/monthlyReportPdf";
@@ -337,7 +336,7 @@ export default function ReportsPage() {
   const [previewPdf, setPreviewPdf] = useState<Blob | null>(null);
   const [plusCsv, setPlusCsv] = useState(false);
 
-  /** Aylık Monatsbericht PDF — seçili year+month için. */
+  /** PDF — Monatsbericht (seçili ay) veya Jahresbericht (seçili yıl), görünüme göre. */
   async function exportPDF() {
     setPdfError(null);
     setPdfLoading(true);
@@ -352,7 +351,7 @@ export default function ReportsPage() {
       const endDate   = `${year}-${String(month).padStart(2,"0")}-${String(daysInMonth).padStart(2,"0")}`;
 
       // Notdienst: hafta-Pazar-ay-atfı için ±7 gün pay ile çek, sonra filter
-      const ndRange = notdienstLoadRange(year, month);
+      const ndRange = ndLoad;
 
       const [{ data: ndRaw, error: ndErr }, { data: profRaw }, briefkopf] = await Promise.all([
         supabase.from("notdienst_entries")
@@ -367,7 +366,8 @@ export default function ReportsPage() {
       if (ndErr) throw new Error("Notdienste konnten nicht geladen werden: " + ndErr.message);
       // Firmen-Mitarbeiter: Briefkopf kommt von der Firma (Chef pflegt ihn)
       const prof = profRaw ? applyBriefkopf(profRaw, briefkopf) : profRaw;
-      const nd = (ndRaw ?? []).filter(n => notdienstBelongsToMonth(n.date, year, month));
+      // Jahr: calcYearRows ordnet die Notdienste selbst den Monaten zu
+      const nd = (ndRaw ?? []).filter(n => mode === "year" || notdienstBelongsToMonth(n.date, year, month));
 
       const notdienst: NotdienstEntry[] = (nd ?? []).map((n) => ({
         date:       n.date as string,
@@ -399,11 +399,12 @@ export default function ReportsPage() {
       if (prof?.email)         profile.company_email = prof.email as string;
 
       const feiertage = getFeiertage(year, (prof?.bundesland as string | null) ?? "NI");
-      // Lazy load PDF module (~200KB) — sadece butona basınca
-      const { generateMonthlyReportPDF } = await import("@/lib/pdf/monthlyReportPdf");
       // Basic: nur Vorschau mit Wasserzeichen auf dem Bildschirm
       const vorschau = !plan.can("download");
-      const out = await generateMonthlyReportPDF({ year, month, entries, notdienst, feiertage, profile }, { vorschau });
+      // Lazy load PDF module (~200KB) — sadece butona basınca
+      const out = mode === "year"
+        ? await (await import("@/lib/pdf/yearlyReportPdf")).generateYearlyReportPDF({ year, entries, notdienst, feiertage, profile }, { vorschau })
+        : await (await import("@/lib/pdf/monthlyReportPdf")).generateMonthlyReportPDF({ year, month, entries, notdienst, feiertage, profile }, { vorschau });
       if (vorschau && out) setPreviewPdf(out);
     } catch (err) {
       console.error("PDF Error:", err);
@@ -445,25 +446,24 @@ export default function ReportsPage() {
   return (
     <>
       <div className="page-header page-header-contained">
-        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14, gap:10, flexWrap:"wrap" }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14, gap:10 }}>
           <h1>Berichte & Export</h1>
-          <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
+          {/* Feste Breite, immer beide Buttons: beim Wechsel Monat/Jahr darf nichts springen */}
+          <div style={{ display:"flex", flexDirection:"column", gap:8, width:140, flexShrink:0 }}>
             <button onClick={() => plan.can("download") ? exportCSV() : setPlusCsv(true)} className="btn btn-secondary">
               CSV{!plan.can("download") && <PlusBadge />}
             </button>
-            {mode==="month" && (
-              <button
-                onClick={() => void exportPDF()}
-                disabled={pdfLoading || loading || entries.length===0}
-                className="btn btn-primary"
-                style={{
-                  cursor: (pdfLoading || entries.length===0) ? "not-allowed" : "pointer",
-                  opacity: (pdfLoading || entries.length===0) ? 0.6 : 1,
-                }}
-              >
-                {pdfLoading ? "Wird erstellt…" : plan.can("download") ? "Monatsbericht PDF" : "Monatsbericht ansehen"}
-              </button>
-            )}
+            <button
+              onClick={() => void exportPDF()}
+              disabled={pdfLoading || loading || entries.length===0}
+              className="btn btn-primary"
+              style={{
+                cursor: (pdfLoading || entries.length===0) ? "not-allowed" : "pointer",
+                opacity: (pdfLoading || entries.length===0) ? 0.6 : 1,
+              }}
+            >
+              {pdfLoading ? "Erstellt…" : "PDF"}
+            </button>
           </div>
         </div>
         {previewPdf && <PdfPreview file={previewPdf} onClose={() => setPreviewPdf(null)} preview={plan.preview} />}
@@ -491,20 +491,14 @@ export default function ReportsPage() {
             ))}
           </div>
 
-          {mode==="month" ? (
-            <>
-              <select className="input" aria-label="Jahr" value={year} onChange={e=>setYear(+e.target.value)} style={{ width:"auto", minWidth:110 }}>
-                {calendarYears().map(y=><option key={y} value={y}>{y}</option>)}
-              </select>
-              <select className="input" aria-label="Monat" value={month} onChange={e=>setMonth(+e.target.value)} style={{ width:"auto", minWidth:150 }}>
-                {MONTHS.map((m,i)=><option key={i+1} value={i+1}>{m}</option>)}
-              </select>
-            </>
-          ) : (
-            <div style={{ minWidth:200 }}>
-              <YearPicker value={year} onChange={setYear} />
-            </div>
-          )}
+          {/* Beide Felder bleiben in der Jahresansicht stehen, damit die Zeile nicht springt */}
+          <select className="input" aria-label="Jahr auswählen" value={year} onChange={e=>setYear(+e.target.value)} style={{ width:110 }}>
+            {calendarYears().map(y=><option key={y} value={y}>{y}</option>)}
+          </select>
+          <select className="input" aria-label="Monat" value={mode==="year" ? 0 : month} disabled={mode==="year"} onChange={e=>setMonth(+e.target.value)} style={{ width:160, opacity: mode==="year" ? 0.6 : 1 }}>
+            {mode==="year" && <option value={0}>Ganzes Jahr</option>}
+            {MONTHS.map((m,i)=><option key={i+1} value={i+1}>{m}</option>)}
+          </select>
         </div>
       </div>
 

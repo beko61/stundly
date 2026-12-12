@@ -280,9 +280,27 @@ test("Basic-Vorschau: Senden und Herunterladen zeigen 🔒 Plus und die Erkläru
   await page.getByRole("button", { name: /Lohn im Detail.*Plus/ }).click();
   await expect(page.getByRole("dialog", { name: /Lohn im Detail — mit Stundly Plus/ })).toBeVisible();
 
-  // Berichte: CSV gesperrt, Monatsbericht nur ansehen
+  // Berichte: CSV gesperrt, PDF nur ansehen (Monat und Jahr)
   await page.goto("/reports");
-  await expect(page.getByRole("button", { name: /Monatsbericht ansehen/ })).toBeVisible();
+  const pdfBtn = page.getByRole("button", { name: "PDF", exact: true });
+  const kopf = [page.getByRole("button", { name: /^CSV/ }), pdfBtn, page.getByRole("tab", { name: "Monat" }),
+    page.getByRole("tab", { name: "Jahr" }), page.getByLabel("Jahr auswählen"), page.getByLabel("Monat", { exact: true })];
+  const positionen = () => Promise.all(kopf.map((l) => l.boundingBox()));
+  const size = page.viewportSize()!;
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.getByRole("tab", { name: "Monat" }).click();
+    await expect(pdfBtn).toBeEnabled({ timeout: 20_000 });
+    const vorher = await positionen();
+    await page.getByRole("tab", { name: "Jahr" }).click();
+    await expect(page.getByText("Gesamt Überstunden")).toBeVisible({ timeout: 20_000 });
+    expect(await positionen()).toEqual(vorher); // nichts springt beim Wechsel
+  }
+  await page.setViewportSize(size);
+  await pdfBtn.click();
+  const prev3 = page.getByRole("dialog", { name: "Vorschau" });
+  await expect(prev3.locator("iframe")).toBeVisible({ timeout: 20_000 });
+  await prev3.getByRole("button", { name: "Schließen" }).click();
   await page.getByRole("button", { name: /CSV.*Plus/ }).click();
   await expect(page.getByRole("dialog", { name: /PDF & Excel herunterladen — mit Stundly Plus/ })).toBeVisible();
 

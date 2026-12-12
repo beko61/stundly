@@ -1,3 +1,12 @@
+## 2026-12-12 (240) – v0.112.0: Berichte: Jahres-PDF, Kopfzeile springt nicht mehr
+
+Kullanıcı: "CSV ile PDF alt alta … hep PDF, hem yıl sonunda hem aylıkta … butonların yeri oynamasın" → "Yayinla".
+- /reports: CSV ve PDF alt alta, sabit genişlik (140px), iki görünümde de var. Düğme adı hep "PDF" (Basic'te önizleme açılır).
+- Jahr görünümünde yeni: Jahresbericht-PDF (`generateYearlyReportPDF`, firma panelindekiyle aynı; Basic için `vorschau` filigranı eklendi).
+- Yıl ve ay kutusu her iki görünümde yerinde; Jahr'da ay kutusu soluk "Ganzes Jahr". `YearPicker` bu sayfadan çıktı.
+- Test: vitest 898, tsc, lint, E2E 35/35. tracker.e2e artık 375 ve 1280px'te Monat/Jahr arasında konumların aynı kaldığını ölçüyor. Plus indirmesi ve PDF içeriği gözle kontrol edilmedi.
+- Bilinen, dokunulmadı: PDF'teki Soll sabit çalışma saatinden (Mo–Do 07:45–17:00, Fr 07:45–14:30), ekrandaki Soll ayarlanan aylık saatten → rakamlar farklı çıkabilir (aylık PDF'te de böyleydi).
+
 ## 2026-12-11 (239) – v0.111.1: Rufbereitschaft nur Tageszahl + Streifen
 
 Kullanıcı: "o günü komple boyama, başındaki yeri boya" + (ekran görüntüsü) "burası kalsın" → "Evet, yayınla".

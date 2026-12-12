@@ -8,6 +8,7 @@
 
 import type { TimeEntry } from "@workly/shared";
 import { makePdfTextSafe } from "./pdfSafe";
+import { addVorschauWatermark } from "./watermark";
 import { notdienstBelongsToMonth } from "@/lib/utils/weekMonth";
 import {
   calcMonthStats, drawBriefkopf, drawUnterschrift, minsToTime, pad2, MONTHS_DE,
@@ -70,7 +71,8 @@ export function calcYearRows(input: Omit<YearlyReportInput, "profile">): { rows:
 
 const signed = (m: number) => `${m >= 0 ? "+" : ""}${minsToTime(m)}`;
 
-export async function generateYearlyReportPDF(input: YearlyReportInput): Promise<void> {
+/** Normal: speichert die Datei. vorschau: Wasserzeichen + Blob zurück (Basic, nur ansehen). */
+export async function generateYearlyReportPDF(input: YearlyReportInput, opts: { vorschau?: boolean } = {}): Promise<Blob | void> {
   const { default: jsPDF } = await import("jspdf");
   const { rows, totals } = calcYearRows(input);
 
@@ -150,5 +152,9 @@ export async function generateYearlyReportPDF(input: YearlyReportInput): Promise
   doc.setTextColor(0);
 
   drawUnterschrift(doc, input.profile, Math.max(y + 20, 258), maName, heuteStr);
+  if (opts.vorschau) {
+    addVorschauWatermark(doc);
+    return doc.output("blob");
+  }
   doc.save(`Jahresbericht_${input.year}_${maName}.pdf`.replace(/[^a-zA-Z0-9_.äöüÄÖÜß-]/g, "_"));
 }

@@ -65,3 +65,8 @@ yedekler/
 
 # von Next.js erzeugt (wechselt zwischen .next und .next-e2e)
 next-env.d.ts
+
+# Privat — Repo ist öffentlich
+/PROJE_OZETI.md
+/preis_bektas.txt
+/Stundenzettel_*.pdf

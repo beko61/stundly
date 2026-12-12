@@ -34,6 +34,10 @@ vi.mock("@supabase/supabase-js", () => ({
 type TableCalls = {
   webhookEventsSelect?: { processed: boolean } | null;
   webhookInsertError?: { message: string } | null;
+  /** Vorhandene Zeile des Inhabers (z. B. Testphase) */
+  subscriptionRow?: { id: string } | null;
+  subscriptionsWriteError?: { message: string } | null;
+  profilesWriteError?: { message: string } | null;
 };
 
 /**
@@ -42,8 +46,7 @@ type TableCalls = {
  */
 function makeAdmin(opts: TableCalls = {}) {
   const calls = {
-    subscriptionsUpsert: null as unknown,
-    subscriptionsUpsertOpts: null as unknown,
+    subscriptionsInsert: null as unknown,
     subscriptionsUpdate: null as unknown,
     profilesUpdate: null as unknown,
     profilesUpdateWhere: null as unknown,
@@ -76,14 +79,22 @@ function makeAdmin(opts: TableCalls = {}) {
 
       if (table === "subscriptions") {
         return {
-          upsert: (payload: unknown, upsertOpts?: unknown) => {
-            calls.subscriptionsUpsert = payload;
-            calls.subscriptionsUpsertOpts = upsertOpts;
-            return Promise.resolve({ error: null });
+          select: () => ({
+            eq: () => ({
+              order: () => ({
+                limit: () => ({
+                  maybeSingle: () => Promise.resolve({ data: opts.subscriptionRow ?? null, error: null }),
+                }),
+              }),
+            }),
+          }),
+          insert: (payload: unknown) => {
+            calls.subscriptionsInsert = payload;
+            return Promise.resolve({ error: opts.subscriptionsWriteError ?? null });
           },
           update: (payload: unknown) => {
             calls.subscriptionsUpdate = payload;
-            return { eq: () => Promise.resolve({ error: null }) };
+            return { eq: () => Promise.resolve({ error: opts.subscriptionsWriteError ?? null }) };
           },
         };
       }
@@ -112,7 +123,7 @@ function makeAdmin(opts: TableCalls = {}) {
             return {
               eq: (col: string, val: unknown) => {
                 calls.profilesUpdateWhere = { col, val };
-                return Promise.resolve({ error: null });
+                return Promise.resolve({ error: opts.profilesWriteError ?? null });
               },
             };
           },
@@ -180,7 +191,7 @@ describe("POST /api/stripe/webhook", () => {
     expect(json.duplicate).toBe(true);
     // Handler çağrılmadı — Stripe subscription retrieve yok
     expect(mockRetrieveSub).not.toHaveBeenCalled();
-    expect(admin.calls.subscriptionsUpsert).toBeNull();
+    expect(admin.calls.subscriptionsInsert).toBeNull();
   });
 
   it("200 — checkout.session.completed: company subscription upsert + plan update + email", async () => {
@@ -200,9 +211,7 @@ describe("POST /api/stripe/webhook", () => {
       id: "sub_1",
       status: "active",
       cancel_at_period_end: false,
-      current_period_start: 1_700_000_000,
-      current_period_end:   1_702_000_000,
-      items: { data: [{ price: { id: "price_team_m", unit_amount: 1990, recurring: { interval: "month" } } }] },
+      items: { data: [{ current_period_start: 1_700_000_000, current_period_end: 1_702_000_000, price: { id: "price_team_m", unit_amount: 1990, recurring: { interval: "month" } } }] },
       metadata: {},
       customer: "cus_1",
     });
@@ -215,15 +224,14 @@ describe("POST /api/stripe/webhook", () => {
     expect(res.status).toBe(200);
 
     // subscriptions upsert
-    const sub = admin.calls.subscriptionsUpsert as Record<string, unknown>;
+    const sub = admin.calls.subscriptionsInsert as Record<string, unknown>;
     expect(sub.company_id).toBe("co-1");
     expect(sub.user_id).toBeNull();
     expect(sub.plan).toBe("team");
     expect(sub.status).toBe("active");
     expect(sub.stripe_subscription_id).toBe("sub_1");
-    expect((admin.calls.subscriptionsUpsertOpts as { onConflict: string }).onConflict).toBe(
-      "stripe_subscription_id"
-    );
+    expect(sub.current_period_start).toBe(new Date(1_700_000_000_000).toISOString());
+    expect(sub.current_period_end).toBe(new Date(1_702_000_000_000).toISOString());
 
     // profiles.plan update — company_id ile
     expect((admin.calls.profilesUpdate as { plan: string }).plan).toBe("team");
@@ -257,9 +265,7 @@ describe("POST /api/stripe/webhook", () => {
       id: "sub_2",
       status: "trialing",
       cancel_at_period_end: false,
-      current_period_start: 1_700_000_000,
-      current_period_end:   1_702_000_000,
-      items: { data: [{ price: { id: "price_ind_m", unit_amount: 990, recurring: { interval: "month" } } }] },
+      items: { data: [{ current_period_start: 1_700_000_000, current_period_end: 1_702_000_000, price: { id: "price_ind_m", unit_amount: 990, recurring: { interval: "month" } } }] },
       metadata: {},
       customer: "cus_2",
     });
@@ -270,7 +276,7 @@ describe("POST /api/stripe/webhook", () => {
     const res = await POST(makeReq("{}", "sig"));
 
     expect(res.status).toBe(200);
-    const sub = admin.calls.subscriptionsUpsert as Record<string, unknown>;
+    const sub = admin.calls.subscriptionsInsert as Record<string, unknown>;
     expect(sub.company_id).toBeNull();
     expect(sub.user_id).toBe("user-1");
     expect(sub.plan).toBe("individual");
@@ -297,8 +303,7 @@ describe("POST /api/stripe/webhook", () => {
     });
     mockRetrieveSub.mockResolvedValue({
       id: "sub_3", status: "active", cancel_at_period_end: false,
-      current_period_start: 1_700_000_000, current_period_end: 1_702_000_000,
-      items: { data: [{ price: { id: "price_unknown_xxx", unit_amount: 500 } }] },
+      items: { data: [{ current_period_start: 1_700_000_000, current_period_end: 1_702_000_000, price: { id: "price_unknown_xxx", unit_amount: 500 } }] },
       metadata: {}, customer: "cus_3",
     });
     const admin = makeAdmin();
@@ -308,7 +313,7 @@ describe("POST /api/stripe/webhook", () => {
     const res = await POST(makeReq("{}", "sig"));
 
     expect(res.status).toBe(200);
-    expect((admin.calls.subscriptionsUpsert as { plan: string }).plan).toBe("individual");
+    expect((admin.calls.subscriptionsInsert as { plan: string }).plan).toBe("individual");
   });
 
   it("200 — customer.subscription.updated: status + period + cancel_at_period_end", async () => {
@@ -320,9 +325,7 @@ describe("POST /api/stripe/webhook", () => {
           id: "sub_upd",
           status: "past_due",
           cancel_at_period_end: true,
-          current_period_start: 1_710_000_000,
-          current_period_end:   1_712_000_000,
-          items: { data: [] },
+          items: { data: [{ current_period_start: 1_710_000_000, current_period_end: 1_712_000_000 }] },
           metadata: {},
           customer: "cus_x",
         },
@@ -351,9 +354,7 @@ describe("POST /api/stripe/webhook", () => {
           id: "sub_del",
           status: "canceled",
           cancel_at_period_end: false,
-          current_period_start: 1_700_000_000,
-          current_period_end:   1_702_000_000,
-          items: { data: [] },
+          items: { data: [{ current_period_start: 1_700_000_000, current_period_end: 1_702_000_000 }] },
           metadata: {},
           customer: "cus_y",
         },
@@ -380,8 +381,7 @@ describe("POST /api/stripe/webhook", () => {
       data: {
         object: {
           id: "sub_del_u", status: "canceled", cancel_at_period_end: false,
-          current_period_start: 1_700_000_000, current_period_end: 1_702_000_000,
-          items: { data: [] }, metadata: { company_id: "", user_id: "user-9" }, customer: "cus_z",
+          items: { data: [{ current_period_start: 1_700_000_000, current_period_end: 1_702_000_000 }] }, metadata: { company_id: "", user_id: "user-9" }, customer: "cus_z",
         },
       },
     });
@@ -400,7 +400,7 @@ describe("POST /api/stripe/webhook", () => {
     mockConstructEvent.mockReturnValue({
       id: "evt_inv_fail_1",
       type: "invoice.payment_failed",
-      data: { object: { subscription: "sub_fail" } },
+      data: { object: { parent: { subscription_details: { subscription: "sub_fail" } } } },
     });
     const admin = makeAdmin();
     mockCreateAdmin.mockReturnValue(admin);
@@ -416,7 +416,7 @@ describe("POST /api/stripe/webhook", () => {
     mockConstructEvent.mockReturnValue({
       id: "evt_inv_fail_null",
       type: "invoice.payment_failed",
-      data: { object: { subscription: null } },
+      data: { object: { parent: null } },
     });
     const admin = makeAdmin();
     mockCreateAdmin.mockReturnValue(admin);
@@ -437,9 +437,7 @@ describe("POST /api/stripe/webhook", () => {
           id: "sub_throw",
           status: "active",
           cancel_at_period_end: false,
-          current_period_start: 1_700_000_000,
-          current_period_end:   1_702_000_000,
-          items: { data: [] },
+          items: { data: [{ current_period_start: 1_700_000_000, current_period_end: 1_702_000_000 }] },
           metadata: {},
           customer: "cus_z",
         },
@@ -502,7 +500,7 @@ describe("POST /api/stripe/webhook", () => {
     expect(res.status).toBe(200);
     expect((admin.calls.webhookUpdate as { processed: boolean }).processed).toBe(true);
     // Hiçbir subscription/profile handler tetiklenmedi
-    expect(admin.calls.subscriptionsUpsert).toBeNull();
+    expect(admin.calls.subscriptionsInsert).toBeNull();
     expect(admin.calls.subscriptionsUpdate).toBeNull();
     expect(admin.calls.profilesUpdate).toBeNull();
   });
@@ -522,8 +520,7 @@ describe("POST /api/stripe/webhook", () => {
     });
     mockRetrieveSub.mockResolvedValue({
       id: "sub_e", status: "active", cancel_at_period_end: false,
-      current_period_start: 1_700_000_000, current_period_end: 1_702_000_000,
-      items: { data: [{ price: { id: "price_team_m", unit_amount: 1990 } }] },
+      items: { data: [{ current_period_start: 1_700_000_000, current_period_end: 1_702_000_000, price: { id: "price_team_m", unit_amount: 1990 } }] },
       metadata: {}, customer: "cus_e",
     });
     mockSendEmail.mockRejectedValueOnce(new Error("Resend down"));
@@ -536,7 +533,71 @@ describe("POST /api/stripe/webhook", () => {
 
     // Email throw etti ama upsert + plan update yapıldı, 200 döndü
     expect(res.status).toBe(200);
-    expect((admin.calls.subscriptionsUpsert as { plan: string }).plan).toBe("team");
+    expect((admin.calls.subscriptionsInsert as { plan: string }).plan).toBe("team");
     expect((admin.calls.webhookUpdate as { processed: boolean }).processed).toBe(true);
   });
+
+  // ── Gemeinsames Gerüst für die folgenden Fälle ──
+  function checkoutEvent(status = "active") {
+    mockConstructEvent.mockReturnValue({
+      id: "evt_co", type: "checkout.session.completed",
+      data: { object: {
+        customer: "cus_c", subscription: "sub_c",
+        metadata: { company_id: "co-c", user_id: "user-c" },
+        customer_details: { email: "c@c.de", name: "C" },
+      } },
+    });
+    mockRetrieveSub.mockResolvedValue({
+      id: "sub_c", status, cancel_at_period_end: false, metadata: {}, customer: "cus_c",
+      items: { data: [{ current_period_start: 1_700_000_000, current_period_end: 1_702_000_000, price: { id: "price_team_m", unit_amount: 1999 } }] },
+    });
+  }
+
+  it("checkout: vorhandene Testphasen-Zeile wird aktualisiert, keine zweite angelegt", async () => {
+    checkoutEvent();
+    const admin = makeAdmin({ subscriptionRow: { id: "row-trial" } });
+    mockCreateAdmin.mockReturnValue(admin);
+
+    const { POST } = await import("../route");
+    expect((await POST(makeReq("{}", "sig"))).status).toBe(200);
+    expect(admin.calls.subscriptionsInsert).toBeNull();
+    expect(admin.calls.subscriptionsUpdate).toMatchObject({
+      plan: "team", status: "active", stripe_subscription_id: "sub_c", canceled_at: null,
+    });
+  });
+
+  it("500 — Abo lässt sich nicht speichern: nicht als verarbeitet markiert (Stripe versucht es erneut)", async () => {
+    checkoutEvent();
+    const admin = makeAdmin({ subscriptionsWriteError: { message: "DB down" } });
+    mockCreateAdmin.mockReturnValue(admin);
+
+    const { POST } = await import("../route");
+    expect((await POST(makeReq("{}", "sig"))).status).toBe(500);
+    expect(admin.calls.webhookUpdate).toEqual({ error: "Error: DB down" });
+    expect(mockSendEmail).not.toHaveBeenCalled();
+  });
+
+  it("500 — Tarif im Profil lässt sich nicht speichern", async () => {
+    checkoutEvent();
+    const admin = makeAdmin({ profilesWriteError: { message: "DB down" } });
+    mockCreateAdmin.mockReturnValue(admin);
+
+    const { POST } = await import("../route");
+    expect((await POST(makeReq("{}", "sig"))).status).toBe(500);
+    expect(mockSendEmail).not.toHaveBeenCalled();
+  });
+
+  it.each([["unpaid", "past_due"], ["paused", "past_due"], ["incomplete_expired", "canceled"]])(
+    "Stripe-Status %s → %s (die Datenbank kennt nur fünf Werte)", async (from, to) => {
+      mockConstructEvent.mockReturnValue({
+        id: "evt_st", type: "customer.subscription.updated",
+        data: { object: { id: "sub_s", status: from, cancel_at_period_end: false, items: { data: [] }, metadata: {}, customer: "c" } },
+      });
+      const admin = makeAdmin();
+      mockCreateAdmin.mockReturnValue(admin);
+
+      const { POST } = await import("../route");
+      expect((await POST(makeReq("{}", "sig"))).status).toBe(200);
+      expect((admin.calls.subscriptionsUpdate as { status: string }).status).toBe(to);
+    });
 });

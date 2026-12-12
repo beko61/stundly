@@ -16,16 +16,34 @@ type StripeSubRaw = {
   id: string;
   status: string;
   cancel_at_period_end: boolean;
-  current_period_start: number;
-  current_period_end: number;
-  items: { data: { price: { id: string } }[] };
+  // Ab API 2025-03-31.basil steht der Zeitraum am Posten, nicht mehr am Abo
+  items: { data: { price: { id: string }; current_period_start: number; current_period_end: number }[] };
   metadata: Record<string, string>;
   customer: string;
 };
 
 type StripeInvoiceRaw = {
-  subscription?: string | { id: string } | null;
+  // Ab API 2025-03-31.basil unter parent, vorher invoice.subscription
+  parent?: { subscription_details?: { subscription?: string | { id: string } | null } | null } | null;
 };
+
+// Die Datenbank (subscription_status) kennt nur active, trialing, past_due, canceled, incomplete
+const STATUS_MAP: Record<string, string> = { unpaid: "past_due", paused: "past_due", incomplete_expired: "canceled" };
+const dbStatus = (status: string) => STATUS_MAP[status] ?? status;
+
+function dbPeriod(sub: StripeSubRaw) {
+  const item = sub.items.data[0];
+  if (!item) return {};
+  return {
+    current_period_start: new Date(item.current_period_start * 1000).toISOString(),
+    current_period_end:   new Date(item.current_period_end   * 1000).toISOString(),
+  };
+}
+
+/** Supabase wirft nicht selbst: ohne diese Prüfung gälte ein Event trotz Schreibfehler als verarbeitet. */
+function check({ error }: { error: { message: string } | null }) {
+  if (error) throw new Error(error.message);
+}
 
 export async function POST(req: NextRequest) {
   const body = await req.text();
@@ -119,23 +137,33 @@ async function handleCheckoutCompleted(supabase: SupabaseAdmin, session: Stripe.
   };
   const plan = planMap[priceId ?? ""] ?? "individual";
 
-  await supabase.from("subscriptions").upsert({
-    company_id: companyId || null,
+  const row = {
+    company_id: companyId,
     user_id: companyId ? null : userId,
     plan,
-    status: stripeSub.status,
+    status: dbStatus(stripeSub.status),
     stripe_customer_id: customerId,
     stripe_subscription_id: subscriptionId,
     stripe_price_id: priceId,
-    current_period_start: new Date(stripeSub.current_period_start * 1000).toISOString(),
-    current_period_end:   new Date(stripeSub.current_period_end   * 1000).toISOString(),
+    ...dbPeriod(stripeSub),
+    cancel_at_period_end: stripeSub.cancel_at_period_end,
+    canceled_at: null,
     currency: "eur",
-  }, { onConflict: "stripe_subscription_id" });
+  };
+
+  // Eine Zeile je Inhaber: die Testphase (oder ein altes Abo) wird zum bezahlten Abo
+  const { data: existing, error: findErr } = await supabase.from("subscriptions").select("id")
+    .eq(companyId ? "company_id" : "user_id", companyId ?? userId)
+    .order("created_at", { ascending: false }).limit(1).maybeSingle();
+  check({ error: findErr });
+  check(existing
+    ? await supabase.from("subscriptions").update(row).eq("id", existing.id)
+    : await supabase.from("subscriptions").insert(row));
 
   if (companyId) {
-    await supabase.from("profiles").update({ plan }).eq("company_id", companyId);
+    check(await supabase.from("profiles").update({ plan }).eq("company_id", companyId));
   } else if (userId) {
-    await supabase.from("profiles").update({ plan }).eq("user_id", userId);
+    check(await supabase.from("profiles").update({ plan }).eq("user_id", userId));
   }
 
   // ── Confirmation email — sessizce yut, kritik akışı bozma ──
@@ -161,7 +189,7 @@ async function handleCheckoutCompleted(supabase: SupabaseAdmin, session: Stripe.
     const priceObj = stripeSub.items.data[0]?.price as unknown as { unit_amount?: number; recurring?: { interval?: string } };
     const amount = priceObj?.unit_amount ? (priceObj.unit_amount / 100).toFixed(2) : "0.00";
     const planName = plan === "team" ? "Team" : plan === "business" ? "Business" : "Individual";
-    const periodEnd = new Date(stripeSub.current_period_end * 1000).toLocaleDateString("de-DE");
+    const periodEnd = new Date((stripeSub.items.data[0]?.current_period_end ?? 0) * 1000).toLocaleDateString("de-DE");
 
     if (toEmail) {
       await sendSubscriptionConfirmationEmail({ to: toEmail, name, planName, periodEnd, amount });
@@ -172,36 +200,34 @@ async function handleCheckoutCompleted(supabase: SupabaseAdmin, session: Stripe.
 }
 
 async function handleSubscriptionUpdated(supabase: SupabaseAdmin, sub: StripeSubRaw) {
-  await supabase.from("subscriptions").update({
-    status: sub.status,
-    current_period_start: new Date(sub.current_period_start * 1000).toISOString(),
-    current_period_end:   new Date(sub.current_period_end   * 1000).toISOString(),
+  check(await supabase.from("subscriptions").update({
+    status: dbStatus(sub.status),
+    ...dbPeriod(sub),
     cancel_at_period_end: sub.cancel_at_period_end,
-  }).eq("stripe_subscription_id", sub.id);
+  }).eq("stripe_subscription_id", sub.id));
 }
 
 async function handleSubscriptionDeleted(supabase: SupabaseAdmin, sub: StripeSubRaw) {
-  await supabase.from("subscriptions").update({
+  check(await supabase.from("subscriptions").update({
     status: "canceled",
     canceled_at: new Date().toISOString(),
-  }).eq("stripe_subscription_id", sub.id);
+  }).eq("stripe_subscription_id", sub.id));
 
   // Abo beendet → profiles.plan zurück (Gegenstück zu handleCheckoutCompleted; metadata kommt aus dem Checkout)
   const companyId = sub.metadata?.company_id || null;
   const userId = sub.metadata?.user_id || null;
   if (companyId) {
-    await supabase.from("profiles").update({ plan: "trial" }).eq("company_id", companyId);
+    check(await supabase.from("profiles").update({ plan: "trial" }).eq("company_id", companyId));
   } else if (userId) {
-    await supabase.from("profiles").update({ plan: "trial" }).eq("user_id", userId);
+    check(await supabase.from("profiles").update({ plan: "trial" }).eq("user_id", userId));
   }
 }
 
 async function handlePaymentFailed(supabase: SupabaseAdmin, invoice: StripeInvoiceRaw) {
-  const subId = typeof invoice.subscription === "string"
-    ? invoice.subscription
-    : invoice.subscription?.id;
+  const sub = invoice.parent?.subscription_details?.subscription;
+  const subId = typeof sub === "string" ? sub : sub?.id;
   if (!subId) return;
-  await supabase.from("subscriptions").update({ status: "past_due" }).eq("stripe_subscription_id", subId);
+  check(await supabase.from("subscriptions").update({ status: "past_due" }).eq("stripe_subscription_id", subId));
 }
 
 export const config = { api: { bodyParser: false } };

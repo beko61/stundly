@@ -48,13 +48,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Firmen-Tarife kann nur der Firmen-Admin buchen." }, { status: 403 });
   }
 
-  // Mevcut Stripe customer ID kontrol et
-  const owners = [`user_id.eq.${user.id}`];
-  if (forCompany && profile?.company_id) owners.push(`company_id.eq.${profile.company_id}`);
+  // Stripe-Kunde dieses Inhabers: Firma und Privatkonto getrennt (stripe_customer_id ist je Zeile eindeutig)
   const { data: sub } = await supabase
     .from("subscriptions")
     .select("stripe_customer_id")
-    .or(owners.join(","))
+    .eq(forCompany ? "company_id" : "user_id", forCompany ? profile!.company_id! : user.id)
     .not("stripe_customer_id", "is", null)
     .maybeSingle();
 

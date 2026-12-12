@@ -1,3 +1,12 @@
+## 2026-12-12 (243) – v0.113.2: Stripe-Webhook korrigiert, Next.js 15.5.29
+
+Kullanıcı: "Ecc ile proje bitimi kontrolü" → "En acilden hepsini yap".
+- **Stripe webhook** (ödeme henüz kapalı, kimse etkilenmedi): dönem artık `items.data[0]`'dan, başarısız ödemede abonelik `parent.subscription_details`'ten okunuyor (API basil). Eskiden ödeme sonrası hata verip Plus açılmıyordu; testler eski biçimi kullandığı için görünmüyordu.
+- Veritabanı yazma hatası artık 500 → Stripe tekrar dener (eskiden "işlendi" sayılıyordu). Stripe durumları unpaid/paused/incomplete_expired veritabanının bildiği değerlere çevriliyor.
+- Sahip başına tek `subscriptions` satırı: deneme satırı ücretli aboneliğe dönüşüyor (eskiden ikinci satır → Abonnement sayfası boş, süper admin silme koruması devre dışı). Checkout: firma ve kişisel Stripe müşterisi ayrı.
+- Paketler: next 15.5.29 (GHSA-2464-fhr4-w9xw, GHSA-p3m5-59mp-jv5r), sharp 0.35.6, resend, ws, dompurify vb. Kalan 7 uyarı büyük sürüm ister, kullanılmayan özellikler/derleme aracı.
+- `.gitignore`: PROJE_OZETI.md, preis_bektas.txt, Stundenzettel_*.pdf.
+
 ## 2026-12-12 (242) – v0.113.1: Start-Tab mit farbigem Logo, Guide-Link ragt nicht mehr heraus
 
 Kullanıcı: "Start varya logo oradada renkli olsun" → "Evet" (taşma düzeltmesiyle birlikte yayın).

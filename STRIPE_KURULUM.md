@@ -30,6 +30,7 @@ Stripe → **Developers → Webhooks** → Add endpoint:
 - URL: `https://stundly.de/api/stripe/webhook`
 - Olaylar (4): `checkout.session.completed`, `customer.subscription.updated`,
   `customer.subscription.deleted`, `invoice.payment_failed`
+- **API version**: `2025-03-31.basil` veya daha yeni (abonelik dönemi bu sürümden beri başka alanda; kod onu okur)
 - **Signing secret** (`whsec_…`) → Vercel: `STRIPE_WEBHOOK_SECRET`
 
 ## 4. Müşteri portalı ve ödeme yöntemleri

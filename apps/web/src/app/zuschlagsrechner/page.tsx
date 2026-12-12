@@ -65,6 +65,8 @@ const faqJsonLd = {
   mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 };
 
+const euro = (v: number) => v.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+
 export default function ZuschlagsrechnerPage() {
   return (
     <div style={{ background: "var(--bg)", minHeight: "100dvh" }}>
@@ -97,6 +99,49 @@ export default function ZuschlagsrechnerPage() {
           <p style={{ marginTop: 8 }}>
             Welche Feiertage gelten, hängt vom Bundesland des Arbeitsorts ab. Steuerfrei ist höchstens, was der
             Betrieb tatsächlich als Zuschlag zahlt — die Sätze sind Obergrenzen, kein Anspruch.
+          </p>
+        </div>
+      </section>
+
+      <section id="nachtzuschlag" style={{ padding: "24px 16px", maxWidth: 760, margin: "0 auto" }}>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 14 }}>Nachtzuschlag berechnen</h2>
+        <div className="card" style={{ padding: "18px 20px", fontSize: 14, color: "var(--muted)", lineHeight: 1.7, display: "grid", gap: 14 }}>
+          <p style={{ color: "var(--text)", fontWeight: 600 }}>Stundenlohn × Nachtstunden × Zuschlag in % = Nachtzuschlag</p>
+          <p>
+            <strong style={{ color: "var(--text)" }}>Beispiel:</strong> Nachtschicht von Dienstag 22 Uhr bis Mittwoch 6 Uhr, 20 € Stundenlohn,
+            ohne Pause gerechnet. Von 22 bis 0 Uhr und von 4 bis 6 Uhr sind es 4 Stunden × 20 € × 25 % = 20 €, von 0 bis 4 Uhr
+            4 Stunden × 20 € × 40 % = 32 €. Zusammen bleiben bis zu <strong style={{ color: "var(--text)" }}>52 € steuerfrei</strong>.
+          </p>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <caption style={{ textAlign: "left", fontSize: 12, marginBottom: 6 }}>Steuerfreier Nachtzuschlag pro Stunde, höchstens</caption>
+            <thead>
+              <tr style={{ fontSize: 12 }}>
+                <th scope="col" style={{ textAlign: "left", padding: "6px 4px" }}>Stundenlohn</th>
+                <th scope="col" style={{ textAlign: "right", padding: "6px 4px" }}>25 %</th>
+                <th scope="col" style={{ textAlign: "right", padding: "6px 4px" }}>40 % (0–4 Uhr)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[15, 18, 20, 25, 30].map((lohn) => (
+                <tr key={lohn} style={{ borderTop: "1px solid var(--border)" }}>
+                  <td style={{ padding: "8px 4px", color: "var(--text)" }}>{lohn} €</td>
+                  <td style={{ padding: "8px 4px", textAlign: "right" }}>{euro(lohn * 0.25)}</td>
+                  <td style={{ padding: "8px 4px", textAlign: "right" }}>{euro(lohn * 0.4)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <h3 style={{ fontSize: 16, fontWeight: 600, color: "var(--text)" }}>Wie viel Nachtzuschlag steht mir zu?</h3>
+          <p>
+            Das regelt zuerst der Tarif- oder Arbeitsvertrag. Gibt es keine tarifliche Regelung, müssen Betriebe Nachtarbeitnehmern
+            nach § 6 Abs. 5 ArbZG bezahlte freie Tage oder einen angemessenen Zuschlag geben. Das Bundesarbeitsgericht hält
+            in der Regel 25 % für angemessen, bei dauerhafter Nachtarbeit 30 %{" "}
+            (<a href="https://www.bundesarbeitsgericht.de/entscheidung/10-azr-423-14/" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent2)" }}>Urteil vom 9.12.2015, 10 AZR 423/14</a>).
+          </p>
+          <p>
+            Als Nachtarbeitnehmer gilt, wer normalerweise in Wechselschicht nachts arbeitet oder an mindestens 48 Tagen im Jahr.
+            Die Nachtzeit geht hier von 23 bis 6 Uhr, bei der Steuer dagegen schon ab 20 Uhr. Ein einzelner Notdienst-Einsatz
+            in der Nacht begründet diesen gesetzlichen Anspruch also meist nicht.
           </p>
         </div>
       </section>

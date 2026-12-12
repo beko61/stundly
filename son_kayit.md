@@ -1,3 +1,11 @@
+## 2026-12-12 (244) – v0.114.0: Zuschlagsrechner: Abschnitt "Nachtzuschlag berechnen"
+
+Kullanıcı: "Hazır olan Nachtzuschlag bölümünü kontrol edip v0.114.0 olarak yayınla".
+- /zuschlagsrechner: formül, örnek (Di 22–6 Uhr, 20 € → 52 € steuerfrei), saat ücretine göre tablo, "Wie viel Nachtzuschlag steht mir zu?". Sebep: Google'da Nachtzuschlag aramalarında 74–80. sıradayız.
+- Yasal bilgiler 12.12'de kaynağından kontrol edildi: BAG 10 AZR 423/14 (25 %, Dauernachtarbeit 30 %), § 2 Abs. 3–5 ve § 6 Abs. 5 ArbZG, § 3b EStG.
+- Örnekteki rakam testle hesap makinesine bağlı (zuschlaege.test.ts).
+- Test: vitest 905, tsc, lint, E2E 35/35; 320/375/1280px taşma yok.
+
 ## 2026-12-12 (243) – v0.113.2: Stripe-Webhook korrigiert, Next.js 15.5.29
 
 Kullanıcı: "Ecc ile proje bitimi kontrolü" → "En acilden hepsini yap".

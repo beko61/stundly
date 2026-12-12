@@ -33,6 +33,13 @@ describe("calcZuschlaege (§ 3b EStG)", () => {
     expect(mins(run("2026-05-24", "10:00", "12:00", 20, "NI"))).toEqual({ sonntag: 120 });
   });
 
+  it("Beispiel auf /zuschlagsrechner: Nachtschicht Di 22–6 Uhr bei 20 € → 20 € + 32 € = 52 €", () => {
+    const r = run("2026-10-06", "22:00", "06:00");
+    expect(mins(r)).toEqual({ nacht25: 240, nacht40: 240 });
+    expect(r.rows.map((x) => x.steuerfreiEuro)).toEqual([20, 32]);
+    expect(r.steuerfreiEuro).toBe(52);
+  });
+
   it("Grundlohn gedeckelt: 50 € (Steuer), 25 € (Sozialversicherung)", () => {
     const r = run("2026-10-06", "22:00", "23:00", 60);
     expect(r.steuerfreiEuro).toBe(12.5);

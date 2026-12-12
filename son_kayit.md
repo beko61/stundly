@@ -1,3 +1,13 @@
+## 2026-12-12 (249) – v0.117.0: Acht neue Seiten mit Vorlagen, Rechner und Vergleichen
+
+Kullanıcı: "Ne yapicaksa bütün herseyi sormadan yap son raporu ver" (plan 2–9; sayfa başına onay kuralını kaldırdı).
+- /notdienstplan-vorlage (Excel + PDF, reihum, tatiller, değiş tokuş), /urlaubsantrag-vorlage (PDF, gün sayar), /rapportzettel-vorlage (PDF), /arbeitszeitkonto-vorlage (Excel, formüllü saldo), /arbeitszeitrechner, /arbeitszeiterfassung-pflicht-handwerk (hızlı kontrol + kaynak linkleri), /vergleich/crewmeister, /vergleich/clockin.
+- /stundenzettel-vorlage: 12 ay tek PDF, doldurulmuş örnek, başlık 2027.
+- Ortak çerçeve `components/marketing/ToolPage.tsx`; Excel çekirdeği `lib/excel/xlsx.ts` (Stundenzettel-Excel de bunu kullanıyor).
+- Yasal bilgi yalnızca gesetze-im-internet, BAG, BMAS; taslak yasa için Osborne Clarke özeti. Rakip bilgisi yalnızca kendi sitelerinden. İkisinde de "Stand 12.12.2026": yasa çıkarsa Pflicht sayfası, fiyat değişirse Vergleich sayfaları güncellenecek.
+- middleware, sitemap, anasayfa altı ve ilgili sayfalardan iç bağlantılar.
+- Test: vitest 927, tsc, lint, E2E 45/45; 320/375/1280 taşma ve konsol hatası yok, koyu tema, indirmeler denendi; Excel dosyaları gerçek Excel'de açıldı.
+
 ## 2026-12-12 (248) – v0.116.2: Karsamstag ist in Brandenburg kein Feiertag
 
 Kullanıcı: "Ne yapicaksa bütün herseyi sormadan yap" (şablon sayfaları hazırlanırken bulundu).

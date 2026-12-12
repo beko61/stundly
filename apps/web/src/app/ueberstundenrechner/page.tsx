@@ -118,6 +118,10 @@ export default function UeberstundenrechnerPage() {
             {" · "}
             <Link href="/zuschlagsrechner" style={{ color: "var(--accent2)" }}>Zuschlagsrechner</Link>
             {" · "}
+            <Link href="/arbeitszeitrechner" style={{ color: "var(--accent2)" }}>Arbeitszeitrechner</Link>
+            {" · "}
+            <Link href="/arbeitszeitkonto-vorlage" style={{ color: "var(--accent2)" }}>Arbeitszeitkonto-Vorlage</Link>
+            {" · "}
             <Link href="/demo" style={{ color: "var(--accent2)" }}>Live-Demo</Link>
           </div>
         </div>

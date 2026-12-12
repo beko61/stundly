@@ -31,6 +31,21 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 export function buildStundenzettelVorlage(JsPDFCtor: typeof JsPDF, i: VorlageInput): JsPDF {
   const doc = makePdfTextSafe(new JsPDFCtor({ unit: "mm", format: "a4" }));
+  zeichneMonat(doc, i);
+  return doc;
+}
+
+/** Alle 12 Monate in einer Datei, eine Seite je Monat */
+export function buildStundenzettelJahr(JsPDFCtor: typeof JsPDF, i: Omit<VorlageInput, "month">): JsPDF {
+  const doc = makePdfTextSafe(new JsPDFCtor({ unit: "mm", format: "a4" }));
+  for (let month = 1; month <= 12; month++) {
+    if (month > 1) doc.addPage();
+    zeichneMonat(doc, { ...i, month });
+  }
+  return doc;
+}
+
+function zeichneMonat(doc: JsPDF, i: VorlageInput): void {
   const W = 210, L = 12, R = W - 12;
   const feiertage = i.bundesland ? getFeiertage(i.year, i.bundesland) : {};
   const days = new Date(i.year, i.month, 0).getDate();
@@ -119,6 +134,4 @@ export function buildStundenzettelVorlage(JsPDFCtor: typeof JsPDF, i: VorlageInp
   doc.text(footer, W / 2, 290, { align: "center" });
   const fw = doc.getTextWidth(footer);
   doc.link(W / 2 - fw / 2, 287.5, fw, 3.5, { url: STUNDLY_URL });
-
-  return doc;
 }

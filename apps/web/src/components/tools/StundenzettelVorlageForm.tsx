@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { jsPDF as JsPDF } from "jspdf";
 import { BUNDESLAENDER } from "@/lib/utils/feiertage";
-import { MONATE, buildStundenzettelVorlage, vorlageFileName } from "@/lib/pdf/stundenzettelVorlagePdf";
+import { MONATE, buildStundenzettelJahr, buildStundenzettelVorlage, vorlageFileName } from "@/lib/pdf/stundenzettelVorlagePdf";
 
 /**
  * Formular für /stundenzettel-vorlage. jsPDF wird beim Öffnen vorgeladen, damit der
@@ -30,12 +30,13 @@ export function StundenzettelVorlageForm() {
       .catch(() => setError("PDF-Erstellung konnte nicht geladen werden — bitte Seite neu laden."));
   }, []);
 
-  function download() {
+  function download(ganzesJahr = false) {
     if (!pdfCtor.current) return;
     setError(null);
     try {
       const input = { year, month, name, firma, bundesland: bundesland || null };
-      buildStundenzettelVorlage(pdfCtor.current, input).save(vorlageFileName(input));
+      if (ganzesJahr) buildStundenzettelJahr(pdfCtor.current, input).save(`Stundenzettel_${year}.pdf`);
+      else buildStundenzettelVorlage(pdfCtor.current, input).save(vorlageFileName(input));
       setDone(true);
     } catch {
       setError("PDF konnte nicht erstellt werden — bitte erneut versuchen.");
@@ -87,8 +88,11 @@ export function StundenzettelVorlageForm() {
         </div>
       </div>
 
-      <button type="button" className="btn btn-primary" onClick={download} disabled={!ready} style={{ width: "100%", padding: 14, fontSize: 16 }}>
+      <button type="button" className="btn btn-primary" onClick={() => download()} disabled={!ready} style={{ width: "100%", padding: 14, fontSize: 16 }}>
         {ready ? `Stundenzettel ${MONATE[month - 1]} ${year} herunterladen` : "Wird vorbereitet…"}
+      </button>
+      <button type="button" className="btn" onClick={() => download(true)} disabled={!ready} style={{ width: "100%", padding: 12, fontSize: 14, marginTop: 8, justifyContent: "center" }}>
+        Alle 12 Monate {year} in einer PDF
       </button>
       <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 8, textAlign: "center" }}>
         Kostenlos, ohne Anmeldung · A4 zum Ausdrucken · Deine Eingaben bleiben auf deinem Gerät

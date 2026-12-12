@@ -205,6 +205,12 @@ export default async function LandingPage() {
           <Link href="/zuschlagsrechner" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Zuschlagsrechner</Link>
           <Link href="/rufbereitschaft-verguetung" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Rufbereitschaft</Link>
           <Link href="/stundenzettel-vorlage" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Stundenzettel-Vorlage</Link>
+          <Link href="/notdienstplan-vorlage" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Notdienstplan-Vorlage</Link>
+          <Link href="/urlaubsantrag-vorlage" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Urlaubsantrag-Vorlage</Link>
+          <Link href="/rapportzettel-vorlage" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Rapportzettel-Vorlage</Link>
+          <Link href="/arbeitszeitkonto-vorlage" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Arbeitszeitkonto-Vorlage</Link>
+          <Link href="/arbeitszeitrechner" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Arbeitszeitrechner</Link>
+          <Link href="/arbeitszeiterfassung-pflicht-handwerk" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Arbeitszeiterfassung: Pflicht</Link>
           <Link href="/stundenzettel-excel-vorlage" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Excel-Vorlage</Link>
           <Link href="/datenschutz" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Datenschutz</Link>
           <Link href="/avv" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>AVV</Link>

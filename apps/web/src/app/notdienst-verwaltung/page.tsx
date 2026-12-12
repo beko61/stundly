@@ -153,6 +153,8 @@ export default function NotdienstLandingPage() {
             <Link href="/rufbereitschaft-verguetung" style={{ color: "var(--accent2)" }}>Rufbereitschaft-Vergütung</Link>
             {" · "}
             <Link href="/ueberstundenrechner" style={{ color: "var(--accent2)" }}>Überstundenrechner</Link>
+            {" · "}
+            <Link href="/notdienstplan-vorlage" style={{ color: "var(--accent2)" }}>Notdienstplan-Vorlage</Link>
           </div>
         </div>
       </section>

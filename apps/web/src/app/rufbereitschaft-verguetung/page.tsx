@@ -126,6 +126,8 @@ export default function RufbereitschaftPage() {
             <Link href="/zuschlagsrechner" style={{ color: "var(--accent2)" }}>Zuschlagsrechner</Link>
             {" · "}
             <Link href="/ueberstundenrechner" style={{ color: "var(--accent2)" }}>Überstundenrechner</Link>
+            {" · "}
+            <Link href="/notdienstplan-vorlage" style={{ color: "var(--accent2)" }}>Notdienstplan-Vorlage</Link>
           </div>
         </div>
       </section>

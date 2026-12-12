@@ -5,9 +5,9 @@ import { StundenzettelVorlageForm } from "@/components/tools/StundenzettelVorlag
 
 import { SiteNav } from "@/components/marketing/SiteNav";
 export const metadata: Metadata = {
-  title: "Stundenzettel-Vorlage 2026 – kostenlos als PDF zum Ausdrucken",
+  title: "Stundenzettel-Vorlage 2027 und 2026 – kostenlos als PDF",
   description:
-    "Kostenlose Stundenzettel-Vorlage als PDF: Monat wählen, Feiertage deines Bundeslands automatisch eingetragen, Summen- und Unterschriftsfeld. Sofort herunterladen, ohne Anmeldung.",
+    "Stundenzettel als PDF zum Ausdrucken: einzelner Monat oder alle 12 Monate in einer Datei, mit den Feiertagen deines Bundeslands. Mit Beispiel, ohne Anmeldung.",
   keywords: [
     "Stundenzettel Vorlage", "Stundenzettel PDF", "Stundenzettel kostenlos", "Stundenzettel 2026", "Stundenzettel 2027",
     "Arbeitszeitnachweis Vorlage", "Stundennachweis Vorlage", "Stundenzettel zum Ausdrucken",
@@ -49,6 +49,14 @@ const faqJsonLd = {
   mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 };
 
+const beispiel = [
+  ["Mo 04.01.", "07:00", "16:00", "60", "8,00", "Bad Schmidt, Rohinstallation"],
+  ["Di 05.01.", "07:00", "16:30", "60", "8,50", "Bad Schmidt, Rohinstallation"],
+  ["Mi 06.01.", "07:30", "16:00", "30", "8,00", "Wartung Heizung, 3 Kunden"],
+  ["Do 07.01.", "", "", "", "8,00", "Urlaub"],
+  ["Fr 08.01.", "07:00", "13:30", "30", "6,00", "Lager, Werkzeug"],
+];
+
 export default function StundenzettelVorlagePage() {
   return (
     <div style={{ background: "var(--bg)", minHeight: "100dvh" }}>
@@ -80,6 +88,36 @@ export default function StundenzettelVorlagePage() {
         </div>
         <p style={{ fontSize: 14, color: "var(--muted)", marginTop: 10 }}>
           Lieber am PC rechnen lassen? <Link href="/stundenzettel-excel-vorlage" style={{ color: "var(--accent2)" }}>Stundenzettel als Excel-Vorlage mit Formeln</Link>
+        </p>
+      </section>
+
+      <section style={{ padding: "24px 16px", maxWidth: 760, margin: "0 auto" }}>
+        <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 6 }}>Stundenzettel richtig ausfüllen: ein Beispiel</h2>
+        <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.7, marginBottom: 12 }}>
+          Stunden = Ende minus Beginn minus Pause. 7:00 bis 16:30 Uhr mit 60 Minuten Pause sind 8,5 Stunden.
+        </p>
+        <div className="card" style={{ padding: 0, overflowX: "auto" }}>
+          <table style={{ width: "100%", minWidth: 520, fontSize: 14, borderCollapse: "collapse" }}>
+            <thead>
+              <tr style={{ background: "var(--surface2)", textAlign: "left" }}>
+                {["Tag", "Beginn", "Ende", "Pause", "Stunden", "Tätigkeit"].map((t) => <th key={t} style={{ padding: "10px 12px", fontSize: 12, fontWeight: 600 }}>{t}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {beispiel.map((z) => (
+                <tr key={z[0]} style={{ borderTop: "1px solid var(--border)" }}>
+                  {z.map((v, k) => <td key={k} style={{ padding: "10px 12px", whiteSpace: k < 5 ? "nowrap" : undefined }}>{v}</td>)}
+                </tr>
+              ))}
+              <tr style={{ borderTop: "1px solid var(--border)", fontWeight: 600 }}>
+                <td colSpan={4} style={{ padding: "10px 12px" }}>Summe der Woche</td><td style={{ padding: "10px 12px" }}>38,50</td><td />
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.7, marginTop: 12 }}>
+          Zum Nachrechnen: <Link href="/arbeitszeitrechner" style={{ color: "var(--accent2)" }}>Arbeitszeitrechner mit Pause</Link>.
+          Was du aufzeichnen musst: <Link href="/arbeitszeiterfassung-pflicht-handwerk" style={{ color: "var(--accent2)" }}>Arbeitszeiterfassung im Handwerk</Link>.
         </p>
       </section>
 

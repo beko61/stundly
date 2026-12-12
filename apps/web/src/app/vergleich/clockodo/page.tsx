@@ -174,6 +174,10 @@ export default function VergleichClockodoPage() {
             <Link href="/handwerker" style={{ color: "var(--accent2)" }}>Für Handwerker</Link>
             {" · "}
             <Link href="/notdienst-verwaltung" style={{ color: "var(--accent2)" }}>Notdienst-Details</Link>
+            {" · "}
+            <Link href="/vergleich/crewmeister" style={{ color: "var(--accent2)" }}>Vergleich Crewmeister</Link>
+            {" · "}
+            <Link href="/vergleich/clockin" style={{ color: "var(--accent2)" }}>Vergleich clockin</Link>
           </div>
         </div>
       </section>

@@ -118,6 +118,8 @@ export default function StundenzettelVorlagePage() {
             {" · "}
             <Link href="/stundenzettel-genehmigen" style={{ color: "var(--accent2)" }}>Stundenzettel genehmigen</Link>
             {" · "}
+            <Link href="/stundenzettel-digitalisieren" style={{ color: "var(--accent2)" }}>Stundenzettel digitalisieren</Link>
+            {" · "}
             <Link href="/demo" style={{ color: "var(--accent2)" }}>Live-Demo</Link>
           </div>
         </div>

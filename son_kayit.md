@@ -1,3 +1,12 @@
+## 2026-12-12 (246) – v0.116.0: Neue Seite /stundenzettel-digitalisieren
+
+Kullanıcı: "Sonra 1. sayfadan başla: /stundenzettel-digitalisieren" → görüntüler gösterildi → "Yayinla".
+- Araç: demodaki örnek zettel (`FotoTab embedded`) → tabloyu düzelt → toplamlar → CSV. CSV, firma panelindeki "Alle als CSV" ile aynı üreticiden (`buildCsvSummary`); düğme /demo'da da var.
+- İçerik: 3 adım, okunaklı zettel ipuçları, üç yol karşılaştırması, SSS (neyin okunmadığı, çalışan başına e-posta, Anthropic/ABD, saklama süresi). § 16 Abs. 2 ArbZG ve § 17 Abs. 1 MiLoG kaynağından kontrol edildi.
+- Girişsiz gerçek foto yükleme bilinçli olarak yok (masraf + çalışan verisi).
+- middleware açık yol listesi, sitemap, iç bağlantı: /firma, /stundenzettel-vorlage, /stundenzettel-genehmigen.
+- Test: vitest 910, tsc, lint, E2E 36 test (yeni sayfanınki başlık düzeltmesinden sonra geçti); 320/375/1280px taşma yok.
+
 ## 2026-12-12 (245) – v0.115.0: Kokpit: hangi Seite bringt Registrierungen
 
 Kullanıcı: "Hangi sayfadan kaç kayıt geldiğini görebileceğimiz ölçümü ekle".

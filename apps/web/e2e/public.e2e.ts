@@ -5,6 +5,7 @@ const PAGES = [
   ["/", /Stundly/],
   ["/stundenzettel-excel-vorlage", /Stundenzettel-Vorlage für Excel/],
   ["/stundenzettel-vorlage", /Stundenzettel-Vorlage als PDF/],
+  ["/stundenzettel-digitalisieren", /Stundenzettel digitalisieren/],
   ["/ueberstundenrechner", /Überstunden/],
   ["/login", /Anmelden|Login/i],
 ] as const;

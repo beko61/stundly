@@ -25,7 +25,7 @@ export interface CsvEmployeeMonth {
   /** Personalnummer */
   personal_nr?: string | null;
   /** Time entries (tüm ay) */
-  entries:    TimeEntry[];
+  entries:    Pick<TimeEntry, "date" | "day_type" | "start_time" | "end_time" | "break_minutes" | "note">[];
   /** Notdienst entries (aynı ay) */
   notdienst:  CsvNotdienst[];
 }
@@ -57,7 +57,7 @@ function minsToHHMM(mins: number): string {
   return `${sign}${pad2(Math.floor(abs / 60))}:${pad2(abs % 60)}`;
 }
 
-function entryNetMinutes(e: TimeEntry): number {
+function entryNetMinutes(e: CsvEmployeeMonth["entries"][number]): number {
   if (!e.start_time || !e.end_time) return 0;
   let n = timeToMins(e.end_time) - timeToMins(e.start_time);
   if (n < 0) n += 24 * 60;

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { buildCsvSummary, csvDownload } from "@/lib/export/csvExport";
 
 /**
  * Firmen-Demo: Papierzettel → Tabelle prüfen → Summen. Feste Beispieldaten, keine KI, kein Upload.
@@ -44,7 +45,24 @@ function minutes(r: Row): number {
 
 const hm = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`;
 
-export function FotoTab() {
+/** Die Beispielwoche liegt fest im Dezember 2026 (Mo 07.12., Di 08.12.) */
+const DATES: Record<string, string> = { Mo: "2026-12-07", Di: "2026-12-08" };
+
+/** Gleiche Datei wie „Alle als CSV“ in den Firmen-Berichten */
+function downloadCsv(rows: Row[]) {
+  csvDownload(buildCsvSummary({
+    year: 2026, month: 12,
+    rows: TEAM.map((name) => ({
+      full_name: name, email: null, notdienst: [],
+      entries: rows.filter((r) => r.employee === name).map((r) => ({
+        date: DATES[r.day]!, day_type: r.type, start_time: r.start || null, end_time: r.end || null, break_minutes: r.pause, note: null,
+      })),
+    })),
+  }), "Beispiel_Monatsuebersicht.csv");
+}
+
+/** embedded: auf /stundenzettel-digitalisieren, wo die Seite selbst Überschrift und Einleitung hat */
+export function FotoTab({ embedded = false }: { embedded?: boolean }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [saved, setSaved] = useState(false);
 
@@ -58,7 +76,7 @@ export function FotoTab() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div>
-        <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 4 }}>Vom Zettel zur Tabelle</h1>
+        {!embedded && <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 4 }}>Vom Zettel zur Tabelle</h1>}
         <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.6 }}>
           Beispiel für Betriebe mit erfundenen Daten. Hier wird kein Foto hochgeladen.
         </p>
@@ -138,7 +156,10 @@ export function FotoTab() {
           <p style={{ fontSize: 12, color: "var(--muted)", margin: "10px 0 14px", lineHeight: 1.6 }}>
             In der App schickst du daraus die Monatsübersicht ans Lohnbüro. Die Demo speichert nichts.
           </p>
-          <Link href="/register?as=company" className="btn btn-cta" style={{ display: "inline-block" }}>Betrieb kostenlos anlegen</Link>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <Link href="/register?as=company" className="btn btn-cta" style={{ display: "inline-block" }}>Betrieb kostenlos anlegen</Link>
+            <button type="button" className="btn" onClick={() => downloadCsv(rows)}>Als CSV herunterladen</button>
+          </div>
         </div>
       )}
     </div>

@@ -113,6 +113,7 @@ export default async function FirmaPage({ searchParams }: { searchParams: Promis
             <Link href="/pricing" style={{ color: "var(--accent2)" }}>Preise</Link>{" · "}
             <Link href="/notdienst-verwaltung" style={{ color: "var(--accent2)" }}>Notdienst-Details</Link>{" · "}
             <Link href="/stundenzettel-genehmigen" style={{ color: "var(--accent2)" }}>Stundenzettel genehmigen</Link>{" · "}
+            <Link href="/stundenzettel-digitalisieren" style={{ color: "var(--accent2)" }}>Stundenzettel digitalisieren</Link>{" · "}
             <Link href="/kontakt" style={{ color: "var(--accent2)" }}>Fragen? Kontakt</Link>
           </div>
         </div>

@@ -1,4 +1,5 @@
 ﻿import Link from "next/link";
+import { LogoMark } from "@/components/ui/LogoMark";
 
 // Design-Audit 01.12: vorher navy Verlauf (#1a1a2e → #0f3460) + winziges Logo — wirkte wie eine andere Website.
 // Jetzt gleicher Hintergrund + Logo wie Startseite.
@@ -8,7 +9,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
          style={{ background: "var(--bg)" }}>
       <div className="w-full max-w-sm">
         <div className="text-center mb-6">
-          <Link href="/" style={{ color: "var(--accent2)", fontSize: 22, fontWeight: 600, textDecoration: "none" }}>
+          <Link href="/" style={{ color: "var(--accent2)", fontSize: 22, fontWeight: 600, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 10 }}>
+            <LogoMark size={36} />
             Stundly
           </Link>
         </div>

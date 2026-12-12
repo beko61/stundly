@@ -5,6 +5,7 @@
  */
 
 import { ImageResponse } from "next/og";
+import { LogoMark } from "@/components/ui/LogoMark";
 
 export const runtime = "edge";
 export const alt = "Stundly – Arbeitszeiterfassung für Deutschland";
@@ -21,7 +22,10 @@ export default function OgImage() {
           padding: "0 96px", borderLeft: "28px solid #2f5f8f",
         }}
       >
-        <div style={{ display: "flex", fontSize: 44, fontWeight: 600, color: "#2f5f8f", marginBottom: 36 }}>Stundly</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 20, fontSize: 44, fontWeight: 600, color: "#2f5f8f", marginBottom: 36 }}>
+          <LogoMark size={72} />
+          <div>Stundly</div>
+        </div>
         <div style={{ display: "flex", fontSize: 76, fontWeight: 600, lineHeight: 1.12, marginBottom: 32 }}>
           Zeiterfassung für Handwerker
         </div>

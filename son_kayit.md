@@ -1,3 +1,11 @@
+## 2026-12-12 (241) – v0.113.0: Neues Logo (S aus Listenzeilen), überall dasselbe
+
+Kullanıcı: "Logoyu geliştirelim mi" → 3 öneri → "A olsun, biraz daha yuvarlak yap" → "Yayinla".
+- Logo: S harfi saat listesinin satırlarından, sarı satır "bugün". Öncesi: ikon sıradan bir saat, sol menüde düz "S".
+- `components/ui/LogoMark.tsx` (yeni) → Sidebar, SiteNav, giriş/kayıt sayfaları, opengraph-image. `public/icons/*` yenilendi; `favicon.svg` (yeni) sekme için daha kalın hâli. Şekil değişirse LogoMark ve icon.svg birlikte değişmeli.
+- `.sidebar-logo` CSS silindi (kullanılmıyor).
+- Test: vitest 898, tsc, lint, E2E 35/35; 320/375px'te üst menü taşmıyor. OMR/LinkedIn logosu elle değiştirilecek (kullanıcı).
+
 ## 2026-12-12 (240) – v0.112.0: Berichte: Jahres-PDF, Kopfzeile springt nicht mehr
 
 Kullanıcı: "CSV ile PDF alt alta … hep PDF, hem yıl sonunda hem aylıkta … butonların yeri oynamasın" → "Yayinla".

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BETA_MODE } from "@/lib/beta";
+import { LogoMark } from "@/components/ui/LogoMark";
 
 /**
  * Einheitliche Kopfleiste aller öffentlichen Seiten (Design-Audit 01.12.2026).
@@ -9,7 +10,7 @@ import { BETA_MODE } from "@/lib/beta";
 export function SiteNav({ registerHref = "/register" }: { registerHref?: string }) {
   return (
     <nav className="site-nav">
-      <Link href="/" className="site-nav-brand">Stundly</Link>
+      <Link href="/" className="site-nav-brand"><LogoMark size={28} />Stundly</Link>
       <div className="site-nav-right">
         {!BETA_MODE && <Link href="/pricing" className="site-nav-link site-nav-extra">Preise</Link>}
         <Link href="/firma" className="site-nav-link site-nav-extra">Für Betriebe</Link>

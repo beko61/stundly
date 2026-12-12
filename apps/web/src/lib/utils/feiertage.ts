@@ -96,10 +96,9 @@ export function getFeiertage(year: number, bundesland = "NI"): Record<string, st
     holidays[`${year}-03-08`] = "Internationaler Frauentag";
   }
 
-  // Karsamstag + Ostersonntag + Pfingstsonntag: BB only
+  // Ostersonntag + Pfingstsonntag: BB only. Karsamstag ist KEIN Feiertag (§ 2 Abs. 1 FTG Brandenburg).
   // (Ostersonntag/Pfingstsonntag Brandenburg dışında sadece Sonntag'dır.)
   if (bl === "BB") {
-    holidays[fmt(addDays(easter, -1))] = "Karsamstag";
     holidays[fmt(easter)]              = "Ostersonntag";
     holidays[fmt(addDays(easter, 49))] = "Pfingstsonntag";
   }

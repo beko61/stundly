@@ -1,3 +1,10 @@
+## 2026-12-12 (248) – v0.116.2: Karsamstag ist in Brandenburg kein Feiertag
+
+Kullanıcı: "Ne yapicaksa bütün herseyi sormadan yap" (şablon sayfaları hazırlanırken bulundu).
+- Hata: Karsamstag, Brandenburg'da tatil sayılıyordu. § 2 Abs. 1 FTG Brandenburg listesinde yok (bravors.brandenburg.de/gesetze/ftg_2015).
+- Etki: yalnızca Bundesland = Brandenburg hesaplarında zam ve iş günü hesabı (Ostersamstag).
+- Test: feiertage.test.ts uyarlandı.
+
 ## 2026-12-12 (247) – v0.116.1: Cookie-Auswahl wirkt jetzt, Datenschutz korrigiert
 
 Kullanıcı: "Basla" (çerez/Datenschutz önerisi) → görüntüler gösterildi → "Ne yapicaksa bütün herseyi sormadan yap".

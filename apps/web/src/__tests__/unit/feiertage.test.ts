@@ -40,7 +40,7 @@ describe("getFeiertage — nationwide holidays", () => {
     const bb = getFeiertage(2026, "BB");
     expect(bb["2026-04-05"]).toBe("Ostersonntag");
     expect(bb["2026-05-24"]).toBe("Pfingstsonntag");
-    expect(bb["2026-04-04"]).toBe("Karsamstag"); // BB'ye özgü zaten
+    expect(bb["2026-04-04"]).toBeUndefined(); // Karsamstag: § 2 Abs. 1 FTG BB listesinde yok
   });
 
   it("Christi Himmelfahrt = Easter + 39", () => {

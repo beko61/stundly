@@ -8,7 +8,7 @@ import { shrinkImage } from "@/lib/scan/shrinkImage";
 
 // DSGVO Art. 6 (1) a — Einwilligung für OCR-Verarbeitung durch Anthropic (USA).
 // v1 Schema: `{ granted: true, timestamp: ISO }`. Erneute Änderung → v2 key.
-const OCR_CONSENT_STORAGE_KEY = "stundly_ocr_consent_v1";
+const OCR_CONSENT_STORAGE_KEY = "stundly_ocr_consent_v2" /* v2: Löschfrist 30 Tage statt „nicht dauerhaft“ → neu fragen */;
 
 interface OcrConsent { granted: boolean; timestamp: string; }
 
@@ -237,7 +237,7 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
             <div style={{ color: "var(--muted)", marginBottom: 10 }}>
               Für die OCR-Erkennung wird dein Foto an <strong style={{ color: "var(--text)" }}>Anthropic PBC (Claude API, USA)</strong> übertragen.
               Anthropic verarbeitet das Bild ausschließlich zur Textextraktion,
-              speichert es nicht dauerhaft und nutzt es nicht zum Training.
+              löscht es in der Regel innerhalb von 30 Tagen und nutzt es nicht zum Training.
               Rechtsgrundlage: <strong style={{ color: "var(--text)" }}>Art. 6 (1) a DSGVO</strong> (Einwilligung).
               Datenübermittlung in Drittland USA erfolgt auf Basis EU-US Data Privacy Framework.
               Details in der <a href="/datenschutz" target="_blank" rel="noopener" style={{ color: "var(--accent2)", textDecoration: "underline" }}>Datenschutzerklärung</a>.

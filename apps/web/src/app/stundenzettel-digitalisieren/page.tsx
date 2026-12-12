@@ -60,7 +60,7 @@ const faq = [
   },
   {
     q: "Wohin geht das Foto?",
-    a: "Zur Texterkennung an den Anbieter Anthropic in den USA, und erst, nachdem du das als Arbeitgeber bestätigt hast. Die ausgelesenen Zeiten liegen danach auf Servern in Frankfurt. Einzelheiten stehen in der Datenschutzerklärung.",
+    a: "Zur Texterkennung an den Anbieter Anthropic in den USA, und erst, nachdem du das als Arbeitgeber bestätigt hast. Dort wird es in der Regel innerhalb von 30 Tagen gelöscht. Die ausgelesenen Zeiten liegen danach auf Servern in Frankfurt. Einzelheiten stehen in der Datenschutzerklärung.",
   },
   {
     q: "Sehen die Mitarbeiter, was ich eintrage?",

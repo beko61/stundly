@@ -1,5 +1,6 @@
 ﻿import type { Metadata } from "next";
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { ConsentResetButton } from "@/components/ui/ConsentResetButton";
 
 export const metadata: Metadata = {
   title: "Datenschutz",
@@ -33,7 +34,7 @@ export default function DatenschutzPage() {
           },
           {
             title: "5. Datenspeicherung & Datenübermittlung in Drittländer",
-            content: "Ihre Nutzdaten (Konto, Arbeitszeiten, Urlaub) werden ausschließlich auf EU-Servern gespeichert (Supabase EU, Frankfurt/Deutschland; Vercel Hosting Frankfurt fra1).\n\nFür bestimmte Funktionen werden Daten an Anbieter in Drittländern (USA) übermittelt:\n• Anthropic PBC (USA) — Foto-Scan (OCR), nur wenn Sie zuvor ausdrücklich einwilligen (Art. 6 (1) a DSGVO). Anthropic speichert die Bilder nicht dauerhaft und nutzt sie nicht zum Training.\n• Stripe Payments Europe Ltd (Zahlungsabwicklung) — EU-Vertragspartner, technische Verarbeitung erfolgt teils in den USA (Stripe Inc.).\n• Vercel Inc. (Hosting-Infrastruktur) — Frankfurt-Region, kann in Ausnahmefällen (Betriebs- und Sicherheitszwecke) US-Standorte einbeziehen.\n\nRechtsgrundlage der Drittlandübermittlung: Angemessenheitsbeschluss der EU-Kommission vom 10.07.2023 (EU-US Data Privacy Framework, DPF) — alle o. g. US-Anbieter sind unter dem DPF zertifiziert. Zusätzlich werden Standardvertragsklauseln (SCC 2021/914) verwendet.",
+            content: "Ihre Nutzdaten (Konto, Arbeitszeiten, Urlaub) werden ausschließlich auf EU-Servern gespeichert (Supabase EU, Frankfurt/Deutschland; Vercel Hosting Frankfurt fra1).\n\nFür bestimmte Funktionen werden Daten an Anbieter in Drittländern (USA) übermittelt:\n• Anthropic PBC (USA) — Foto-Scan (OCR), nur wenn Sie zuvor ausdrücklich einwilligen (Art. 6 (1) a DSGVO). Anthropic löscht die Bilder in der Regel innerhalb von 30 Tagen und nutzt sie nicht zum Training (Einzelheiten unter 9.).\n• Stripe Payments Europe Ltd (Zahlungsabwicklung) — EU-Vertragspartner, technische Verarbeitung erfolgt teils in den USA (Stripe Inc.).\n• Vercel Inc. (Hosting-Infrastruktur) — Frankfurt-Region, kann in Ausnahmefällen (Betriebs- und Sicherheitszwecke) US-Standorte einbeziehen. Nur mit Ihrer Einwilligung auch Besuchszählung (siehe 10.).\n\nRechtsgrundlage der Drittlandübermittlung: Angemessenheitsbeschluss der EU-Kommission vom 10.07.2023 (EU-US Data Privacy Framework, DPF) — alle o. g. US-Anbieter sind unter dem DPF zertifiziert. Zusätzlich werden Standardvertragsklauseln (SCC 2021/914) verwendet.",
           },
           {
             title: "6. Ihre Rechte (Art. 15–22 DSGVO)",
@@ -45,15 +46,15 @@ export default function DatenschutzPage() {
           },
           {
             title: "8. Drittanbieter (Auftragsverarbeiter)",
-            content: "Folgende Auftragsverarbeiter werden nach Art. 28 DSGVO eingesetzt:\n\n• Supabase Inc. – Datenbank & Authentifizierung (EU-Region Frankfurt)\n• Vercel Inc. – Hosting-Infrastruktur (fra1 Frankfurt)\n• Stripe Payments Europe Ltd. – Zahlungsabwicklung (EU-Vertragspartner, US-Konzernmutter)\n• Resend (Chirp Labs Inc.) – Transaktions-E-Mail (EU-Server)\n• Anthropic PBC – Foto-Scan / Texterkennung (USA, nur mit Einwilligung)\n\nMit allen Auftragsverarbeitern bestehen Verträge nach Art. 28 DSGVO (Auftragsverarbeitungsvereinbarungen).\n\nGeschäftskunden (Team- und Business-Tarif): Auf Anfrage stellen wir eine AVV nach Art. 28 DSGVO zwischen Ihnen (Verantwortlicher) und uns (Auftragsverarbeiter) zur Verfügung. Vorlage siehe /avv oder auf Anfrage über datenschutz@stundly.de.",
+            content: "Folgende Auftragsverarbeiter werden nach Art. 28 DSGVO eingesetzt:\n\n• Supabase Inc. – Datenbank & Authentifizierung (EU-Region Frankfurt)\n• Vercel Inc. – Hosting-Infrastruktur (fra1 Frankfurt); Besuchszählung (nur mit Einwilligung)\n• Stripe Payments Europe Ltd. – Zahlungsabwicklung (EU-Vertragspartner, US-Konzernmutter)\n• Resend (Chirp Labs Inc.) – Transaktions-E-Mail (EU-Server)\n• Anthropic PBC – Foto-Scan / Texterkennung (USA, nur mit Einwilligung)\n\nMit allen Auftragsverarbeitern bestehen Verträge nach Art. 28 DSGVO (Auftragsverarbeitungsvereinbarungen).\n\nGeschäftskunden (Team- und Business-Tarif): Auf Anfrage stellen wir eine AVV nach Art. 28 DSGVO zwischen Ihnen (Verantwortlicher) und uns (Auftragsverarbeiter) zur Verfügung. Vorlage siehe /avv oder auf Anfrage über datenschutz@stundly.de.",
           },
           {
             title: "9. Foto-Scan (OCR) / KI-Verarbeitung",
-            content: "Die Foto-Scan-Funktion verarbeitet Stundenzettel-Fotos, um Arbeitszeiten automatisch zu extrahieren.\n\nDatenflüsse:\n• Foto → Anthropic Claude API (USA) — Texterkennung, dann automatische Löschung bei Anthropic. Keine dauerhafte Speicherung, keine Nutzung zum Training.\n• Extrahierte Werte (Datum, Beginn, Ende, Pause) → Ihre Stundly-Datenbank (EU).\n\nRechtsgrundlage: Art. 6 (1) a DSGVO (Einwilligung). Die Einwilligung wird vor jeder ersten Nutzung im Foto-Scan-Dialog eingeholt und kann jederzeit widerrufen werden (Dialog nach Zustimmung → „widerrufen“ oder Browser-Storage löschen).\n\nOhne Ihre Einwilligung wird kein Foto übermittelt. Sie können Ihre Arbeitszeiten stets manuell eingeben.",
+            content: "Die Foto-Scan-Funktion verarbeitet Stundenzettel-Fotos, um Arbeitszeiten automatisch zu extrahieren.\n\nDatenflüsse:\n• Foto → Anthropic Claude API (USA) — Texterkennung. Anthropic löscht Foto und Ergebnis nach eigenen Angaben innerhalb von 30 Tagen. Länger gespeichert wird nur in Ausnahmefällen, z. B. bei Verdacht auf Verstöße gegen die Nutzungsrichtlinien (bis zu 2 Jahre) oder wenn ein Gesetz es verlangt. Keine Nutzung zum Training. Stundly selbst speichert das Foto nicht.\n• Extrahierte Werte (Datum, Beginn, Ende, Pause) → Ihre Stundly-Datenbank (EU).\n\nRechtsgrundlage: Art. 6 (1) a DSGVO (Einwilligung). Die Einwilligung wird vor jeder ersten Nutzung im Foto-Scan-Dialog eingeholt und kann jederzeit widerrufen werden (Dialog nach Zustimmung → „widerrufen“ oder Browser-Storage löschen).\n\nOhne Ihre Einwilligung wird kein Foto übermittelt. Sie können Ihre Arbeitszeiten stets manuell eingeben.",
           },
           {
-            title: "10. Cookies",
-            content: "Stundly verwendet nur technisch notwendige Cookies (Session-Cookie für die Authentifizierung). Wir verwenden keine Tracking- oder Werbe-Cookies. Es gibt keine Analyse-Tools (Google Analytics o.Ä.).",
+            title: "10. Cookies und Besuchszählung",
+            content: "Cookies setzt Stundly nur für den Login (Session-Cookie, technisch notwendig). Ihre Auswahl im Cookie-Hinweis und Einstellungen wie das Farbschema speichern wir im Browser-Speicher Ihres Geräts. Werbe-Cookies und Google Analytics verwenden wir nicht.\n\nNur wenn Sie im Cookie-Hinweis „Alle akzeptieren“ wählen, laden wir Vercel Web Analytics und Vercel Speed Insights (Vercel Inc.). Damit sehen wir, welche Seiten besucht werden und wie schnell sie laden. Erfasst werden: aufgerufene Seite (ohne Parameter), Zeitpunkt, verweisende Seite, ungefährer Standort, Gerätetyp, Betriebssystem, Browser, Verbindungsart und Ladezeiten. Vercel erkennt Besucher nach eigenen Angaben nicht über Drittanbieter-Cookies, sondern über einen aus der Anfrage gebildeten Hashwert; die Sitzung wird nach 24 Stunden verworfen.\n\nRechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG (Einwilligung). Sie können die Einwilligung hier jederzeit mit Wirkung für die Zukunft widerrufen.",
           },
           {
             title: "11. Beschwerderecht",
@@ -63,6 +64,7 @@ export default function DatenschutzPage() {
           <div key={section.title} className="card" style={{ padding: "22px 24px", marginBottom: 12 }}>
             <h2 style={{ fontWeight: 600, fontSize: 16, marginBottom: 12, color: "var(--text)" }}>{section.title}</h2>
             <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.9, whiteSpace: "pre-line" }}>{section.content}</p>
+            {section.title.startsWith("10.") && <ConsentResetButton />}
           </div>
         ))}
       </div>

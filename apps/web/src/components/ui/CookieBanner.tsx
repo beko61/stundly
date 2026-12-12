@@ -2,23 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-
-const STORAGE_KEY = "stundly_cookie_consent";
+import { readConsent, saveConsent, type Consent } from "@/lib/consent";
 
 export function CookieBanner() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const consent = localStorage.getItem(STORAGE_KEY);
-    if (!consent) setShow(true);
+    if (!readConsent()) setShow(true);
   }, []);
 
-  const handle = (choice: "accepted" | "rejected") => {
-    try {
-      localStorage.setItem(STORAGE_KEY, choice);
-      localStorage.setItem(`${STORAGE_KEY}_at`, new Date().toISOString());
-    } catch {}
+  const handle = (choice: Consent) => {
+    saveConsent(choice);
     setShow(false);
   };
 
@@ -45,8 +39,8 @@ export function CookieBanner() {
       <div className="cookie-banner-inner">
         <div className="cookie-banner-text">
           <strong style={{ display: "block", marginBottom: 4 }}>Cookies & Datenschutz</strong>
-          Wir verwenden technisch notwendige Cookies (Login, Spracheinstellung) und optional
-          Analyse-Cookies, um Stundly zu verbessern. Du kannst deine Auswahl jederzeit ändern.{" "}
+          Für den Login brauchen wir notwendige Cookies. Wenn du zustimmst, zählen wir außerdem mit
+          Vercel Analytics, welche Seiten besucht werden. Ändern kannst du das jederzeit in der{" "}
           <Link
             href="/datenschutz"
             style={{ color: "var(--accent2)", textDecoration: "underline" }}

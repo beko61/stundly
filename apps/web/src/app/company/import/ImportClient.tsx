@@ -9,7 +9,7 @@ type Row = ScanRow & { key: number };
 interface Member { user_id: string; name: string }
 
 // DSGVO: Firma (Verantwortliche) bestätigt einmal die Übermittlung an Anthropic (USA) zur Texterkennung
-const CONSENT_KEY = "stundly_company_ocr_consent_v1";
+const CONSENT_KEY = "stundly_company_ocr_consent_v2" /* v2: Löschfrist 30 Tage statt „keine Speicherung“ → neu fragen */;
 const TYPES: { v: Row["day_type"]; l: string }[] = [
   { v: "arbeiten", l: "Arbeit" }, { v: "urlaub", l: "Urlaub" }, { v: "krank", l: "Krank" },
 ];
@@ -109,8 +109,8 @@ export function ImportClient({ team }: { team: Member[] }) {
               onChange={(e) => { if (e.target.checked) { try { localStorage.setItem(CONSENT_KEY, "1"); } catch {} setConsent(true); } }} />
             <span>
               Ich bestätige als Arbeitgeber, dass Fotos von Stundenzetteln (mit Namen und Arbeitszeiten) zur Texterkennung an
-              <strong> Anthropic PBC (USA)</strong> übertragen werden dürfen (EU-US Data Privacy Framework, keine Speicherung,
-              kein Training). Details in der <a href="/datenschutz" target="_blank" rel="noopener" style={{ color: "var(--accent2)" }}>Datenschutzerklärung</a>.
+              <strong> Anthropic PBC (USA)</strong> übertragen werden dürfen (EU-US Data Privacy Framework, dort Löschung in der
+              Regel innerhalb von 30 Tagen, kein Training). Details in der <a href="/datenschutz" target="_blank" rel="noopener" style={{ color: "var(--accent2)" }}>Datenschutzerklärung</a>.
             </span>
           </label>
         ) : (

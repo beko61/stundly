@@ -3,8 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { headers } from "next/headers";
 import { Barlow } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+import { ConsentAnalytics } from "@/components/ui/ConsentAnalytics";
 import { CookieBanner } from "@/components/ui/CookieBanner";
 import { SupportButton } from "@/components/ui/SupportButton";
 import { ScrollToTopButton } from "@/components/ui/ScrollToTopButton";
@@ -116,8 +115,7 @@ export default async function RootLayout({
             <RegisterSW />
             <ErrorListener />
             <UtmCapture />
-            <Analytics />
-            <SpeedInsights />
+            <ConsentAnalytics />
           </QueryProvider>
         </NextIntlClientProvider>
       </body>

@@ -1,3 +1,12 @@
+## 2026-12-12 (247) – v0.116.1: Cookie-Auswahl wirkt jetzt, Datenschutz korrigiert
+
+Kullanıcı: "Basla" (çerez/Datenschutz önerisi) → görüntüler gösterildi → "Ne yapicaksa bütün herseyi sormadan yap".
+- Hata: çerez penceresindeki seçim hiçbir şeyi değiştirmiyordu; Vercel Analytics/Speed Insights "Nur notwendige" diyende de yükleniyordu. Artık yalnızca "Alle akzeptieren" sonrası (`ConsentAnalytics`, `lib/consent.ts`). Datenschutz 10'da "Auswahl ändern" düğmesi.
+- Vercel'e giden adresten parametre, çapa ve /join kodu çıkarılıyor.
+- Datenschutz 5, 8, 9, 10 + foto onay metinleri: Anthropic "30 gün içinde siler" (privacy.claude.com, 01.07.2026), Vercel Analytics açıkça yazıldı. Foto onay anahtarları v2 → herkese bir kez yeniden sorulur.
+- Sonuç: Vercel ziyaretçi sayısı düşer (yalnızca kabul edenler).
+- Test: vitest 914, tsc, lint, E2E 36/36; tarayıcıda 320/375/1280 ölçüldü (seçimsiz ve retten sonra Vercel isteği 0).
+
 ## 2026-12-12 (246) – v0.116.0: Neue Seite /stundenzettel-digitalisieren
 
 Kullanıcı: "Sonra 1. sayfadan başla: /stundenzettel-digitalisieren" → görüntüler gösterildi → "Yayinla".

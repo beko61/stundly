@@ -107,6 +107,7 @@ export async function loadSuperadminUsers(admin: SupabaseClient): Promise<SaUser
       source:         (meta.signup_source as string | null) ?? null,
       referredBy:     (meta.referred_by as string | null) ?? null,
       campaign:       utmLabel(meta.utm_source as string | null, meta.utm_campaign as string | null),
+      landingPage:    (meta.landing_page as string | null) ?? null,
       reminderLastType:   (p.reminder_last_type as string | null) ?? null,
       reminderLastSentAt: (p.reminder_last_sent_at as string | null) ?? null,
       pendingDeletion: pending.has(id),

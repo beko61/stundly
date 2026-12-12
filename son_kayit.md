@@ -1,3 +1,12 @@
+## 2026-12-12 (245) – v0.115.0: Kokpit: hangi Seite bringt Registrierungen
+
+Kullanıcı: "Hangi sayfadan kaç kayıt geldiğini görebileceğimiz ölçümü ekle".
+- Ziyaretçinin ilk açtığı sayfa (yalnızca yol, parametresiz) kayıtta `landing_page` olarak hesap bilgisine yazılıyor. Çerez/localStorage yok; migration yok. `/join/<token>` → `/join` (davet kodu saklanmaz).
+- Süper admin → Kokpit: "İlk açtıkları sayfa" (kayıt sayısı + kaçı kullandı); kullanıcı penceresinde de satır var.
+- Datenschutz madde 2'ye eklendi, "Stand: Dezember 2026".
+- Sınır: sayfa yenilenir veya kayıt yeni sekmede açılırsa ilk sayfa olarak o sayfa görünür. Eski kayıtlarda veri yok.
+- Test: vitest 908, tsc, lint, E2E 35/35 (utm.e2e artık giriş sayfasını da kontrol ediyor). Kokpit görünümü gözle bakılmadı (giriş gerekiyor).
+
 ## 2026-12-12 (244) – v0.114.0: Zuschlagsrechner: Abschnitt "Nachtzuschlag berechnen"
 
 Kullanıcı: "Hazır olan Nachtzuschlag bölümünü kontrol edip v0.114.0 olarak yayınla".

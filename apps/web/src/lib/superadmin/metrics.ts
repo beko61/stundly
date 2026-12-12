@@ -21,6 +21,7 @@ export interface SaUser {
   source:          string | null;   // "Wie hast du von Stundly erfahren?"
   referredBy:      string | null;   // Empfehlungscode
   campaign:        string | null;   // utm-Kampagne, z. B. "google · notdienst" (lib/marketing/utm)
+  landingPage:     string | null;   // erste geöffnete Seite, z. B. "/zuschlagsrechner" (lib/marketing/utm)
   reminderLastType:   string | null;
   reminderLastSentAt: string | null;
   pendingDeletion: boolean;
@@ -74,6 +75,8 @@ export interface Cockpit {
   topReferrers:   { code: string; name: string; count: number }[];
   /** Werbung/Posts: wie viele kamen je Kampagne, wie viele davon haben etwas eingetragen */
   campaigns:      { label: string; count: number; activated: number }[];
+  /** Einstiegsseite: wie viele Registrierungen je Seite, wie viele davon haben etwas eingetragen */
+  landingPages:   { label: string; count: number; activated: number }[];
   reminders7:     Record<string, number>;
 }
 
@@ -81,6 +84,20 @@ const isoDay = (t: number) => {
   const d = new Date(t);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
+
+/** Registrierungen je Wert zählen (häufigste zuerst); Nutzer ohne Wert fallen weg */
+function countBy(users: SaUser[], value: (u: SaUser) => string | null): { label: string; count: number; activated: number }[] {
+  const map = new Map<string, { count: number; activated: number }>();
+  for (const u of users) {
+    const k = value(u);
+    if (!k) continue;
+    const c = map.get(k) ?? { count: 0, activated: 0 };
+    c.count++;
+    if (hasData(u)) c.activated++;
+    map.set(k, c);
+  }
+  return [...map.entries()].map(([label, c]) => ({ label, ...c })).sort((a, b) => b.count - a.count);
+}
 
 /** Super-Admins zählen nicht als Kunden. */
 export function computeCockpit(all: SaUser[], now: Date): Cockpit {
@@ -112,18 +129,6 @@ export function computeCockpit(all: SaUser[], now: Date): Cockpit {
   }
   const sources = [...srcCount.entries()]
     .map(([key, count]) => ({ key, label: key === "none" ? "Belirtilmemiş" : SOURCE_LABELS[key]!, count }))
-    .sort((a, b) => b.count - a.count);
-
-  const campMap = new Map<string, { count: number; activated: number }>();
-  for (const u of users) {
-    if (!u.campaign) continue;
-    const c = campMap.get(u.campaign) ?? { count: 0, activated: 0 };
-    c.count++;
-    if (hasData(u)) c.activated++;
-    campMap.set(u.campaign, c);
-  }
-  const campaigns = [...campMap.entries()]
-    .map(([label, c]) => ({ label, ...c }))
     .sort((a, b) => b.count - a.count);
 
   const byCode = new Map(all.map((u) => [u.id.replace(/-/g, "").slice(0, 8).toLowerCase(), u]));
@@ -160,7 +165,8 @@ export function computeCockpit(all: SaUser[], now: Date): Cockpit {
     daily,
     sources,
     topReferrers,
-    campaigns,
+    campaigns:      countBy(users, (u) => u.campaign),
+    landingPages:   countBy(users, (u) => u.landingPage),
     reminders7,
   };
 }

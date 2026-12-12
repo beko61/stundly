@@ -12,7 +12,7 @@ export default function DatenschutzPage() {
       <SiteNav />
       <div style={{ maxWidth: 760, margin: "0 auto", padding: "0 24px 40px" }}>
         <h1 style={{ fontSize: 28, fontWeight: 600, margin: "28px 0 8px" }}>Datenschutzerklärung</h1>
-        <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 32 }}>Gemäß DSGVO (Datenschutz-Grundverordnung) · Stand: Juli 2026</p>
+        <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 32 }}>Gemäß DSGVO (Datenschutz-Grundverordnung) · Stand: Dezember 2026</p>
 
         {[
           {
@@ -21,7 +21,7 @@ export default function DatenschutzPage() {
           },
           {
             title: "2. Welche Daten wir erheben",
-            content: "Wir erheben folgende personenbezogene Daten:\n• E-Mail-Adresse (bei Registrierung)\n• Name (optional)\n• Wie Sie auf Stundly aufmerksam wurden bzw. über wessen Empfehlungslink Sie sich registriert haben (freiwillig, zur Verbesserung unseres Angebots)\n• Kennung der Werbeanzeige oder des Beitrags, über den Sie gekommen sind (z. B. „google“, falls im Link enthalten) — ohne Cookies, nur zur Erfolgsmessung unserer Werbung (Art. 6 Abs. 1 lit. f DSGVO)\n• Arbeitszeitdaten (von Ihnen eingetragen)\n• IP-Adresse (technisch notwendig)\n• Fehlerberichte bei technischen Fehlern (Fehlermeldung, aufgerufene Seite, Browser-Kennung, App-Version, ggf. Ihre Nutzerkennung) — nur zur Fehlerbehebung (Art. 6 Abs. 1 lit. f DSGVO), Löschung nach 30 Tagen\n• Zahlungsdaten (über Stripe, wir speichern keine Kartendaten)",
+            content: "Wir erheben folgende personenbezogene Daten:\n• E-Mail-Adresse (bei Registrierung)\n• Name (optional)\n• Wie Sie auf Stundly aufmerksam wurden bzw. über wessen Empfehlungslink Sie sich registriert haben (freiwillig, zur Verbesserung unseres Angebots)\n• Kennung der Werbeanzeige oder des Beitrags, über den Sie gekommen sind (z. B. „google“, falls im Link enthalten) — ohne Cookies, nur zur Erfolgsmessung unserer Werbung (Art. 6 Abs. 1 lit. f DSGVO)\n• Die erste Stundly-Seite, die Sie vor der Registrierung geöffnet haben (z. B. „/zuschlagsrechner“) — ohne Cookies, wird erst bei der Registrierung gespeichert, um zu sehen, welche Seiten hilfreich sind (Art. 6 Abs. 1 lit. f DSGVO)\n• Arbeitszeitdaten (von Ihnen eingetragen)\n• IP-Adresse (technisch notwendig)\n• Fehlerberichte bei technischen Fehlern (Fehlermeldung, aufgerufene Seite, Browser-Kennung, App-Version, ggf. Ihre Nutzerkennung) — nur zur Fehlerbehebung (Art. 6 Abs. 1 lit. f DSGVO), Löschung nach 30 Tagen\n• Zahlungsdaten (über Stripe, wir speichern keine Kartendaten)",
           },
           {
             title: "3. Zweck der Datenverarbeitung",

@@ -47,6 +47,20 @@ export function utmMeta(u: Utm | null): Record<string, string> {
   };
 }
 
+let landing: string | null = null;
+
+/**
+ * Einstiegsseite merken: die erste geöffnete Seite zählt (nur Pfad, ohne Parameter).
+ * /join/<token> → "/join", damit nie ein Einladungs-Token gespeichert wird.
+ */
+export function rememberLanding(pathname: string): void {
+  landing ??= pathname.startsWith("/join/") ? "/join" : pathname;
+}
+
+export function landingMeta(): Record<string, string> {
+  return landing ? { landing_page: landing } : {};
+}
+
 /** Anzeige im Super-Admin, z. B. "google · notdienst" */
 export function utmLabel(source: string | null | undefined, campaign: string | null | undefined): string | null {
   if (!source) return null;
@@ -56,4 +70,5 @@ export function utmLabel(source: string | null | undefined, campaign: string | n
 /** Nur für Tests */
 export function _resetUtm(): void {
   firstTouch = null;
+  landing = null;
 }

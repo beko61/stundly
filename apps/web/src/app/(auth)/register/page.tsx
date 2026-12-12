@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { DemoDataBadge } from "@/components/ui/DemoDataBadge";
 import { SIGNUP_SOURCES, isReferralCode } from "@/lib/marketing/referral";
 import { afterSignupPath } from "@/lib/marketing/afterSignup";
-import { currentUtm, utmMeta } from "@/lib/marketing/utm";
+import { currentUtm, landingMeta, utmMeta } from "@/lib/marketing/utm";
 import { FREE_UNTIL_TEXT, isBetaActive } from "@/lib/beta";
 
 /**
@@ -146,8 +146,9 @@ function RegisterForm() {
           // Freiwillige Angabe + Empfehlungscode — Auswertung siehe lib/marketing/referral
           ...(source ? { signup_source: source } : {}),
           ...(referredBy ? { referred_by: referredBy } : {}),
-          // Kampagne (Werbeanzeige, Post) — lib/marketing/utm
+          // Kampagne (Werbeanzeige, Post) und Einstiegsseite — lib/marketing/utm
           ...utmMeta(currentUtm(window.location.search)),
+          ...landingMeta(),
         },
       },
     });

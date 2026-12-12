@@ -102,6 +102,16 @@ export default async function SuperAdminKokpit() {
         </div>
 
         <div className="card" style={{ padding: 16 }}>
+          <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>İlk açtıkları sayfa</h3>
+          {c.landingPages.length === 0
+            ? <p className="sa-muted" style={{ fontSize: 14, marginBottom: 18 }}>Henüz veri yok (12.12.2026&apos;dan sonraki kayıtlarda tutulur).</p>
+            : <div style={{ marginBottom: 18 }}>{c.landingPages.map((k) => (
+              <div key={k.label} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 14, padding: "6px 0", borderBottom: "1px solid var(--border)" }}>
+                <span style={{ overflowWrap: "anywhere" }}>{k.label === "/" ? "/ (ana sayfa)" : k.label}</span>
+                <span><strong>{k.count}</strong> <span className="sa-muted">kayıt · {k.activated} kullandı</span></span>
+              </div>
+            ))}</div>}
+
           <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>Reklam / kampanya (utm)</h3>
           {c.campaigns.length === 0
             ? <p className="sa-muted" style={{ fontSize: 14, marginBottom: 18 }}>Henüz reklam linkiyle gelen yok.</p>

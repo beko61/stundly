@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach } from "vitest";
-import { parseUtm, rememberUtm, currentUtm, utmMeta, utmLabel, _resetUtm } from "../utm";
+import { parseUtm, rememberUtm, currentUtm, utmMeta, utmLabel, rememberLanding, landingMeta, _resetUtm } from "../utm";
 
 describe("utm", () => {
   beforeEach(() => _resetUtm());
@@ -23,6 +23,21 @@ describe("utm", () => {
     rememberUtm("?utm_source=linkedin");
     expect(currentUtm("")).toEqual({ source: "google", campaign: "a" });
     expect(currentUtm("?utm_source=tiktok")).toEqual({ source: "tiktok" });
+  });
+
+  it("Einstiegsseite: die erste Seite bleibt, ohne Besuch nichts", () => {
+    expect(landingMeta()).toEqual({});
+    rememberLanding("/vergleich/clockodo");
+    rememberLanding("/register");
+    expect(landingMeta()).toEqual({ landing_page: "/vergleich/clockodo" });
+  });
+
+  it("Einstiegsseite: Startseite zählt, Einladungs-Token wird nie gespeichert", () => {
+    rememberLanding("/");
+    expect(landingMeta()).toEqual({ landing_page: "/" });
+    _resetUtm();
+    rememberLanding("/join/3f9c2a7e-geheim");
+    expect(landingMeta()).toEqual({ landing_page: "/join" });
   });
 
   it("Metadaten und Anzeige", () => {

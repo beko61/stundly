@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 /**
  * Werbe-Herkunft: Einstieg über eine Rechner-Seite mit ?utm_…, Weg zur Registrierung per App-Link —
- * die Kampagne landet in den Auth-Metadaten (lib/marketing/utm). Die Registrierung wird abgefangen,
+ * Kampagne und Einstiegsseite landen in den Auth-Metadaten (lib/marketing/utm). Die Registrierung wird abgefangen,
  * es entsteht kein Konto.
  */
 test("utm der Einstiegsseite geht mit in die Registrierung", async ({ page }) => {
@@ -26,5 +26,5 @@ test("utm der Einstiegsseite geht mit in die Registrierung", async ({ page }) =>
   await page.getByRole("button", { name: "Registrieren" }).click();
 
   await expect.poll(() => signupBody, { timeout: 15_000 }).not.toBeNull();
-  expect(signupBody!.data).toMatchObject({ utm_source: "google", utm_medium: "cpc", utm_campaign: "notdienst" });
+  expect(signupBody!.data).toMatchObject({ utm_source: "google", utm_medium: "cpc", utm_campaign: "notdienst", landing_page: "/zuschlagsrechner" });
 });

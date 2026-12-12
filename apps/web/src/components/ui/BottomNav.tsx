@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/ui/Icon";
+import { LogoMark } from "@/components/ui/LogoMark";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,7 +10,7 @@ import { usePathname } from "next/navigation";
  * alle Bereiche direkt erreichbar, keine Untermenüs.
  */
 const ITEMS = [
-  { href: "/dashboard", label: "Start",    icon: "home" },
+  { href: "/dashboard", label: "Start",    icon: "logo" },
   { href: "/tracker",   label: "Zeit",     icon: "clock" },
   { href: "/vacation",  label: "Urlaub",   icon: "sun" },
   { href: "/salary",    label: "Gehalt",   icon: "euro" },
@@ -29,7 +30,7 @@ export function BottomNav() {
         const active = isRouteActive(pathname, it.href);
         return (
           <Link key={it.href} href={it.href} aria-current={active ? "page" : undefined} className={active ? "active" : undefined}>
-            <span aria-hidden="true"><Icon name={it.icon} /></span>
+            <span aria-hidden="true">{it.icon === "logo" ? <LogoMark size={22} /> : <Icon name={it.icon} />}</span>
             <span>{it.label}</span>
           </Link>
         );

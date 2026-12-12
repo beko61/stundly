@@ -33,6 +33,15 @@ test("Einrichtung: Arbeitszeiten → Standardzeiten + Soll gespeichert, Stundenl
   await page.locator('button[type="submit"]').click();
   await page.waitForURL((u) => !u.pathname.startsWith("/login"));
 
+  // Handy: der längste Link im Dashboard-Guide bleibt in der Karte (ragte vorher rechts heraus)
+  await page.goto("/dashboard");
+  const step = page.getByRole("link", { name: /Standardzeiten einstellen/ });
+  await expect(step).toBeVisible();
+  const stepBox = (await step.boundingBox())!;
+  const ctaBox = (await step.getByText("Standardzeiten einstellen →").boundingBox())!;
+  expect(ctaBox.x + ctaBox.width).toBeLessThanOrEqual(stepBox.x + stepBox.width);
+  await page.screenshot({ path: test.info().outputPath("0-guide.png"), fullPage: true });
+
   // 3.3: Auswahl spricht auch Angestellte an
   await page.goto("/onboarding/type");
   await expect(page.getByText(/Für Angestellte, Monteure und Selbstständige/)).toBeVisible();

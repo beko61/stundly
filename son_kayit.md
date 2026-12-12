@@ -1,3 +1,9 @@
+## 2026-12-12 (242) – v0.113.1: Start-Tab mit farbigem Logo, Guide-Link ragt nicht mehr heraus
+
+Kullanıcı: "Start varya logo oradada renkli olsun" → "Evet" (taşma düzeltmesiyle birlikte yayın).
+- Alt menüde "Start" ev simgesi yerine renkli `LogoMark` (22px); simge alanı 27px sabit, yazılar altı sekmede aynı hizada. Firma panelindeki "Start" grafik simgesi olarak kaldı.
+- Yeni kullanıcının "In 3 Schritten startklar" kartı: bağlantı metnin altına alındı ("Standardzeiten einstellen →" telefonda karttan taşıyordu). E2E kontrolü: `onboarding.e2e.ts`.
+
 ## 2026-12-12 (241) – v0.113.0: Neues Logo (S aus Listenzeilen), überall dasselbe
 
 Kullanıcı: "Logoyu geliştirelim mi" → 3 öneri → "A olsun, biraz daha yuvarlak yap" → "Yayinla".

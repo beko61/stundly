@@ -492,9 +492,9 @@ export default function DashboardPage() {
                 <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.5 }}>
                   {step.desc}
                 </div>
-              </div>
-              <div style={{ fontSize: 12, color: step.done ? "var(--green)" : "var(--accent2)", fontWeight: 600, flexShrink: 0 }}>
-                {step.done ? "Erledigt ✓" : `${step.cta} →`}
+                <div style={{ fontSize: 12, color: step.done ? "var(--green)" : "var(--accent2)", fontWeight: 600, marginTop: 6 }}>
+                  {step.done ? "Erledigt ✓" : `${step.cta} →`}
+                </div>
               </div>
             </Link>
           ))}

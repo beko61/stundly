@@ -595,8 +595,10 @@ body:has(.floating-scan) .scroll-top-fab {
     bottom: calc(164px + env(safe-area-inset-bottom));
     right: 20px;
   }
+  /* Zeit: neben dem Scan-Knopf statt darüber, sonst läge er am Seitenende auf dem letzten Tag */
   body:has(.floating-scan) .scroll-top-fab {
-    bottom: calc(228px + env(safe-area-inset-bottom));
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    right: 80px;
   }
 }
 
@@ -909,10 +911,10 @@ body:has(.auth-shell) .support-fab,
 body:has(.auth-shell) .scroll-top-fab,
 body:has(.onboarding-shell) .support-fab,
 body:has(.onboarding-shell) .scroll-top-fab { display: none !important; }
-/* Weniger schwebende Knöpfe (Design-Audit 01.12): auf dem Handy kein Nach-oben-Pfeil;
+/* Weniger schwebende Knöpfe (Design-Audit 01.12): auf dem Handy kein Nach-oben-Pfeil, außer auf Zeit (lange Tagesliste, Nutzerwunsch 13.12);
    ohne BottomNav sitzt Support unten statt 96px hoch */
 @media (max-width: 767px) {
-  .scroll-top-fab { display: none !important; }
+  body:not(:has(.floating-scan)) .scroll-top-fab { display: none !important; }
   body:not(:has(.sa-bottom-nav)) .support-fab { bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 /* Einrichtung: "Weiter" ganz unten darf nicht unter dem Banner liegen → Platz zum Hochscrollen */

@@ -180,7 +180,7 @@ test("Notdienste in Eingabe-Reihenfolge; Installieren nur als Karte im Profil", 
   }
 });
 
-test("Handy: kein Nach-oben-Button; Urlaubsantrag: PDF geht ans Teilen-Menü", async ({ page }) => {
+test("Handy: Nach-oben-Button nur auf Zeit; Urlaubsantrag: PDF geht ans Teilen-Menü", async ({ page }) => {
   // Teilen-Menü mitschneiden (headless Chromium hat keins)
   await page.addInitScript(() => {
     const w = window as unknown as { __shared: unknown };
@@ -203,10 +203,31 @@ test("Handy: kein Nach-oben-Button; Urlaubsantrag: PDF geht ans Teilen-Menü", a
   await page.locator('button[type="submit"]').click();
   await page.waitForURL((u) => !u.pathname.startsWith("/login"));
 
-  // Nach oben: auf dem Handy ausgeblendet (Design-Audit 01.12, weniger schwebende Knöpfe)
+  // Nach oben: auf dem Handy nur auf Zeit (Nutzerwunsch 13.12), sonst ausgeblendet (Design-Audit 01.12)
+  const hoch = page.getByRole("button", { name: "Nach oben scrollen" });
   await page.goto("/tracker");
-  await page.mouse.wheel(0, 1500);
-  await expect(page.getByRole("button", { name: "Nach oben scrollen" })).toBeHidden();
+  await expect(page.locator(".day-entry").first()).toBeVisible({ timeout: 30_000 });
+  // Zeit springt nach dem Laden von selbst zu "heute" — erst danach tippen
+  await expect(page.locator("#today-entry")).toBeInViewport({ ratio: 1, timeout: 30_000 });
+  await page.waitForTimeout(1000);
+  for (const width of [320, 375, 412]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(hoch).toBeVisible();
+    const b = (await hoch.boundingBox())!;
+    for (const anderer of [page.locator(".floating-scan"), page.locator(".support-fab").first(), page.locator(".day-entry").last()]) {
+      const a = (await anderer.boundingBox())!;
+      const frei = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+      expect(frei, `${width}px: Pfeil überdeckt nichts`).toBe(true);
+    }
+    if (process.env["SHOT"]) await page.screenshot({ path: `${process.env["SHOT"]}/hoch_${width}.png` });
+    await hoch.click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(hoch).toHaveCount(0);
+  }
+  await page.goto("/salary");
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(hoch).toBeHidden();
 
   // Urlaubsantrag in 3 Wochen (Mo–Di) → Fenster → "Per Mail senden" gibt das PDF ans Teilen-Menü
   const d = new Date();

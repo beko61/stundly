@@ -1,3 +1,9 @@
+## 2026-12-13 (252) – v0.118.0: Zeit: Knopf „nach oben" auch auf dem Handy
+
+Kullanıcı: "zeit bölümüne sayfa asagidsindayken direk yukari butonu ekler misin sag tarafa".
+- Var olan ok düğmesi telefonda yalnızca Zeit sayfasında açıldı (01.12'de telefonda her yerde gizlenmişti); sağ altta, kameranın solunda. 400 px aşağı inince görünür.
+- Test: tracker.e2e 320/375/412 (üst üste binme yok, en üste çıkıyor, Gehalt'ta görünmüyor).
+
 ## 2026-12-13 (251) – v0.117.2: Weniger Hürden beim ersten Besuch
 
 Kullanıcı: "Üye cekmek icin ne gerekiyorsa sen yap … bana 1 kullanici bul" (üç ECC ajanı: kanallar, ilk ziyaret, Google).

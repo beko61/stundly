@@ -1,3 +1,10 @@
+## 2026-12-13 (253) – v0.119.0: Zeit: ein Knopf für Scan und Kontakt
+
+Kullanıcı: "Kamera ve yazma var onlari tek buton yap acilsin o butünun üstüne oku al".
+- Zeit sayfasında kamera + iletişim tek "+" düğmesinde (`components/tracker/ZeitMenu.tsx`); basınca iki yazılı seçenek açılır. Yana basınca veya Esc ile kapanır.
+- Yukarı oku artık bu düğmenin üstünde; menü açıkken gizli. Diğer sayfalarda iletişim düğmesi aynı.
+- Test: tracker.e2e 320/375/412 (taşma ve üst üste binme yok), scan.e2e yeni yoldan.
+
 ## 2026-12-13 (252) – v0.118.0: Zeit: Knopf „nach oben" auch auf dem Handy
 
 Kullanıcı: "zeit bölümüne sayfa asagidsindayken direk yukari butonu ekler misin sag tarafa".

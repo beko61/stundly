@@ -504,12 +504,44 @@ body {
   padding: 0 24px;
 }
 
-/* Floating action button (scan, etc.) */
+/* Zeit: ein Knopf unten rechts, klappt Scan + Kontakt auf (components/tracker/ZeitMenu) */
 .floating-scan {
   position: fixed;
   bottom: 24px;
   right: 24px;
   z-index: 150;
+}
+.zeit-menu {
+  position: absolute;
+  right: 0;
+  bottom: 64px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgba(27,33,39,0.25);
+}
+.zeit-menu > * {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.zeit-menu > *:hover { background: var(--surface2); }
+.zeit-menu-toggle {
   width: 52px;
   height: 52px;
   border-radius: 50%;
@@ -570,17 +602,10 @@ body {
     right: 16px;
   }
 }
-/* Tracker gibi sayfalarda .floating-scan da sağ-altta — support-fab onun üstüne kaldırılır */
-body:has(.floating-scan) .support-fab {
-  bottom: 90px;
-}
-@media (max-width: 767px) {
-  body:has(.floating-scan) .support-fab {
-    bottom: calc(160px + env(safe-area-inset-bottom));
-  }
-}
+/* Zeit: Kontakt steckt im ZeitMenu */
+body:has(.floating-scan) .support-fab { display: none !important; } /* !important wegen inline display */
 
-/* Nach-oben-Button — rechts, über dem Support-Button (Support 56px, darunter ggf. .floating-scan) */
+/* Nach-oben-Button — rechts, über dem Support-Button bzw. auf Zeit über dem ZeitMenu */
 .scroll-top-fab {
   position: fixed;
   bottom: 92px;
@@ -588,17 +613,19 @@ body:has(.floating-scan) .support-fab {
   z-index: 9998;
 }
 body:has(.floating-scan) .scroll-top-fab {
-  bottom: 158px;
+  bottom: 88px;
+  right: 26px;
 }
+/* Menü offen → Pfeil weg, er läge darauf */
+body:has(.zeit-menu) .scroll-top-fab { display: none !important; } /* !important wegen inline display */
 @media (max-width: 767px) {
   .scroll-top-fab {
     bottom: calc(164px + env(safe-area-inset-bottom));
     right: 20px;
   }
-  /* Zeit: neben dem Scan-Knopf statt darüber, sonst läge er am Seitenende auf dem letzten Tag */
   body:has(.floating-scan) .scroll-top-fab {
-    bottom: calc(92px + env(safe-area-inset-bottom));
-    right: 80px;
+    bottom: calc(154px + env(safe-area-inset-bottom));
+    right: 18px;
   }
 }
 

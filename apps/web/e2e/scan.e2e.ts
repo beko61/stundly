@@ -68,6 +68,7 @@ test("Großes Foto → verkleinert gesendet → Einträge übernommen", async ({
   await page.waitForURL((u) => !u.pathname.startsWith("/login"));
 
   await page.goto("/tracker");
+  await page.getByRole("button", { name: "Scannen und Kontakt" }).click();
   await page.getByRole("button", { name: "Stundenzettel scannen" }).click();
   await page.locator('input[type="file"]').nth(1).setInputFiles({ name: "zettel.bmp", mimeType: "image/bmp", buffer: bigBmp() });
   await page.getByText("Ich willige ein").click();

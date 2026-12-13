@@ -160,7 +160,7 @@ test("Notdienste in Eingabe-Reihenfolge; Installieren nur als Karte im Profil", 
   for (const [kunde, start, end] of [["Ahmet", "20:00", "21:00"], ["Mehmet", "08:00", "09:00"]] as const) {
     await row.getByRole("button", { name: /Notdienst hinzufügen/ }).click();
     await expect(modal).toBeVisible({ timeout: 30_000 });
-    await expect(page.locator(".support-fab").first()).toBeHidden(); // Fenster offen → schwebender Knopf weg
+    await expect(page.locator(".floating-scan")).toBeHidden(); // Fenster offen → schwebender Knopf weg
     await modal.getByPlaceholder(/Frau Ermakov/).fill(kunde);
     await modal.getByLabel("Start").fill(start);
     await modal.getByLabel("Ende").fill(end);
@@ -205,6 +205,7 @@ test("Handy: Nach-oben-Button nur auf Zeit; Urlaubsantrag: PDF geht ans Teilen-M
 
   // Nach oben: auf dem Handy nur auf Zeit (Nutzerwunsch 13.12), sonst ausgeblendet (Design-Audit 01.12)
   const hoch = page.getByRole("button", { name: "Nach oben scrollen" });
+  const menu = page.getByRole("button", { name: "Scannen und Kontakt" });
   await page.goto("/tracker");
   await expect(page.locator(".day-entry").first()).toBeVisible({ timeout: 30_000 });
   // Zeit springt nach dem Laden von selbst zu "heute" — erst danach tippen
@@ -215,12 +216,27 @@ test("Handy: Nach-oben-Button nur auf Zeit; Urlaubsantrag: PDF geht ans Teilen-M
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect(hoch).toBeVisible();
     const b = (await hoch.boundingBox())!;
-    for (const anderer of [page.locator(".floating-scan"), page.locator(".support-fab").first(), page.locator(".day-entry").last()]) {
+    for (const anderer of [page.locator(".floating-scan"), page.locator(".day-entry").last()]) {
       const a = (await anderer.boundingBox())!;
       const frei = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
       expect(frei, `${width}px: Pfeil überdeckt nichts`).toBe(true);
     }
     if (process.env["SHOT"]) await page.screenshot({ path: `${process.env["SHOT"]}/hoch_${width}.png` });
+
+    // Ein Knopf statt zwei: klappt Scan + Kontakt auf, Pfeil solange weg; Tippen daneben schließt
+    await expect(page.locator(".support-fab").first()).toBeHidden();
+    await menu.click();
+    const kontakt = page.locator(".zeit-menu").getByRole("link", { name: "Kontakt aufnehmen" });
+    await expect(kontakt).toHaveAttribute("href", "/kontakt");
+    await expect(page.locator(".zeit-menu").getByRole("button", { name: /Stundenzettel scannen/ })).toBeVisible();
+    await expect(hoch).toBeHidden();
+    const m = (await page.locator(".zeit-menu").boundingBox())!;
+    expect(m.x).toBeGreaterThanOrEqual(0);
+    expect(m.x + m.width).toBeLessThanOrEqual(width);
+    if (process.env["SHOT"]) await page.screenshot({ path: `${process.env["SHOT"]}/menu_${width}.png` });
+    await page.getByRole("heading", { name: "Zeiterfassung" }).click();
+    await expect(kontakt).toHaveCount(0);
+
     await hoch.click();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await expect(hoch).toHaveCount(0);
@@ -327,6 +343,7 @@ test("Basic-Vorschau: Senden und Herunterladen zeigen 🔒 Plus und die Erkläru
 
   // Foto-Scan gesperrt
   await page.goto("/tracker");
+  await page.getByRole("button", { name: "Scannen und Kontakt" }).click();
   await page.getByRole("button", { name: "Stundenzettel scannen (Plus)" }).click();
   await expect(page.getByRole("dialog", { name: /Foto-Scan — mit Stundly Plus/ })).toBeVisible();
   await page.getByRole("button", { name: "Später" }).click();

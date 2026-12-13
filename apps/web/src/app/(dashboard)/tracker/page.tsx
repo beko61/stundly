@@ -1,6 +1,5 @@
 ﻿"use client";
 
-import { Icon } from "@/components/ui/Icon";
 import { useMemo, useEffect, useState } from "react";
 import type { TimeEntry } from "@workly/shared";
 import { useTrackerStore } from "@/store/trackerStore";
@@ -9,6 +8,7 @@ import { MonthlySummary } from "@/components/tracker/MonthlySummary";
 import { NotdienstWeekly } from "@/components/tracker/NotdienstWeekly";
 import { DayEntry } from "@/components/tracker/DayEntry";
 import { PhotoScanModal } from "@/components/tracker/PhotoScanModal";
+import { ZeitMenu } from "@/components/tracker/ZeitMenu";
 import { WelcomeBanner } from "@/components/ui/WelcomeBanner";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
@@ -273,15 +273,10 @@ export default function TrackerPage() {
         )}
       </div>
 
-      {/* Floating Scan Button — above BottomNav on mobile */}
-      <button
-        onClick={() => plan.can("ocr") ? setScanOpen(true) : setPlusOcr(true)}
-        className="floating-scan"
-        title={plan.can("ocr") ? "Stundenzettel scannen" : "Stundenzettel scannen (Plus)"}
-        aria-label={plan.can("ocr") ? "Stundenzettel scannen" : "Stundenzettel scannen (Plus)"}
-      >
-        <Icon name="camera" />
-      </button>
+      <ZeitMenu
+        scanLabel={plan.can("ocr") ? "Stundenzettel scannen" : "Stundenzettel scannen (Plus)"}
+        onScan={() => plan.can("ocr") ? setScanOpen(true) : setPlusOcr(true)}
+      />
       {plusOcr && <PlusSheet feature="ocr" onClose={() => setPlusOcr(false)} preview={plan.preview} />}
 
       {scanOpen && (

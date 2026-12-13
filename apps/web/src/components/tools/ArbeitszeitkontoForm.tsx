@@ -1,17 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { arbeitszeitkontoXlsxFiles } from "@/lib/excel/arbeitszeitkontoXlsx";
 import { downloadXlsx } from "@/lib/excel/xlsx";
 import { calendarYears } from "@/lib/utils/years";
+import { aktuellerMonat, type Monat } from "@/lib/utils/monat";
 import { BundeslandFeld, Feld, Kleingedrucktes, NachDownload, formGrid, grosserButton } from "./formParts";
 
 /** "38,5" / "-12" → Zahl; alles andere → null */
 const zahl = (v: string) => (/^[+-]?\d{1,4}([.,]\d{1,2})?$/.test(v.trim()) ? Number(v.trim().replace(",", ".")) : null);
 
-export function ArbeitszeitkontoForm() {
-  const jetzt = new Date().getFullYear();
-  const [year, setYear] = useState(new Date().getMonth() >= 10 ? jetzt + 1 : jetzt); // ab November fürs nächste Jahr
+/** ab November fürs nächste Jahr */
+const startJahr = (m: Monat) => (m.month >= 11 ? m.year + 1 : m.year);
+
+export function ArbeitszeitkontoForm({ stand }: { stand: Monat }) {
+  const [heute, setHeute] = useState(stand);
+  const [year, setYear] = useState(startJahr(stand));
   const [wochenStunden, setWochenStunden] = useState("40");
   const [uebertrag, setUebertrag] = useState("0");
   const [bundesland, setBundesland] = useState("");
@@ -19,6 +23,8 @@ export function ArbeitszeitkontoForm() {
   const [firma, setFirma] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+
+  useEffect(() => { const m = aktuellerMonat(); setHeute(m); setYear(startJahr(m)); }, []);
 
   function download() {
     const w = zahl(wochenStunden), u = zahl(uebertrag);
@@ -44,7 +50,7 @@ export function ArbeitszeitkontoForm() {
         <div style={{ minWidth: 0 }}>
           <label className="label" htmlFor="ak-jahr">Jahr</label>
           <select id="ak-jahr" className="input" value={year} onChange={(e) => setYear(Number(e.target.value))}>
-            {calendarYears(jetzt).map((y) => <option key={y} value={y}>{y}</option>)}
+            {calendarYears(heute.year).map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
         </div>
         <Feld id="ak-woche" label="Vertrag: Stunden / Woche" inputMode="decimal" value={wochenStunden} onChange={(e) => setWochenStunden(e.target.value)} />

@@ -1,7 +1,8 @@
 "use client";
 
 import { calendarYears } from "@/lib/utils/years";
-import { useState } from "react";
+import { aktuellerMonat, type Monat } from "@/lib/utils/monat";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BUNDESLAENDER } from "@/lib/utils/feiertage";
 import { buildStundenzettelXlsx, excelFileName } from "@/lib/excel/stundenzettelXlsx";
@@ -12,14 +13,16 @@ const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.s
  * Formular für /stundenzettel-excel-vorlage. Die Datei entsteht synchron im Klick
  * (iOS Safari blockiert Downloads nach einem await).
  */
-export function StundenzettelExcelForm() {
-  const now = new Date();
-  const [year, setYear] = useState(now.getFullYear());
+export function StundenzettelExcelForm({ stand }: { stand: Monat }) {
+  const [heute, setHeute] = useState(stand);
+  const [year, setYear] = useState(stand.year);
   const [bundesland, setBundesland] = useState("");
   const [name, setName] = useState("");
   const [firma, setFirma] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+
+  useEffect(() => { const m = aktuellerMonat(); setHeute(m); setYear(m.year); }, []);
 
   function download() {
     setError(null);
@@ -40,7 +43,7 @@ export function StundenzettelExcelForm() {
     }
   }
 
-  const years = calendarYears(now.getFullYear());
+  const years = calendarYears(heute.year);
 
   return (
     <div className="card" style={{ padding: "clamp(14px, 3vw, 22px)" }}>

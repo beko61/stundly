@@ -1,3 +1,10 @@
+## 2026-12-13 (254) – v0.119.1: React-Fehler 418 behoben
+
+Kullanıcı: Kokpit'te "Minified React error #418", 27 kez.
+- Beta bitiş tarihi ziyaretçinin saat dilimiyle yazılıyordu: Amerika'da "30. März", sunucuda "31. März" → /pricing, /register, /demo sayfalarında hata. Artık UTC sabit (`lib/beta.ts`).
+- Üç şablon sayfası (Stundenzettel PDF/Excel, Arbeitszeitkonto) yayın ayını sabit yazıyordu; 1 Ocak'tan sonra Almanya'da da aynı hatayı verecekti. Artık `lib/utils/monat.ts` ile sayfa açıldıktan sonra güncelleniyor.
+- Test: public.e2e'ye Amerika saat dilimi ve gelecek yıl testi eklendi. Giriş sonrası sayfalar (Start, Zeit, Urlaub, Gehalt, Berichte, Profil) iki saat diliminde de temiz.
+
 ## 2026-12-13 (253) – v0.119.0: Zeit: ein Knopf für Scan und Kontakt
 
 Kullanıcı: "Kamera ve yazma var onlari tek buton yap acilsin o butünun üstüne oku al".

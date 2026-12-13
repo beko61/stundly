@@ -28,6 +28,37 @@ for (const [path, heading] of PAGES) {
   });
 }
 
+test("Andere Zeitzone oder anderer Monat als der Server: kein Hydration-Fehler (React 418)", async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  const amerika = await browser.newContext({ baseURL: baseURL!, locale: "en-US", timezoneId: "America/Los_Angeles" });
+  for (const path of ["/pricing", "/register", "/demo"]) {
+    const page = await amerika.newPage();
+    page.on("pageerror", (e) => errors.push(`${path}: ${e.message.slice(0, 120)}`));
+    await page.goto(path);
+    await page.waitForTimeout(1500);
+    await expect(page.locator("body")).not.toContainText("30. März 2027");
+    await page.close();
+  }
+  await amerika.close();
+
+  // Seite im alten Jahr gebaut, Besuch im neuen
+  const jahr = new Date().getFullYear() + 1;
+  const spaeter = await browser.newContext({ baseURL: baseURL!, locale: "de-DE", timezoneId: "Europe/Berlin" });
+  await spaeter.clock.setFixedTime(new Date(`${jahr}-02-10T10:00:00Z`));
+  for (const [path, jahrFeld] of [["/stundenzettel-vorlage", "#sz-jahr"], ["/stundenzettel-excel-vorlage", "#sx-jahr"], ["/arbeitszeitkonto-vorlage", "#ak-jahr"]] as const) {
+    const page = await spaeter.newPage();
+    page.on("pageerror", (e) => errors.push(`${path}: ${e.message.slice(0, 120)}`));
+    await page.goto(path);
+    await expect(page.locator(jahrFeld)).toHaveValue(String(jahr));
+    if (path === "/stundenzettel-vorlage") await expect(page.locator("#sz-monat")).toHaveValue("2");
+    await page.waitForTimeout(1000);
+    await page.close();
+  }
+  await spaeter.close();
+  expect(errors).toEqual([]);
+});
+
 test("Vorlagen lassen sich ohne Anmeldung herunterladen", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("stundly_cookie_consent", "rejected"));
   const datei = async (knopf: string) => {

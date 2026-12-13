@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Abschnitt, Punkte, ToolPage } from "@/components/marketing/ToolPage";
 import { ArbeitszeitkontoForm } from "@/components/tools/ArbeitszeitkontoForm";
+import { aktuellerMonat } from "@/lib/utils/monat";
 
 export const metadata: Metadata = {
   title: "Arbeitszeitkonto-Vorlage für Excel – kostenlos",
@@ -42,7 +43,7 @@ export default function ArbeitszeitkontoVorlagePage() {
     <ToolPage
       h1="Arbeitszeitkonto-Vorlage für Excel"
       intro="Trag pro Woche deine Stunden ein, die Datei rechnet Plus und Minus mit. Der Übertrag aus dem Vorjahr ist schon berücksichtigt."
-      tool={<ArbeitszeitkontoForm />}
+      tool={<ArbeitszeitkontoForm stand={aktuellerMonat()} />}
       faq={faq}
       cta={{
         title: "Der Saldo ohne Tabelle",

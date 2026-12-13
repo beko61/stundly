@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FREE_UNTIL_TEXT } from "@/lib/beta";
 import { StundenzettelVorlageForm } from "@/components/tools/StundenzettelVorlageForm";
+import { aktuellerMonat } from "@/lib/utils/monat";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
 export const metadata: Metadata = {
@@ -75,7 +76,7 @@ export default function StundenzettelVorlagePage() {
       </section>
 
       <section style={{ padding: "0 16px 32px", maxWidth: 760, margin: "0 auto" }}>
-        <StundenzettelVorlageForm />
+        <StundenzettelVorlageForm stand={aktuellerMonat()} />
       </section>
 
       <section style={{ padding: "24px 16px", maxWidth: 760, margin: "0 auto" }}>

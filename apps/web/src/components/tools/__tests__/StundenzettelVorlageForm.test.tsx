@@ -8,10 +8,11 @@ vi.mock("@/lib/pdf/stundenzettelVorlagePdf", async (orig) => {
 });
 
 import { StundenzettelVorlageForm } from "../StundenzettelVorlageForm";
+import { aktuellerMonat } from "@/lib/utils/monat";
 
 describe("StundenzettelVorlageForm", () => {
   it("lädt jsPDF vor, erstellt beim Klick das PDF mit den Eingaben und zeigt danach den Hinweis", async () => {
-    render(<StundenzettelVorlageForm />);
+    render(<StundenzettelVorlageForm stand={aktuellerMonat()} />);
     // jsPDF-Vorladen dauert bei voller Testsuite länger als das Standard-Timeout (1 s)
     const btn = await screen.findByRole("button", { name: /herunterladen/ }, { timeout: 5000 });
     await waitFor(() => expect(btn).not.toBeDisabled());
@@ -28,7 +29,7 @@ describe("StundenzettelVorlageForm", () => {
   });
 
   it("Monatsübersicht: dieses und nächstes Jahr, Klick wählt Monat und Jahr im Formular", () => {
-    render(<StundenzettelVorlageForm />);
+    render(<StundenzettelVorlageForm stand={aktuellerMonat()} />);
     const y = new Date().getFullYear();
     expect(screen.getByRole("heading", { name: `Stundenzettel ${y} – alle Monate als PDF` })).toBeTruthy();
     expect(screen.getByRole("heading", { name: `Stundenzettel ${y + 1} – alle Monate als PDF` })).toBeTruthy();

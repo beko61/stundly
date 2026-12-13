@@ -1,6 +1,7 @@
 "use client";
 
 import { calendarYears } from "@/lib/utils/years";
+import { aktuellerMonat, type Monat } from "@/lib/utils/monat";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { jsPDF as JsPDF } from "jspdf";
@@ -11,10 +12,10 @@ import { MONATE, buildStundenzettelJahr, buildStundenzettelVorlage, vorlageFileN
  * Formular für /stundenzettel-vorlage. jsPDF wird beim Öffnen vorgeladen, damit der
  * Download synchron im Klick passiert (iOS Safari blockiert Downloads nach einem await).
  */
-export function StundenzettelVorlageForm() {
-  const now = new Date();
-  const [month, setMonth] = useState(now.getMonth() + 1);
-  const [year, setYear] = useState(now.getFullYear());
+export function StundenzettelVorlageForm({ stand }: { stand: Monat }) {
+  const [heute, setHeute] = useState(stand);
+  const [month, setMonth] = useState(stand.month);
+  const [year, setYear] = useState(stand.year);
   const [bundesland, setBundesland] = useState("");
   const [name, setName] = useState("");
   const [firma, setFirma] = useState("");
@@ -23,6 +24,8 @@ export function StundenzettelVorlageForm() {
   const [done, setDone] = useState(false);
   const pdfCtor = useRef<typeof JsPDF | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { const m = aktuellerMonat(); setHeute(m); setMonth(m.month); setYear(m.year); }, []);
 
   useEffect(() => {
     import("jspdf")
@@ -43,8 +46,8 @@ export function StundenzettelVorlageForm() {
     }
   }
 
-  const years = calendarYears(now.getFullYear() - 1);
-  const overviewYears = [now.getFullYear(), now.getFullYear() + 1];
+  const years = calendarYears(heute.year - 1);
+  const overviewYears = [heute.year, heute.year + 1];
 
   function pick(y: number, m: number) {
     setYear(y);

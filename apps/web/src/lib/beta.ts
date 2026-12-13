@@ -23,9 +23,9 @@ export const BETA_MODE = true;
 /** Beta: Live 07.06.2026; ursprünglich bis 07.09.2026, am 28.09.2026 verlängert bis 31.03.2027. */
 export const BETA_END_DATE = "2027-03-31";
 
-/** Lokal formatiertes Datum für die UI ("07. September 2026") */
+/** Formatiertes Datum für die UI ("07. September 2026"); UTC fest, sonst zeigt der Browser in Amerika den Vortag (React-Fehler 418) */
 export const BETA_END_DATE_LABEL = new Date(BETA_END_DATE)
-  .toLocaleDateString("de-DE", { day: "2-digit", month: "long", year: "numeric" });
+  .toLocaleDateString("de-DE", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" });
 
 /**
  * Öffentliche Texte sagen nicht "Beta" (wirkt wie "unfertig, nutzt keiner"), sondern Einführungsangebot.

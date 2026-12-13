@@ -13,5 +13,5 @@
  * Kullanıldığı yerler: Sidebar footer, Settings (Abmelden altı), PDF dosyaları.
  */
 
-export const STUNDLY_VERSION = "0.117.0";
+export const STUNDLY_VERSION = "0.117.1";
 export const STUNDLY_VERSION_LABEL = `Stundly v${STUNDLY_VERSION}`;

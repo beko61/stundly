@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FREE_UNTIL_TEXT } from "@/lib/beta";
-import { NotdienstNettoRechner, NOTDIENST_REGISTER_HREF } from "@/components/tools/NotdienstNettoRechner";
+import { NotdienstNettoRechner } from "@/components/tools/NotdienstNettoRechner";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
 export const metadata: Metadata = {
@@ -54,7 +54,7 @@ export default function NotdienstpauschalePage() {
     <div style={{ background: "var(--bg)", minHeight: "100dvh" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
-      <SiteNav registerHref={NOTDIENST_REGISTER_HREF} />
+      <SiteNav />
 
       <section style={{ padding: "24px 16px 8px", maxWidth: 860, margin: "0 auto" }}>
         <h1 style={{ fontSize: "clamp(22px, 5vw, 40px)", fontWeight: 600, lineHeight: 1.15, marginBottom: 14 }}>
@@ -112,7 +112,7 @@ export default function NotdienstpauschalePage() {
             auch ohne Netz. Die Pauschale fließt in deine monatliche Brutto→Netto-Rechnung.
             {FREE_UNTIL_TEXT}.
           </p>
-          <Link href={NOTDIENST_REGISTER_HREF} className="btn btn-primary" style={{ fontSize: 16, padding: "12px 28px", display: "inline-block" }}>
+          <Link href="/register" className="btn btn-primary" style={{ fontSize: 16, padding: "12px 28px", display: "inline-block" }}>
             Kostenlos starten
           </Link>
           <div style={{ marginTop: 12, fontSize: 12, color: "var(--muted)" }}>

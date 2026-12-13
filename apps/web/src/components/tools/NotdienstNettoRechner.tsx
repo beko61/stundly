@@ -5,9 +5,6 @@ import Link from "next/link";
 import type { Steuerklasse, KirchensteuerRate } from "@workly/shared";
 import { calcNotdienstNetto } from "@/lib/tools/notdienstNetto";
 
-/** Herkunft im Super-Admin-Kokpit: "tool · notdienstpauschale" */
-export const NOTDIENST_REGISTER_HREF = "/register?utm_source=tool&utm_campaign=notdienstpauschale";
-
 const euro = (v: number) => v.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 const num = (v: string) => Number(v.replace(",", "."));
 const KLASSEN: Steuerklasse[] = ["I", "II", "III", "IV", "V", "VI"];
@@ -81,7 +78,7 @@ export function NotdienstNettoRechner() {
           In <strong style={{ color: "var(--text)" }}>Stundly</strong> trägst du deine Notdienst-Wochen am Handy ein —
           die Pauschale fließt automatisch in deine Brutto→Netto-Berechnung für den Monat.
         </span>
-        <Link href={NOTDIENST_REGISTER_HREF} className="btn btn-primary" style={{ textDecoration: "none" }}>Kostenlos starten →</Link>
+        <Link href="/register" className="btn btn-primary" style={{ textDecoration: "none" }}>Kostenlos starten →</Link>
       </div>
     </div>
   );

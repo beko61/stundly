@@ -5,7 +5,7 @@ import { BETA_PRICE_LINE } from "@/lib/pricing";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
 import { LineIcon, type LineIconName } from "@/components/marketing/LineIcon";
-const REGISTER_HREF = "/register?as=company&utm_source=seo&utm_campaign=stundenzettel-genehmigen";
+const REGISTER_HREF = "/register?as=company";
 
 export const metadata: Metadata = {
   title: "Stundenzettel genehmigen – Checkliste für Chefs",

@@ -8,9 +8,6 @@ import { MINDESTLOHN_CURRENT, formatMindestlohn } from "@/lib/mindestlohn";
 const euro = (v: number) => v.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 const num = (v: string) => Number(v.replace(",", "."));
 
-/** Herkunft im Super-Admin-Kokpit: "tool · rufbereitschaft" */
-export const RUF_REGISTER_HREF = "/register?utm_source=tool&utm_campaign=rufbereitschaft";
-
 export function RufbereitschaftRechner() {
   const [lohn, setLohn]       = useState("20");
   const [modell, setModell]   = useState<RufModell>("stunden");
@@ -107,7 +104,7 @@ export function RufbereitschaftRechner() {
           Nicht jede Woche neu rechnen: In <strong style={{ color: "var(--text)" }}>Stundly</strong> trägst du Notdienst und Einsätze am Handy ein —
           Pauschale und Stunden landen automatisch in deiner Monatsübersicht.
         </span>
-        <Link href={RUF_REGISTER_HREF} className="btn btn-primary" style={{ textDecoration: "none" }}>Kostenlos starten →</Link>
+        <Link href="/register" className="btn btn-primary" style={{ textDecoration: "none" }}>Kostenlos starten →</Link>
       </div>
     </div>
   );

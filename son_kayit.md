@@ -1,3 +1,10 @@
+## 2026-12-13 (250) – v0.117.1: Werbekampagne geht auf drei Seiten nicht mehr verloren
+
+Kullanıcı: "Reklam linklerini düzelt".
+- Hata: /notdienstpauschale-rechner, /rufbereitschaft-verguetung ve /stundenzettel-genehmigen sayfalarında kayıt linkindeki sabit utm, reklamın utm'sini eziyordu. Linkler artık düz `/register` (firma sayfası `?as=company`).
+- Hangi sayfadan gelindiği `landing_page` ile ölçülüyor (Kokpit "İlk açtıkları sayfa"). Eski kayıtlardaki "tool · …" etiketleri kalır.
+- Test: utm.e2e.ts artık dört sayfayı deniyor.
+
 ## 2026-12-12 (249) – v0.117.0: Acht neue Seiten mit Vorlagen, Rechner und Vergleichen
 
 Kullanıcı: "Ne yapicaksa bütün herseyi sormadan yap son raporu ver" (plan 2–9; sayfa başına onay kuralını kaldırdı).

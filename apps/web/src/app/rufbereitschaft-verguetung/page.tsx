@@ -5,7 +5,7 @@ import { RufbereitschaftRechner } from "@/components/tools/RufbereitschaftRechne
 
 import { SiteNav } from "@/components/marketing/SiteNav";
 export const metadata: Metadata = {
-  title: "Rufbereitschaft Vergütung 2026 – Rechner, Pauschale & Regeln",
+  title: "Rufbereitschaft Vergütung – Rechner, Pauschale & Regeln",
   description:
     "Was bringt eine Woche Rufbereitschaft? Kostenloser Rechner für Bereitschaftspauschale und Einsätze, dazu die Regeln: Arbeitszeit, Mindestlohn, Ruhezeit, Steuer.",
   keywords: [

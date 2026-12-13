@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 const PAGES = [
   ["/", /Stundly/],
   ["/stundenzettel-excel-vorlage", /Stundenzettel-Vorlage für Excel/],
-  ["/stundenzettel-vorlage", /Stundenzettel-Vorlage als PDF/],
+  ["/stundenzettel-vorlage", /Stundenzettel-Vorlage 2027 und 2026 als PDF/],
   ["/stundenzettel-digitalisieren", /Stundenzettel digitalisieren/],
   ["/ueberstundenrechner", /Überstunden/],
   ["/notdienstplan-vorlage", /Notdienstplan-Vorlage für Excel und PDF/],

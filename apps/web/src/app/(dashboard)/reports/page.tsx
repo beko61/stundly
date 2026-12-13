@@ -30,6 +30,7 @@ import { PdfPreview } from "@/components/plan/PdfPreview";
 import { nameParts } from "@/lib/utils/personName";
 import { urlaubskontoFor } from "@/lib/vacation/urlaubskonto";
 import { useCompanyMembership } from "@/hooks/queries/useCompanyMembership";
+import { useSessionUserId } from "@/hooks/useSessionUserId";
 
 const MONTHS = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 const MONTHS_SHORT = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
@@ -162,7 +163,11 @@ export default function ReportsPage() {
   const { data: ndRaw      = [], isLoading: lNd }      = useNotdienstEntriesQuery(ndLoad.start, ndLoad.end);
   const { data: salaryData }                            = useSalarySettingsQuery(year);
 
-  const loading = lEntries || lNd;
+  // Solange die Anmeldung noch ermittelt wird, sind die Abfragen aus und isLoading ist false →
+  // ohne diese Prüfung stand kurz ein Saldo ohne die eigenen Stunden da.
+  const sessionPending = useSessionUserId() === undefined;
+
+  const loading = lEntries || lNd || sessionPending;
   const entries = entriesRaw as TimeEntry[];
 
   // Notdienst filter — hafta bu aya/yıla düşenler

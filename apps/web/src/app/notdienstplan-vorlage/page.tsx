@@ -62,6 +62,12 @@ export default function NotdienstplanVorlagePage() {
           ["PDF zum Aushängen", "Derselbe Plan auf A4. Ein halbes Jahr passt auf eine Seite."],
         ]} />
       </Abschnitt>
+      <Abschnitt titel="Auch als Rufbereitschaftsplan">
+        <Punkte punkte={[
+          ["Gleicher Aufbau", "Ob es bei euch Notdienst, Bereitschaft oder Rufbereitschaft heißt: Eine Person ist eine Woche lang dran, danach kommt die nächste."],
+          ["Was die Woche bringt", <>Pauschale und Einsätze rechnest du im <Link href="/rufbereitschaft-verguetung" style={{ color: "var(--accent2)" }}>Rechner für die Rufbereitschaft</Link> durch.</>],
+        ]} />
+      </Abschnitt>
       <Abschnitt titel="Bevor du den Plan aushängst">
         <Punkte punkte={[
           ["Urlaub abgleichen", <>Leg die <Link href="/urlaubsantrag-vorlage" style={{ color: "var(--accent2)" }}>Urlaubsanträge</Link> daneben und tausch Wochen, in denen jemand weg ist.</>],

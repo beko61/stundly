@@ -37,7 +37,7 @@ const problems = [
   },
   {
     q: "Was ist mit Rufbereitschaft (kein Einsatz)?",
-    a: "Anders als Notdienst-Einsatz (aktives Arbeiten): Rufbereitschaft (nur bereit) wird in Version v2 als eigene Kategorie ergänzt. Aktuell empfehlen wir, sie als Notiz im Notdienst-Eintrag zu vermerken.",
+    a: "Als Betrieb planst du die Rufbereitschaft wochenweise, auch reihum. Jeder Mitarbeiter sieht seine Woche im Kalender. Einsätze trägt er mit Uhrzeit ein, das bloße Bereitsein zählt nicht als Arbeitszeit. Nutzt du Stundly allein, trägst du nur die Einsätze ein.",
   },
 ];
 
@@ -64,9 +64,9 @@ export default function NotdienstLandingPage() {
           <span style={{ color: "var(--orange)" }}>Wochen-Zuordnung</span> und Bonus-Berechnung
         </h1>
         <p style={{ fontSize: 16, color: "var(--muted)", lineHeight: 1.7, maxWidth: 640, margin: "0 0 32px" }}>
-          Für Sanitär, Elektro, Heizungsbau: der Notdienst-Einsatz gehört genau zu dem
-          Monat, in dem die Woche beginnt. Stundly rechnet das automatisch —
-          und der Bonus (€/Tag) fließt korrekt in deinen Brutto.
+          Für Sanitär, Elektro, Heizungsbau: eine Notdienst-Woche zählt zu dem Monat,
+          in dem ihr Sonntag liegt. Stundly ordnet das automatisch zu
+          und rechnet den Bonus (€/Tag) in dein Brutto ein.
         </p>
 
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>

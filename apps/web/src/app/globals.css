@@ -916,8 +916,8 @@ body:has(.onboarding-shell) .scroll-top-fab { display: none !important; }
   body:not(:has(.sa-bottom-nav)) .support-fab { bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 /* Einrichtung: "Weiter" ganz unten darf nicht unter dem Banner liegen → Platz zum Hochscrollen */
-body:has(.cookie-banner) .onboarding-shell { padding-bottom: 300px !important; } /* !important wegen inline padding */
-body:has(.cookie-banner) .auth-shell { padding-bottom: 300px; } /* gleiches Problem bei "Registrieren" */
+body:has(.cookie-banner) .onboarding-shell { padding-bottom: 200px !important; } /* !important wegen inline padding */
+body:has(.cookie-banner) .auth-shell { padding-bottom: 200px; } /* gleiches Problem bei "Registrieren" */
 
 .cookie-banner-inner {
   max-width: 1200px;
@@ -943,16 +943,14 @@ body:has(.cookie-banner) .auth-shell { padding-bottom: 300px; } /* gleiches Prob
   font-size: 14px;
 }
 @media (max-width: 560px) {
-  .cookie-banner-text { font-size: 14px; }
-  .cookie-banner-buttons {
-    width: 100%;
-    flex-direction: column-reverse;
-    gap: 8px;
-  }
+  .cookie-banner-inner { gap: 10px; }
+  .cookie-banner-text { font-size: 13px; line-height: 1.45; flex-basis: 100%; }
+  .cookie-banner-buttons { width: 100%; }
   .cookie-banner-btn {
-    width: 100%;
+    flex: 1 1 0;
     min-height: 44px;
-    font-size: 14px;
+    padding: 10px 8px;
+    white-space: nowrap;
   }
 }
 

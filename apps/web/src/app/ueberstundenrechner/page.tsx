@@ -5,7 +5,7 @@ import { UeberstundenRechner } from "@/components/tools/UeberstundenRechner";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
 export const metadata: Metadata = {
-  title: "Überstundenrechner 2026 – Überstunden berechnen (kostenlos)",
+  title: "Überstundenrechner – Überstunden berechnen (kostenlos)",
   description:
     "Überstunden kostenlos berechnen: Arbeitszeiten pro Tag oder Monatsstunden eingeben, Soll aus dem Arbeitsvertrag – sofort Überstunden, Arbeitstage und Wert in Euro. Mit ArbZG-Check.",
   keywords: [

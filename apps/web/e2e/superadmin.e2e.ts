@@ -89,7 +89,12 @@ test("Kokpit: geçici şifre atamak → hedef hesap onunla girer ve değiştirme
   await page.getByRole("button", { name: /Geçici şifre ata/ }).click();
   const temp = await page.locator("#sa-tmp-pw").inputValue();
   expect(temp.length).toBeGreaterThanOrEqual(8);
-  await page.getByRole("button", { name: "Şifreyi ata" }).click();
+  // Auf die Antwort warten: der Dev-Server übersetzt die Route beim ersten Aufruf (im Gesamtlauf > 5 s)
+  const [res] = await Promise.all([
+    page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/api/superadmin/users/"), { timeout: 30_000 }),
+    page.getByRole("button", { name: "Şifreyi ata" }).click(),
+  ]);
+  expect(res.status()).toBe(200);
   await expect(page.getByTestId("temp-password")).toHaveText(temp);
 
   const anon = () => createClient(env.url, env.anon, { auth: { persistSession: false } });

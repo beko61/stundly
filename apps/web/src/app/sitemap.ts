@@ -2,188 +2,38 @@ import type { MetadataRoute } from "next";
 
 const APP_URL = process.env["NEXT_PUBLIC_APP_URL"] ?? "https://stundly.de";
 
+/**
+ * Seiten für Suchmaschinen mit dem Tag der letzten inhaltlichen Änderung (beim Ändern der Seite anpassen).
+ * Kein "heute" eintragen: ein Datum, das sich bei jedem Abruf ändert, ignoriert Google.
+ * Anmeldung und Rechtstexte fehlen hier bewusst, sie sind über die Links im Fuß erreichbar.
+ */
+const SEITEN: [path: string, geaendert: string][] = [
+  ["", "2026-12-12"],
+  ["/pricing", "2026-12-02"],
+  ["/demo", "2026-12-12"],
+  ["/kontakt", "2026-12-02"],
+  ["/firma", "2026-12-12"],
+  ["/handwerker", "2026-12-02"],
+  ["/notdienst-verwaltung", "2026-12-13"],
+  ["/stundenzettel-digitalisieren", "2026-12-12"],
+  ["/stundenzettel-genehmigen", "2026-12-02"],
+  ["/stundenzettel-vorlage", "2026-12-13"],
+  ["/stundenzettel-excel-vorlage", "2026-12-02"],
+  ["/notdienstplan-vorlage", "2026-12-13"],
+  ["/urlaubsantrag-vorlage", "2026-12-12"],
+  ["/rapportzettel-vorlage", "2026-12-12"],
+  ["/arbeitszeitkonto-vorlage", "2026-12-12"],
+  ["/arbeitszeitrechner", "2026-12-12"],
+  ["/ueberstundenrechner", "2026-12-13"],
+  ["/zuschlagsrechner", "2026-12-13"],
+  ["/rufbereitschaft-verguetung", "2026-12-13"],
+  ["/notdienstpauschale-rechner", "2026-12-12"],
+  ["/arbeitszeiterfassung-pflicht-handwerk", "2026-12-12"],
+  ["/vergleich/clockodo", "2026-12-12"],
+  ["/vergleich/crewmeister", "2026-12-12"],
+  ["/vergleich/clockin", "2026-12-12"],
+];
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-  return [
-    {
-      url: APP_URL,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 1.0,
-    },
-    {
-      url: `${APP_URL}/pricing`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/demo`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${APP_URL}/kontakt`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.4,
-    },
-    {
-      url: `${APP_URL}/login`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.4,
-    },
-    {
-      url: `${APP_URL}/register`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.5,
-    },
-    {
-      url: `${APP_URL}/impressum`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: `${APP_URL}/datenschutz`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: `${APP_URL}/agb`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: `${APP_URL}/avv`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: `${APP_URL}/handwerker`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/notdienst-verwaltung`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/ueberstundenrechner`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/zuschlagsrechner`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/rufbereitschaft-verguetung`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/notdienstpauschale-rechner`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/stundenzettel-vorlage`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/stundenzettel-excel-vorlage`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/stundenzettel-genehmigen`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/stundenzettel-digitalisieren`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/notdienstplan-vorlage`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/urlaubsantrag-vorlage`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/rapportzettel-vorlage`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/arbeitszeitkonto-vorlage`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/arbeitszeitrechner`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/arbeitszeiterfassung-pflicht-handwerk`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/firma`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${APP_URL}/vergleich/clockodo`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${APP_URL}/vergleich/crewmeister`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${APP_URL}/vergleich/clockin`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-  ];
+  return SEITEN.map(([path, geaendert]) => ({ url: `${APP_URL}${path}`, lastModified: geaendert }));
 }

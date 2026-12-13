@@ -31,22 +31,21 @@ export function CookieBanner() {
         right: 0,
         background: "var(--surface)",
         borderTop: "1px solid var(--border)",
-        padding: "16px 16px calc(16px + env(safe-area-inset-bottom))",
+        padding: "12px 16px calc(12px + env(safe-area-inset-bottom))",
         zIndex: 9999,
         boxShadow: "0 -4px 24px rgba(27,33,39,0.3)",
       }}
     >
       <div className="cookie-banner-inner">
         <div className="cookie-banner-text">
-          <strong style={{ display: "block", marginBottom: 4 }}>Cookies & Datenschutz</strong>
-          Für den Login brauchen wir notwendige Cookies. Wenn du zustimmst, zählen wir außerdem mit
-          Vercel Analytics, welche Seiten besucht werden. Ändern kannst du das jederzeit in der{" "}
+          Notwendige Cookies brauchen wir für den Login. Wenn du zustimmst, zählen wir mit Vercel Analytics
+          die Seitenbesuche. Jederzeit änderbar in der{" "}
           <Link
             href="/datenschutz"
             style={{ color: "var(--accent2)", textDecoration: "underline" }}
           >
             Datenschutzerklärung
-          </Link>
+          </Link>.
         </div>
         <div className="cookie-banner-buttons">
           <button
@@ -59,7 +58,7 @@ export function CookieBanner() {
           <button
             type="button"
             onClick={() => handle("accepted")}
-            className="btn btn-primary cookie-banner-btn"
+            className="btn cookie-banner-btn"
           >
             Alle akzeptieren
           </button>

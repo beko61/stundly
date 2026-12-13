@@ -5,7 +5,7 @@ import { ZuschlagRechner } from "@/components/tools/ZuschlagRechner";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
 export const metadata: Metadata = {
-  title: "Zuschlagsrechner 2026 – Nacht-, Sonntags- & Feiertagszuschlag steuerfrei berechnen",
+  title: "Zuschlagsrechner: Nacht-, Sonntags- & Feiertagszuschlag",
   description:
     "Kostenloser Rechner für steuerfreie Zuschläge nach § 3b EStG: Nachtzuschlag (25 % / 40 %), Sonntagszuschlag (50 %), Feiertagszuschlag (125 % / 150 %) – minutengenau für Notdienst und Schichtarbeit.",
   keywords: [

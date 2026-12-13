@@ -66,7 +66,7 @@ export default function StundenzettelVorlagePage() {
 
       <section style={{ padding: "24px 16px 8px", maxWidth: 860, margin: "0 auto" }}>
         <h1 style={{ fontSize: "clamp(26px, 5vw, 40px)", fontWeight: 600, lineHeight: 1.15, marginBottom: 14 }}>
-          Stundenzettel-Vorlage als PDF
+          Stundenzettel-Vorlage 2027 und 2026 als PDF
         </h1>
         <p style={{ fontSize: 16, color: "var(--muted)", lineHeight: 1.7, maxWidth: 620, margin: "0 0 24px" }}>
           Monat wählen, Feiertage deines Bundeslands werden automatisch eingetragen — fertig ist dein

@@ -1,3 +1,15 @@
+## 2026-12-13 (251) – v0.117.2: Weniger Hürden beim ersten Besuch
+
+Kullanıcı: "Üye cekmek icin ne gerekiyorsa sen yap … bana 1 kullanici bul" (üç ECC ajanı: kanallar, ilk ziyaret, Google).
+- Çerez penceresi telefonda 260 → 154 px; iki düğme yan yana ve eşit görünümde. "Keine Kreditkarte" satırı artık ilk ekranda.
+- /zuschlagsrechner: kayıt kutusu sonucun hemen altında (diğer hesaplayıcılarda zaten vardı).
+- /notdienst-verwaltung: "Rufbereitschaft v2'de gelecek" eskiydi → bugünkü durum; "Woche beginnt" yanlıştı → haftanın pazarı (uygulamadaki kural).
+- /notdienstplan-vorlage: "Rufbereitschaftsplan" bölümü. /stundenzettel-vorlage: başlıkta 2027 ve 2026.
+- sitemap: her istekte "bugün" yerine gerçek değişiklik tarihi; login/register/hukuki sayfalar çıkarıldı. Sayfa değişince tarihi `sitemap.ts` içinde güncelle.
+- Üç sayfa başlığından 2026 kalktı (zuschlag, überstunden, rufbereitschaft); Zuschlagsrechner başlığı kısaldı.
+- Berichte: oturum yüklenirken bir an kendi saatleri olmadan yanlış bakiye görünüyordu (E2E lohn-jahr buldu) → artık yükleniyor görünümü.
+- Test: vitest 927, tsc, lint, E2E 48/48; 320/375/1280 ölçüldü, taşma yok. superadmin.e2e artık sunucu yanıtını bekliyor (yük altında 5 sn sınırını aşıyordu).
+
 ## 2026-12-13 (250) – v0.117.1: Werbekampagne geht auf drei Seiten nicht mehr verloren
 
 Kullanıcı: "Reklam linklerini düzelt".

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { calcZuschlaege } from "@/lib/tools/zuschlaege";
 import { BUNDESLAENDER } from "@/lib/utils/feiertage";
@@ -106,6 +107,13 @@ export function ZuschlagRechner() {
               Gerechnet mit höchstens 50 €/h Grundlohn (Steuer) bzw. 25 €/h (Sozialversicherung).
             </p>
           )}
+          <div style={{ marginTop: 18, padding: "14px 16px", borderRadius: 10, background: "var(--surface2)", display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
+            <span style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.5, flex: "1 1 240px" }}>
+              Ein Einsatz ist gerechnet. In <strong style={{ color: "var(--text)" }}>Stundly</strong> hältst du alle Einsätze
+              des Monats am Handy fest, mit Uhrzeit und Bericht als PDF.
+            </span>
+            <Link href="/register" className="btn btn-primary" style={{ textDecoration: "none" }}>Kostenlos starten</Link>
+          </div>
         </div>
       )}
     </div>

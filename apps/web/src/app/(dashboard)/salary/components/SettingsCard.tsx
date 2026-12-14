@@ -223,6 +223,9 @@ export function SettingsCard({
               <input
                 id="ot-carry" className="input" type="number" step="0.25"
                 value={carryDraft ?? settings.ueberstunden_uebertrag ?? overtimeCarry.autoHours}
+                placeholder={String(settings.ueberstunden_uebertrag ?? overtimeCarry.autoHours)}
+                // Automatischer Wert oder 0: leer beginnen — hinter der 0 getippt wäre "0-25" keine Zahl
+                onFocus={() => { if (!settings.ueberstunden_uebertrag) setCarryDraft(""); }}
                 onChange={(e) => {
                   setCarryDraft(e.target.value);
                   const v = parseFloat(e.target.value.replace(",", "."));

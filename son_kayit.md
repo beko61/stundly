@@ -1,3 +1,9 @@
+## 2026-12-14 (256) – v0.119.3: Übertrag auch hinter der automatischen 0 eintippbar
+
+Kullanıcı: "26 ya eksi oluyor 2025 e olmuyor".
+- Hata: "Überstunden aus 2025" alanında otomatik 0 duruyordu; arkasına yazınca "0-25" geçersiz sayı oluyor ve alan 0'a dönüyordu. Artık otomatik değer veya 0 varken alana dokununca boş başlıyor, eski değer silik görünüyor.
+- Test: lohn-jahr.e2e'de 0'ın arkasına "-25" yazılıyor (otomatik 0 ve elle girilmiş 0), veritabanında -25 kontrol ediliyor.
+
 ## 2026-12-14 (255) – v0.119.2: Minusstunden beim Übertrag lassen sich normal eintippen
 
 Kullanıcı: "Eksi 25 saatim varmış, sisteme nasıl kaydedebilirim?" → alan zaten vardı (Gehalt → "Überstunden aus <önceki yıl>").

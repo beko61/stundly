@@ -166,6 +166,47 @@ test("Überstunden-Übertrag im Gehalt korrigieren (Migration 044) und zurück a
   }, { timeout: 15_000 }).toBe("null");
 });
 
+test("Überstunden-Übertrag: -25 lässt sich auch hinter eine vorhandene 0 tippen", async ({ page }) => {
+  await admin.from("salary_settings").delete().eq("user_id", userId);
+  await admin.from("salary_settings").insert({ user_id: userId, valid_from: `${thisYear}-06-10`, monthly_target_hours: 161, hourly_rate: 20 });
+  const gespeichert = async () => {
+    const { data } = await admin.from("salary_settings").select("ueberstunden_uebertrag").eq("user_id", userId).eq("valid_from", `${thisYear}-06-10`);
+    return data?.[0]?.ueberstunden_uebertrag ?? null;
+  };
+
+  await page.goto("/login");
+  const nur = page.getByRole("button", { name: "Nur notwendige" });
+  if (await nur.isVisible()) await nur.click();
+  await page.locator('input[type="email"]').fill(email);
+  await page.locator('input[type="password"]').fill(password);
+  await page.locator('button[type="submit"]').click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"));
+
+  await page.goto("/salary");
+  // 161 = gespeicherte Einstellungen sind geladen (Standard wäre 174)
+  await expect(page.locator('label:has-text("Sollstunden/Monat") + input')).toHaveValue("161", { timeout: 30_000 });
+  const carry = page.getByLabel(`Überstunden aus ${thisYear - 1} (Std.)`);
+  const hinterDieNull = async () => {
+    await expect(carry).toHaveValue("0");
+    await carry.focus();
+    await carry.press("End");
+    await carry.pressSequentially("-25", { delay: 100 });
+    await carry.blur();
+    await expect(carry).toHaveValue("-25");
+    await expect.poll(gespeichert, { timeout: 15_000 }).toBe(-25);
+  };
+
+  // automatischer Wert 0 (Vorjahr ohne Einträge)
+  await expect(page.getByText(`automatisch aus ${thisYear - 1}`)).toBeVisible();
+  await hinterDieNull();
+
+  // selbst eingetragene 0
+  await carry.fill("0");
+  await carry.blur();
+  await expect.poll(gespeichert, { timeout: 15_000 }).toBe(0);
+  await hinterDieNull();
+});
+
 test("Überstunden-Übertrag-Feld auch ohne gespeicherte Lohn-Einstellungen sichtbar", async ({ page }) => {
   await admin.from("salary_settings").delete().eq("user_id", userId);
   await page.goto("/login");

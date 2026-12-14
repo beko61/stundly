@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { SalarySettings } from "@workly/shared";
 import { InfoTooltip } from "@/components/ui/InfoTooltip";
 import { MINDESTLOHN_CURRENT, formatMindestlohn } from "@/lib/mindestlohn";
@@ -71,6 +72,10 @@ export function SettingsCard({
   settings, onChange, loading, settingsSaved, month,
   entriesCount, totalGross, netto, fmtEur, whatIfNettoDelta, locked = {}, simple = false, overtimeCarry,
 }: Props) {
+  // Überstunden-Übertrag während des Tippens: "-" allein ist noch keine Zahl. Früher wurde daraus sofort 0,
+  // das Minus verschwand und aus "-25" wurden 25 Plusstunden.
+  const [carryDraft, setCarryDraft] = useState<string | null>(null);
+
   return (
     <>
       {/* ── Settings ── */}
@@ -217,16 +222,18 @@ export function SettingsCard({
               </label>
               <input
                 id="ot-carry" className="input" type="number" step="0.25"
-                value={settings.ueberstunden_uebertrag ?? overtimeCarry.autoHours}
+                value={carryDraft ?? settings.ueberstunden_uebertrag ?? overtimeCarry.autoHours}
                 onChange={(e) => {
+                  setCarryDraft(e.target.value);
                   const v = parseFloat(e.target.value.replace(",", "."));
-                  onChange(s => ({ ...s, ueberstunden_uebertrag: Number.isFinite(v) ? v : 0 }));
+                  onChange(s => ({ ...s, ueberstunden_uebertrag: Number.isFinite(v) ? v : null })); // leer = automatisch
                 }}
+                onBlur={() => setCarryDraft(null)}
               />
               {settings.ueberstunden_uebertrag == null ? (
                 <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>automatisch aus {overtimeCarry.year - 1}</div>
               ) : (
-                <button type="button" onClick={() => onChange(s => ({ ...s, ueberstunden_uebertrag: null }))}
+                <button type="button" onClick={() => { setCarryDraft(null); onChange(s => ({ ...s, ueberstunden_uebertrag: null })); }}
                   style={{ marginTop: 4, padding: 0, background: "none", border: "none", color: "var(--accent2)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
                   ↺ automatisch ({overtimeCarry.autoHours} Std.)
                 </button>

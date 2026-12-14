@@ -1,3 +1,9 @@
+## 2026-12-14 (255) – v0.119.2: Minusstunden beim Übertrag lassen sich normal eintippen
+
+Kullanıcı: "Eksi 25 saatim varmış, sisteme nasıl kaydedebilirim?" → alan zaten vardı (Gehalt → "Überstunden aus <önceki yıl>").
+- Hata: "-25" yazınca eksi siliniyor, +25 kaydediliyordu (tek başına "-" hemen 0'a çevriliyordu). Artık yazarken olduğu gibi kalıyor; alan boş bırakılırsa otomatik değer geçerli.
+- Test: lohn-jahr.e2e'de "-25" tuş tuş yazılıyor, veritabanında -25 kontrol ediliyor.
+
 ## 2026-12-13 (254) – v0.119.1: React-Fehler 418 behoben
 
 Kullanıcı: Kokpit'te "Minified React error #418", 27 kez.

@@ -146,9 +146,19 @@ test("Überstunden-Übertrag im Gehalt korrigieren (Migration 044) und zurück a
   await expect(page.locator(".card", { hasText: "Gesamt Überstunden" }))
     .toContainText(`inkl. Übertrag aus ${thisYear}: ${formatDur(750, true)}`, { timeout: 30_000 });
 
-  // zurück auf automatisch
+  // Minusstunden Taste für Taste: das Minus darf beim Tippen nicht verschwinden (wurde +25)
   await page.goto("/salary");
   await page.getByLabel("Jahr auswählen").selectOption(String(next));
+  await expect(carry).toHaveValue("12.5", { timeout: 30_000 });
+  await carry.press("Control+a");
+  await carry.pressSequentially("-25", { delay: 100 });
+  await expect(carry).toHaveValue("-25");
+  await expect.poll(async () => {
+    const { data } = await admin.from("salary_settings").select("ueberstunden_uebertrag").eq("user_id", userId).eq("valid_from", `${next}-01-01`);
+    return Number(data?.[0]?.ueberstunden_uebertrag);
+  }, { timeout: 15_000 }).toBe(-25);
+
+  // zurück auf automatisch
   await page.getByRole("button", { name: /automatisch/ }).click();
   await expect.poll(async () => {
     const { data } = await admin.from("salary_settings").select("ueberstunden_uebertrag").eq("user_id", userId).eq("valid_from", `${next}-01-01`);

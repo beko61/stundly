@@ -1,3 +1,11 @@
+## 2026-12-15 (258) – v0.119.5: Überstunden-Übertrag: automatischer Übertrag des Vorjahres zählt im Folgejahr mit
+
+Kullanıcı: Berichte 2027'de "inkl. Übertrag aus 2026: +171h 20m", ama 2026 "Gesamt Überstunden" +146h 20m (−25h aus 2025 dahil).
+- Hata: Otomatik devir = önceki yılın bakiyesi + önceki yılın yalnızca ELLE girilmiş devri. 2026'nın −25h'si 2025 kayıtlarından otomatik geliyordu → 2027'ye geçmiyordu.
+- Düzeltme: lib/vacation/overtimeCarry zincir halinde hesaplıyor (önceki yılın geçerli devri: elle veya otomatik). useOvertimeCarry 5 önceki yılı yıl yıl yüklüyor (her yıl ayrı sorgu, 1000 satır sınırına takılmaz).
+- Test: overtimeCarry.test.ts'e zincir testi; yeni carry-kette.e2e (eski kodla kırmızı: −3932h yerine −1934h, yenisiyle yeşil).
+- Not: kullanıcının 2026 Gehalt'ında "Überstunden ×" (çarpan) alanında -25 duruyor → kullanıcıya söylendi, kendisi düzeltecek.
+
 ## 2026-12-15 (257) – v0.119.4: Urlaub-Panel: unterster Knopf auf dem Handy nicht mehr verdeckt
 
 Kullanıcı: "urlaub sayfasında en alt butonu görmüyorum, yukarı aşağı yapınca düzeliyor".

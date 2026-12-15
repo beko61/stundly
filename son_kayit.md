@@ -1,3 +1,10 @@
+## 2026-12-15 (257) – v0.119.4: Urlaub-Panel: unterster Knopf auf dem Handy nicht mehr verdeckt
+
+Kullanıcı: "urlaub sayfasında en alt butonu görmüyorum, yukarı aşağı yapınca düzeliyor".
+- Hata: "Urlaub planen" paneli pencere olarak işaretli değildi (aria-modal yok) → çerez penceresi ve destek düğmesi gizlenmiyordu; alt menü de aynı katmandaydı (z-index 100) ve "Speichern"in üstüne biniyordu.
+- Düzeltme: panel role="dialog" aria-modal="true", katman 200/201 (alt menünün üstünde); alt boşluğa iPhone güvenli alanı eklendi.
+- Test: yeni urlaub-panel.e2e (375×667): "Speichern"in solu, ortası, sağı üstte mi, hiçbir şey kapatmıyor mu. Düzeltmeden önce çerez penceresi kapattığı için kırmızıydı.
+
 ## 2026-12-14 (256) – v0.119.3: Übertrag auch hinter der automatischen 0 eintippbar
 
 Kullanıcı: "26 ya eksi oluyor 2025 e olmuyor".

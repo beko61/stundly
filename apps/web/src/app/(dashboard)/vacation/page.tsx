@@ -1070,19 +1070,20 @@ export default function VacationPage() {
           <div
             onClick={() => setShowForm(false)}
             style={{
-              position: "fixed", inset: 0, background: "rgba(27,33,39,0.55)", zIndex: 99,
+              position: "fixed", inset: 0, background: "rgba(27,33,39,0.55)", zIndex: 200,
               animation: "fadeIn 180ms ease-out",
             }}
           />
-          <div style={{
+          {/* aria-modal: blendet Cookie-Banner + schwebende Knöpfe aus (globals.css); zIndex über BottomNav (100) */}
+          <div role="dialog" aria-modal="true" aria-label="Urlaub planen" style={{
             position: "fixed", top: 0, right: 0, bottom: 0,
             width: "min(440px, 100vw)",
             background: "var(--bg)", borderLeft: "1px solid var(--border)",
-            zIndex: 100, overflowY: "auto",
+            zIndex: 201, overflowY: "auto",
             animation: "slideInRight 240ms cubic-bezier(0.16, 1, 0.3, 1)",
             boxShadow: "-12px 0 40px rgba(27,33,39,0.4)",
           }}>
-            <div style={{ padding: "calc(env(safe-area-inset-top) + 20px) 22px 60px" }}>
+            <div style={{ padding: "calc(env(safe-area-inset-top) + 20px) 22px calc(env(safe-area-inset-bottom) + 60px)" }}>
               {/* Panel header */}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
                 <div>

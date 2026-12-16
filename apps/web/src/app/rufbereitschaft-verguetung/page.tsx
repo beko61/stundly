@@ -1,24 +1,22 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import Link from "next/link";
 import { FREE_UNTIL_TEXT } from "@/lib/beta";
 import { RufbereitschaftRechner } from "@/components/tools/RufbereitschaftRechner";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
-export const metadata: Metadata = {
+import { SiteFooter } from "@/components/marketing/SiteFooter";
+export const metadata: Metadata = pageMeta({
+  path: "/rufbereitschaft-verguetung",
   title: "Rufbereitschaft Vergütung – Rechner, Pauschale & Regeln",
-  description:
-    "Was bringt eine Woche Rufbereitschaft? Kostenloser Rechner für Bereitschaftspauschale und Einsätze, dazu die Regeln: Arbeitszeit, Mindestlohn, Ruhezeit, Steuer.",
+  description: "Was bringt eine Woche Rufbereitschaft? Kostenloser Rechner für Bereitschaftspauschale und Einsätze, dazu die Regeln: Arbeitszeit, Mindestlohn, Ruhezeit, Steuer.",
+  ogTitle: "Rufbereitschaft Vergütung – Rechner & Regeln",
+  ogDescription: "Bereitschaftstage und Einsätze eingeben, sehen, was die Rufbereitschaft brutto bringt.",
   keywords: [
     "Rufbereitschaft Vergütung", "Rufbereitschaft Rechner", "Rufbereitschaft Pauschale", "Rufbereitschaft Arbeitszeit",
     "Rufbereitschaft Bereitschaftsdienst Unterschied", "Notdienst Vergütung", "Rufbereitschaft Mindestlohn",
   ],
-  alternates: { canonical: "/rufbereitschaft-verguetung" },
-  openGraph: {
-    title: "Rufbereitschaft Vergütung – Rechner & Regeln",
-    description: "Bereitschaftstage und Einsätze eingeben, sehen, was die Rufbereitschaft brutto bringt.",
-    type: "website",
-  },
-};
+});
 
 const faq = [
   {
@@ -131,6 +129,7 @@ export default function RufbereitschaftPage() {
           </div>
         </div>
       </section>
+      <SiteFooter />
     </div>
   );
 }

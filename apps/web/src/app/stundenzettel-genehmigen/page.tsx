@@ -1,27 +1,25 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import Link from "next/link";
 import { BETA_END_DATE_LABEL } from "@/lib/beta";
-import { BETA_PRICE_LINE } from "@/lib/pricing";
+import { betaPriceLine } from "@/lib/pricing";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { LineIcon, type LineIconName } from "@/components/marketing/LineIcon";
 const REGISTER_HREF = "/register?as=company";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/stundenzettel-genehmigen",
   title: "Stundenzettel genehmigen – Checkliste für Chefs",
-  description:
-    "Stundenzettel prüfen und freigeben: Worauf Arbeitgeber achten müssen (10 Stunden, Pausen, Ruhezeit, fehlende Tage), wie Korrekturen sauber laufen und wie die Freigabe digital in Minuten geht.",
+  description: "Stundenzettel prüfen und freigeben: worauf Chefs achten (10 Stunden, Pausen, Ruhezeit, fehlende Tage) und wie Korrekturen sauber laufen.",
+  ogTitle: "Stundenzettel genehmigen – Checkliste für Chefs",
+  ogDescription: "Was du vor der Freigabe prüfst und wie der Monatsabschluss digital in Minuten erledigt ist.",
   keywords: [
     "Stundenzettel genehmigen", "Stundenzettel freigeben", "Stundenzettel prüfen",
     "Arbeitszeit genehmigen", "Stundenzettel Arbeitgeber", "Monatsabschluss Arbeitszeit",
   ],
-  alternates: { canonical: "/stundenzettel-genehmigen" },
-  openGraph: {
-    title: "Stundenzettel genehmigen – Checkliste für Chefs",
-    description: "Was du vor der Freigabe prüfst und wie der Monatsabschluss digital in Minuten erledigt ist.",
-    type: "website",
-  },
-};
+});
 
 const checks: { icon: LineIconName; title: string; desc: string }[] = [
   { icon: "clock", title: "Höchstens 10 Stunden am Tag", desc: "Mehr als 10 Stunden Arbeitszeit pro Werktag sind nach § 3 ArbZG nicht zulässig." },
@@ -134,7 +132,7 @@ export default function StundenzettelGenehmigenPage() {
             Monatsabschluss in 5 Minuten
           </h2>
           <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.7, marginBottom: 20 }}>
-            Betrieb anlegen, Mitarbeiter einladen, fertig. Bis {BETA_END_DATE_LABEL} kostenlos. {BETA_PRICE_LINE}.
+            Betrieb anlegen, Mitarbeiter einladen, fertig. Bis {BETA_END_DATE_LABEL} kostenlos. {betaPriceLine("team")}.
           </p>
           <Link href={REGISTER_HREF} className="btn btn-primary" style={{ fontSize: 16, padding: "12px 28px", display: "inline-block" }}>
             Betrieb kostenlos anlegen
@@ -150,6 +148,7 @@ export default function StundenzettelGenehmigenPage() {
           </div>
         </div>
       </section>
+      <SiteFooter />
     </div>
   );
 }

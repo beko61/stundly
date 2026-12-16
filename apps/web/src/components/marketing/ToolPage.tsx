@@ -1,6 +1,7 @@
 import type React from "react";
 import Link from "next/link";
 import { SiteNav } from "./SiteNav";
+import { SiteFooter } from "./SiteFooter";
 import { BETA_END_DATE_LABEL } from "@/lib/beta";
 
 /** Gerüst der öffentlichen Vorlagen- und Rechner-Seiten: Titel, Werkzeug, Inhalt, FAQ (mit JSON-LD), ein Aufruf. */
@@ -88,6 +89,7 @@ export function ToolPage({ h1, intro, tool, children, faq, cta, registerHref = "
           ))}
         </p>
       </section>
+      <SiteFooter />
     </div>
   );
 }

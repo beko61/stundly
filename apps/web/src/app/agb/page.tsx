@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import Link from "next/link";
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { BETA_END_DATE_LABEL } from "@/lib/beta";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/agb",
   title: "AGB",
   description: `Allgemeine Geschäftsbedingungen von Stundly. Während der Beta-Phase alle Funktionen bis ${BETA_END_DATE_LABEL} kostenlos.`,
-};
+});
 
 const SECTIONS: { title: string; content: string }[] = [
   {
@@ -47,7 +50,7 @@ const SECTIONS: { title: string; content: string }[] = [
   {
     title: "§8 Pflichten des Kunden",
     content:
-      "Der Kunde verpflichtet sich, seine Zugangsdaten geheim zu halten und vor unbefugter Nutzung zu schützen. Er ist für die Richtigkeit der von ihm eingegebenen Daten verantwortlich. Eine Weitergabe des Zugangs an Dritte ist nur im Rahmen der gewählten Team-/Business-Pläne und an die dort genannten Mitarbeiter zulässig. Bei Verdacht auf Missbrauch ist der Anbieter zu informieren.",
+      "Der Kunde verpflichtet sich, seine Zugangsdaten geheim zu halten und vor unbefugter Nutzung zu schützen. Er ist für die Richtigkeit der von ihm eingegebenen Daten verantwortlich. Eine Weitergabe des Zugangs an Dritte ist nur im Rahmen der gewählten Firmen-Tarife (Team, Unternehmen) und an die dort genannten Mitarbeiter zulässig. Bei Verdacht auf Missbrauch ist der Anbieter zu informieren.",
   },
   {
     title: "§9 Datenschutz und Datenexport",
@@ -237,6 +240,7 @@ Datum:                              __________________
           </p>
         </div>
       </div>
+      <SiteFooter />
     </div>
   );
 }

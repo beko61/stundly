@@ -1,25 +1,23 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import Link from "next/link";
 import { BETA_END_DATE_LABEL, FREE_UNTIL_TEXT } from "@/lib/beta";
 import { StundenzettelExcelForm } from "@/components/tools/StundenzettelExcelForm";
 import { aktuellerMonat } from "@/lib/utils/monat";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
-export const metadata: Metadata = {
-  title: "Stundenzettel Excel-Vorlage 2026/2027 – kostenlos mit Formeln",
-  description:
-    "Kostenlose Stundenzettel-Vorlage für Excel: 12 Monatsblätter und Jahresübersicht, Stunden, Soll und Überstunden rechnen sich automatisch, Feiertage deines Bundeslands sind schon eingetragen.",
+import { SiteFooter } from "@/components/marketing/SiteFooter";
+export const metadata: Metadata = pageMeta({
+  path: "/stundenzettel-excel-vorlage",
+  title: "Stundenzettel Excel-Vorlage 2027 – kostenlos mit Formeln",
+  description: "Kostenlose Stundenzettel-Vorlage für Excel: 12 Monate plus Jahresübersicht, Überstunden rechnen sich selbst, Feiertage deines Bundeslands eingetragen.",
+  ogTitle: "Stundenzettel Excel-Vorlage – kostenlos mit Formeln",
+  ogDescription: "12 Monate + Jahresübersicht, Überstunden automatisch, Feiertage eingetragen.",
   keywords: [
     "Stundenzettel Excel Vorlage", "Stundenzettel Excel", "Arbeitszeiterfassung Excel Vorlage",
     "Stundenzettel xlsx", "Überstunden Excel Vorlage", "Stundennachweis Excel", "Stundenzettel 2027",
   ],
-  alternates: { canonical: "/stundenzettel-excel-vorlage" },
-  openGraph: {
-    title: "Stundenzettel Excel-Vorlage – kostenlos mit Formeln",
-    description: "12 Monate + Jahresübersicht, Überstunden automatisch, Feiertage eingetragen.",
-    type: "website",
-  },
-};
+});
 
 const faq = [
   {
@@ -154,6 +152,7 @@ export default function StundenzettelExcelVorlagePage() {
           </div>
         </div>
       </section>
+      <SiteFooter />
     </div>
   );
 }

@@ -1,24 +1,22 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import Link from "next/link";
 import { FREE_UNTIL_TEXT } from "@/lib/beta";
 import { UeberstundenRechner } from "@/components/tools/UeberstundenRechner";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
-export const metadata: Metadata = {
+import { SiteFooter } from "@/components/marketing/SiteFooter";
+export const metadata: Metadata = pageMeta({
+  path: "/ueberstundenrechner",
   title: "Überstundenrechner – Überstunden berechnen (kostenlos)",
-  description:
-    "Überstunden kostenlos berechnen: Arbeitszeiten pro Tag oder Monatsstunden eingeben, Soll aus dem Arbeitsvertrag – sofort Überstunden, Arbeitstage und Wert in Euro. Mit ArbZG-Check.",
+  description: "Überstunden kostenlos berechnen: Arbeitszeiten oder Monatsstunden eingeben, Soll aus dem Vertrag – Überstunden, Arbeitstage und Wert in Euro. ArbZG-Check.",
+  ogTitle: "Überstundenrechner – Überstunden kostenlos berechnen",
+  ogDescription: "Arbeitszeiten eingeben, Überstunden und Wert in Euro sofort sehen. Mit Arbeitszeitgesetz-Check.",
   keywords: [
     "Überstundenrechner", "Überstunden berechnen", "Überstunden Rechner", "Überstunden ausrechnen",
     "Überstunden Monat berechnen", "Minusstunden berechnen", "Überstundenzuschlag berechnen",
   ],
-  alternates: { canonical: "/ueberstundenrechner" },
-  openGraph: {
-    title: "Überstundenrechner – Überstunden kostenlos berechnen",
-    description: "Arbeitszeiten eingeben, Überstunden und Wert in Euro sofort sehen. Mit Arbeitszeitgesetz-Check.",
-    type: "website",
-  },
-};
+});
 
 const faq = [
   {
@@ -126,6 +124,7 @@ export default function UeberstundenrechnerPage() {
           </div>
         </div>
       </section>
+      <SiteFooter />
     </div>
   );
 }

@@ -1,25 +1,23 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import Link from "next/link";
 import { FREE_UNTIL_TEXT } from "@/lib/beta";
 import { StundenzettelVorlageForm } from "@/components/tools/StundenzettelVorlageForm";
 import { aktuellerMonat } from "@/lib/utils/monat";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
-export const metadata: Metadata = {
+import { SiteFooter } from "@/components/marketing/SiteFooter";
+export const metadata: Metadata = pageMeta({
+  path: "/stundenzettel-vorlage",
   title: "Stundenzettel-Vorlage 2027 und 2026 – kostenlos als PDF",
-  description:
-    "Stundenzettel als PDF zum Ausdrucken: einzelner Monat oder alle 12 Monate in einer Datei, mit den Feiertagen deines Bundeslands. Mit Beispiel, ohne Anmeldung.",
+  description: "Stundenzettel als PDF zum Ausdrucken: einzelner Monat oder alle 12 Monate in einer Datei, mit den Feiertagen deines Bundeslands. Mit Beispiel, ohne Anmeldung.",
+  ogTitle: "Stundenzettel-Vorlage – kostenlos als PDF",
+  ogDescription: "Monat wählen, Feiertage automatisch, sofort als PDF herunterladen.",
   keywords: [
     "Stundenzettel Vorlage", "Stundenzettel PDF", "Stundenzettel kostenlos", "Stundenzettel 2026", "Stundenzettel 2027",
     "Arbeitszeitnachweis Vorlage", "Stundennachweis Vorlage", "Stundenzettel zum Ausdrucken",
   ],
-  alternates: { canonical: "/stundenzettel-vorlage" },
-  openGraph: {
-    title: "Stundenzettel-Vorlage – kostenlos als PDF",
-    description: "Monat wählen, Feiertage automatisch, sofort als PDF herunterladen.",
-    type: "website",
-  },
-};
+});
 
 const faq = [
   {
@@ -163,6 +161,7 @@ export default function StundenzettelVorlagePage() {
           </div>
         </div>
       </section>
+      <SiteFooter />
     </div>
   );
 }

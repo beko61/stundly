@@ -29,7 +29,8 @@ const SEITEN: [path: string, geaendert: string][] = [
   ["/rufbereitschaft-verguetung", "2026-12-13"],
   ["/notdienstpauschale-rechner", "2026-12-12"],
   ["/arbeitszeiterfassung-pflicht-handwerk", "2026-12-12"],
-  ["/vergleich/clockodo", "2026-12-12"],
+  ["/vergleich", "2026-12-16"],
+  ["/vergleich/clockodo", "2026-12-16"],
   ["/vergleich/crewmeister", "2026-12-12"],
   ["/vergleich/clockin", "2026-12-12"],
 ];

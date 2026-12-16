@@ -1,13 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import { ContactForm } from "./form";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { LineIcon } from "@/components/marketing/LineIcon";
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/kontakt",
   title: "Kontakt",
   description: "Frage, Feedback oder Bug-Report? Schreib direkt an den Entwickler von Stundly — Solo-Indie, Antwort meist in 24h.",
-};
+});
 
 export default function KontaktPage() {
   return (
@@ -49,6 +52,7 @@ export default function KontaktPage() {
           </a>
         </div>
       </section>
+      <SiteFooter />
     </div>
   );
 }

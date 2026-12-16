@@ -1,24 +1,22 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import Link from "next/link";
 import { FREE_UNTIL_TEXT } from "@/lib/beta";
 import { NotdienstNettoRechner } from "@/components/tools/NotdienstNettoRechner";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
-export const metadata: Metadata = {
+import { SiteFooter } from "@/components/marketing/SiteFooter";
+export const metadata: Metadata = pageMeta({
+  path: "/notdienstpauschale-rechner",
   title: "Notdienstpauschale netto – Rechner: Was bleibt übrig?",
-  description:
-    "Wie viel bleibt von deiner Notdienstpauschale nach Steuer und Sozialabgaben? Kostenloser Rechner mit Steuerklasse, dazu die Regeln: steuerpflichtig, sozialversicherungspflichtig, steuerfreie Zuschläge.",
+  description: "Was bleibt von der Notdienstpauschale nach Steuer und Sozialabgaben? Kostenloser Rechner mit Steuerklasse, dazu die Regeln zu Steuer und Zuschlägen.",
+  ogTitle: "Notdienstpauschale netto – was bleibt übrig?",
+  ogDescription: "Gehalt, Pauschale und Steuerklasse eingeben, sehen, was vom Notdienst netto ankommt.",
   keywords: [
     "Notdienstpauschale netto", "Notdienstpauschale Rechner", "Notdienstpauschale versteuern",
     "Notdienstpauschale steuerfrei", "Notdienst Pauschale Handwerk", "Bereitschaftspauschale netto",
   ],
-  alternates: { canonical: "/notdienstpauschale-rechner" },
-  openGraph: {
-    title: "Notdienstpauschale netto – was bleibt übrig?",
-    description: "Gehalt, Pauschale und Steuerklasse eingeben, sehen, was vom Notdienst netto ankommt.",
-    type: "website",
-  },
-};
+});
 
 const faq = [
   {
@@ -124,6 +122,7 @@ export default function NotdienstpauschalePage() {
           </div>
         </div>
       </section>
+      <SiteFooter />
     </div>
   );
 }

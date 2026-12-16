@@ -1,24 +1,21 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import type React from "react";
 import Link from "next/link";
 import { Abschnitt, Punkte, ToolPage, muted } from "@/components/marketing/ToolPage";
 import { PflichtCheck } from "@/components/tools/PflichtCheck";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/arbeitszeiterfassung-pflicht-handwerk",
   title: "Arbeitszeiterfassung: Was ist im Handwerk Pflicht?",
-  description:
-    "Was Handwerksbetriebe heute aufzeichnen müssen, ob Papier reicht und was das neue Gesetz ändern soll. Mit Schnell-Check und Links zu den Quellen.",
+  description: "Was Handwerksbetriebe heute aufzeichnen müssen, ob Papier reicht und was das neue Gesetz ändern soll. Mit Schnell-Check und Links zu den Quellen.",
+  ogTitle: "Arbeitszeiterfassung: Was ist im Handwerk Pflicht?",
+  ogDescription: "Was heute gilt, was geplant ist und was du tun kannst.",
   keywords: [
     "Arbeitszeiterfassung Pflicht", "Arbeitszeiterfassung Handwerk", "Zeiterfassung Pflicht Kleinbetrieb",
     "Arbeitszeiterfassung Pflicht 2026", "Arbeitszeiterfassung Pflicht 2027", "elektronische Zeiterfassung Pflicht",
   ],
-  alternates: { canonical: "/arbeitszeiterfassung-pflicht-handwerk" },
-  openGraph: {
-    title: "Arbeitszeiterfassung: Was ist im Handwerk Pflicht?",
-    description: "Was heute gilt, was geplant ist und was du tun kannst.",
-    type: "article",
-  },
-};
+});
 
 /** Bei jeder inhaltlichen Prüfung anpassen (Gesetzgebung läuft, siehe „Was sich ändern soll“) */
 const STAND = "12. Dezember 2026";

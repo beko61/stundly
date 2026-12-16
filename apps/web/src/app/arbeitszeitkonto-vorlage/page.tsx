@@ -1,23 +1,20 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import { Abschnitt, Punkte, ToolPage } from "@/components/marketing/ToolPage";
 import { ArbeitszeitkontoForm } from "@/components/tools/ArbeitszeitkontoForm";
 import { aktuellerMonat } from "@/lib/utils/monat";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/arbeitszeitkonto-vorlage",
   title: "Arbeitszeitkonto-Vorlage für Excel – kostenlos",
-  description:
-    "Arbeitszeitkonto als Excel: eine Zeile pro Woche, Plus- und Minusstunden laufen mit, Übertrag und Feiertage sind eingetragen. Kostenlos, ohne Anmeldung.",
+  description: "Arbeitszeitkonto als Excel: eine Zeile pro Woche, Plus- und Minusstunden laufen mit, Übertrag und Feiertage sind eingetragen. Kostenlos, ohne Anmeldung.",
+  ogTitle: "Arbeitszeitkonto-Vorlage für Excel",
+  ogDescription: "Eine Zeile pro Woche, der Saldo rechnet mit.",
   keywords: [
     "Arbeitszeitkonto Vorlage", "Arbeitszeitkonto Excel", "Überstundenkonto Excel", "Zeitkonto Vorlage",
     "Plus und Minusstunden Excel", "Stundenkonto Vorlage", "Arbeitszeitkonto 2027",
   ],
-  alternates: { canonical: "/arbeitszeitkonto-vorlage" },
-  openGraph: {
-    title: "Arbeitszeitkonto-Vorlage für Excel",
-    description: "Eine Zeile pro Woche, der Saldo rechnet mit.",
-    type: "website",
-  },
-};
+});
 
 const faq = [
   {

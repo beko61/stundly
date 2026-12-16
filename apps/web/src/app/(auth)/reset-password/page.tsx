@@ -166,8 +166,9 @@ export default function ResetPasswordPage() {
 
       <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <div>
-          <label className="label">Neues Passwort</label>
+          <label className="label" htmlFor="reset-password">Neues Passwort</label>
           <input
+            id="reset-password"
             className="input"
             type="password"
             value={password}
@@ -181,8 +182,9 @@ export default function ResetPasswordPage() {
         </div>
 
         <div>
-          <label className="label">Passwort bestätigen</label>
+          <label className="label" htmlFor="reset-password-confirm">Passwort bestätigen</label>
           <input
+            id="reset-password-confirm"
             className="input"
             type="password"
             value={confirmPassword}

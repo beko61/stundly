@@ -1,22 +1,19 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import { Abschnitt, Punkte, ToolPage } from "@/components/marketing/ToolPage";
 import { RapportzettelForm } from "@/components/tools/RapportzettelForm";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/rapportzettel-vorlage",
   title: "Rapportzettel-Vorlage – kostenlos als PDF",
-  description:
-    "Rapportzettel für Handwerker: Kunde, Arbeiten, Stunden, Material und Unterschrift auf einer Seite. Online ausfüllen oder leer ausdrucken, ohne Anmeldung.",
+  description: "Rapportzettel für Handwerker: Kunde, Arbeiten, Stunden, Material und Unterschrift auf einer Seite. Online ausfüllen oder leer ausdrucken, ohne Anmeldung.",
+  ogTitle: "Rapportzettel-Vorlage als PDF",
+  ogDescription: "Kunde, Arbeiten, Stunden, Material und Unterschrift auf einer Seite.",
   keywords: [
     "Rapportzettel Vorlage", "Rapportzettel PDF", "Rapportzettel kostenlos", "Regiebericht Vorlage",
     "Arbeitsbericht Handwerker Vorlage", "Rapportzettel ausfüllen", "Rapportzettel zum Ausdrucken",
   ],
-  alternates: { canonical: "/rapportzettel-vorlage" },
-  openGraph: {
-    title: "Rapportzettel-Vorlage als PDF",
-    description: "Kunde, Arbeiten, Stunden, Material und Unterschrift auf einer Seite.",
-    type: "website",
-  },
-};
+});
 
 const faq = [
   {

@@ -40,7 +40,7 @@ function mapError(msg: string): string {
   if (msg.includes("already registered") || msg.includes("already been registered"))
     return "Diese E-Mail-Adresse ist bereits registriert.";
   if (msg.includes("Password should be at least"))
-    return "Das Passwort muss mindestens 10 Zeichen lang sein.";
+    return "Das Passwort muss mindestens 8 Zeichen lang sein.";
   if (msg.includes("Unable to validate email") || msg.includes("invalid email"))
     return "Bitte eine gültige E-Mail-Adresse eingeben.";
   if (msg.includes("rate limit") || msg.includes("too many"))
@@ -71,10 +71,10 @@ function RegisterForm() {
   const [companyName, setCompanyName]   = useState<string | null>(null);
   const [source, setSource]             = useState(referredBy ? "kollege" : "");
 
-  // P1 fix — Password strength: min 10 karakter + en az 1 rakam veya
+  // P1 fix — Password strength: min 8 karakter (wie Passwort ändern/zurücksetzen, schemas.ts) + en az 1 rakam veya
   // özel karakter. Payroll-adjacent SaaS için 6 karakter compliance riski.
   function passwordStrengthError(pw: string): string | null {
-    if (pw.length < 10) return "Passwort muss mindestens 10 Zeichen lang sein.";
+    if (pw.length < 8) return "Passwort muss mindestens 8 Zeichen lang sein.";
     if (!/[0-9]/.test(pw) && !/[^A-Za-z0-9]/.test(pw)) {
       return "Passwort muss mindestens eine Zahl oder ein Sonderzeichen enthalten.";
     }
@@ -233,8 +233,9 @@ function RegisterForm() {
 
       <form onSubmit={handleRegister} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <div>
-          <label className="label">Vollständiger Name</label>
+          <label className="label" htmlFor="register-name">Vollständiger Name</label>
           <input
+            id="register-name"
             className="input"
             type="text"
             value={fullName}
@@ -246,8 +247,9 @@ function RegisterForm() {
         </div>
 
         <div>
-          <label className="label">E-Mail</label>
+          <label className="label" htmlFor="register-email">E-Mail</label>
           <input
+            id="register-email"
             className="input"
             type="email"
             value={email}
@@ -266,19 +268,20 @@ function RegisterForm() {
         </div>
 
         <div>
-          <label className="label">Passwort</label>
+          <label className="label" htmlFor="register-password">Passwort</label>
           <input
+            id="register-password"
             className="input"
             type="password"
             value={password}
             onChange={e => setPassword(e.target.value)}
             placeholder="Passwort"
             required
-            minLength={10}
+            minLength={8}
             autoComplete="new-password"
           />
           <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>
-            Mindestens 10 Zeichen, mit mindestens einer Zahl oder einem Sonderzeichen.
+            Mindestens 8 Zeichen, mit mindestens einer Zahl oder einem Sonderzeichen.
           </p>
         </div>
 

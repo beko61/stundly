@@ -83,8 +83,9 @@ export default function ForgotPasswordPage() {
 
       <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <div>
-          <label className="label">E-Mail</label>
+          <label className="label" htmlFor="forgot-email">E-Mail</label>
           <input
+            id="forgot-email"
             className="input"
             type="email"
             value={email}

@@ -1,23 +1,21 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import Link from "next/link";
 import { BETA_END_DATE_LABEL } from "@/lib/beta";
-import { BETA_PRICE_LINE } from "@/lib/pricing";
+import { betaPriceLine } from "@/lib/pricing";
 import { isReferralCode } from "@/lib/marketing/referral";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { FotoTabelleMock } from "@/components/marketing/FotoTabelleMock";
 import { LineIcon, type LineIconName } from "@/components/marketing/LineIcon";
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/firma",
   title: "Für Betriebe — Stundenzettel fotografieren",
-  description:
-    "Papier-Stundenzettel fotografieren, Tabelle prüfen, Lohn-Vorbereitung ans Lohnbüro schicken. Zeiterfassung für Handwerksbetriebe.",
-  alternates: { canonical: "/firma" },
-  openGraph: {
-    title: "Stundly für Betriebe",
-    description: "Stundenzettel fotografieren, prüfen, ans Lohnbüro schicken.",
-    type: "website",
-  },
-};
+  description: "Papier-Stundenzettel fotografieren, Tabelle prüfen, Lohn-Vorbereitung ans Lohnbüro schicken. Zeiterfassung für Handwerksbetriebe.",
+  ogTitle: "Stundly für Betriebe",
+  ogDescription: "Stundenzettel fotografieren, prüfen, ans Lohnbüro schicken.",
+});
 
 const steps = [
   { n: "1", title: "Zettel fotografieren", desc: "Wochenliste oder Stundenzettel, auch mit mehreren Namen. Die KI liest Namen, Tage, Zeiten, Urlaub und Krank." },
@@ -25,14 +23,14 @@ const steps = [
   { n: "3", title: "Ans Lohnbüro schicken", desc: "Soll, Ist, Überstunden, Urlaub, Krank und Notdienst-Pauschalen pro Mitarbeiter — als CSV und PDF, auf Wunsch automatisch am 5." },
 ];
 
-const features: { icon: LineIconName; title: string; desc: string }[] = [
+const features: { icon: LineIconName; title: string; desc: React.ReactNode }[] = [
   { icon: "phone", title: "Später direkt am Handy", desc: "Deine Leute können Zeiten, Urlaub, Krank und Notdienste auch selbst eintragen — auch ohne Netz auf der Baustelle." },
   { icon: "siren", title: "Notdienst-Zentrale", desc: "Rufbereitschaft planen (auch reihum automatisch), alle Einsätze mit Fotos, Unterschrift und PDF-Bericht, Bezahlt-Status, CSV für die Rechnung." },
   { icon: "pencil", title: "Korrekturen nur mit Grund", desc: "Du kannst Zeiten korrigieren — der Mitarbeiter sieht Vorher, Nachher und deinen Grund. Das schafft Vertrauen statt Streit." },
   { icon: "lock", title: "Monat freigeben", desc: "Mitarbeiter reichen ihren Monat ein, Stundly markiert lange Tage, fehlende Pausen und fehlende Tage, du gibst frei. Danach ist er gesperrt — wichtig für Lohn und Betriebsprüfung." },
   { icon: "file", title: "Verträge im Griff", desc: "Wochenstunden, Urlaubsanspruch und Beschäftigungsbeginn legst du fest — Soll und Urlaubskonto rechnen sich daraus." },
   { icon: "mail", title: "Montags-Überblick", desc: "Jeden Montag eine kurze Mail: Team-Stunden, wer Rufbereitschaft hat, was zu erledigen ist." },
-  { icon: "shield", title: "Kein GPS, keine Überwachung", desc: "Stundly erfasst Zeiten, nicht Standorte. Server in Frankfurt (EU), AVV auf Anfrage." },
+  { icon: "shield", title: "Kein GPS, keine Überwachung", desc: <>Stundly erfasst Zeiten, nicht Standorte. Server in Frankfurt (EU), <Link href="/avv" style={{ color: "var(--accent2)" }}>AVV</Link> auf Anfrage.</> },
 ];
 
 export default async function FirmaPage({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
@@ -106,7 +104,7 @@ export default async function FirmaPage({ searchParams }: { searchParams: Promis
           <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 10 }}>In 2 Minuten eingerichtet</h2>
           <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.6, marginBottom: 22 }}>
             Betrieb anlegen, Mitarbeiter hinzufügen, fertig. Wer Stundly schon privat nutzt, behält seine Einträge.
-            Bis {BETA_END_DATE_LABEL} kostenlos. {BETA_PRICE_LINE}.
+            Bis {BETA_END_DATE_LABEL} kostenlos. {betaPriceLine("team")}.
           </p>
           <Link href={registerHref} className="btn btn-primary" style={{ fontSize: 16, padding: "12px 28px", display: "inline-block" }}>Jetzt starten</Link>
           <div style={{ marginTop: 12, fontSize: 12, color: "var(--muted)" }}>
@@ -118,6 +116,7 @@ export default async function FirmaPage({ searchParams }: { searchParams: Promis
           </div>
         </div>
       </section>
+      <SiteFooter />
     </div>
   );
 }

@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import { Abschnitt, Punkte, ToolPage } from "@/components/marketing/ToolPage";
 import { STUNDLY, VergleichTabelle, type VergleichZeile } from "@/components/marketing/Vergleich";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/vergleich/crewmeister",
   title: "Stundly oder Crewmeister? Vergleich für Handwerker",
-  description:
-    "Crewmeister und Stundly im Vergleich: Preis, GPS, Projekte, Notdienst, Papierzettel und Export. Mit klarer Empfehlung, wann Crewmeister besser passt.",
+  description: "Crewmeister und Stundly im Vergleich: Preis, GPS, Projekte, Notdienst, Papierzettel und Export. Mit klarer Empfehlung, wann Crewmeister besser passt.",
+  ogTitle: "Stundly oder Crewmeister?",
+  ogDescription: "Vergleich für Handwerksbetriebe, mit Angaben von der Website des Anbieters.",
   keywords: ["Crewmeister Alternative", "Stundly Crewmeister Vergleich", "Crewmeister Preise", "Zeiterfassung Handwerk Vergleich"],
-  alternates: { canonical: "/vergleich/crewmeister" },
-  openGraph: {
-    title: "Stundly oder Crewmeister?",
-    description: "Vergleich für Handwerksbetriebe, mit Angaben von der Website des Anbieters.",
-    type: "website",
-  },
-};
+});
 
 const zeilen: VergleichZeile[] = [
   { thema: "Preis", stundly: STUNDLY.preis, andere: "Ab 1,50 € (Go), 2 € (Easy) und 3 € (Pro) pro Nutzer und Monat bei jährlicher Zahlung, zuzüglich MwSt. Der Preis hängt von der Mitarbeiterzahl ab." },

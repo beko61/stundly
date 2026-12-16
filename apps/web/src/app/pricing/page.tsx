@@ -10,6 +10,7 @@ import { ND_BASIC_PER_MONTH, PLUS_BENEFITS, TRIAL_DAYS } from "@/lib/plan/entitl
 import { startCheckout } from "@/lib/stripe/checkoutClient";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { LineIcon } from "@/components/marketing/LineIcon";
 type PlanId  = "individual" | "team" | "business";
 type Interval = "monthly" | "yearly";
@@ -421,6 +422,7 @@ export default function PricingPage() {
         </>
         )}
       </div>
+      <SiteFooter />
     </div>
   );
 }

@@ -1,29 +1,30 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import Link from "next/link";
 import { BETA_END_DATE_LABEL, FREE_UNTIL_TEXT } from "@/lib/beta";
-import { BETA_PRICE_LINE } from "@/lib/pricing";
+import { BETA_PRICE_LINE, PLAN_PRICES, euro } from "@/lib/pricing";
+import { STUNDLY } from "@/components/marketing/Vergleich";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
-export const metadata: Metadata = {
+import { SiteFooter } from "@/components/marketing/SiteFooter";
+export const metadata: Metadata = pageMeta({
+  path: "/vergleich/clockodo",
   title: "Stundly vs. Clockodo — Zeiterfassung für Handwerker",
   description: "Ehrlicher Vergleich Stundly und Clockodo für deutsche Handwerksbetriebe: Preis, Notdienst, Brutto→Netto, Export.",
+  ogTitle: "Stundly vs. Clockodo — Handwerker-Vergleich",
+  ogDescription: "Ehrlicher Feature-Vergleich für Handwerksbetriebe.",
   keywords: [
     "Stundly Clockodo Vergleich",
     "Zeiterfassung Vergleich Handwerker",
     "Alternative zu Clockodo",
     "Clockodo günstiger",
   ],
-  alternates: { canonical: "/vergleich/clockodo" },
-  openGraph: {
-    title: "Stundly vs. Clockodo — Handwerker-Vergleich",
-    description: "Ehrlicher Feature-Vergleich für Handwerksbetriebe.",
-    type: "website",
-  },
-};
+});
 
 // Bilinçli olarak sadece objektif, doğrulanabilir kriterlere odaklandık.
 // Rakip hakkında iddia edilen her nokta clockodo.com'un kendi Preisseite +
-// Feature-Beschreibungen'inden alındı (Stand: Juli 2026). UWG §5 safe.
+// Feature-Beschreibungen'inden alındı (Stand: Juli 2026). Preise + Free-Tarif am 16.12.2026
+// auf https://www.clockodo.com/de/preise/ geprüft (Denetim #28). Stundly-Preise nur aus lib/pricing.ts.
 interface Row {
   category: string;
   stundly:  string;
@@ -32,9 +33,10 @@ interface Row {
 }
 
 const rows: Row[] = [
-  { category: "Preis pro Monat (regulär)", stundly: "€5,99 pauschal",       clockodo: "ab €10/Nutzer",     advantage: "stundly" },
-  { category: "Team-Tarif",                  stundly: "€19,99 flat (bis 10 MA)", clockodo: "je Nutzer",       advantage: "stundly" },
-  { category: "Kostenlose Testphase",        stundly: `kostenlos bis ${BETA_END_DATE_LABEL} / danach 30 Tage`, clockodo: "14 Tage", advantage: "stundly" },
+  { category: "Kostenloser Tarif",           stundly: "Basic, dauerhaft kostenlos", clockodo: "Free-Tarif für 1 Nutzer, mit weniger Funktionen" },
+  { category: "Preis pro Monat (regulär)",   stundly: `${euro(PLAN_PRICES.individual.monthly)} (Plus, eine Person), Endpreis`, clockodo: "ab 4 € pro Nutzer (Arbeitszeit Basic), zzgl. MwSt." },
+  { category: "Tarif für Betriebe",          stundly: `${euro(PLAN_PRICES.team.monthly)} pauschal für bis zu 10 Mitarbeiter, Endpreis`, clockodo: "je Nutzer, zzgl. MwSt." },
+  { category: "Kostenlose Testphase",        stundly: `kostenlos bis ${BETA_END_DATE_LABEL}. ${STUNDLY.test}`, clockodo: "14 Tage", advantage: "tie" },
   { category: "Zielgruppe",                  stundly: "Handwerksbetriebe",     clockodo: "Alle Branchen",     advantage: "stundly" },
   { category: "Sprache",                     stundly: "Deutsch",               clockodo: "Deutsch",           advantage: "tie" },
   { category: "Server-Standort",             stundly: "EU (Frankfurt)",        clockodo: "EU (Deutschland)",  advantage: "tie" },
@@ -49,7 +51,7 @@ const rows: Row[] = [
   { category: "Projekt-/Zeitkonto-Tracking", stundly: "Basis (Zeitkonto)",     clockodo: "ausführlich",     advantage: "clockodo" },
   { category: "GPS-Standort-Erfassung",      stundly: "(bewusst weggelassen)", clockodo: "Ja",              advantage: "clockodo" },
   { category: "Kunden/Baustellen-Verwaltung", stundly: "Basis (Notdienst-Kunde-Feld)", clockodo: "ausführlich", advantage: "clockodo" },
-  { category: "Mobile App (iOS + Android)",  stundly: "Web + PWA + native (Expo)", clockodo: "native",     advantage: "tie" },
+  { category: "Mobile App (iOS + Android)",  stundly: STUNDLY.apps, clockodo: "native",     advantage: "tie" },
 ];
 
 export default function VergleichClockodoPage() {
@@ -61,7 +63,7 @@ export default function VergleichClockodoPage() {
       {/* HERO */}
       <section style={{ padding: "40px 24px 24px", maxWidth: 900, margin: "0 auto" }}>
         <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8, fontWeight: 600 }}>
-          Ehrlicher Vergleich, Juli 2026
+          Ehrlicher Vergleich, Stand Dezember 2026
         </div>
         <h1 style={{ fontSize: "clamp(28px, 5vw, 42px)", fontWeight: 600, lineHeight: 1.15, marginBottom: 16 }}>
           Stundly vs. Clockodo
@@ -70,7 +72,8 @@ export default function VergleichClockodoPage() {
           Wir sagen dir, wo Clockodo besser ist — und wo Stundly für Handwerksbetriebe
           das bessere Werkzeug ist. Alle Angaben zu Clockodo basieren auf
           <a href="https://www.clockodo.com" target="_blank" rel="nofollow noopener" style={{ color: "var(--accent2)" }}> clockodo.com</a>{" "}
-          (Stand: Juli 2026, öffentlich zugängliche Feature-Beschreibungen und Preise).
+          (Preise und Free-Tarif gelesen am 16. Dezember 2026 auf der Preisseite, Funktionen Stand Juli 2026).
+          Preise und Funktionen können sich ändern.
         </p>
       </section>
 
@@ -88,9 +91,8 @@ export default function VergleichClockodoPage() {
             <ul style={{ fontSize: 14, color: "var(--text)", lineHeight: 1.85, paddingLeft: 20, margin: 0 }}>
               <li>Handwerksbetrieb bist (Sanitär, Elektro, Bau)</li>
               <li>Notdienst-Einsätze fair abrechnen willst</li>
-              <li>deinen <strong>Netto live</strong> sehen möchtest</li>
+              <li>dein <strong>Netto live</strong> sehen möchtest</li>
               <li>ArbZG/BUrlG-Warnungen automatisch bekommen willst</li>
-              <li>möglichst günstig starten willst (€5,99 vs €10+)</li>
             </ul>
           </div>
           <div className="card" style={{ padding: "18px 20px" }}>
@@ -181,6 +183,7 @@ export default function VergleichClockodoPage() {
           </div>
         </div>
       </section>
+      <SiteFooter />
     </div>
   );
 }

@@ -145,7 +145,7 @@ function DemoPage() {
                 fontFamily: "inherit",
               }}
             >
-              ↻ Reset
+              Zurücksetzen
             </button>
           )}
         </div>
@@ -196,7 +196,7 @@ function DemoPage() {
             {tab === "uebersicht" && <UebersichtTab stats={stats} hasEdits={hasEdits} />}
             {tab === "zeit"       && <ZeitTab state={state} onUpsert={upsertEntry} onRemove={removeEntry} />}
             {tab === "lohn"       && <LohnTab stats={stats} state={state} />}
-            {tab === "urlaub"     && <UrlaubTab stats={stats} />}
+            {tab === "urlaub"     && <UrlaubTab stats={stats} state={state} />}
             {tab === "foto"       && <FotoTab />}
           </>
         )}

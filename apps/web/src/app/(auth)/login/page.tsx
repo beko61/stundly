@@ -115,8 +115,9 @@ function LoginForm() {
 
       <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <div>
-          <label className="label">E-Mail</label>
+          <label className="label" htmlFor="login-email">E-Mail</label>
           <input
+            id="login-email"
             className="input"
             type="email"
             value={email}
@@ -129,7 +130,7 @@ function LoginForm() {
 
         <div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <label className="label">Passwort</label>
+            <label className="label" htmlFor="login-password">Passwort</label>
             <Link
               href="/forgot-password"
               style={{ color: "var(--accent2)", fontSize: 12, fontWeight: 600, textDecoration: "none" }}
@@ -138,6 +139,7 @@ function LoginForm() {
             </Link>
           </div>
           <input
+            id="login-password"
             className="input"
             type="password"
             value={password}

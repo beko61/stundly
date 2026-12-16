@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import Link from "next/link";
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/avv",
   title: "Auftragsverarbeitungsvereinbarung (AVV)",
-  description: "Auftragsverarbeitungsvertrag nach Art. 28 DSGVO für Business-Kunden von Stundly.",
-};
+  description: "Auftragsverarbeitungsvertrag nach Art. 28 DSGVO für Geschäftskunden von Stundly.",
+});
 
 export default function AvvPage() {
   return (
@@ -23,7 +26,7 @@ export default function AvvPage() {
           <h2 style={{ fontWeight: 600, fontSize: 16, marginBottom: 12 }}>Für wen relevant?</h2>
           <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.75 }}>
             Wenn Sie Stundly als <strong style={{ color: "var(--text)" }}>Geschäftskunde</strong>{" "}
-            (Team- oder Business-Tarif) einsetzen und mit dem Dienst
+            (Tarif Team oder Unternehmen) einsetzen und mit dem Dienst
             personenbezogene Daten Ihrer Mitarbeitenden verarbeiten, sind Sie
             der Verantwortliche im Sinne der DSGVO. Stundly (Yusuf Bektas)
             fungiert als Auftragsverarbeiter. Eine schriftliche Vereinbarung
@@ -139,6 +142,7 @@ export default function AvvPage() {
           </p>
         </div>
       </div>
+      <SiteFooter />
     </div>
   );
 }

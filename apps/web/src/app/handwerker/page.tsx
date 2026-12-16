@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import Link from "next/link";
 import { FREE_UNTIL_TEXT } from "@/lib/beta";
 import { BETA_PRICE_LINE } from "@/lib/pricing";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { LineIcon, type LineIconName } from "@/components/marketing/LineIcon";
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/handwerker",
   title: "Zeiterfassung für Handwerker",
   description: "Zeiterfassung speziell für deutsche Handwerksbetriebe: Notdienst-Verwaltung, Brutto→Netto live, ArbZG-Warnungen, CSV fürs Lohnbüro. Solo & KMU.",
+  ogTitle: "Zeiterfassung für Handwerker — Stundly",
+  ogDescription: "Für Solo-Handwerker und KMU-Betriebe. Notdienst, Brutto→Netto live, Server in Frankfurt (EU).",
   keywords: [
     "Zeiterfassung Handwerker",
     "Arbeitszeiterfassung Handwerksbetrieb",
@@ -15,24 +20,18 @@ export const metadata: Metadata = {
     "Notdienst Erfassung",
     "Handwerker App",
   ],
-  alternates: { canonical: "/handwerker" },
-  openGraph: {
-    title: "Zeiterfassung für Handwerker — Stundly",
-    description: "Für Solo-Handwerker und KMU-Betriebe. Notdienst, Brutto→Netto live, Server in Frankfurt (EU).",
-    type: "website",
-  },
-};
+});
 
 const painPoints = [
   {
     problem: "Notdienst-Stunden gehen unter",
     solution:
-      "Trag deine Wochenend- und Nacht-Einsätze mit einem Klick ein. Bonus wird korrekt zum Vormonat gebucht.",
+      "Trag deine Wochenend- und Nacht-Einsätze mit einem Klick ein. Stundly ordnet jede Notdienst-Woche dem richtigen Monat zu.",
   },
   {
     problem: "Excel-Chaos am Monatsende",
     solution:
-      "Stundenzettel direkt aus dem Handy — Baustelle, Kunde, Notiz. Am Monatsende ein PDF + eine CSV für deinen Steuerberater.",
+      "Stundenzettel am Handy — Baustelle, Kunde, Notiz. Am Monatsende ein PDF + eine CSV für deinen Steuerberater.",
   },
   {
     problem: "Was bleibt am Ende netto?",
@@ -42,17 +41,17 @@ const painPoints = [
   {
     problem: "Angst vor der Betriebsprüfung",
     solution:
-      "Automatische Warnungen bei §3 ArbZG (10h Tagesgrenze), §5 Ruhezeit, §3 EntgFG (6 Wochen Krank), §7 BUrlG (Urlaubs­übertrag).",
+      "Automatische Warnungen bei §3 ArbZG (10h Tagesgrenze), §5 Ruhezeit, §3 EntgFG (6 Wochen krank), §7 BUrlG (Urlaubs­übertrag).",
   },
 ];
 
 const features: { icon: LineIconName; title: string; desc: string }[] = [
   { icon: "siren", title: "Notdienst mit Wochen-Zuordnung",
-    desc: "Sa-So Einsatz? Die ganze Woche zählt automatisch zum Monat ihres Sonntags. Kein manuelles Verschieben." },
+    desc: "Sa–So-Einsatz? Die ganze Woche zählt automatisch zum Monat ihres Sonntags. Bezahlt wird der Bonus mit dem Brutto des Folgemonats." },
   { icon: "camera", title: "Foto-Scan (KI)",
     desc: "Papier-Stundenzettel abfotografiert, KI liest Datum + Uhrzeiten. Bei Kunden vor Ort ideal." },
   { icon: "sun", title: "Urlaub PDF mit Unterschrift",
-    desc: "Antrag ausfüllen, Unterschrift auf dem Handy, PDF wird direkt an Vorgesetzten gemailt." },
+    desc: "Antrag ausfüllen, Unterschrift auf dem Handy, PDF über das Teilen-Menü an deinen Vorgesetzten schicken." },
   { icon: "euro", title: "Brutto → Netto live",
     desc: "Alle 6 Steuerklassen, aktueller Grundfreibetrag, Kirchensteuer, Pflegeversicherung mit/ohne Kind." },
   { icon: "chart", title: "CSV fürs Lohnbüro",
@@ -75,7 +74,7 @@ export default function HandwerkerLandingPage() {
         </h1>
         <p style={{ fontSize: 18, color: "var(--muted)", lineHeight: 1.7, maxWidth: 640, margin: "0 0 32px" }}>
           Stundly ist eine Zeiterfassung, die deinen <strong style={{ color: "var(--text)" }}>Notdienst-Bonus</strong> richtig zuordnet
-          und deinen <strong style={{ color: "var(--text)" }}>Netto live</strong> berechnet.
+          und dein <strong style={{ color: "var(--text)" }}>Netto live</strong> berechnet.
           Für Solo-Handwerker, kleine Betriebe (5–30 MA) und Notdienst-Rotationen.
         </p>
 
@@ -149,6 +148,7 @@ export default function HandwerkerLandingPage() {
           </div>
         </div>
       </section>
+      <SiteFooter />
     </div>
   );
 }

@@ -1,22 +1,19 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import { Abschnitt, Punkte, ToolPage } from "@/components/marketing/ToolPage";
 import { UrlaubsantragForm } from "@/components/tools/UrlaubsantragForm";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/urlaubsantrag-vorlage",
   title: "Urlaubsantrag-Vorlage – als PDF ausfüllen und drucken",
-  description:
-    "Urlaubsantrag online ausfüllen: Die Urlaubstage werden ohne Wochenenden und Feiertage gezählt. Als PDF mit Feld für die Genehmigung, auch leer zum Ausdrucken.",
+  description: "Urlaubsantrag online ausfüllen: Die Urlaubstage werden ohne Wochenenden und Feiertage gezählt. Als PDF mit Feld für die Genehmigung, auch leer zum Ausdrucken.",
+  ogTitle: "Urlaubsantrag-Vorlage als PDF",
+  ogDescription: "Ausfüllen, Urlaubstage zählen lassen, als PDF drucken.",
   keywords: [
     "Urlaubsantrag Vorlage", "Urlaubsantrag PDF", "Urlaubsantrag kostenlos", "Urlaubsantrag Formular",
     "Urlaubsantrag zum Ausdrucken", "Urlaubstage berechnen", "Urlaubsschein Vorlage",
   ],
-  alternates: { canonical: "/urlaubsantrag-vorlage" },
-  openGraph: {
-    title: "Urlaubsantrag-Vorlage als PDF",
-    description: "Ausfüllen, Urlaubstage zählen lassen, als PDF drucken.",
-    type: "website",
-  },
-};
+});
 
 const faq = [
   {

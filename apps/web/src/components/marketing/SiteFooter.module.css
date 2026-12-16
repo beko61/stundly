@@ -1,0 +1,6 @@
+/* Offener Cookie-Banner (fixed, unten) verdeckt sonst am Handy das Seitenende. Höhe ≈ Banner am Handy. */
+.cookieSpacer { display: none; }
+:global(body:has(.cookie-banner)) .cookieSpacer { display: block; height: 200px; }
+@media (min-width: 641px) {
+  :global(body:has(.cookie-banner)) .cookieSpacer { height: 90px; }
+}

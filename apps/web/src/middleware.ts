@@ -7,6 +7,17 @@ import { createServerClient } from "@supabase/ssr";
 // Die Route prüft selbst die Stripe-Signatur (STRIPE_WEBHOOK_SECRET).
 const PUBLIC_PATHS = ["/login", "/register", "/join", "/forgot-password", "/reset-password", "/onboarding", "/", "/pricing", "/impressum", "/datenschutz", "/agb", "/avv", "/demo", "/kontakt", "/handwerker", "/notdienst-verwaltung", "/vergleich", "/ueberstundenrechner", "/zuschlagsrechner", "/rufbereitschaft-verguetung", "/notdienstpauschale-rechner", "/stundenzettel-vorlage", "/stundenzettel-excel-vorlage", "/stundenzettel-genehmigen", "/stundenzettel-digitalisieren", "/notdienstplan-vorlage", "/urlaubsantrag-vorlage", "/rapportzettel-vorlage", "/arbeitszeitkonto-vorlage", "/arbeitszeitrechner", "/arbeitszeiterfassung-pflicht-handwerk", "/firma", "/api/contact", "/api/errors", "/api/cron", "/api/stripe/webhook", "/api/email/unsubscribe"];
 
+// Geschützte App-Bereiche: ohne Login → /login. Alles andere, was weder öffentlich noch geschützt ist,
+// läuft durch und bekommt von Next die 404-Seite (vorher: jede unbekannte Adresse → /login, "Soft-404").
+const PROTECTED_PATHS = ["/dashboard", "/tracker", "/reports", "/salary", "/settings", "/vacation", "/team", "/company", "/superadmin", "/billing", "/password-change", "/api"];
+
+const matches = (pathname: string, paths: string[]) => paths.some((p) => pathname === p || pathname.startsWith(p + "/"));
+
+/** Ohne Login auf /login umleiten? Nur für geschützte App-Bereiche, nicht für öffentliche oder unbekannte Adressen. */
+export function needsLogin(pathname: string): boolean {
+  return !matches(pathname, PUBLIC_PATHS) && matches(pathname, PROTECTED_PATHS);
+}
+
 // Sadece company_admin erişebilir
 const COMPANY_ADMIN_PATHS = ["/company", "/team"];
 
@@ -56,10 +67,9 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
   const pathname = request.nextUrl.pathname;
-  const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
-  // Giriş yapmamış → public değilse login'e yönlendir
-  if (!user && !isPublic) {
+  // Giriş yapmamış → korumalı uygulama yolundaysa login'e yönlendir (bilinmeyen adres → 404)
+  if (!user && needsLogin(pathname)) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 

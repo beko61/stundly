@@ -1,23 +1,20 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import Link from "next/link";
 import { Abschnitt, Punkte, ToolPage } from "@/components/marketing/ToolPage";
 import { NotdienstplanForm } from "@/components/tools/NotdienstplanForm";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/notdienstplan-vorlage",
   title: "Notdienstplan-Vorlage – kostenlos als Excel und PDF",
-  description:
-    "Namen eintragen, Wochen reihum verteilen, Feiertage deines Bundeslands sehen, einzelne Wochen tauschen. Notdienstplan als Excel oder PDF, ohne Anmeldung.",
+  description: "Namen eintragen, Wochen reihum verteilen, Feiertage deines Bundeslands sehen, einzelne Wochen tauschen. Notdienstplan als Excel oder PDF, ohne Anmeldung.",
+  ogTitle: "Notdienstplan-Vorlage als Excel und PDF",
+  ogDescription: "Namen eintragen, Wochen werden reihum verteilt, Feiertage sind markiert.",
   keywords: [
     "Notdienstplan Vorlage", "Notdienstplan Excel", "Bereitschaftsplan Vorlage", "Rufbereitschaft Plan Excel",
     "Bereitschaftsplan Excel kostenlos", "Notdienstplan Handwerk", "Notdienstplan 2027",
   ],
-  alternates: { canonical: "/notdienstplan-vorlage" },
-  openGraph: {
-    title: "Notdienstplan-Vorlage als Excel und PDF",
-    description: "Namen eintragen, Wochen werden reihum verteilt, Feiertage sind markiert.",
-    type: "website",
-  },
-};
+});
 
 const faq = [
   {

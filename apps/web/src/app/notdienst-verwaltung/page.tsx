@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import Link from "next/link";
 import { FREE_UNTIL_TEXT } from "@/lib/beta";
 import { BETA_PRICE_LINE } from "@/lib/pricing";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
-export const metadata: Metadata = {
+import { SiteFooter } from "@/components/marketing/SiteFooter";
+export const metadata: Metadata = pageMeta({
+  path: "/notdienst-verwaltung",
   title: "Notdienst-Verwaltung für Handwerker",
   description: "Notdienst-Einsätze richtig erfassen: automatische Wochen-Zuordnung zum Monat, Bonus-Berechnung, Handy-Eintrag. Speziell für Sanitär, Elektro, Heizungsbau.",
+  ogTitle: "Notdienst-Verwaltung für Handwerker",
+  ogDescription: "Wochen-Zuordnung, Bonus-Berechnung, Handy-Eintrag — für Sanitär, Elektro, Heizungsbau.",
   keywords: [
     "Notdienst Erfassung",
     "Notdienst Verwaltung Handwerker",
@@ -14,13 +19,7 @@ export const metadata: Metadata = {
     "Notdienst Bonus berechnen",
     "Wochenend-Einsatz Handwerker",
   ],
-  alternates: { canonical: "/notdienst-verwaltung" },
-  openGraph: {
-    title: "Notdienst-Verwaltung für Handwerker",
-    description: "Wochen-Zuordnung, Bonus-Berechnung, Handy-Eintrag — für Sanitär, Elektro, Heizungsbau.",
-    type: "website",
-  },
-};
+});
 
 const problems = [
   {
@@ -158,6 +157,7 @@ export default function NotdienstLandingPage() {
           </div>
         </div>
       </section>
+      <SiteFooter />
     </div>
   );
 }

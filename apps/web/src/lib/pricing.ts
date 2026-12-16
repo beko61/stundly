@@ -37,7 +37,12 @@ export const PAID_START_LABEL = (() => {
   return d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
 })();
 
-/** Einheitlicher Satz für alle Seiten */
-export const BETA_PRICE_LINE =
-  `Danach für Frühstarter dauerhaft ${BETA_DISCOUNT_PCT} % günstiger: ab ${euro(PLAN_PRICES.individual.beta)}/Monat ` +
-  `(regulär ab ${euro(PLAN_PRICES.individual.monthly)})`;
+/** Einheitlicher Satz für alle Seiten — Seiten für Betriebe nennen den Team-Tarif, nicht Plus (Denetim #29) */
+export function betaPriceLine(plan: PaidPlanId = "individual"): string {
+  const p = PLAN_PRICES[plan];
+  const tarif = plan === "individual" ? "" : ` im Tarif ${p.name}`;
+  return `Danach für Frühstarter dauerhaft ${BETA_DISCOUNT_PCT} % günstiger${tarif}: ab ${euro(p.beta)}/Monat ` +
+    `(regulär ab ${euro(p.monthly)})`;
+}
+
+export const BETA_PRICE_LINE = betaPriceLine("individual");

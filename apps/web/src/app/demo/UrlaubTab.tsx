@@ -1,22 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import type { DemoStats } from "./state";
+import { DEMO_MONTH, type DemoState, type DemoStats } from "./state";
 
 interface Props {
   stats: DemoStats;
+  state: DemoState;
 }
 
-export function UrlaubTab({ stats }: Props) {
+/** "Februar 2027": Monat in `plus` Monaten nach dem Demo-Monat */
+function monatSpaeter(plus: number): string {
+  return new Date(DEMO_MONTH.year, DEMO_MONTH.month - 1 + plus, 1).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+}
+
+export function UrlaubTab({ stats, state }: Props) {
   const anspruch  = 30;
   const genommen  = stats.urlaubCnt;
   const uebrig    = Math.max(0, anspruch - genommen);
 
-  // Showcase requests — read-only örnek (henüz interactive değil v2'de)
+  // Genehmigt = die Urlaubstage aus dem Zeit-Tab (zählen in "Genommen"); dazu zwei spätere Beispiele,
+  // die noch nicht genommen sind. Vorher feste Daten (03.06. genehmigt) → "Genommen 1" widersprach der Liste.
   const requests = [
-    { from: "03.06.2026", to: "03.06.2026", days: 1, status: "genehmigt",  comment: "Arzttermin" },
-    { from: "22.07.2026", to: "02.08.2026", days: 10, status: "beantragt", comment: "Sommerurlaub" },
-    { from: "23.12.2026", to: "30.12.2026", days: 6, status: "geplant",    comment: "Weihnachten" },
+    ...state.entries
+      .filter((e) => e.day_type === "urlaub")
+      .map((e) => e.date)
+      .sort()
+      .map((d) => ({ when: d.split("-").reverse().join("."), days: 1, status: "genehmigt", comment: "Urlaubstag" })),
+    { when: monatSpaeter(2), days: 10, status: "beantragt", comment: "Familienbesuch" },
+    { when: monatSpaeter(4), days: 5,  status: "geplant",   comment: "Brückentage" },
   ];
 
   const STATUS_COLOR: Record<string, string> = {
@@ -67,10 +78,10 @@ export function UrlaubTab({ stats }: Props) {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {requests.map((r, i) => (
-            <div key={i} className="day-entry" style={{ borderColor: STATUS_COLOR[r.status], padding: 14 }}>
+            <div key={`${r.when}-${i}`} className="day-entry" style={{ borderColor: STATUS_COLOR[r.status], padding: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 4 }}>
                 <span style={{ fontWeight: 600, fontSize: 14 }}>
-                  {r.from === r.to ? r.from : `${r.from} – ${r.to}`}
+                  {r.when}
                 </span>
                 <span style={{
                   fontSize: 12, color: STATUS_COLOR[r.status], fontWeight: 600,

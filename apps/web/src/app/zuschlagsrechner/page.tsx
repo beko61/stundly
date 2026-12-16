@@ -1,24 +1,22 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import Link from "next/link";
 import { FREE_UNTIL_TEXT } from "@/lib/beta";
 import { ZuschlagRechner } from "@/components/tools/ZuschlagRechner";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
-export const metadata: Metadata = {
+import { SiteFooter } from "@/components/marketing/SiteFooter";
+export const metadata: Metadata = pageMeta({
+  path: "/zuschlagsrechner",
   title: "Zuschlagsrechner: Nacht-, Sonntags- & Feiertagszuschlag",
-  description:
-    "Kostenloser Rechner für steuerfreie Zuschläge nach § 3b EStG: Nachtzuschlag (25 % / 40 %), Sonntagszuschlag (50 %), Feiertagszuschlag (125 % / 150 %) – minutengenau für Notdienst und Schichtarbeit.",
+  description: "Steuerfreie Zuschläge nach § 3b EStG berechnen: Nacht (25 %/40 %), Sonntag (50 %), Feiertag (125 %/150 %) – minutengenau für Notdienst und Schicht.",
+  ogTitle: "Zuschlagsrechner – steuerfreie Nacht-, Sonntags- & Feiertagszuschläge",
+  ogDescription: "Einsatzzeit eingeben, steuerfreie Zuschläge nach § 3b EStG sofort sehen. Ideal für Notdienst.",
   keywords: [
     "Zuschlagsrechner", "Nachtzuschlag berechnen", "Sonntagszuschlag berechnen", "Feiertagszuschlag",
     "steuerfreie Zuschläge", "§ 3b EStG Rechner", "Notdienst Zuschlag", "Nachtzuschlag steuerfrei",
   ],
-  alternates: { canonical: "/zuschlagsrechner" },
-  openGraph: {
-    title: "Zuschlagsrechner – steuerfreie Nacht-, Sonntags- & Feiertagszuschläge",
-    description: "Einsatzzeit eingeben, steuerfreie Zuschläge nach § 3b EStG sofort sehen. Ideal für Notdienst.",
-    type: "website",
-  },
-};
+});
 
 const faq = [
   {
@@ -188,6 +186,7 @@ export default function ZuschlagsrechnerPage() {
           </div>
         </div>
       </section>
+      <SiteFooter />
     </div>
   );
 }

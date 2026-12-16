@@ -1,26 +1,24 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import Link from "next/link";
 import { FotoTab } from "@/app/demo/FotoTab";
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { BETA_END_DATE_LABEL } from "@/lib/beta";
 
 const REGISTER_HREF = "/register?as=company";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/stundenzettel-digitalisieren",
   title: "Stundenzettel digitalisieren – Foto statt Abtippen",
-  description:
-    "Handschriftliche Stundenzettel fotografieren, Tabelle prüfen, als CSV oder PDF ans Lohnbüro geben. Mit Beispielzettel zum Ausprobieren, ohne Anmeldung.",
+  description: "Handschriftliche Stundenzettel fotografieren, Tabelle prüfen, als CSV oder PDF ans Lohnbüro geben. Mit Beispielzettel zum Ausprobieren, ohne Anmeldung.",
+  ogTitle: "Stundenzettel digitalisieren – Foto statt Abtippen",
+  ogDescription: "Papierzettel fotografieren, Tabelle prüfen, ans Lohnbüro geben. Beispiel zum Ausprobieren.",
   keywords: [
     "Stundenzettel digitalisieren", "Stundenzettel einscannen", "Stundenzettel fotografieren",
     "handschriftliche Stundenzettel auslesen", "Stundenzettel abtippen", "Stundenzettel in Excel übertragen",
   ],
-  alternates: { canonical: "/stundenzettel-digitalisieren" },
-  openGraph: {
-    title: "Stundenzettel digitalisieren – Foto statt Abtippen",
-    description: "Papierzettel fotografieren, Tabelle prüfen, ans Lohnbüro geben. Beispiel zum Ausprobieren.",
-    type: "website",
-  },
-};
+});
 
 const steps = [
   { title: "Zettel fotografieren", desc: "Wochenliste oder Monatszettel, auch mit mehreren Namen auf einem Blatt. Stehen nur Wochentage darauf, wählst du vorher die Woche. Mehrere Seiten fotografierst du nacheinander." },
@@ -164,6 +162,7 @@ export default function StundenzettelDigitalisierenPage() {
           </Link>
         </div>
       </section>
+      <SiteFooter />
     </div>
   );
 }

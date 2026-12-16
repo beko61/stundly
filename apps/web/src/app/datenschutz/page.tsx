@@ -1,11 +1,14 @@
 ﻿import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { ConsentResetButton } from "@/components/ui/ConsentResetButton";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/datenschutz",
   title: "Datenschutz",
   description: "Datenschutzerklärung von Stundly nach DSGVO. Alle Daten werden auf EU-Servern in Frankfurt gespeichert.",
-};
+});
 
 export default function DatenschutzPage() {
   return (
@@ -26,7 +29,7 @@ export default function DatenschutzPage() {
           },
           {
             title: "3. Zweck der Datenverarbeitung",
-            content: "Die Daten werden ausschließlich zur Bereitstellung des Stundly-Dienstes verwendet:\n• Authentifizierung und Kontoverwaltung\n• Speicherung und Anzeige Ihrer Arbeitszeitdaten\n• Berechnungen (Lohn, Überstunden)\n• PDF-Erstellung und -Export\n• Kundensupport\n• Service-E-Mails zur Nutzung des Dienstes: Erinnerungen, wenn nach der Registrierung oder seit längerer Zeit keine Zeiten eingetragen wurden (Art. 6 Abs. 1 lit. f DSGVO — berechtigtes Interesse an einer vollständigen Zeiterfassung). Jederzeit abbestellbar über den Link in jeder Mail oder unter Profil & Settings → E-Mail Nachrichten.",
+            content: "Die Daten werden ausschließlich zur Bereitstellung des Stundly-Dienstes verwendet:\n• Authentifizierung und Kontoverwaltung\n• Speicherung und Anzeige Ihrer Arbeitszeitdaten\n• Berechnungen (Lohn, Überstunden)\n• PDF-Erstellung und -Export\n• Kundensupport\n• Service-E-Mails zur Nutzung des Dienstes: Erinnerungen, wenn nach der Registrierung oder seit längerer Zeit keine Zeiten eingetragen wurden (Art. 6 Abs. 1 lit. f DSGVO — berechtigtes Interesse an einer vollständigen Zeiterfassung). Jederzeit abbestellbar über den Link in jeder Mail oder unter Profil → E-Mail Nachrichten.",
           },
           {
             title: "4. Rechtsgrundlage",
@@ -42,11 +45,11 @@ export default function DatenschutzPage() {
           },
           {
             title: "7. Datenlöschung",
-            content: "Sie können Ihr Konto jederzeit unter Profil & Settings → „Datenschutz & Konto“ löschen. Nach der Anfrage werden alle personenbezogenen Daten nach 30 Tagen unwiderruflich gelöscht; bis dahin können Sie den Antrag dort widerrufen. Ist Ihr Konto Teil eines Firmenkontos, ist Ihr Arbeitgeber Verantwortlicher — die Löschung beantragen Sie dann bei ihm, da Arbeitszeitnachweise gesetzlichen Aufbewahrungspflichten unterliegen (§ 16 Abs. 2 ArbZG). Eine Kopie Ihrer Daten (Art. 15, 20 DSGVO) können Sie an derselben Stelle als Datei herunterladen. Rechnungsdaten werden gemäß § 147 AO 10 Jahre aufbewahrt.",
+            content: "Sie können Ihr Konto jederzeit unter Profil → „Datenschutz & Konto“ löschen. Nach der Anfrage werden alle personenbezogenen Daten nach 30 Tagen unwiderruflich gelöscht; bis dahin können Sie den Antrag dort widerrufen. Ist Ihr Konto Teil eines Firmenkontos, ist Ihr Arbeitgeber Verantwortlicher — die Löschung beantragen Sie dann bei ihm, da Arbeitszeitnachweise gesetzlichen Aufbewahrungspflichten unterliegen (§ 16 Abs. 2 ArbZG). Eine Kopie Ihrer Daten (Art. 15, 20 DSGVO) können Sie an derselben Stelle als Datei herunterladen. Rechnungsdaten werden gemäß § 147 AO 10 Jahre aufbewahrt.",
           },
           {
             title: "8. Drittanbieter (Auftragsverarbeiter)",
-            content: "Folgende Auftragsverarbeiter werden nach Art. 28 DSGVO eingesetzt:\n\n• Supabase Inc. – Datenbank & Authentifizierung (EU-Region Frankfurt)\n• Vercel Inc. – Hosting-Infrastruktur (fra1 Frankfurt); Besuchszählung (nur mit Einwilligung)\n• Stripe Payments Europe Ltd. – Zahlungsabwicklung (EU-Vertragspartner, US-Konzernmutter)\n• Resend (Chirp Labs Inc.) – Transaktions-E-Mail (EU-Server)\n• Anthropic PBC – Foto-Scan / Texterkennung (USA, nur mit Einwilligung)\n\nMit allen Auftragsverarbeitern bestehen Verträge nach Art. 28 DSGVO (Auftragsverarbeitungsvereinbarungen).\n\nGeschäftskunden (Team- und Business-Tarif): Auf Anfrage stellen wir eine AVV nach Art. 28 DSGVO zwischen Ihnen (Verantwortlicher) und uns (Auftragsverarbeiter) zur Verfügung. Vorlage siehe /avv oder auf Anfrage über datenschutz@stundly.de.",
+            content: "Folgende Auftragsverarbeiter werden nach Art. 28 DSGVO eingesetzt:\n\n• Supabase Inc. – Datenbank & Authentifizierung (EU-Region Frankfurt)\n• Vercel Inc. – Hosting-Infrastruktur (fra1 Frankfurt); Besuchszählung (nur mit Einwilligung)\n• Stripe Payments Europe Ltd. – Zahlungsabwicklung (EU-Vertragspartner, US-Konzernmutter)\n• Resend (Chirp Labs Inc.) – Transaktions-E-Mail (EU-Server)\n• Anthropic PBC – Foto-Scan / Texterkennung (USA, nur mit Einwilligung)\n\nMit allen Auftragsverarbeitern bestehen Verträge nach Art. 28 DSGVO (Auftragsverarbeitungsvereinbarungen).\n\nGeschäftskunden (Tarife Team und Unternehmen): Auf Anfrage stellen wir eine AVV nach Art. 28 DSGVO zwischen Ihnen (Verantwortlicher) und uns (Auftragsverarbeiter) zur Verfügung. Vorlage siehe /avv oder auf Anfrage über datenschutz@stundly.de.",
           },
           {
             title: "9. Foto-Scan (OCR) / KI-Verarbeitung",
@@ -68,6 +71,7 @@ export default function DatenschutzPage() {
           </div>
         ))}
       </div>
+      <SiteFooter />
     </div>
   );
 }

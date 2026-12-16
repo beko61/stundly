@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { BETA_DISCOUNT_PCT, PAID_START_LABEL, PLAN_PRICES, BETA_PRICE_LINE, euro } from "../pricing";
+import { BETA_DISCOUNT_PCT, PAID_START_LABEL, PLAN_PRICES, BETA_PRICE_LINE, betaPriceLine, euro } from "../pricing";
 
 describe("pricing", () => {
   it("Beta-Preis hält das Versprechen: mindestens 50 % unter regulär", () => {
@@ -21,5 +21,10 @@ describe("pricing", () => {
   it("einheitlicher Satz ohne Streichpreis", () => {
     expect(euro(2.99)).toBe("2,99 €");
     expect(BETA_PRICE_LINE).toBe("Danach für Frühstarter dauerhaft 50 % günstiger: ab 2,99 €/Monat (regulär ab 5,99 €)");
+  });
+
+  it("Seiten für Betriebe nennen den Team-Preis (Denetim #29)", () => {
+    expect(betaPriceLine("team")).toBe("Danach für Frühstarter dauerhaft 50 % günstiger im Tarif Team: ab 9,99 €/Monat (regulär ab 19,99 €)");
+    expect(betaPriceLine()).toBe(BETA_PRICE_LINE);
   });
 });

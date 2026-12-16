@@ -15,6 +15,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </Link>
         </div>
         {children}
+        {/* Impressum/Datenschutz auf jeder öffentlichen Seite erreichbar (§ 5 DDG) */}
+        <p className="text-center mt-6" style={{ fontSize: 13 }}>
+          <Link href="/impressum" style={{ color: "var(--muted)" }}>Impressum</Link>
+          {" · "}
+          <Link href="/datenschutz" style={{ color: "var(--muted)" }}>Datenschutz</Link>
+        </p>
       </div>
     </div>
   );

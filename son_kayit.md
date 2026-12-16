@@ -1,3 +1,15 @@
+## 2026-12-16 (259) – v0.120.0: Denetim 16.12 düzeltmeleri (33 bulgu, 6 ekip)
+
+Kullanıcı: "Hatalarin hepsini düzenleyecek takim kur ve tüm yetkinle düzel". Rapor: Claude/Stundly_Denetim_2026-12-16.md. 6 commit:
+- Zeit (A): Pause < 0, Pause ≥ süre, Beginn = Ende kaydedilmiyor (gece vardiyası geçerli); gün satırı klavyeyle; hafta sonu kontrastı; pencere açıkken kaydırma kilidi; /tracker yükleme zıplaması (CLS 0,45 → 0). Migration 047 (CHECK, NOT VALID) — kullanıcı çalıştıracak.
+- Rakamlar (B): Notdienst-Bonus Pazar kuralıyla; PDF/CSV/DATEV ekranla aynı calcMonthStats; DATEV Brutto = Gehalt (bruttoForMonth); PDF'te isim, doğru Notdienst tarihi, Türkçe harfler (ş→s); Jahres-PDF Übertrag.
+- Uygulama (C): pencereler aria-modal + Esc + odak + kilit (Gehalt, Reset, Urlaub, PlusSheet, PdfPreview); Berichte tablosu kayıyor, iPad taşması; başlık hiçbir sayfada sabit değil; Gehalt CLS 0,15 → 0,011; 320px; gelecek yıl Gesamt = Übertrag; ret gerekçesi görünüyor; Abmelden'de gönderilmemiş kayıt uyarısı.
+- Firma (D): silinen/ayrılan çalışan geçmiş aylarda kalıyor, katılımdan önce yok; DATEV/PDF çalışan başına sözleşme + tatil; mobil tablolar; Audit-Log Almanca; GoBD iddiaları kaldırıldı; /join'de giriş yapmış kişiye "Beitreten"; Korrektur'da validateWorkTimes.
+- Arka plan (E): çevrimdışı outbox kullanıcıya özel, oturum düşünce silinmiyor; senkronda çakışma kontrolü (updated_at); Resend hataları her yerde kontrol; cron/DSGVO sorguları sayfalı; lohn/send steuerberater_last_sent; mailler "du". Migration 048 (updated_at trigger) — kullanıcı çalıştıracak.
+- Public (F): footer (Impressum/Datenschutz) her sayfada; Impressum § 5 DDG, § 18 MStV, ODR kaldırıldı (VO 2024/3228); clockodo fiyatları clockodo.com/de/preise'den; işletme sayfalarında Team fiyatı; gerçek 404 + /vergleich; og/canonical her sayfada; favicon.ico; demo oranları 2026.
+- Test: vitest 1012 geçti, tsc/lint temiz, E2E 62/62 (yeni: zeit-validierung, fenster, firma-lohn-mitglieder, public-footer-404; invite/tracker/fenster testleri yeni davranışa uyarlandı).
+- Karar bekleyenler kullanıcıya soruldu (Notdienst Überstunden'de, Chef sayılması, AGB §7, deneme süresi, şifre kuralı, Tracker başlığı sabit mi vb.).
+
 ## 2026-12-15 (258) – v0.119.5: Überstunden-Übertrag: automatischer Übertrag des Vorjahres zählt im Folgejahr mit
 
 Kullanıcı: Berichte 2027'de "inkl. Übertrag aus 2026: +171h 20m", ama 2026 "Gesamt Überstunden" +146h 20m (−25h aus 2025 dahil).

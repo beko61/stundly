@@ -1,22 +1,19 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import { Abschnitt, Punkte, ToolPage, muted } from "@/components/marketing/ToolPage";
 import { ArbeitszeitRechner } from "@/components/tools/ArbeitszeitRechner";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/arbeitszeitrechner",
   title: "Arbeitszeitrechner mit Pause – Tag und Woche",
-  description:
-    "Beginn, Ende und Pause eintragen: Arbeitszeit pro Tag und Woche, auch als Dezimalzahl. Mit Hinweis auf fehlende Pausen und zu kurze Ruhezeit. Kostenlos.",
+  description: "Beginn, Ende und Pause eintragen: Arbeitszeit pro Tag und Woche, auch als Dezimalzahl. Mit Hinweis auf fehlende Pausen und zu kurze Ruhezeit. Kostenlos.",
+  ogTitle: "Arbeitszeitrechner mit Pause",
+  ogDescription: "Arbeitszeit pro Tag und Woche, auch als Dezimalzahl.",
   keywords: [
     "Arbeitszeitrechner", "Arbeitszeit berechnen", "Arbeitszeitrechner mit Pause", "Arbeitsstunden berechnen",
     "Stundenrechner", "Arbeitszeit in Dezimal umrechnen", "Wochenarbeitszeit berechnen",
   ],
-  alternates: { canonical: "/arbeitszeitrechner" },
-  openGraph: {
-    title: "Arbeitszeitrechner mit Pause",
-    description: "Arbeitszeit pro Tag und Woche, auch als Dezimalzahl.",
-    type: "website",
-  },
-};
+});
 
 const DEZIMAL = [[5, "0,08"], [10, "0,17"], [15, "0,25"], [20, "0,33"], [30, "0,50"], [40, "0,67"], [45, "0,75"], [50, "0,83"]] as const;
 

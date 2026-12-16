@@ -34,7 +34,7 @@ export function UebersichtTab({ stats, hasEdits }: Props) {
         />
         <KpiHero
           label="Brutto-Lohn (Schätzung)"
-          value={`€ ${fmtEUR(stats.brutto)}`}
+          value={`${fmtEUR(stats.brutto)} €`}
           sub={`${DEMO_MONTH.label} · live`}
           color="var(--accent2)"
         />

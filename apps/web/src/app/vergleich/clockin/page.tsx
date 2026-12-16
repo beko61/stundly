@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import { Abschnitt, Punkte, ToolPage } from "@/components/marketing/ToolPage";
 import { STUNDLY, VergleichTabelle, type VergleichZeile } from "@/components/marketing/Vergleich";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/vergleich/clockin",
   title: "Stundly oder clockin? Vergleich für Handwerker",
-  description:
-    "clockin und Stundly im Vergleich: Preis, Baustellen-Doku, GPS, Notdienst, Papierzettel und DATEV. Mit klarer Empfehlung, wann clockin besser passt.",
+  description: "clockin und Stundly im Vergleich: Preis, Baustellen-Doku, GPS, Notdienst, Papierzettel und DATEV. Mit klarer Empfehlung, wann clockin besser passt.",
+  ogTitle: "Stundly oder clockin?",
+  ogDescription: "Vergleich für Handwerksbetriebe, mit Angaben von der Website des Anbieters.",
   keywords: ["clockin Alternative", "Stundly clockin Vergleich", "clockin Preise", "Zeiterfassung Baustelle Vergleich"],
-  alternates: { canonical: "/vergleich/clockin" },
-  openGraph: {
-    title: "Stundly oder clockin?",
-    description: "Vergleich für Handwerksbetriebe, mit Angaben von der Website des Anbieters.",
-    type: "website",
-  },
-};
+});
 
 const zeilen: VergleichZeile[] = [
   { thema: "Preis", stundly: STUNDLY.preis, andere: "Bei monatlicher Zahlung 4,20 € (Starter), 7,20 € (Pro) und 14,40 € (Expert) pro Nutzer und Monat, zuzüglich MwSt. Mit längerer Laufzeit günstiger. Unter 5 Nutzern kommen 10 € im Monat dazu." },

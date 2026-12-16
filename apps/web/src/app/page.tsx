@@ -7,6 +7,7 @@ import { BETA_MODE } from "@/lib/beta";
 import { PLAN_PRICES } from "@/lib/pricing";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { FotoTabelleMock } from "@/components/marketing/FotoTabelleMock";
 const APP_URL = process.env["NEXT_PUBLIC_APP_URL"] ?? "https://stundly.de";
 
@@ -188,39 +189,7 @@ export default async function LandingPage() {
         <p className="mkt-note">Entwickelt in Hannover. Datenbank in Frankfurt (EU).</p>
       </section>
 
-      {/* FOOTER */}
-      <footer style={{
-        borderTop: "1px solid var(--border)", padding: "32px 24px",
-        display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16,
-        maxWidth: 1100, margin: "0 auto",
-      }}>
-        <span style={{ color: "var(--accent2)", fontWeight: 600 }}>Stundly</span>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 18 }}>
-          <Link href="/kontakt" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Kontakt</Link>
-          <Link href="/impressum" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Impressum</Link>
-          <Link href="/firma" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Für Betriebe</Link>
-          <Link href="/handwerker" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Für Handwerker</Link>
-          <Link href="/notdienst-verwaltung" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Notdienst</Link>
-          <Link href="/ueberstundenrechner" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Überstundenrechner</Link>
-          <Link href="/zuschlagsrechner" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Zuschlagsrechner</Link>
-          <Link href="/rufbereitschaft-verguetung" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Rufbereitschaft</Link>
-          <Link href="/stundenzettel-vorlage" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Stundenzettel-Vorlage</Link>
-          <Link href="/notdienstplan-vorlage" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Notdienstplan-Vorlage</Link>
-          <Link href="/urlaubsantrag-vorlage" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Urlaubsantrag-Vorlage</Link>
-          <Link href="/rapportzettel-vorlage" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Rapportzettel-Vorlage</Link>
-          <Link href="/arbeitszeitkonto-vorlage" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Arbeitszeitkonto-Vorlage</Link>
-          <Link href="/arbeitszeitrechner" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Arbeitszeitrechner</Link>
-          <Link href="/arbeitszeiterfassung-pflicht-handwerk" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Arbeitszeiterfassung: Pflicht</Link>
-          <Link href="/stundenzettel-excel-vorlage" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Excel-Vorlage</Link>
-          <Link href="/datenschutz" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Datenschutz</Link>
-          <Link href="/avv" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>AVV</Link>
-          <Link href="/agb" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>AGB</Link>
-          {!BETA_MODE && (
-            <Link href="/pricing" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>Preise</Link>
-          )}
-        </div>
-        <span style={{ color: "var(--muted)", fontSize: 12 }}>© 2026 Stundly · gemäß § 19 UStG keine MwSt.</span>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

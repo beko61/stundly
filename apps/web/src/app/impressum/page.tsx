@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/marketing/pageMeta";
 import { SiteNav } from "@/components/marketing/SiteNav";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/impressum",
   title: "Impressum",
-  description: "Angaben gemäß § 5 TMG für Stundly. Verantwortlich: Yusuf Bektas, Tiergarten 122, 30559 Hannover.",
-};
+  description: "Angaben gemäß § 5 DDG für Stundly. Verantwortlich: Yusuf Bektas, Tiergarten 122, 30559 Hannover.",
+});
 
 export default function ImpressumPage() {
   return (
@@ -24,7 +27,7 @@ export default function ImpressumPage() {
           }}
         >
           <h2 style={{ color: "var(--text)", fontWeight: 600, fontSize: 16, marginBottom: 12 }}>
-            Angaben gemäß § 5 TMG
+            Angaben gemäß § 5 DDG
           </h2>
           <p>
             <strong style={{ color: "var(--text)" }}>Yusuf Bektas</strong>
@@ -47,30 +50,12 @@ export default function ImpressumPage() {
           </p>
 
           <h2 style={{ color: "var(--text)", fontWeight: 600, fontSize: 16, margin: "24px 0 12px" }}>
-            Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV
+            Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV
           </h2>
           <p>
             Yusuf Bektas
             <br />
             Tiergarten 122, 30559 Hannover
-          </p>
-
-          <h2 style={{ color: "var(--text)", fontWeight: 600, fontSize: 16, margin: "24px 0 12px" }}>
-            EU-Streitschlichtung
-          </h2>
-          <p>
-            Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit:
-            <br />
-            <a
-              href="https://ec.europa.eu/consumers/odr/"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: "var(--accent2)" }}
-            >
-              https://ec.europa.eu/consumers/odr/
-            </a>
-            <br />
-            Unsere E-Mail-Adresse finden Sie oben im Impressum.
           </p>
 
           <h2 style={{ color: "var(--text)", fontWeight: 600, fontSize: 16, margin: "24px 0 12px" }}>
@@ -85,11 +70,10 @@ export default function ImpressumPage() {
             Haftung für Inhalte
           </h2>
           <p>
-            Als Diensteanbieter sind wir gemäß § 7 Abs.1 TMG für eigene Inhalte auf diesen Seiten
-            nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 TMG sind wir als
-            Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde
-            Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige
-            Tätigkeit hinweisen.
+            Als Diensteanbieter sind wir für eigene Inhalte auf diesen Seiten nach den allgemeinen
+            Gesetzen verantwortlich. Für übermittelte oder gespeicherte fremde Informationen gelten
+            die Haftungsregeln nach § 7 Abs. 1 DDG in Verbindung mit Art. 4 bis 8 der Verordnung
+            (EU) 2022/2065 (Gesetz über digitale Dienste).
           </p>
 
           <h2 style={{ color: "var(--text)", fontWeight: 600, fontSize: 16, margin: "24px 0 12px" }}>
@@ -113,6 +97,7 @@ export default function ImpressumPage() {
           </p>
         </div>
       </div>
+      <SiteFooter />
     </div>
   );
 }

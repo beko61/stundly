@@ -47,6 +47,7 @@ export function InfoTooltip({ title, children, color = "var(--accent2)", icon = 
         onMouseLeave={() => setOpen(false)}
         onClick={(e) => { e.stopPropagation(); setOpen(o => !o); }}
         aria-label={title ?? "Mehr Infos"}
+        className="hit44" /* unsichtbare 44px-Tippfläche, Zeilenhöhe bleibt */
         style={{
           background: "transparent",
           border: "none",

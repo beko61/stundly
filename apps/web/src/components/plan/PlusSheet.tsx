@@ -6,6 +6,7 @@ import { FEATURE_INFO, PLUS_BENEFITS, type Feature } from "@/lib/plan/entitlemen
 import { PLAN_PRICES, euro } from "@/lib/pricing";
 import { startCheckout } from "@/lib/stripe/checkoutClient";
 import { EARLY_NAME } from "@/lib/beta";
+import { useModalA11y } from "@/hooks/useModalA11y";
 
 /**
  * Kurze, ruhige Erklärung: was Plus freischaltet und was es kostet. Kein Druck, kein Popup-Spam.
@@ -15,6 +16,7 @@ export function PlusSheet({ feature, onClose, preview }: { feature: Feature; onC
   const info = FEATURE_INFO[feature];
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const sheetRef = useModalA11y<HTMLDivElement>({ onClose }); // Esc, Fokus im Fenster, Scroll-Sperre
   async function buy() {
     setBusy(true); setMsg(null);
     const err = await startCheckout("individual", "monthly");
@@ -26,6 +28,7 @@ export function PlusSheet({ feature, onClose, preview }: { feature: Feature; onC
       display: "flex", alignItems: "flex-end", justifyContent: "center", padding: 12,
     }}>
       <div
+        ref={sheetRef}
         role="dialog" aria-modal="true" aria-labelledby="plus-sheet-title"
         onClick={(e) => e.stopPropagation()}
         style={{

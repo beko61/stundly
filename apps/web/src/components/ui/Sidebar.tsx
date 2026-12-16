@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmSignOut } from "@/lib/offline/outbox";
 import { Icon } from "@/components/ui/Icon";
 import { LogoMark } from "@/components/ui/LogoMark";
 import Link from "next/link";
@@ -36,7 +37,7 @@ const BASE_GROUPS: NavGroup[] = [
   {
     title: "Konto",
     items: [
-      { href: "/settings", label: "Profil & Settings", icon: "gear" },
+      { href: "/settings", label: "Profil", icon: "gear" },
     ],
   },
 ];
@@ -70,6 +71,7 @@ export function Sidebar() {
   }, []);
 
   async function handleLogout() {
+    if (!confirmSignOut()) return; // ungesendete Offline-Einträge: erst warnen
     await createClient().auth.signOut();
     window.location.href = "/login";
   }

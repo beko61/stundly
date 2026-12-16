@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PlusBadge, PlusSheet } from "./PlusSheet";
+import { useModalA11y } from "@/hooks/useModalA11y";
 
 /**
  * Basic: PDF (mit "VORSCHAU"-Wasserzeichen) auf dem Bildschirm ansehen — Senden/Speichern ist Plus.
@@ -10,6 +11,7 @@ import { PlusBadge, PlusSheet } from "./PlusSheet";
 export function PdfPreview({ file, onClose, preview }: { file: Blob; onClose: () => void; preview?: boolean | undefined }) {
   const [url, setUrl] = useState<string | null>(null);
   const [plusOpen, setPlusOpen] = useState(false);
+  const dialogRef = useModalA11y<HTMLDivElement>({ onClose }); // Esc, Fokus im Fenster, Scroll-Sperre
 
   useEffect(() => {
     const u = URL.createObjectURL(file);
@@ -23,6 +25,7 @@ export function PdfPreview({ file, onClose, preview }: { file: Blob; onClose: ()
       display: "flex", alignItems: "center", justifyContent: "center", padding: 12,
     }}>
       <div
+        ref={dialogRef}
         role="dialog" aria-modal="true" aria-labelledby="pdf-preview-title"
         onClick={(e) => e.stopPropagation()}
         style={{

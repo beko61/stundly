@@ -78,14 +78,15 @@ export function WelcomeBanner({ storageKey, title, text, cta = "Verstanden" }: P
         aria-label="Schließen"
         style={{
           position: "absolute",
-          top: 6,
-          right: 8,
+          top: 0,
+          right: 0,
+          width: 44, height: 44, /* Tippfläche ≥ 44px */
           background: "transparent",
           border: "none",
           color: "var(--muted)",
           fontSize: 18,
           cursor: "pointer",
-          padding: 4,
+          padding: 0,
           lineHeight: 1,
         }}
       >

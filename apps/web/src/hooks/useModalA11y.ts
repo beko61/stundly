@@ -2,12 +2,19 @@
 
 import { useEffect, useRef } from "react";
 
+// Offene Fenster (oberstes zuletzt) — nur das oberste reagiert auf Tasten.
+const openStack: object[] = [];
+let bodyOverflowBefore = "";
+
 /**
  * Modal a11y baseline (WCAG 2.4.3 Focus Order + 2.1.2 No Keyboard Trap):
  *   - Modal açılınca ilk focusable elemente odaklan
  *   - Tab / Shift+Tab modal içinde döner (focus trap)
  *   - Escape → onClose
  *   - Modal kapanınca opener elemente focus geri döner
+ *   - Hintergrund scrollt nicht, solange ein Fenster offen ist (body overflow hidden)
+ *   - Verschachtelt (z. B. PDF-Vorschau über dem Urlaub-Panel): nur das oberste
+ *     Fenster reagiert auf Escape/Tab
  *
  * Kullanım:
  *   const modalRef = useModalA11y({ onClose });
@@ -33,6 +40,13 @@ export function useModalA11y<T extends HTMLElement = HTMLDivElement>({
     // Aç öncesi focus'u sakla
     previousFocusRef.current = document.activeElement as HTMLElement | null;
 
+    const token = {};
+    if (openStack.length === 0) {
+      bodyOverflowBefore = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+    }
+    openStack.push(token);
+
     // Modal içinde ilk focusable'a odaklan (delay: layout settle)
     const raf = requestAnimationFrame(() => {
       const el = containerRef.current;
@@ -45,6 +59,7 @@ export function useModalA11y<T extends HTMLElement = HTMLDivElement>({
     function handleKey(e: KeyboardEvent) {
       const el = containerRef.current;
       if (!el) return;
+      if (openStack[openStack.length - 1] !== token) return; // nur oberstes Fenster
 
       if (e.key === "Escape") {
         e.stopPropagation();
@@ -76,6 +91,9 @@ export function useModalA11y<T extends HTMLElement = HTMLDivElement>({
     return () => {
       cancelAnimationFrame(raf);
       document.removeEventListener("keydown", handleKey);
+      const i = openStack.indexOf(token);
+      if (i >= 0) openStack.splice(i, 1);
+      if (openStack.length === 0) document.body.style.overflow = bodyOverflowBefore;
       // Aç öncesi focus'u geri ver
       const prev = previousFocusRef.current;
       if (prev && typeof prev.focus === "function") {

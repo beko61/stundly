@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { confirmSignOut } from "@/lib/offline/outbox";
 import { Icon } from "@/components/ui/Icon";
 import { useState, useEffect, useRef } from "react";
 import { InviteColleaguesCard } from "@/components/ui/InviteColleaguesCard";
@@ -21,6 +22,7 @@ import { loadMyBriefkopf, type Briefkopf } from "@/lib/company/briefkopf";
 import { useCompanyMembership } from "@/hooks/queries/useCompanyMembership";
 import { nameParts } from "@/lib/utils/personName";
 import { InstallPrompt } from "@/components/ui/InstallPrompt";
+import { useModalA11y } from "@/hooks/useModalA11y";
 
 interface Profile {
   vorname:        string;
@@ -282,6 +284,7 @@ export default function SettingsPage() {
   }
 
   async function handleLogout() {
+    if (!confirmSignOut()) return; // ungesendete Offline-Einträge: erst warnen
     const supabase = createClient();
     await supabase.auth.signOut();
     window.location.href = "/login";
@@ -293,6 +296,11 @@ export default function SettingsPage() {
   const [resetBusy, setResetBusy]     = useState(false);
   const [resetError, setResetError]   = useState<string | null>(null);
   const [resetResult, setResetResult] = useState<string | null>(null);
+  // Esc, Fokus im Fenster, Scroll-Sperre; aria-modal blendet Cookie-Banner + Support-Knopf aus
+  const resetRef = useModalA11y<HTMLDivElement>({
+    onClose: () => { if (!resetBusy) setResetOpen(false); },
+    active: resetOpen,
+  });
 
   async function handleResetData() {
     setResetBusy(true);
@@ -345,8 +353,8 @@ export default function SettingsPage() {
 
   const field = (label: string, key: keyof Profile, opts?: { placeholder?: string; type?: string }) => (
     <div>
-      <label className="label">{label}</label>
-      <input
+      <label htmlFor={`profile-${String(key)}`} className="label">{label}</label>
+      <input id={`profile-${String(key)}`}
         className="input"
         type={opts?.type ?? "text"}
         placeholder={opts?.placeholder}
@@ -360,7 +368,7 @@ export default function SettingsPage() {
     <>
       <div className="page-header">
 
-        <h1 style={{ fontSize: 28, fontWeight: 600, marginTop: 12 }}>Einstellungen</h1>
+        <h1>Einstellungen</h1>
       </div>
 
       <div style={{ padding: "20px 16px", display: "flex", flexDirection: "column", gap: 16, paddingBottom: 40, maxWidth: 960, margin: "0 auto" }}>
@@ -433,19 +441,19 @@ export default function SettingsPage() {
               <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1.5fr", gap: 8 }}>
                 <input
                   className="input"
-                  placeholder="Musterstraße 1"
+                  placeholder="Musterstraße 1" aria-label="Firmenadresse: Straße"
                   value={profile.firma_strasse}
                   onChange={e => set("firma_strasse", e.target.value)}
                 />
                 <input
                   className="input"
-                  placeholder="10115"
+                  placeholder="10115" aria-label="Firmenadresse: PLZ"
                   value={profile.firma_plz}
                   onChange={e => set("firma_plz", e.target.value)}
                 />
                 <input
                   className="input"
-                  placeholder="Berlin"
+                  placeholder="Berlin" aria-label="Firmenadresse: Ort"
                   value={profile.firma_ort}
                   onChange={e => set("firma_ort", e.target.value)}
                 />
@@ -457,8 +465,8 @@ export default function SettingsPage() {
 
             {/* Bundesland selector */}
             <div>
-              <label className="label">Bundesland (für Feiertage)</label>
-              <select
+              <label htmlFor="profile-bundesland" className="label">Bundesland (für Feiertage)</label>
+              <select id="profile-bundesland"
                 className="input"
                 value={profile.bundesland}
                 onChange={e => set("bundesland", e.target.value)}
@@ -596,7 +604,7 @@ export default function SettingsPage() {
             />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)" }}>
-                Wöchentlicher Bericht
+                Wochenüberblick
               </div>
               <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2, lineHeight: 1.5 }}>
                 Jeden Montag um 06:00 eine Zusammenfassung der letzten Woche —
@@ -857,9 +865,9 @@ export default function SettingsPage() {
         {/* Modal: Bestätigung */}
         {resetOpen && (
           <div className="modal-backdrop" onClick={(e) => { if (e.target === e.currentTarget && !resetBusy) setResetOpen(false); }}>
-            <div className="modal-sheet" style={{ maxWidth: 480 }}>
+            <div ref={resetRef} className="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="reset-title" style={{ maxWidth: 480 }}>
               <div style={{ fontSize: 40, textAlign: "center", marginBottom: 12 }}><Icon name="alert" /></div>
-              <h2 style={{ fontSize: 18, fontWeight: 600, textAlign: "center", marginBottom: 12 }}>
+              <h2 id="reset-title" style={{ fontSize: 18, fontWeight: 600, textAlign: "center", marginBottom: 12 }}>
                 Wirklich alle Daten löschen?
               </h2>
               <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.7, marginBottom: 18, textAlign: "center" }}>
@@ -868,10 +876,11 @@ export default function SettingsPage() {
                 <br />
                 Dein Profil, Lohn-Einstellungen und dein Konto bleiben bestehen.
               </p>
-              <p style={{ fontSize: 12, color: "var(--text)", fontWeight: 600, marginBottom: 6 }}>
+              <label htmlFor="reset-confirm" style={{ display: "block", fontSize: 12, color: "var(--text)", fontWeight: 600, marginBottom: 6 }}>
                 Tippe <code style={{ background: "var(--surface2)", padding: "2px 8px", borderRadius: 6, color: "var(--red)" }}>LÖSCHEN</code> ein, um fortzufahren:
-              </p>
+              </label>
               <input
+                id="reset-confirm"
                 className="input"
                 value={resetText}
                 onChange={(e) => setResetText(e.target.value)}

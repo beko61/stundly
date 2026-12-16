@@ -182,20 +182,20 @@ export function AutoFillReports() {
         {/* Mo-Do block */}
         <div style={{ marginBottom: 12 }}>
           <div style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 600, marginBottom: 6 }}>Montag – Donnerstag</div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
             <div>
-              <label className="label" style={{ fontSize: 12 }}>Beginn</label>
-              <input className="input" type="time" value={std.monThuStart}
+              <label className="label" htmlFor="af-monthu-start" style={{ fontSize: 12 }}>Beginn</label>
+              <input id="af-monthu-start" className="input" style={{ minWidth: 0 }} type="time" value={std.monThuStart}
                 onChange={e => updateStd("monThuStart", e.target.value)} />
             </div>
             <div>
-              <label className="label" style={{ fontSize: 12 }}>Ende</label>
-              <input className="input" type="time" value={std.monThuEnd}
+              <label className="label" htmlFor="af-monthu-end" style={{ fontSize: 12 }}>Ende</label>
+              <input id="af-monthu-end" className="input" style={{ minWidth: 0 }} type="time" value={std.monThuEnd}
                 onChange={e => updateStd("monThuEnd", e.target.value)} />
             </div>
             <div>
-              <label className="label" style={{ fontSize: 12 }}>Pause (min)</label>
-              <input className="input" type="number" min={0} max={240}
+              <label className="label" htmlFor="af-monthu-pause" style={{ fontSize: 12 }}>Pause (min)</label>
+              <input id="af-monthu-pause" className="input" style={{ minWidth: 0 }} type="number" min={0} max={240}
                 value={std.monThuPause}
                 onChange={e => updateStd("monThuPause", parseInt(e.target.value, 10) || 0)} />
             </div>
@@ -205,20 +205,20 @@ export function AutoFillReports() {
         {/* Fr block */}
         <div>
           <div style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 600, marginBottom: 6 }}>Freitag</div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
             <div>
-              <label className="label" style={{ fontSize: 12 }}>Beginn</label>
-              <input className="input" type="time" value={std.friStart}
+              <label className="label" htmlFor="af-fri-start" style={{ fontSize: 12 }}>Beginn</label>
+              <input id="af-fri-start" className="input" style={{ minWidth: 0 }} type="time" value={std.friStart}
                 onChange={e => updateStd("friStart", e.target.value)} />
             </div>
             <div>
-              <label className="label" style={{ fontSize: 12 }}>Ende</label>
-              <input className="input" type="time" value={std.friEnd}
+              <label className="label" htmlFor="af-fri-end" style={{ fontSize: 12 }}>Ende</label>
+              <input id="af-fri-end" className="input" style={{ minWidth: 0 }} type="time" value={std.friEnd}
                 onChange={e => updateStd("friEnd", e.target.value)} />
             </div>
             <div>
-              <label className="label" style={{ fontSize: 12 }}>Pause (min)</label>
-              <input className="input" type="number" min={0} max={240}
+              <label className="label" htmlFor="af-fri-pause" style={{ fontSize: 12 }}>Pause (min)</label>
+              <input id="af-fri-pause" className="input" style={{ minWidth: 0 }} type="number" min={0} max={240}
                 value={std.friPause}
                 onChange={e => updateStd("friPause", parseInt(e.target.value, 10) || 0)} />
             </div>
@@ -228,8 +228,8 @@ export function AutoFillReports() {
 
       {/* Jahr selector */}
       <div style={{ marginBottom: 14 }}>
-        <label className="label">Jahr</label>
-        <select className="input" value={year} onChange={e => setYear(parseInt(e.target.value, 10))} style={{ appearance: "none" }}>
+        <label className="label" htmlFor="af-year">Jahr</label>
+        <select id="af-year" className="input" value={year} onChange={e => setYear(parseInt(e.target.value, 10))} style={{ appearance: "none" }}>
           {yearOptions.map(y => <option key={y} value={y}>{y}</option>)}
         </select>
       </div>

@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { notdienstLoadRange } from "@/lib/utils/weekMonth";
 import { Icon } from "@/components/ui/Icon";
 import { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
@@ -234,7 +235,7 @@ export default function SalaryPage() {
   // ── RQ hooks: time_entries (month + year) + notdienst (year, önceki Aralık dahil) ──
   const yearStart = `${year}-01-01`;
   const yearEnd   = `${year}-12-31`;
-  const ndStart   = `${year - 1}-12-01`; // Ocak salary için önceki Aralık payı
+  const ndStart   = notdienstLoadRange(year - 1, 12).start; // Ocak salary için önceki Aralık payı (Wochen-Sonntag-Regel: Woche kann im November beginnen)
   const ndEnd     = `${year}-12-31`;
 
   const { data: monthEntriesRaw = [], isLoading: lMonth } = useTimeEntriesQuery(year, month);
@@ -277,8 +278,8 @@ export default function SalaryPage() {
     return Array.from({ length: 12 }, (_, i) => {
       const m = i + 1;
       const monthEntries = yearEntries.filter(e => {
-        const d = new Date(e.date);
-        return d.getMonth() + 1 === m && d.getFullYear() === year;
+        // Datum als Text lesen — new Date("YYYY-MM-DD") ist UTC und kippte je nach Zeitzone in den Vormonat
+        return Number(e.date.slice(5, 7)) === m && Number(e.date.slice(0, 4)) === year;
       });
       const ndDays = notdienstDaysForBilling(year, m);
       const bd = calculateMonthlySalary(monthEntries, settings, {
@@ -463,6 +464,7 @@ export default function SalaryPage() {
           settings={settings}
           onChange={editSettings}
           loading={loading}
+          ready={settingsLoaded}
           settingsSaved={settingsSaved}
           month={month}
           entriesCount={entries.length}
@@ -502,7 +504,7 @@ export default function SalaryPage() {
           }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
               <div style={{ fontSize: 12, fontWeight: 600, color: "var(--accent2)" }}>
-                Year-to-Date {year}
+                Seit Jahresbeginn {year}
               </div>
               <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600 }}>
                 {ytd.completedMonths > 0
@@ -512,20 +514,20 @@ export default function SalaryPage() {
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 14 }}>
-              <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--green) 12%, transparent)", borderRadius: 10, padding: "10px 6px" }}>
-                <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 3 }}>BRUTTO</div>
+              <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--green) 6%, transparent)", borderRadius: 10, padding: "10px 6px" }}>
+                <div style={{ fontSize: 12, color: "var(--text)", fontWeight: 600, marginBottom: 3 }}>BRUTTO</div>
                 <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 18, fontWeight: 600, color: "var(--green)" }}>
                   {fmtEur(ytd.brutto)}
                 </div>
               </div>
-              <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--accent2) 14%, transparent)", borderRadius: 10, padding: "10px 6px" }}>
-                <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 3 }}>NETTO</div>
+              <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--accent2) 6%, transparent)", borderRadius: 10, padding: "10px 6px" }}>
+                <div style={{ fontSize: 12, color: "var(--text)", fontWeight: 600, marginBottom: 3 }}>NETTO</div>
                 <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 18, fontWeight: 600, color: "var(--accent2)" }}>
                   {fmtEur(ytd.netto)}
                 </div>
               </div>
-              <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--blue) 10%, transparent)", borderRadius: 10, padding: "10px 6px" }}>
-                <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 3 }}>Ø NETTO / MO</div>
+              <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--blue) 6%, transparent)", borderRadius: 10, padding: "10px 6px" }}>
+                <div style={{ fontSize: 12, color: "var(--text)", fontWeight: 600, marginBottom: 3 }}>Ø NETTO BISHER</div>
                 <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 18, fontWeight: 600, color: "var(--blue)" }}>
                   {fmtEur(ytd.withData > 0 ? ytd.netto / ytd.withData : 0)}
                 </div>
@@ -612,7 +614,7 @@ export default function SalaryPage() {
             border: "1px solid color-mix(in srgb, var(--accent2) 25%, transparent)",
           }}>
             <div style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.6 }}>
-              ℹ️ Für <strong style={{ color: "var(--text)" }}>{MONTHS[month-1]} {year}</strong> gibt es noch keine Zeiteinträge — daher wird kein Lohn berechnet.
+              <Icon name="info" /> Für <strong style={{ color: "var(--text)" }}>{MONTHS[month-1]} {year}</strong> gibt es noch keine Zeiteinträge — daher wird kein Lohn berechnet.
               <br />
               <Link href="/tracker" style={{ color: "var(--accent2)", fontWeight: 600, textDecoration: "none" }}>
                 Arbeitstage erfassen →

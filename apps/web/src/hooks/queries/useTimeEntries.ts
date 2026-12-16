@@ -92,6 +92,28 @@ export function useTimeEntriesRangeQuery(start: string, end: string) {
   });
 }
 
+// ── Query: gibt es überhaupt einen Eintrag (über alle Jahre)? ─────────────────
+// Dashboard-Willkommen nur für wirklich neue Konten — nicht, wenn das gewählte Jahr leer ist
+// (Denetim 16.12: 01/2027 zeigte "in 3 Schritten" trotz Daten). Schlüssel unter "time_entries_range",
+// damit dieselben Invalidierungen nach Speichern/Löschen greifen.
+export function useHasAnyTimeEntry() {
+  const userId = useSessionUserId();
+  return useQuery({
+    queryKey: ["time_entries_range", userId ?? "anon", "any"] as const,
+    enabled:  typeof userId === "string",
+    queryFn:  async (): Promise<boolean> => {
+      if (!userId) return false;
+      const { data, error } = await createClient()
+        .from("time_entries")
+        .select("id")
+        .eq("user_id", userId)
+        .limit(1);
+      if (error) throw new Error(error.message);
+      return (data ?? []).length > 0;
+    },
+  });
+}
+
 // ── Mutations ─────────────────────────────────────────────────────────────────
 // Offline-fähig: ohne Netz (oder bei Netzwerkfehler, oder wenn für den Tag schon eine
 // Änderung in der Outbox wartet → Reihenfolge) landet die Änderung in der Offline-Outbox

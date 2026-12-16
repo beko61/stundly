@@ -39,6 +39,7 @@ import { PdfPreview } from "@/components/plan/PdfPreview";
 import { addVorschauWatermark } from "@/lib/pdf/watermark";
 import type { Feature } from "@/lib/plan/entitlements";
 import { nameParts } from "@/lib/utils/personName";
+import { useModalA11y } from "@/hooks/useModalA11y";
 
 // Direct time_entries upsert sonrası tüm time_entries query'lerini invalide et.
 // (month + range key'leri ayrı prefix'lerde olduğu için predicate kullanıyoruz.)
@@ -233,6 +234,9 @@ export default function VacationPage() {
   const [plusFor, setPlusFor] = useState<Feature | null>(null);
   const [previewPdf, setPreviewPdf] = useState<Blob | null>(null);
   const [saving,     setSaving]     = useState(false);
+  // Esc, Fokus im Fenster, Scroll-Sperre (ersetzt die frühere eigene Sperre); nur oberstes Fenster reagiert
+  const panelRef = useModalA11y<HTMLDivElement>({ onClose: () => setShowForm(false), active: showForm });
+  const shareRef = useModalA11y<HTMLDivElement>({ onClose: () => setShareReady(null), active: !!shareReady });
 
   const [sigData, setSigData] = useState<string | null>(null);
   const sigRef = useRef<SignatureCanvas>(null);
@@ -258,7 +262,7 @@ export default function VacationPage() {
   const otCarry = useOvertimeCarry(year, profile?.bundesland ?? "NI");
   const { overtimeMin, allUrlaubDates } = useMemo(() => {
     if (yearTimeData.length === 0) {
-      return { overtimeMin: Math.max(0, otCarry.carryMin), allUrlaubDates: new Set<string>() };
+      return { overtimeMin: otCarry.carryMin, allUrlaubDates: new Set<string>() };
     }
     // Aynı hesap Berichte "Gesamt Überstunden" kartında — iki sayfa hep aynı rakamı gösterir.
     const { diffMin } = calcOvertimeToDate({
@@ -276,7 +280,7 @@ export default function VacationPage() {
     for (const e of yearTimeData) {
       if (e.day_type === "urlaub") s.add(e.date);
     }
-    return { overtimeMin: Math.max(0, diffMin + otCarry.carryMin), allUrlaubDates: s };
+    return { overtimeMin: diffMin + otCarry.carryMin, allUrlaubDates: s };
   }, [salarySettings, yearTimeData, yearNdData, holidays, year, todayISO, otCarry.carryMin]);
 
   // Profile — direct supabase (single fetch, no hook), auto-loads on mount
@@ -308,20 +312,12 @@ export default function VacationPage() {
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { void loadProfile(); }, []);
-  // Body scroll lock when panel open
-  useEffect(() => {
-    if (showForm) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => { document.body.style.overflow = ""; };
-  }, [showForm]);
 
   // ── Computed ──────────────────────────────────────────────────────────────
   const remainingDays = urlaubskonto.konto.remaining;
-  const overtimeDays  = Math.floor(overtimeMin / 60 / 8);
-  const overtimeHours = Math.round(overtimeMin / 60 * 10) / 10;
+  // Saldo wie in Berichte "Gesamt Überstunden" (auch negativ); abbaubare Tage nie unter 0
+  const overtimeDays  = Math.max(0, Math.floor(overtimeMin / 60 / 8));
+  const overtimeHours = (Math.round(overtimeMin / 60 * 10) / 10).toLocaleString("de-DE");
   const totalAvailable = remainingDays + overtimeDays;
   const usedPercent = VAC_TOTAL > 0 ? Math.round((yearUsedDays / VAC_TOTAL) * 100) : 0;
   const remainingPercent = 100 - usedPercent;
@@ -886,7 +882,7 @@ export default function VacationPage() {
             <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 3, fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 6 }}>
               <Icon name="clock" size={11} /> Überstunden
             </div>
-            <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 22, fontWeight: 500, color: "var(--blue)" }}>
+            <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 22, fontWeight: 500, color: overtimeMin < 0 ? "var(--red)" : "var(--blue)" }}>
               {overtimeHours}h
             </div>
             <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
@@ -1018,6 +1014,11 @@ export default function VacationPage() {
                         </span>
                       )}
                     </div>
+                    {r.status === "rejected" && r.rejection_reason && (
+                      <div style={{ fontSize: 12, color: "var(--red)", marginTop: 4, overflowWrap: "anywhere" }}>
+                        Begründung: {r.rejection_reason}
+                      </div>
+                    )}
                   </div>
 
                   {/* Right: status + actions */}
@@ -1075,7 +1076,7 @@ export default function VacationPage() {
             }}
           />
           {/* aria-modal: blendet Cookie-Banner + schwebende Knöpfe aus (globals.css); zIndex über BottomNav (100) */}
-          <div role="dialog" aria-modal="true" aria-label="Urlaub planen" style={{
+          <div ref={panelRef} role="dialog" aria-modal="true" aria-label="Urlaub planen" style={{
             position: "fixed", top: 0, right: 0, bottom: 0,
             width: "min(440px, 100vw)",
             background: "var(--bg)", borderLeft: "1px solid var(--border)",
@@ -1092,6 +1093,7 @@ export default function VacationPage() {
                 </div>
                 <button
                   onClick={() => setShowForm(false)}
+                  aria-label="Schließen"
                   style={{
                     width: 36, height: 36, borderRadius: "50%",
                     background: "var(--surface)", border: "1px solid var(--border)",
@@ -1157,15 +1159,16 @@ export default function VacationPage() {
                 </div>
 
                 {/* Dates */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                  <div>
-                    <label className="label" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>VON</label>
-                    <input className="input" type="date" value={startDate}
+                {/* minmax(0,1fr) + minWidth 0: Datumsfelder dürfen schrumpfen — auf 320px war "BIS" abgeschnitten */}
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
+                  <div style={{ minWidth: 0 }}>
+                    <label className="label" htmlFor="urlaub-von" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>VON</label>
+                    <input id="urlaub-von" className="input" type="date" value={startDate} style={{ minWidth: 0 }}
                       onChange={e => setStartDate(e.target.value)} required />
                   </div>
-                  <div>
-                    <label className="label" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>BIS</label>
-                    <input className="input" type="date" value={endDate} min={startDate}
+                  <div style={{ minWidth: 0 }}>
+                    <label className="label" htmlFor="urlaub-bis" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>BIS</label>
+                    <input id="urlaub-bis" className="input" type="date" value={endDate} min={startDate} style={{ minWidth: 0 }}
                       onChange={e => setEndDate(e.target.value)} required />
                   </div>
                 </div>
@@ -1251,30 +1254,30 @@ export default function VacationPage() {
 
                 {/* Vertretung */}
                 <div>
-                  <label className="label" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>
+                  <label htmlFor="urlaub-vertretung" className="label" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>
                     VERTRETUNG (OPTIONAL)
                   </label>
-                  <input className="input" type="text" value={vertretung}
+                  <input id="urlaub-vertretung" className="input" type="text" value={vertretung}
                     onChange={e => setVertretung(e.target.value)}
                     placeholder="z. B. Max Mustermann" />
                 </div>
 
                 {/* Bemerkung */}
                 <div>
-                  <label className="label" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>
+                  <label htmlFor="urlaub-bemerkung" className="label" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>
                     BEMERKUNGEN (OPTIONAL)
                   </label>
-                  <input className="input" type="text" value={bemerkung}
+                  <input id="urlaub-bemerkung" className="input" type="text" value={bemerkung}
                     onChange={e => setBemerkung(e.target.value)}
                     placeholder="..." />
                 </div>
 
                 {/* Mail */}
                 <div>
-                  <label className="label" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)", display: "flex", alignItems: "center", gap: 4 }}>
+                  <label htmlFor="urlaub-mail" className="label" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)", display: "flex", alignItems: "center", gap: 4 }}>
                     <Icon name="send" size={10} /> MAIL-EMPFÄNGER
                   </label>
-                  <input className="input" type="email" value={mailTo}
+                  <input id="urlaub-mail" className="input" type="email" value={mailTo}
                     onChange={e => setMailTo(e.target.value)} />
                 </div>
 
@@ -1365,6 +1368,7 @@ export default function VacationPage() {
           display: "flex", alignItems: "flex-end", justifyContent: "center", padding: 12,
         }}>
           <div
+            ref={shareRef}
             role="dialog" aria-modal="true" aria-labelledby="urlaub-share-title"
             onClick={(e) => e.stopPropagation()}
             style={{

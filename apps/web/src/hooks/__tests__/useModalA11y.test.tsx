@@ -38,4 +38,30 @@ describe("useModalA11y", () => {
     expect(latest).toHaveBeenCalledTimes(1);
     expect(first).not.toHaveBeenCalled();
   });
+
+  // Denetim 16.12 #7/#15: Hintergrund scrollte hinter Gehalt-/Zeit-Fenstern weiter
+  it("sperrt das Scrollen des Hintergrunds und gibt es beim Schließen frei", () => {
+    document.body.style.overflow = "";
+    const { unmount } = render(<Modal onClose={() => {}} />);
+    expect(document.body.style.overflow).toBe("hidden");
+    unmount();
+    expect(document.body.style.overflow).toBe("");
+  });
+
+  it("verschachtelt: Escape schließt nur das oberste Fenster, Sperre bleibt bis zum letzten", () => {
+    document.body.style.overflow = "";
+    const unten = vi.fn();
+    const oben = vi.fn();
+    const a = render(<Modal onClose={unten} />);
+    const b = render(<Modal onClose={oben} />);
+    act(() => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); });
+    expect(oben).toHaveBeenCalledTimes(1);
+    expect(unten).not.toHaveBeenCalled();
+    b.unmount();
+    expect(document.body.style.overflow).toBe("hidden");
+    act(() => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); });
+    expect(unten).toHaveBeenCalledTimes(1);
+    a.unmount();
+    expect(document.body.style.overflow).toBe("");
+  });
 });

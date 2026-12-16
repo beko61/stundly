@@ -10,7 +10,7 @@ import { getFeiertage } from "@/lib/utils/feiertage";
 import { notdienstBelongsToMonth, notdienstLoadRange } from "@/lib/utils/weekMonth";
 import { calcMonthStats, type NdEntry as NdEntryHelper } from "@/lib/utils/monthStats";
 import { usePrivacyMode } from "@/lib/privacy";
-import { useTimeEntriesQuery, useTimeEntriesRangeQuery } from "@/hooks/queries/useTimeEntries";
+import { useTimeEntriesQuery, useTimeEntriesRangeQuery, useHasAnyTimeEntry } from "@/hooks/queries/useTimeEntries";
 import { useNotdienstEntriesQuery } from "@/hooks/queries/useNotdienstEntries";
 import { useSalarySettingsQuery } from "@/hooks/queries/useSalarySettings";
 import { SALARY_LS_KEY, localSettingsForYear } from "@/lib/salary/byYear";
@@ -148,7 +148,7 @@ export default function DashboardPage() {
   const { data: entriesRaw     = [], isLoading: lMonth     } = useTimeEntriesQuery(selectedYear, selectedMonth);
   const { data: ndRaw          = [], isLoading: lNd        } = useNotdienstEntriesQuery(ndRange.start, ndRange.end);
   const { data: yearEntriesRaw = [], isLoading: lYearEntry, status: yearStatus } = useTimeEntriesRangeQuery(yearStart, yearEnd);
-  const { data: yearNdRaw      = [], isLoading: lYearNd    } = useNotdienstEntriesQuery(`${selectedYear - 1}-12-01`, yearNdEnd);
+  const { data: yearNdRaw      = [], isLoading: lYearNd    } = useNotdienstEntriesQuery(notdienstLoadRange(selectedYear - 1, 12).start, yearNdEnd);
   const { data: last7Raw       = [], isLoading: lLast7     } = useTimeEntriesRangeQuery(last7Start, todayStr);
   const { data: salaryData, isLoading: lSalary }              = useSalarySettingsQuery(selectedYear);
   const { data: membership }                                  = useCompanyMembership();
@@ -160,6 +160,7 @@ export default function DashboardPage() {
   // TimeEntry (shared) → local TimeEntry interface (subset) — structural assign
   const entries     = entriesRaw     as unknown as TimeEntry[];
   const yearEntries = yearEntriesRaw as unknown as TimeEntry[];
+  const { data: hasAnyEntry, status: anyEntryStatus } = useHasAnyTimeEntry();
   const last7       = last7Raw       as unknown as TimeEntry[];
 
   // Notdienst month: hafta bu aya düşenleri filtrele
@@ -399,9 +400,10 @@ export default function DashboardPage() {
 
   if (loading) return <div style={{ textAlign: "center", padding: 80, color: "var(--muted)" }}>Laden…</div>;
 
-  // Yeni kullanıcı: yıl boyu hiç entry yok → setup guide göster
+  // Yeni kullanıcı: hesapta hiç entry yok (yıl değil, tüm hesap) → setup guide göster
   // (nur nach erfolgreichem Laden — offline ohne gespeicherte Daten ist "leer" ≠ "neu")
-  const isNewUser = yearStatus === "success" && yearEntries.length === 0;
+  const isNewUser = yearStatus === "success" && yearEntries.length === 0
+    && anyEntryStatus === "success" && hasAnyEntry === false;
 
   if (isNewUser) {
     return (
@@ -555,7 +557,7 @@ export default function DashboardPage() {
           <span className="label" style={{ color: "var(--accent2)" }}>Brutto-Lohn (geschätzt)</span>
           {hasWage ? (<>
             <span className="value" style={{ color: "var(--accent2)" }}>{eur(stats.brutto, moneyHidden)}</span>
-            <span className="sub">{salarySettings?.hourly_rate} €/Std · {settings.monthly_target_hours}h Soll</span>
+            <span className="sub">{Number(salarySettings?.hourly_rate ?? 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €/Std · {settings.monthly_target_hours}h Soll</span>
           </>) : (<>
             <span className="value" style={{ color: "var(--muted)" }}>—</span>
             <Link href="/salary" className="sub" style={{ color: "var(--accent2)" }}>Stundenlohn eintragen →</Link>
@@ -657,11 +659,13 @@ export default function DashboardPage() {
               className="dash-bar-label"
               style={m.month === selectedMonth ? { color: "var(--accent2)" } : undefined}
             >
-              {m.label}
+              {/* ≤ 360px: nur Anfangsbuchstabe (wie Urlaub-Seite) — "Dez" war auf 320px abgeschnitten */}
+              <span className="dash-bar-label-long">{m.label}</span>
+              <span className="dash-bar-label-short" aria-hidden="true">{m.label.slice(0, 1)}</span>
             </div>
           ))}
         </div>
-        <div style={{ marginTop: 14, fontSize: 12, color: "var(--muted)", display: "flex", justifyContent: "space-between" }}>
+        <div style={{ marginTop: 14, fontSize: 12, color: "var(--muted)", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "2px 12px" }}>
           <span>Klick auf einen Monat zum Wechseln</span>
           <span>Gesamt {eur(yearly.bruttoTotal, moneyHidden)}</span>
         </div>

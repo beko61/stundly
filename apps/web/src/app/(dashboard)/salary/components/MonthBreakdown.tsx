@@ -19,6 +19,7 @@ import type {
 } from "@workly/shared";
 import { formatDuration } from "@workly/shared";
 import { InfoTooltip } from "@/components/ui/InfoTooltip";
+import { Icon } from "@/components/ui/Icon";
 
 const MONTHS = [
   "Januar","Februar","März","April","Mai","Juni",
@@ -85,20 +86,20 @@ export function MonthBreakdown({
             • <strong>Pauschalsteuer</strong> bei Minijobs oder Bonuszahlungen{"\n"}
             • <strong>Vermögenswirksame Leistungen</strong>, betriebliche Altersvorsorge{"\n"}
             • <strong>Freibeträge</strong> auf deiner Steuerkarte (Werbungskosten, Kinderfreibetrag){"\n\n"}
-            Stundly nutzt EStG §32a 2024 + Standard-SV-Sätze. Genauigkeit ±5 % bei mittlerem Brutto.{"\n\n"}
+            Stundly rechnet mit dem Einkommensteuertarif (§32a EStG) und Standard-SV-Sätzen.{"\n\n"}
             Für exakte Werte → echte Gehaltsabrechnung verwenden.
           </InfoTooltip>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 8, alignItems: "center", marginBottom: 10 }}>
-          <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--green) 12%, transparent)", borderRadius: 10, padding: "12px 8px" }}>
-            <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 4 }}>BRUTTO</div>
+          <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--green) 6%, transparent)", borderRadius: 10, padding: "12px 8px" }}>
+            <div style={{ fontSize: 12, color: "var(--text)", fontWeight: 600, marginBottom: 4 }}>BRUTTO</div>
             <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 22, fontWeight: 500, color: "var(--green)" }}>
               {fmtEur(breakdown.total_gross)}
             </div>
           </div>
           <div style={{ fontSize: 22, color: "var(--muted)" }}>→</div>
-          <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--accent2) 14%, transparent)", borderRadius: 10, padding: "12px 8px" }}>
-            <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 4 }}>NETTO</div>
+          <div style={{ textAlign: "center", background: "color-mix(in srgb, var(--accent2) 6%, transparent)", borderRadius: 10, padding: "12px 8px" }}>
+            <div style={{ fontSize: 12, color: "var(--text)", fontWeight: 600, marginBottom: 4 }}>NETTO</div>
             <div style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 22, fontWeight: 500, color: "var(--accent2)" }}>
               {fmtEur(nettoCalc.netto)}
             </div>
@@ -179,7 +180,7 @@ export function MonthBreakdown({
           )}
           {urlaubskonto.entitlement.waitingPeriodActive && (
             <div style={{ marginTop: 8, fontSize: 12, color: "var(--muted)" }}>
-              ℹ️ §4 BUrlG Wartezeit: Voller Urlaubsanspruch erst nach 6 Monaten Beschäftigung.
+              <Icon name="info" /> §4 BUrlG Wartezeit: Voller Urlaubsanspruch erst nach 6 Monaten Beschäftigung.
             </div>
           )}
         </div>

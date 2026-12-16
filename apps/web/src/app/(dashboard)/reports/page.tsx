@@ -6,7 +6,7 @@ import { useTimeEntriesRangeQuery } from "@/hooks/queries/useTimeEntries";
 import { useNotdienstEntriesQuery } from "@/hooks/queries/useNotdienstEntries";
 import { useSalarySettingsQuery } from "@/hooks/queries/useSalarySettings";
 import { useOvertimeCarry } from "@/hooks/queries/useOvertimeCarry";
-import { calendarYears } from "@/lib/utils/years";
+import { YearPicker } from "@/components/ui/YearPicker";
 import { calculateWorkDuration, DAY_TYPES } from "@workly/shared";
 import { formatDur, formatDayMonth } from "@/lib/utils/formatDur";
 import type { TimeEntry } from "@workly/shared";
@@ -408,8 +408,8 @@ export default function ReportsPage() {
       const vorschau = !plan.can("download");
       // Lazy load PDF module (~200KB) — sadece butona basınca
       const out = mode === "year"
-        ? await (await import("@/lib/pdf/yearlyReportPdf")).generateYearlyReportPDF({ year, entries, notdienst, feiertage, profile }, { vorschau })
-        : await (await import("@/lib/pdf/monthlyReportPdf")).generateMonthlyReportPDF({ year, month, entries, notdienst, feiertage, profile }, { vorschau });
+        ? await (await import("@/lib/pdf/yearlyReportPdf")).generateYearlyReportPDF({ year, entries, notdienst, feiertage, profile, targetHoursPerMonth: targetHours, uebertragMins: otCarry.carryMin }, { vorschau })
+        : await (await import("@/lib/pdf/monthlyReportPdf")).generateMonthlyReportPDF({ year, month, entries, notdienst, feiertage, profile, targetHoursPerMonth: targetHours }, { vorschau });
       if (vorschau && out) setPreviewPdf(out);
     } catch (err) {
       console.error("PDF Error:", err);
@@ -443,7 +443,7 @@ export default function ReportsPage() {
     const a = document.createElement("a");
     a.href = url;
     const suffix = mode === "month" ? "_" + String(month).padStart(2, "0") : "";
-    a.download = `workly_${year}${suffix}.csv`;
+    a.download = `stundly_${year}${suffix}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -497,9 +497,8 @@ export default function ReportsPage() {
           </div>
 
           {/* Beide Felder bleiben in der Jahresansicht stehen, damit die Zeile nicht springt */}
-          <select className="input" aria-label="Jahr auswählen" value={year} onChange={e=>setYear(+e.target.value)} style={{ width:110 }}>
-            {calendarYears().map(y=><option key={y} value={y}>{y}</option>)}
-          </select>
+          {/* Gleicher Jahres-Wähler wie Gehalt und Urlaub */}
+          <YearPicker value={year} onChange={setYear} />
           <select className="input" aria-label="Monat" value={mode==="year" ? 0 : month} disabled={mode==="year"} onChange={e=>setMonth(+e.target.value)} style={{ width:160, opacity: mode==="year" ? 0.6 : 1 }}>
             {mode==="year" && <option value={0}>Ganzes Jahr</option>}
             {MONTHS.map((m,i)=><option key={i+1} value={i+1}>{m}</option>)}
@@ -521,16 +520,15 @@ export default function ReportsPage() {
           <>
             {/* Hero kartlar — sadece year mode */}
             {mode === "year" && (() => {
-              // Zukünftiges Jahr: "bis heute" wäre immer 0 → ganzes Jahr wie in "Differenz" (Planung)
+              // Zukünftiges Jahr: noch kein Tag vergangen → bis heute 0, Gesamt = Übertrag (wie Urlaub-Seite).
+              // Früher: ganzes Plan-Jahr (−Soll) → −1653h, während Urlaub/Gehalt +395h zeigten.
               const futureYear = year > Number(todayISO.slice(0, 4));
-              const gesamtUeber = (futureYear
-                ? stats.diffMin
-                : overtimeToDate?.diffMin ?? 0)  // bis heute: (worked + nd) − soll
-                + otCarry.carryMin;              // + Übertrag aus dem Vorjahr
+              const gesamtUeber = (overtimeToDate?.diffMin ?? 0)  // bis heute: (worked + nd) − soll
+                + otCarry.carryMin;                               // + Übertrag aus dem Vorjahr
               const ueberTage = gesamtUeber / 60 / 8;
               const bisLabel = todayISO.startsWith(`${year}-`)
                 ? `bis heute (${todayISO.slice(8, 10)}.${todayISO.slice(5, 7)}.)`
-                : futureYear ? `Jahr ${year} (geplant)` : `Jahr ${year}`;
+                : futureYear ? "Stand heute" : `Jahr ${year}`;
               const ndStunden = stats.ndMin / 60;
               const ndTage = ndStunden / 8;
               return (
@@ -732,6 +730,8 @@ export default function ReportsPage() {
             {mode==="month" ? (
               /* Day list table — tüm ay günleri */
               <div className="card" style={{ padding:0, overflow:"hidden" }}>
+               <div className="report-table-scroll" tabIndex={0} role="region" aria-label="Tagesliste">
+               <div>
                 <div className="report-table-header" style={{ padding:"12px 14px", borderBottom:"1px solid var(--border)", fontSize:12, color:"var(--muted)", fontWeight:600, display:"grid", gridTemplateColumns:"60px 60px 1fr 80px 80px 60px 60px", gap:8 }}>
                   <span>Datum</span><span>Tag</span><span>Typ</span><span>Start</span><span>Ende</span><span>Pause</span><span>Std</span>
                 </div>
@@ -779,6 +779,8 @@ export default function ReportsPage() {
                     </div>
                   );
                 })}
+               </div>
+               </div>
               </div>
             ) : (
               /* Year monthly breakdown — detaylı kart listesi, tıklanabilir */

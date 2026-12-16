@@ -9,6 +9,8 @@
  * Her ikisi de aylık bar chart + toplamlar + legend.
  */
 
+import { Icon } from "@/components/ui/Icon";
+
 const MONTHS_S = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
 
 type MonthlyAuto = {
@@ -58,7 +60,7 @@ export function YearlyCharts({
           {[
             { label: "Brutto/Jahr",  val: fmtEurNoCents(yearlyAutoBruttoTotal), color: "var(--green)" },
             { label: "Netto/Jahr",   val: fmtEurNoCents(yearlyAutoNettoTotal),  color: "var(--accent2)"  },
-            { label: "Ø Netto/Mon", val: fmtEurNoCents(yearlyAutoNettoTotal/12), color: "var(--blue)" },
+            { label: "Ø Netto/Monat (Jahr)", val: fmtEurNoCents(yearlyAutoNettoTotal/12), color: "var(--blue)" },
           ].map(c => (
             <div key={c.label} style={{ textAlign: "center", background: "var(--surface2)", borderRadius: 10, padding: "10px 6px" }}>
               <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 600, marginBottom: 4 }}>{c.label}</div>
@@ -110,8 +112,8 @@ export function YearlyCharts({
         )}
 
         <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8, lineHeight: 1.4 }}>
-          ℹ️ Basierend auf Zeiteinträgen × Stundenlohn × Steuereinstellungen.
-          Schätzung — die echte Lohnabrechnung kann ±5% abweichen.
+          <Icon name="info" /> Basierend auf Zeiteinträgen × Stundenlohn × Steuereinstellungen.
+          Schätzung — die echte Lohnabrechnung kann abweichen.
         </div>
       </div>
 

@@ -332,6 +332,7 @@ body {
   flex: 1;
   margin-left: 240px;
   min-height: 100dvh;
+  min-width: 0; /* Flex-Kind: sonst wuchs der Inhalt auf iPad hochkant (768–800px) über den Rand (Berichte 888px) */
 }
 
 /* ── Sidebar (Linear/Vercel style: border-only, no shadow) ── */
@@ -679,13 +680,12 @@ body:has(.zeit-menu) .scroll-top-fab { display: none !important; } /* !important
   /* (Banner uses fixed bottom already, ensure no horizontal overflow) */
 }
 
+/* Seitenkopf scrollt auf allen Seiten mit (Dashboard/Urlaub hatten nie einen festen Kopf).
+   Vorher sticky: Berichte-Kopf 241px = 42 % des Bildschirms auf 320px (Denetim 16.12 #17). */
 .page-header {
   background: var(--bg);
   padding: 28px 32px 22px;
   border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: env(safe-area-inset-top, 0px);
-  z-index: 100;
 }
 
 /* Einheitlicher Seitentitel (Größe über die Media-Queries: 18px mobil, 24px Desktop) */
@@ -808,6 +808,34 @@ body:has(.zeit-menu) .scroll-top-fab { display: none !important; } /* !important
   }
 }
 
+/* Berichte-Tagestabelle: scrollt im eigenen Rahmen waagerecht, statt rechts abgeschnitten zu werden
+   (390px: Zeile 508px, Karte 356px — Pause/Std waren unsichtbar). Handy: engere Spalten, passt ab 375px. */
+.report-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.report-table-scroll > div { min-width: max-content; }
+@media (max-width: 767px) {
+  .report-table-header, .report-table-row {
+    grid-template-columns: 44px 22px minmax(56px, 1fr) 38px 38px 34px 46px !important;
+    gap: 4px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+}
+
+/* Kleine Symbol-Knöpfe (InfoTooltip): unsichtbare 44×44-Tippfläche um das Symbol */
+.hit44 { position: relative; }
+.hit44::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+
+/* Gehalt: Steuerklassen-Knöpfe */
+.stkl-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 480px) { .stkl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Dashboard 12-Monats-Grafik: auf sehr schmalen Handys nur Anfangsbuchstaben */
+.dash-bar-label-short { display: none; }
+@media (max-width: 360px) {
+  .dash-bar-label-long { display: none; }
+  .dash-bar-label-short { display: inline; }
+}
+
 /* ── Reports table smoother on desktop ── */
 @media (min-width: 768px) {
   .report-table-header {
@@ -874,6 +902,8 @@ body:has(.zeit-menu) .scroll-top-fab { display: none !important; } /* !important
 }
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
+  .dashboard-content { animation: none; }
+  .sidebar, .sidebar * { transition: none !important; }
 }
 
 /* ═══════════════════════════════════════════════
@@ -915,8 +945,12 @@ body:has(.zeit-menu) .scroll-top-fab { display: none !important; } /* !important
   .site-nav-cta-long { display: none; }
   .site-nav-cta-short { display: inline; }
 }
+/* ≤ 330px (320er Handys): "Anmelden" bleibt sichtbar — stattdessen alles etwas enger */
 @media (max-width: 330px) {
-  .site-nav-login { display: none; }
+  .site-nav { padding: 0 12px; }
+  .site-nav-brand { font-size: 16px; gap: 6px; }
+  .site-nav-right { gap: 10px; }
+  .site-nav-cta { padding: 8px 12px; }
 }
 /* ≤ 350px (z. B. iPhone SE 1, 320px): Brand + CTA passten nicht nebeneinander */
 @media (max-width: 350px) {
@@ -1008,7 +1042,7 @@ body:has(.cookie-banner) .auth-shell { padding-bottom: 200px; } /* gleiches Prob
   color: var(--muted);
 }
 @media (min-width: 768px) {
-  .dash-greet h1 { font-size: 28px; }
+  .dash-greet h1 { font-size: 22px; } /* gleiche Titelgröße wie .page-header h1 auf allen Seiten */
   .dash-greet p { font-size: 14px; }
 }
 

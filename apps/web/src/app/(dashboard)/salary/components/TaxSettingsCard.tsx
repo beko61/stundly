@@ -42,7 +42,8 @@ export function TaxSettingsCard({ settings, onChange }: Props) {
             • VI = Zweitjob (höchste Steuer)
           </InfoTooltip>
         </label>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 6 }}>
+        {/* .stkl-grid: 6 Spalten, auf schmalen Handys 3 (320px: "VI 2. Job" war abgeschnitten) */}
+        <div className="stkl-grid">
           {STEUERKLASSEN.map(({ value, label, hint }) => {
             const active = (settings.steuerklasse ?? "I") === value;
             return (
@@ -56,7 +57,7 @@ export function TaxSettingsCard({ settings, onChange }: Props) {
                   background: active ? "var(--accent)" : "var(--surface2)",
                   border: `1px solid ${active ? "var(--accent)" : "var(--border)"}`,
                   borderRadius: 6,
-                  color: active ? "var(--on-accent)" : "var(--muted)",
+                  color: active ? "var(--on-accent)" : "var(--text)", /* muted auf surface2 nur 3,4:1 */
                   fontFamily: "var(--font-sans),sans-serif",
                   fontWeight: 600,
                   fontSize: 14,
@@ -65,7 +66,7 @@ export function TaxSettingsCard({ settings, onChange }: Props) {
                 }}
               >
                 <div>{label}</div>
-                <div style={{ fontSize: 12, fontWeight: 600, opacity: 0.8, marginTop: 2 }}>{hint}</div>
+                <div style={{ fontSize: 12, fontWeight: 600, marginTop: 2 }}>{hint}</div>
               </button>
             );
           })}
@@ -75,7 +76,7 @@ export function TaxSettingsCard({ settings, onChange }: Props) {
       {/* Row 2: Kirchensteuer + Kind */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
         <div>
-          <label className="label" style={{ display: "inline-flex", alignItems: "center" }}>
+          <label htmlFor="salary-kirchensteuer" className="label" style={{ display: "inline-flex", alignItems: "center" }}>
             Kirchensteuer
             <InfoTooltip title="Kirchensteuer">
               Wird auf die Lohnsteuer aufgeschlagen, wenn du Mitglied einer Kirche bist.{"\n\n"}
@@ -84,7 +85,7 @@ export function TaxSettingsCard({ settings, onChange }: Props) {
               • Keine, wenn nicht in der Kirche
             </InfoTooltip>
           </label>
-          <select
+          <select id="salary-kirchensteuer"
             className="input"
             value={String(settings.kirchensteuer ?? 0)}
             onChange={(e) => onChange(s => ({ ...s, kirchensteuer: Number(e.target.value) as KirchensteuerRate }))}
@@ -161,8 +162,8 @@ export function TaxSettingsCard({ settings, onChange }: Props) {
         </div>
         {settings.tax_mode === "manual" && (
           <div>
-            <label className="label">Abzug in %</label>
-            <input
+            <label htmlFor="salary-manuell-abzug" className="label">Abzug in %</label>
+            <input id="salary-manuell-abzug"
               className="input"
               type="number" step="0.1" min="0" max="100"
               value={settings.manuell_abzug ?? 0}

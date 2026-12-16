@@ -47,6 +47,8 @@ type Props = {
   settings:        SalarySettings;
   onChange:        (updater: (s: SalarySettings) => SalarySettings) => void;
   loading:         boolean;
+  /** Einstellungen des Jahres geladen — vorher keine Standardwerte (15 €/h) anzeigen */
+  ready?:          boolean;
   settingsSaved:   boolean;
   month:           number;
   entriesCount:    number;
@@ -69,7 +71,7 @@ function LockNote() {
 }
 
 export function SettingsCard({
-  settings, onChange, loading, settingsSaved, month,
+  settings, onChange, loading, ready = true, settingsSaved, month,
   entriesCount, totalGross, netto, fmtEur, whatIfNettoDelta, locked = {}, simple = false, overtimeCarry,
 }: Props) {
   // Überstunden-Übertrag während des Tippens: "-" allein ist noch keine Zahl. Früher wurde daraus sofort 0,
@@ -85,28 +87,33 @@ export function SettingsCard({
           {settingsSaved && <span style={{ fontSize: 12, color: "var(--green)", fontWeight: 600 }}>✓ Gespeichert</span>}
         </div>
 
-        {/* Live preview — Settings değişince anında güncellenir */}
-        {!loading && entriesCount > 0 && (
-          <div style={{
-            display: "flex", alignItems: "center", justifyContent: "space-between",
-            gap: 10, marginBottom: 14,
-            padding: "10px 14px",
-            background: "color-mix(in srgb, var(--accent2) 8%, transparent)",
-            border: "1px solid color-mix(in srgb, var(--accent2) 25%, transparent)",
-            borderRadius: 10,
-            fontFamily: "var(--font-sans),sans-serif",
-            fontSize: 12,
-          }}>
-            <span style={{ fontSize: 12, color: "var(--muted)", fontFamily: "var(--font-sans),sans-serif", fontWeight: 600 }}>
-              Live {MONTHS[month-1]}
-            </span>
+        {/* Monats-Vorschau — Settings değişince anında güncellenir. Immer sichtbar (auch beim Laden),
+            sonst schob sie beim Erscheinen alle Felder ~54px nach unten (CLS, Denetim 16.12 #18). */}
+        <div style={{
+          display: "flex", alignItems: "center", justifyContent: "space-between",
+          gap: 10, marginBottom: 14,
+          padding: "10px 14px",
+          background: "color-mix(in srgb, var(--accent2) 8%, transparent)",
+          border: "1px solid color-mix(in srgb, var(--accent2) 25%, transparent)",
+          borderRadius: 10,
+          fontFamily: "var(--font-sans),sans-serif",
+          fontSize: 12,
+        }}>
+          <span style={{ fontSize: 12, color: "var(--muted)", fontFamily: "var(--font-sans),sans-serif", fontWeight: 600 }}>
+            {MONTHS[month-1]} bisher
+          </span>
+          {loading ? (
+            <span style={{ color: "var(--muted)" }}>…</span>
+          ) : entriesCount === 0 ? (
+            <span style={{ color: "var(--muted)" }}>Noch keine Einträge</span>
+          ) : (<>
             <span style={{ color: "var(--green)" }}>{fmtEur(totalGross)} <span style={{ fontSize: 12, color: "var(--muted)" }}>Brutto</span></span>
             {!simple && <>
               <span style={{ color: "var(--muted)" }}>→</span>
               <span style={{ color: "var(--accent2)" }}>{fmtEur(netto)} <span style={{ fontSize: 12, color: "var(--muted)" }}>Netto</span></span>
             </>}
-          </div>
-        )}
+          </>)}
+        </div>
         <div className="settings-grid-3" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
           {INPUT_ROWS.map(({ key, label, tipTitle, tipBody }) => {
             const isHourly = key === "hourly_rate";
@@ -115,14 +122,14 @@ export function SettingsCard({
             const isLocked = (key === "monthly_target_hours" || key === "urlaub_anspruch" || key === "notdienst_bonus") && !!locked[key];
             return (
               <div key={key}>
-                <label className="label" style={{ display: "inline-flex", alignItems: "center" }}>
+                <label htmlFor={`salary-${key}`} className="label" style={{ display: "inline-flex", alignItems: "center" }}>
                   {label}
                   <InfoTooltip title={tipTitle}>{tipBody}</InfoTooltip>
                 </label>
-                <input
+                <input id={`salary-${key}`}
                   className="input" type="number" step="0.01"
-                  value={settings[key] as number}
-                  readOnly={isLocked}
+                  value={ready ? settings[key] as number : ""}
+                  readOnly={isLocked || !ready}
                   aria-readonly={isLocked || undefined}
                   onChange={(e) => { if (!isLocked) onChange(s => ({ ...s, [key]: parseFloat(e.target.value) || 0 })); }}
                   style={isLocked ? lockedStyle : isHourly && belowMindestlohn ? { borderColor: "var(--red)" } : undefined}
@@ -155,7 +162,7 @@ export function SettingsCard({
         <div className="label" style={{ marginBottom: 12 }}>Beschäftigung & Urlaub</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10 }}>
           <div>
-            <label className="label" style={{ display: "inline-flex", alignItems: "center" }}>
+            <label htmlFor="salary-start" className="label" style={{ display: "inline-flex", alignItems: "center" }}>
               Beschäftigt seit
               <InfoTooltip title="§5 BUrlG Zwölftelung">
                 Datum, an dem dein Arbeitsverhältnis begonnen hat.{"\n\n"}
@@ -164,7 +171,7 @@ export function SettingsCard({
                 Nach 6 Monaten Wartezeit (§4 BUrlG) besteht der volle Anspruch.
               </InfoTooltip>
             </label>
-            <input
+            <input id="salary-start"
               className="input" type="date"
               value={settings.employment_start_date ?? ""}
               readOnly={!!locked.employment_start_date}
@@ -175,7 +182,7 @@ export function SettingsCard({
             {locked.employment_start_date && <LockNote />}
           </div>
           <div>
-            <label className="label" style={{ display: "inline-flex", alignItems: "center" }}>
+            <label htmlFor="salary-end" className="label" style={{ display: "inline-flex", alignItems: "center" }}>
               Beschäftigt bis (optional)
               <InfoTooltip title="Beschäftigungsende">
                 Datum, an dem dein Arbeitsverhältnis endet (letzter Arbeitstag).
@@ -183,14 +190,14 @@ export function SettingsCard({
                 Leer = weiterhin aktiv.
               </InfoTooltip>
             </label>
-            <input
+            <input id="salary-end"
               className="input" type="date"
               value={settings.employment_end_date ?? ""}
               onChange={(e) => onChange(s => ({ ...s, employment_end_date: e.target.value || null }))}
             />
           </div>
           <div>
-            <label className="label" style={{ display: "inline-flex", alignItems: "center" }}>
+            <label htmlFor="salary-urlaub-carry" className="label" style={{ display: "inline-flex", alignItems: "center" }}>
               Übertrag Vorjahr (Tage)
               <InfoTooltip title="§7 III BUrlG Übertrag">
                 Übertragene Urlaubstage aus dem Vorjahr, die noch nicht
@@ -201,7 +208,7 @@ export function SettingsCard({
                 persönlichen Gründen zulässig — Abstimmung mit AG.
               </InfoTooltip>
             </label>
-            <input
+            <input id="salary-urlaub-carry"
               className="input" type="number" step="0.5" min={0} max={60}
               value={settings.urlaub_carry_over ?? 0}
               onChange={(e) => onChange(s => ({ ...s, urlaub_carry_over: parseFloat(e.target.value) || 0 }))}

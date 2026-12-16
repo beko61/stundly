@@ -3,6 +3,7 @@
 import { Icon } from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
 import type React from "react";
+import { useModalA11y } from "@/hooks/useModalA11y";
 
 /**
  * Settings → "Datenschutz & Konto" (DSGVO Art. 15/17/20).
@@ -49,6 +50,11 @@ export function PrivacyAccountCard() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   const [deleteBusy, setDeleteBusy] = useState(false);
+  // Esc, Fokus im Fenster, Scroll-Sperre
+  const confirmRef = useModalA11y<HTMLDivElement>({
+    onClose: () => { if (!deleteBusy) setConfirmOpen(false); },
+    active: confirmOpen,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -167,7 +173,7 @@ export function PrivacyAccountCard() {
 
       {confirmOpen && (
         <div className="modal-backdrop" onClick={e => { if (e.target === e.currentTarget && !deleteBusy) setConfirmOpen(false); }}>
-          <div className="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="delete-account-title" style={{ maxWidth: 480 }}>
+          <div ref={confirmRef} className="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="delete-account-title" style={{ maxWidth: 480 }}>
             <div style={{ fontSize: 40, textAlign: "center", marginBottom: 12 }}><Icon name="alert" /></div>
             <h2 id="delete-account-title" style={{ fontSize: 18, fontWeight: 600, textAlign: "center", marginBottom: 12 }}>
               Konto wirklich löschen?

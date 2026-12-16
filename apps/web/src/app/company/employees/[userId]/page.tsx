@@ -42,6 +42,11 @@ function describeCorr(e: Record<string, unknown> | null): string {
   return dt === "arbeiten" ? `${label} ${t(e["start_time"])}–${t(e["end_time"])}, ${Number(e["break_minutes"] ?? 0)}m Pause` : label;
 }
 
+/** Handy: Tabelle breiter als der Bildschirm → Datum (links) und Stift (rechts) bleiben beim Wischen sichtbar */
+function stickyCell(side: "left" | "right", background: string): React.CSSProperties {
+  return { position: "sticky", [side]: 0, zIndex: 1, background, boxShadow: side === "left" ? "1px 0 0 var(--border)" : "-1px 0 0 var(--border)" };
+}
+
 const MONTHS = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 const WEEKDAYS_SHORT = ["So","Mo","Di","Mi","Do","Fr","Sa"];
 
@@ -371,7 +376,7 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
         {[
           { label: "Gearbeitet", value: formatMinutes(stats.workedMin), color: "var(--accent2)", sub: "inkl. Urlaub/Krank/Feiertag" },
           { label: "Notdienst",  value: formatMinutes(stats.ndMin),     color: "var(--orange)",
-            sub: `${stats.ndCount} Einsatz${stats.ndCount === 1 ? "" : "e"}${ndOffen ? ` · ${ndOffen} offen` : ""}` },
+            sub: `${stats.ndCount} ${stats.ndCount === 1 ? "Einsatz" : "Einsätze"}${ndOffen ? ` · ${ndOffen} offen` : ""}` },
           { label: "Soll",       value: formatMinutes(targetMin),       color: "var(--text)",
             sub: contract?.weekly_hours != null ? `Vertrag ${String(contract.weekly_hours).replace(".", ",")} h/Woche` : "laut Mitarbeiter" },
           { label: "Differenz",  value: `${diffMin >= 0 ? "+" : "−"}${formatMinutes(Math.abs(diffMin))}`,
@@ -500,10 +505,11 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
             <thead>
               <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--surface2)" }}>
-                {["Datum","Tag","Status","Start","Ende","Pause","Stunden",""].map((h) => (
+                {["Datum","Tag","Status","Start","Ende","Pause","Stunden",""].map((h, i, all) => (
                   <th key={h} style={{
                     textAlign: "left", padding: "10px 14px",
                     fontSize: 12, fontWeight: 600, color: "var(--muted)",
+                    ...(i === 0 ? stickyCell("left", "var(--surface2)") : i === all.length - 1 ? stickyCell("right", "var(--surface2)") : {}),
                   }}>{h}</th>
                 ))}
               </tr>
@@ -525,7 +531,7 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
                       : isWeekend && !e ? "color-mix(in srgb, var(--text) 3%, transparent)" : "transparent",
                     opacity: isWeekend && !e && !flagged ? 0.55 : 1,
                   }}>
-                    <td style={{ padding: "10px 14px", fontWeight: 600 }}>
+                    <td style={{ padding: "10px 14px", fontWeight: 600, ...stickyCell("left", "var(--surface)") }}>
                       {String(d.dayNum).padStart(2, "0")}.{String(month).padStart(2, "0")}.
                     </td>
                     <td style={{ padding: "10px 14px", color: "var(--muted)" }}>{WEEKDAYS_SHORT[d.dow]}</td>
@@ -554,7 +560,7 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
                     <td style={{ padding: "10px 14px", fontWeight: 600, color: nm > 0 ? "var(--accent2)" : "var(--muted)" }}>
                       {nm > 0 ? formatMinutes(nm) : "—"}
                     </td>
-                    <td style={{ padding: "6px 10px", textAlign: "right" }}>
+                    <td style={{ padding: "6px 10px", textAlign: "right", ...stickyCell("right", "var(--surface)") }}>
                       {!readOnly && <CorrectionButton
                         userId={userId}
                         date={d.dateStr}

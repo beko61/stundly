@@ -8,7 +8,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * Server-Routen laufen mit service_role (RLS greift nicht) → hier filtern.
  */
 
-export interface MemberRange { from: string | null; to: string | null }
+export interface MemberRange {
+  from: string | null;
+  to:   string | null;
+  /** Beitrittsdatum (joined_at) — ab hier wird der Mitarbeiter in Monatslisten geführt */
+  joined?: string | null;
+}
 
 export interface MemberAccess {
   ranges:  MemberRange[];
@@ -45,7 +50,7 @@ export async function loadMemberAccess(admin: Admin, companyId: string, userIds:
 
   const { data, error } = await admin
     .from("company_memberships")
-    .select("user_id, visible_from, left_at")
+    .select("user_id, visible_from, left_at, joined_at")
     .eq("company_id", companyId)
     .in("user_id", userIds);
 
@@ -57,15 +62,81 @@ export async function loadMemberAccess(admin: Admin, companyId: string, userIds:
     return out;
   }
 
-  for (const row of (data ?? []) as { user_id: string; visible_from: string | null; left_at: string | null }[]) {
+  for (const row of (data ?? []) as { user_id: string; visible_from: string | null; left_at: string | null; joined_at?: string | null }[]) {
     const a = out.get(row.user_id) ?? { ranges: [], former: true, leftAt: null };
-    a.ranges.push({ from: row.visible_from, to: row.left_at });
+    a.ranges.push(row.joined_at ? { from: row.visible_from, to: row.left_at, joined: row.joined_at } : { from: row.visible_from, to: row.left_at });
     if (row.left_at === null) a.former = false;
     else if (!a.leftAt || row.left_at > a.leftAt) a.leftAt = row.left_at;
     out.set(row.user_id, a);
   }
   for (const a of out.values()) if (!a.former) a.leftAt = null;
   return out;
+}
+
+/**
+ * Gehört der Mitarbeiter im Zeitraum [first, last] (z. B. Monat) zur Firma — für Monatslisten (Lohn, Berichte, DATEV)?
+ * Untergrenze = Beitritt (joined_at; ohne Datum: visible_from), Obergrenze = Austritt bzw. Löschung (deletedOn).
+ */
+export function memberDuring(ranges: MemberRange[], first: string, last: string, deletedOn: string | null = null): boolean {
+  return ranges.some((r) => {
+    const lo = r.joined ?? r.from;
+    const hi = deletedOn && (r.to === null || deletedOn < r.to) ? deletedOn : r.to;
+    return (lo === null || lo <= last) && (hi === null || hi >= first);
+  });
+}
+
+export interface MonthMember {
+  user_id: string;
+  /** ausgetreten / entfernt (Migration 042) */
+  former:  boolean;
+  /** Löschdatum (profiles.deleted_at, YYYY-MM-DD) — gelöscht, Zeitdaten bleiben */
+  deletedOn: string | null;
+  /** profiles.is_active (deaktiviert = false) */
+  active:  boolean;
+}
+
+/**
+ * Alle, die im Monat [first, last] zur Firma gehörten — aktuelle, ausgetretene und gelöschte Mitarbeiter.
+ * Gleiche Regel für Lohn-Vorbereitung, Monatsauswertung und DATEV:
+ *  - vor dem Beitritt nicht gelistet (außer es gibt sichtbare Zeitdaten im Monat, z. B. Foto-Import der Vorgeschichte),
+ *  - nach Austritt bzw. Löschung nicht mehr, in den Monaten davor weiter (Daten bleiben erhalten).
+ */
+export async function loadMonthMembers(admin: Admin, companyId: string, first: string, last: string): Promise<{
+  members: MonthMember[]; access: Map<string, MemberAccess>;
+}> {
+  const { data: profs } = await admin.from("profiles")
+    .select("user_id, is_active, deleted_at").eq("company_id", companyId);
+  const current = (profs ?? []) as { user_id: string; is_active: boolean | null; deleted_at: string | null }[];
+  const currentIds = new Set(current.map((p) => p.user_id));
+  const formerIds = (await listFormerMembers(admin, companyId)).map((f) => f.user_id).filter((u) => !currentIds.has(u));
+  const access = await loadMemberAccess(admin, companyId, [...currentIds, ...formerIds]);
+
+  const candidates: MonthMember[] = [
+    ...current.map((p) => ({
+      user_id: p.user_id, former: false, deletedOn: p.deleted_at ? p.deleted_at.slice(0, 10) : null, active: p.is_active !== false,
+    })),
+    ...formerIds.map((u) => ({ user_id: u, former: true, deletedOn: null, active: true })),
+  ];
+
+  const members: MonthMember[] = [];
+  const beforeJoin: MonthMember[] = [];
+  for (const c of candidates) {
+    const a = access.get(c.user_id);
+    if (!a) { if (!c.former) members.push(c); continue; }   // ohne Mitgliedschaftsdaten: bisheriges Verhalten
+    if (memberDuring(a.ranges, first, last, c.deletedOn)) members.push(c);
+    else if (memberDuring(a.ranges.map((r) => ({ from: r.from, to: r.to })), first, last, c.deletedOn)) beforeJoin.push(c);
+  }
+
+  // Monat vor dem Beitritt, aber sichtbare Daten (visible_from leer) → trotzdem listen
+  if (beforeJoin.length > 0) {
+    const { data: te } = await admin.from("time_entries").select("user_id, date")
+      .in("user_id", beforeJoin.map((c) => c.user_id)).gte("date", first).lte("date", last);
+    const visible = visibleFn(access);
+    const withData = new Set(((te ?? []) as { user_id: string; date: string }[])
+      .filter((e) => visible(e.user_id, e.date)).map((e) => e.user_id));
+    members.push(...beforeJoin.filter((c) => withData.has(c.user_id)));
+  }
+  return { members, access };
 }
 
 export async function getMemberAccess(admin: Admin, companyId: string, userId: string): Promise<MemberAccess | null> {

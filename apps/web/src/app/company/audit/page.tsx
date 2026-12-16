@@ -2,15 +2,7 @@ import { Icon } from "@/components/ui/Icon";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCompanyAdminContext } from "@/lib/company/admin";
-
-const ACTION_LABELS: Record<string, { label: string; color: string; icon: string }> = {
-  "vacation.approved":     { label: "Urlaub genehmigt",   color: "var(--green)",  icon: "✓" },
-  "vacation.rejected":     { label: "Urlaub abgelehnt",   color: "var(--red)",    icon: "✕" },
-  "employee.activated":    { label: "Mitarbeiter aktiviert",   color: "var(--green)", icon: "+" },
-  "employee.deactivated":  { label: "Mitarbeiter deaktiviert", color: "var(--red)",   icon: "−" },
-  "employee.soft_deleted": { label: "Mitarbeiter gelöscht",    color: "var(--red)",   icon: "trash" },
-  "employee.restored":     { label: "Mitarbeiter wiederhergestellt", color: "var(--green)", icon: "↺" },
-};
+import { auditDetails, auditMeta } from "@/lib/company/auditLabels";
 
 interface AuditRow {
   id:            string;
@@ -83,8 +75,8 @@ export default async function AuditPage({ searchParams }: Props) {
         </div>
         <h1 style={{ fontSize: 22, fontWeight: 600, marginTop: 2 }}>Aktivitätsprotokoll</h1>
         <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 4, lineHeight: 1.6 }}>
-          Alle administrativen Aktionen werden hier gemäß DSGVO + GoBD protokolliert.
-          Einträge sind unveränderlich.
+          Änderungen im Firmenkonto werden hier protokolliert. Einträge lassen sich in der App
+          weder bearbeiten noch löschen.
         </p>
       </div>
 
@@ -96,12 +88,12 @@ export default async function AuditPage({ searchParams }: Props) {
         <>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {(rows as AuditRow[]).map(r => {
-              const meta = ACTION_LABELS[r.action] ?? { label: r.action, color: "var(--muted)", icon: "•" };
+              const meta = auditMeta(r.action);
               const actorName = r.actor_user_id ? actorMap.get(r.actor_user_id) ?? "Unbekannt" : "System";
               const targetName = r.resource_type === "profile" && r.resource_id
                 ? profileMap.get(r.resource_id) ?? "—"
                 : null;
-              const payload = r.payload ?? {};
+              const details = auditDetails(r.action, r.payload);
 
               return (
                 <div key={r.id} style={{
@@ -121,12 +113,7 @@ export default async function AuditPage({ searchParams }: Props) {
                     <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
                       <strong style={{ color: "var(--text)" }}>{actorName}</strong>
                       {targetName && <> · {targetName}</>}
-                      {r.action.startsWith("vacation.") && payload["start_date"] && (
-                        <> · {String(payload["start_date"])} – {String(payload["end_date"] ?? "")}</>
-                      )}
-                      {payload["rejection_reason"] && (
-                        <> · „{String(payload["rejection_reason"]).slice(0, 60)}&ldquo;</>
-                      )}
+                      {details.map((d, i) => <span key={i}> · {d}</span>)}
                     </div>
                   </div>
 

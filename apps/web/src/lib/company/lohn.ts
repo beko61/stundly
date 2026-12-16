@@ -17,6 +17,7 @@ export interface LohnEmployee {
   targetHours: number;                    // Soll pro Monat (Vertrag > Lohn-Einstellung > 174)
   feiertage:   Record<string, string>;    // Feiertage seines Bundeslands (Jahr)
   window?:     MemberRange;               // Ein-/Austritt mitten im Monat → Soll anteilig
+  hinweis?:    "ausgeschieden" | "gelöscht" | null;
 }
 
 export interface LohnNd { user_id: string; date: string; start_time: string | null; end_time: string | null; erledigt: boolean | null }
@@ -37,7 +38,8 @@ export interface LohnRow {
   urlaubDays:   number;
   krankDays:    number;
   feiertagDays: number;
-  pauschaleSum: number | null;
+  pauschaleSum: number | null;   // Notdienste des VORMONATS × Pauschale (wie im Gehalt des Mitarbeiters)
+  hinweis?:     "ausgeschieden" | "gelöscht" | null;
 }
 
 /** Zeitraum, in dem der Mitarbeiter in diesem Monat zur Firma gehörte (null = ohne Grenze) */
@@ -86,6 +88,7 @@ export function computeLohnRows(input: {
 }): LohnRow[] {
   const { employees, entries, ndEntries, closings, year, month, pauschale } = input;
   const prefix = `${year}-${String(month).padStart(2, "0")}-`;
+  const prev = month === 1 ? { y: year - 1, m: 12 } : { y: year, m: month - 1 };
   return employees.map((emp) => {
     const own = entries.filter((e) => e.user_id === emp.user_id && e.date.startsWith(prefix));
     const nd = ndEntries.filter((n) => n.user_id === emp.user_id && notdienstBelongsToMonth(n.date, year, month));
@@ -109,7 +112,11 @@ export function computeLohnRows(input: {
       urlaubDays: s.urlaubDays,
       krankDays: s.krankDays,
       feiertagDays: s.feiertagDays,
-      pauschaleSum: pauschale != null ? Math.round(s.ndCount * pauschale * 100) / 100 : null,
+      // Gehalt zahlt die Notdienste des Vormonats (Sonntag-Regel) → Pauschale ebenso
+      pauschaleSum: pauschale != null
+        ? Math.round(ndEntries.filter((n) => n.user_id === emp.user_id && notdienstBelongsToMonth(n.date, prev.y, prev.m)).length * pauschale * 100) / 100
+        : null,
+      hinweis: emp.hinweis ?? null,
     };
   });
 }

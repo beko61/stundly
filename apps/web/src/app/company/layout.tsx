@@ -42,7 +42,7 @@ export default async function CompanyLayout({ children }: { children: React.Reac
       <aside className="sa-side">
         <div style={{ padding: "0 20px 20px", borderBottom: "1px solid var(--border)" }}>
           <div style={{ color: "var(--accent2)", fontWeight: 600, fontSize: 14 }}>Stundly</div>
-          <div style={{ color: "var(--muted)", fontSize: 12, marginTop: 4 }}>Admin-Panel</div>
+          <div style={{ color: "var(--muted)", fontSize: 12, marginTop: 4 }}>Firmen-Panel</div>
           {company && (
             <div style={{ marginTop: 10, fontSize: 14, fontWeight: 600, color: "var(--text)", wordBreak: "break-word" }}>
               {company.name}
@@ -62,10 +62,14 @@ export default async function CompanyLayout({ children }: { children: React.Reac
             {company.name}
           </span>
         )}
-        <Link href="/tracker" className="sa-back" style={{ marginLeft: "auto", padding: 0, flexShrink: 0 }}>Zur App →</Link>
+        <Link href="/tracker" className="sa-back" style={{ marginLeft: "auto", padding: 0, flexShrink: 0 }}>← Zur App</Link>
       </div>
 
-      <main className="sa-main">{children}</main>
+      <main className="sa-main">
+        {children}
+        {/* Platz unter dem letzten Inhalt: der schwebende Support-Knopf verdeckt sonst die letzten Tabellenzeilen */}
+        <div aria-hidden="true" style={{ height: 72 }} />
+      </main>
 
       <CompanyNav variant="bottom" />
     </div>

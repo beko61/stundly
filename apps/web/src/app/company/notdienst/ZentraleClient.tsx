@@ -61,7 +61,7 @@ export function PauschaleCard({ value, count, offen, supported }: { value: numbe
   );
 }
 
-/* ── Rufbereitschafts-Plan ─────────────────────────────────────────────── */
+/* ── Notdienst-Plan ─────────────────────────────────────────────── */
 
 interface RotaProps {
   weeks:     string[];                                  // Montage
@@ -100,13 +100,13 @@ export function RotaCard({ weeks, current, employees, rota, previous, supported 
   const free = weeks.filter((w) => w >= current && !plan[w]).length;
 
   if (!supported) {
-    return <div className="card" style={{ padding: "16px 18px", fontSize: 12, color: "var(--muted)" }}>Rufbereitschafts-Plan in Kürze verfügbar.</div>;
+    return <div className="card" style={{ padding: "16px 18px", fontSize: 12, color: "var(--muted)" }}>Notdienst-Plan in Kürze verfügbar.</div>;
   }
 
   return (
     <div className="card" style={{ padding: "16px 18px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
-        <div style={{ fontWeight: 600, fontSize: 14, flex: 1 }}>Rufbereitschaft</div>
+        <div style={{ fontWeight: 600, fontSize: 14, flex: 1 }}>Notdienst-Plan</div>
         {free > 0 && employees.length > 0 && (
           <button type="button" className="btn" style={{ fontSize: 12 }} disabled={busy !== null}
             onClick={() => void send(autoDistribute(weeks.filter((w) => w >= current), employees.map((e) => e.user_id), plan, previous), "auto")}>
@@ -133,7 +133,7 @@ export function RotaCard({ weeks, current, employees, rota, previous, supported 
               {past ? (
                 <span style={{ fontSize: 14, fontWeight: 600 }}>{nameOf(plan[w])}</span>
               ) : (
-                <select className="input" aria-label={`Rufbereitschaft ab ${dateDE(w)}`} value={plan[w] ?? ""}
+                <select className="input" aria-label={`Notdienst ab ${dateDE(w)}`} value={plan[w] ?? ""}
                   disabled={busy !== null}
                   onChange={(e) => void send([{ week_start: w, user_id: e.target.value || null }], w)}
                   style={{ flex: 1, minWidth: 0, padding: "8px 10px" }}>

@@ -18,7 +18,7 @@ const idSchema = z.string().uuid();
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const ctx = await getCompanyAdminContext();
-  if (!ctx) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!ctx) return NextResponse.json({ error: "Keine Berechtigung." }, { status: 403 });
   const { admin, companyId } = ctx;
 
   const { id } = await params;

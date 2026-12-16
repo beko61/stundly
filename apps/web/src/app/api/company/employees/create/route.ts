@@ -32,7 +32,7 @@ const CREATE_EMP_WINDOW_SEC     = 3600;
  */
 export async function POST(req: NextRequest) {
   const ctx = await getCompanyAdminContext();
-  if (!ctx) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!ctx) return NextResponse.json({ error: "Keine Berechtigung." }, { status: 403 });
   const { admin, companyId, user } = ctx;
 
   const rl = await checkRateLimit({
@@ -66,9 +66,12 @@ export async function POST(req: NextRequest) {
   });
 
   if (authErr || !created?.user) {
-    const msg = authErr?.message ?? "Mitarbeiter konnte nicht erstellt werden";
-    const status = msg.toLowerCase().includes("already") || msg.toLowerCase().includes("registered") ? 409 : 500;
-    return NextResponse.json({ error: msg }, { status });
+    const msg = authErr?.message ?? "";
+    const exists = msg.toLowerCase().includes("already") || msg.toLowerCase().includes("registered");
+    if (!exists) console.error("Mitarbeiter anlegen (Auth):", authErr);
+    return NextResponse.json({
+      error: exists ? "Diese E-Mail hat schon ein Stundly-Konto." : "Mitarbeiter konnte nicht erstellt werden.",
+    }, { status: exists ? 409 : 500 });
   }
 
   const userId = created.user.id;
@@ -89,7 +92,8 @@ export async function POST(req: NextRequest) {
   if (profErr) {
     // Auth user oluştu ama profile güncellenemedi — rollback
     await admin.auth.admin.deleteUser(userId);
-    return NextResponse.json({ error: "Profil konnte nicht erstellt werden", detail: profErr.message }, { status: 500 });
+    console.error("Mitarbeiter anlegen (Profil):", profErr);
+    return NextResponse.json({ error: "Profil konnte nicht erstellt werden." }, { status: 500 });
   }
 
   // 3. Audit

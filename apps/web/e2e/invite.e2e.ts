@@ -78,9 +78,12 @@ test("Angemeldet mit anderem Konto: Grund wird angezeigt statt stiller Weiterlei
   await login(page, users.other.email);
   await page.waitForURL((u) => !u.pathname.startsWith("/login"));
 
-  // bereits angemeldet: Link → Anmelden bleibt auf /login (früher sofort Dashboard)
+  // bereits angemeldet (Audit 16.12.2026): /join zeigt den Grund direkt, kein Beitreten-Knopf,
+  // dafür "Mit anderem Konto anmelden" → /login mit Token
   await page.goto(`/join/${token}`);
-  await page.getByRole("link", { name: /Bereits registriert/ }).click();
+  await expect(page.getByText("Diese Einladung gilt für eine andere E-Mail-Adresse.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Beitreten" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Mit anderem Konto anmelden" }).click();
   await expect(page).toHaveURL(/\/login\?token=/);
   await login(page, users.other.email);
   await expect(page.getByText("Diese Einladung ist für eine andere E-Mail-Adresse.")).toBeVisible();

@@ -23,6 +23,7 @@ describe("computeLohnRows", () => {
       { user_id: "a", date: "2026-09-12", start_time: "18:00", end_time: "20:00", erledigt: false },
       { user_id: "a", date: "2026-09-29", start_time: "18:00", end_time: "19:00", erledigt: false }, // Woche endet 04.10. → Oktober
       { user_id: "t", date: "2026-08-31", start_time: "20:00", end_time: "21:00", erledigt: true },  // Woche endet 06.09. → September
+      { user_id: "a", date: "2026-08-20", start_time: "18:00", end_time: "19:00", erledigt: true },  // Woche endet 23.08. → August (Pauschale im September)
     ],
     closings: new Map([["a", "approved" as const]]),
     year: 2026, month: 9, pauschale: 80,
@@ -40,6 +41,12 @@ describe("computeLohnRows", () => {
 
   it("Notdienst aus dem Vormonat-Datum zählt, wenn der Sonntag im Monat liegt; Status offen", () => {
     expect(tim).toMatchObject({ status: null, arbeitMin: 690, ndCount: 1, ndOffen: 0, sollMin: 6000 });
+  });
+
+  it("Pauschale = Notdienste des Vormonats (wie Gehalt), nicht die des Monats", () => {
+    // Ali: 1 Notdienst im August → 80 €; Tim: sein Notdienst zählt zum September → im September keine Pauschale
+    expect(ali!.pauschaleSum).toBe(80);
+    expect(tim!.pauschaleSum).toBe(0);
   });
 
   it("CSV: Kopfzeile zuerst, Dezimalstunden mit Komma, BOM", () => {

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { useModalA11y } from "@/hooks/useModalA11y";
 
 interface EmployeeSummary {
   user_id:         string;
@@ -73,6 +74,7 @@ export default function EmployeesPage() {
   const [linkError, setLinkError]     = useState<string | null>(null);
   const [newLink, setNewLink]         = useState<{ email: string; url: string } | null>(null);
   const [copied, setCopied]           = useState<string | null>(null);
+  const createdRef = useModalA11y<HTMLDivElement>({ onClose: () => setCreated(null), active: !!created });
 
   async function copyLink(url: string) {
     try { await navigator.clipboard.writeText(url); }
@@ -198,7 +200,7 @@ export default function EmployeesPage() {
   async function revokeInvitation(id: string) {
     const supabase = createClient();
     const { error: revErr } = await supabase.from("invitations").update({ status: "revoked" }).eq("id", id);
-    if (revErr) { setLinkError("Einladung konnte nicht widerrufen werden: " + revErr.message); return; }
+    if (revErr) { console.error("Einladung widerrufen:", revErr); setLinkError("Einladung konnte nicht widerrufen werden. Bitte erneut versuchen."); return; }
     load();
   }
 
@@ -224,14 +226,21 @@ export default function EmployeesPage() {
   }
 
   async function toggleEmployee(userId: string) {
-    if (await postUser("/api/company/employees/toggle", userId, "Aktion fehlgeschlagen")) load();
+    if (!(await postUser("/api/company/employees/toggle", userId, "Aktion fehlgeschlagen"))) return;
+    // Liste sofort anpassen, danach mit dem Server abgleichen
+    setEmployees((l) => l.map((e) => (e.user_id === userId ? { ...e, is_active: !e.is_active } : e)));
+    void load();
   }
 
   async function deleteEmployee(userId: string, name: string) {
-    if (!confirm(`„${name}" wirklich löschen?\n\nDie Zeitdaten bleiben erhalten (GoBD). Du kannst den Mitarbeiter später wiederherstellen.`)) {
+    if (!confirm(`„${name}" wirklich löschen?\n\n${name} kann sich nicht mehr anmelden. Die Zeitdaten bleiben erhalten und erscheinen weiter in Lohn und Berichten der Monate bis zur Löschung. Du kannst den Mitarbeiter später wiederherstellen.`)) {
       return;
     }
-    if (await postUser("/api/company/employees/delete", userId, "Löschen fehlgeschlagen")) load();
+    if (!(await postUser("/api/company/employees/delete", userId, "Löschen fehlgeschlagen"))) return;
+    const gone = employees.find((e) => e.user_id === userId);
+    setEmployees((l) => l.filter((e) => e.user_id !== userId));
+    if (gone) setDeletedEmployees((l) => [{ ...gone, is_active: false, deleted_at: new Date().toISOString() }, ...l]);
+    void load();
   }
 
   async function removeEmployee(userId: string, name: string) {
@@ -241,11 +250,17 @@ export default function EmployeesPage() {
       `• Du siehst die Daten aus der Zeit der Firmenzugehörigkeit weiterhin (Ehemalige, Berichte, Lohn).\n` +
       `• Offene Notdienst-Zahlungen vorher abschließen — danach ist nur noch Ansicht möglich.`,
     )) return;
-    if (await postUser("/api/company/employees/remove", userId, "Entfernen fehlgeschlagen")) load();
+    if (!(await postUser("/api/company/employees/remove", userId, "Entfernen fehlgeschlagen"))) return;
+    setEmployees((l) => l.filter((e) => e.user_id !== userId));
+    void load();
   }
 
   async function restoreEmployee(userId: string) {
-    if (await postUser("/api/company/employees/restore", userId, "Wiederherstellen fehlgeschlagen")) load();
+    if (!(await postUser("/api/company/employees/restore", userId, "Wiederherstellen fehlgeschlagen"))) return;
+    const back = deletedEmployees.find((e) => e.user_id === userId);
+    setDeletedEmployees((l) => l.filter((e) => e.user_id !== userId));
+    if (back) setEmployees((l) => [...l, { ...back, is_active: true, deleted_at: null }]);
+    void load();
   }
 
   if (loading) return <div style={{ color: "var(--muted)", padding: 32 }}>Laden...</div>;
@@ -356,12 +371,13 @@ export default function EmployeesPage() {
         <div
           onClick={(e) => e.target === e.currentTarget && setCreated(null)}
           style={{
-            position: "fixed", inset: 0, background: "rgba(27,33,39,0.6)", zIndex: 100,
+            position: "fixed", inset: 0, background: "rgba(27,33,39,0.6)", zIndex: 200,
             display: "flex", alignItems: "center", justifyContent: "center",
             padding: 20,
           }}
         >
-          <div style={{
+          {/* aria-modal: blendet Cookie-Banner + schwebende Knöpfe aus (globals.css) */}
+          <div ref={createdRef} role="dialog" aria-modal="true" aria-labelledby="created-title" style={{
             background: "var(--surface)", border: "1px solid var(--border)",
             borderRadius: 10, padding: "24px 22px", maxWidth: 440, width: "100%",
             boxShadow: "0 12px 40px rgba(27,33,39,0.5)",
@@ -372,7 +388,7 @@ export default function EmployeesPage() {
               background: "color-mix(in srgb, var(--green) 18%, transparent)",
               color: "var(--green)", fontSize: 22, fontWeight: 600, marginBottom: 14,
             }}>✓</div>
-            <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 6 }}>
+            <h2 id="created-title" style={{ fontSize: 18, fontWeight: 600, marginBottom: 6 }}>
               Mitarbeiter erstellt
             </h2>
             <p style={{ fontSize: 14, color: "var(--muted)", marginBottom: 18, lineHeight: 1.6 }}>
@@ -541,7 +557,7 @@ export default function EmployeesPage() {
                       color: "var(--red)",
                       border: "1px solid color-mix(in srgb, var(--red) 30%, transparent)",
                     }}
-                    title="Soft-Delete — Zeitdaten bleiben erhalten (GoBD)"
+                    title="Löschen — Anmeldung gesperrt, Zeitdaten bleiben erhalten"
                   >
                     Löschen
                   </button>

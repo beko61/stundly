@@ -1,5 +1,6 @@
 import type { getCompanyAdminContext } from "@/lib/company/admin";
 import { AUTOFILL_TAG } from "@/lib/company/monthCheck";
+import { validateWorkTimes } from "@/lib/validation/timeEntry";
 
 type Admin = NonNullable<Awaited<ReturnType<typeof getCompanyAdminContext>>>["admin"];
 
@@ -38,6 +39,11 @@ export async function applyCorrection(
     : null;
 
   if (!before && !after) return { ok: false, error: "Kein Eintrag vorhanden", status: 400 };
+  // Gleiche Regeln wie Tracker und DB (eksi Pause, Pause ≥ Dauer, Beginn = Ende)
+  if (after?.day_type === "arbeiten") {
+    const invalid = validateWorkTimes(after.start_time ?? "", after.end_time ?? "", after.break_minutes);
+    if (invalid) return { ok: false, error: invalid, status: 400 };
+  }
 
   // Korrigierter Tag gilt nicht mehr als automatisch gefüllt — sonst überschreibt/löscht ihn "Jahr füllen".
   // Andere Markierungen (z. B. unbezahlt) bleiben nur, wenn die Tagesart gleich bleibt.

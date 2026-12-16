@@ -10,7 +10,7 @@ import { getFeiertage } from "@/lib/utils/feiertage";
 import { notdienstLoadRange } from "@/lib/utils/weekMonth";
 import { DEFAULT_TARGET_HOURS_PER_MONTH } from "@/lib/utils/monthStats";
 import { monthlyTargetFromWeekly } from "./contract";
-import { listFormerMembers, loadMemberAccess, visibleFn } from "./membership";
+import { loadMonthMembers, visibleFn } from "./membership";
 import { computeLohnRows, memberWindow, type LohnEmployee, type LohnNd, type LohnRow } from "./lohn";
 
 export const MONTHS_DE = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
@@ -58,26 +58,19 @@ export async function loadLohnMonth(admin: SupabaseClient, companyId: string, ye
   const first = `${year}-${pad(month)}-01`;
   const last = `${year}-${pad(month)}-${pad(new Date(year, month, 0).getDate())}`;
 
-  const { data: profs } = await admin.from("profiles")
-    .select("user_id, full_name, email, personal_nr, bundesland, is_active")
-    .eq("company_id", companyId).is("deleted_at", null);
-  type Person = { user_id: string; full_name: string | null; email: string | null; personal_nr: string | null; bundesland: string | null; is_active: boolean };
-  const people = (profs ?? []) as Person[];
-  // Ehemalige (Migration 042), die in diesem Monat noch dazugehörten → Lohn für den letzten Monat
-  const formerIds = (await listFormerMembers(admin, companyId)).map((f) => f.user_id);
-  const access = await loadMemberAccess(admin, companyId, [...people.map((p) => p.user_id), ...formerIds]);
-  const formerInMonth = formerIds.filter((uid) => (access.get(uid)?.ranges ?? [])
-    .some((r) => (r.from === null || r.from <= last) && (r.to === null || r.to >= first)));
-  if (formerInMonth.length > 0) {
-    const { data: fp } = await admin.from("profiles")
-      .select("user_id, full_name, email, personal_nr, bundesland, is_active").in("user_id", formerInMonth);
-    people.push(...((fp ?? []) as Person[]));
-  }
-  const visible = visibleFn(access);
-  const ids = people.map((p) => p.user_id);
+  // Wer im Monat zur Firma gehörte — auch ausgetretene und gelöschte Mitarbeiter, niemand vor dem Beitritt
+  const { members, access } = await loadMonthMembers(admin, companyId, first, last);
+  const memberOf = new Map(members.map((m) => [m.user_id, m]));
+  const ids = members.map((m) => m.user_id);
   if (ids.length === 0) return { company, rows: [], monthLabel };
+  const { data: profs } = await admin.from("profiles")
+    .select("user_id, full_name, email, personal_nr, bundesland").in("user_id", ids);
+  type Person = { user_id: string; full_name: string | null; email: string | null; personal_nr: string | null; bundesland: string | null };
+  const people = (profs ?? []) as Person[];
+  const visible = visibleFn(access);
 
-  const range = notdienstLoadRange(year, month);
+  // Notdienst ab Vormonat laden: Pauschale = Notdienste des Vormonats (wie Gehalt)
+  const range = { start: notdienstLoadRange(month === 1 ? year - 1 : year, month === 1 ? 12 : month - 1).start, end: notdienstLoadRange(year, month).end };
   const [{ data: te }, { data: nd }, { data: cl }, { data: ss }, contractRes] = await Promise.all([
     // tags: Unbezahlter Urlaub / Elternzeit / Sonderurlaub (lib/vacation/urlaubArt)
     admin.from("time_entries").select("user_id, date, day_type, start_time, end_time, break_minutes, tags").in("user_id", ids).gte("date", first).lte("date", last),
@@ -105,15 +98,20 @@ export async function loadLohnMonth(admin: SupabaseClient, companyId: string, ye
   const withData = new Set(entries.map((e) => e.user_id));
   const feiertageCache = new Map<string, Record<string, string>>();
   const employees: LohnEmployee[] = people
-    .filter((p) => p.is_active || withData.has(p.user_id))
+    // deaktiviert (nicht gelöscht/ausgetreten) ohne Daten → nicht listen (bisheriges Verhalten)
+    .filter((p) => { const m = memberOf.get(p.user_id); return !m || m.active || m.former || m.deletedOn !== null || withData.has(p.user_id); })
     .map((p) => {
       const bl = p.bundesland ?? "NI";
       if (!feiertageCache.has(bl)) feiertageCache.set(bl, getFeiertage(year, bl));
+      const m = memberOf.get(p.user_id);
+      // Löschung beendet die Zugehörigkeit wie ein Austritt → Soll im Löschmonat anteilig
+      const ranges = (access.get(p.user_id)?.ranges ?? []).map((r) => m?.deletedOn && (r.to === null || m.deletedOn < r.to) ? { ...r, to: m.deletedOn } : r);
       return {
         user_id: p.user_id, name: p.full_name ?? p.email ?? "—", personal_nr: p.personal_nr ?? null,
         targetHours: target.get(p.user_id) ?? DEFAULT_TARGET_HOURS_PER_MONTH,
         feiertage: feiertageCache.get(bl)!,
-        window: memberWindow(access.get(p.user_id)?.ranges ?? [], contractStart.get(p.user_id) ?? null, first, last),
+        window: memberWindow(ranges, contractStart.get(p.user_id) ?? null, first, last),
+        hinweis: m?.deletedOn ? "gelöscht" as const : m?.former ? "ausgeschieden" as const : null,
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name, "de"));

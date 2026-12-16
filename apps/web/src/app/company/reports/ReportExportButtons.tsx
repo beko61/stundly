@@ -5,7 +5,7 @@ import { useState } from "react";
 // Sadece PDF butonuna basınca yüklenir — initial bundle'da yok.
 import { buildCsvDetail, buildCsvSummary, csvDownload } from "@/lib/export/csvExport";
 import { buildDatevMonthlyCsv, datevDownload, splitFullName } from "@/lib/export/datevExport";
-import type { TimeEntry } from "@workly/shared";
+import type { SalarySettings, TimeEntry } from "@workly/shared";
 
 interface EmployeeData {
   profile:   Record<string, unknown>;
@@ -14,11 +14,16 @@ interface EmployeeData {
     date: string; start_time: string | null; end_time: string | null;
     erledigt?: boolean | null; kunde?: string | null; adresse?: string | null; note?: string | null;
   }>;
-  salarySettings: {
-    hourly_rate: number;
-    notdienst_bonus: number;
-    monthly_target_hours: number;
-  } | null;
+  /** Notdienste des Vormonats (nur Monatsabruf) — DATEV-Bonus wie im Gehalt */
+  notdienstVormonat?: EmployeeData["notdienst"];
+  /** Lohn-Einstellung des Jahres, Vertrag angewendet (Server) */
+  settings: SalarySettings;
+  /** Soll pro Monat: Vertrag > Lohn-Einstellung > 174 (wie Lohn-Vorbereitung) */
+  targetHoursPerMonth: number;
+  /** Feiertage seines Bundeslands */
+  feiertage: Record<string, string>;
+  /** Überstunden-Übertrag aus dem Vorjahr (nur Jahresbericht) */
+  uebertragMins: number | null;
 }
 interface DataPayload {
   year: number;
@@ -70,7 +75,9 @@ export function EmployeeExportButtons({
             date: n.date, start_time: n.start_time ?? "", end_time: n.end_time ?? "",
             ...(n.erledigt != null ? { erledigt: !!n.erledigt } : {}),
           })),
-          feiertage: data.feiertage,
+          feiertage: emp.feiertage,
+          targetHoursPerMonth: emp.targetHoursPerMonth,
+          ...(emp.uebertragMins != null ? { uebertragMins: emp.uebertragMins } : {}),
           profile: emp.profile as Parameters<typeof generateYearlyReportPDF>[0]["profile"],
         });
       } else if (format === "pdf") {
@@ -94,7 +101,8 @@ export function EmployeeExportButtons({
             if (n.note     != null) out.note     = n.note;
             return out;
           }),
-          feiertage: data.feiertage,
+          feiertage: emp.feiertage,
+          targetHoursPerMonth: emp.targetHoursPerMonth,
           profile: emp.profile as Parameters<typeof generateMonthlyReportPDF>[0]["profile"],
         });
       } else {
@@ -107,6 +115,7 @@ export function EmployeeExportButtons({
             personal_nr: p.personal_nr ?? null,
             entries:     emp.entries,
             notdienst:   emp.notdienst,
+            feiertage:   emp.feiertage,
           },
         });
         csvDownload(csv, `${fmtFilename(fullName, year, month)}.csv`);
@@ -146,7 +155,7 @@ export function EmployeeExportButtons({
   );
 }
 
-// ── DATEV Bulk: tüm çalışanlar aylık Lohnjournal ────────────────────
+// ── DATEV Bulk: alle Mitarbeiter des Monats (wie Lohn-Vorbereitung) ────────────────────
 export function DatevBulkButton({ year, month }: { year: number; month: number }) {
   const [busy, setBusy] = useState(false);
   const [err,  setErr]  = useState<string | null>(null);
@@ -169,15 +178,14 @@ export function DatevBulkButton({ year, month }: { year: number; month: number }
           nachname = s.nachname;
         }
         const personalNr = p.personal_nr || `EMP-${p.user_id.slice(0, 8).toUpperCase()}`;
-        const settings = emp.salarySettings ?? { hourly_rate: 0, notdienst_bonus: 0, monthly_target_hours: 174 };
         return {
           personalNummer: personalNr,
           vorname, nachname,
           entries:   emp.entries,
-          notdienst: emp.notdienst,
-          stundenlohn:            settings.hourly_rate,
-          notdienstBonus:         settings.notdienst_bonus,
-          monatlicheSollstunden:  settings.monthly_target_hours,
+          // Vormonat (Bonus) + Monat (Stunden/Einsätze)
+          notdienst: [...(emp.notdienstVormonat ?? []), ...emp.notdienst],
+          settings:  emp.settings,
+          feiertage: emp.feiertage,
         };
       });
       const csv = buildDatevMonthlyCsv({ year: data.year, month: data.month, rows });
@@ -193,7 +201,7 @@ export function DatevBulkButton({ year, month }: { year: number; month: number }
     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
       <button
         onClick={downloadDatev} disabled={busy}
-        title="Aylık DATEV-uyumlu Lohnjournal CSV — Steuerberater'a gönderilebilir"
+        title="Monatliche Lohnstunden als CSV für den DATEV-Import, z. B. für das Steuerbüro"
         style={{
           padding: "9px 16px", borderRadius: 6,
           background: "var(--blue)", color: "var(--on-accent)", border: "none",
@@ -201,7 +209,7 @@ export function DatevBulkButton({ year, month }: { year: number; month: number }
           fontFamily: "var(--font-sans),sans-serif",
         }}
       >
-        {busy ? "Wird erstellt..." : "DATEV Export"}
+        {busy ? "Wird erstellt..." : "DATEV-Export (CSV)"}
       </button>
       {err && <span style={{ fontSize: 12, color: "var(--red)" }}>{err}</span>}
     </div>
@@ -225,6 +233,7 @@ export function BulkCsvButton({ year, month }: { year: number; month: number }) 
           personal_nr: p.personal_nr ?? null,
           entries:     emp.entries,
           notdienst:   emp.notdienst,
+          feiertage:   emp.feiertage,
         };
       });
       const csv = buildCsvSummary({ year: data.year, month: data.month, rows });

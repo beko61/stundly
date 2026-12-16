@@ -26,7 +26,7 @@ const bodySchema = z.object({
  */
 export async function POST(req: NextRequest) {
   const ctx = await getCompanyAdminContext();
-  if (!ctx) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!ctx) return NextResponse.json({ error: "Keine Berechtigung." }, { status: 403 });
   const { admin, companyId, user } = ctx;
 
   const rl = await checkRateLimit({ bucket: `company_invite:${user.id}`, limit: LIMIT_PER_HOUR, windowSec: WINDOW_SEC });

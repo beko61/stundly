@@ -1,3 +1,4 @@
+import { validateWorkTimes } from "@/lib/validation/timeEntry";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCompanyAdminContext } from "@/lib/company/admin";
@@ -32,7 +33,7 @@ const REASON = "Import aus Stundenzettel-Foto";
  */
 export async function POST(req: NextRequest) {
   const ctx = await getCompanyAdminContext();
-  if (!ctx) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!ctx) return NextResponse.json({ error: "Keine Berechtigung." }, { status: 403 });
   const { admin, companyId, user } = ctx;
 
   const parsed = bodySchema.safeParse(await req.json().catch(() => ({})));
@@ -62,6 +63,11 @@ export async function POST(req: NextRequest) {
       error: `${before.length} Zeile${before.length === 1 ? "" : "n"} vor dem Firmeneintritt (z. B. ${before[0]!.date}) — bitte aus der Tabelle entfernen.`,
     }, { status: 400 });
   }
+
+  // Ungültige Zeiten (Pause negativ / ≥ Dauer, Beginn = Ende) vorab melden statt still zu überspringen
+  const bad = rows.map((r) => ({ r, err: r.day_type === "arbeiten" ? validateWorkTimes(r.start_time ?? "", r.end_time ?? "", r.break_minutes) : null }))
+    .find((x) => x.err);
+  if (bad) return NextResponse.json({ error: `${bad.r.date.split("-").reverse().join(".")}: ${bad.err}` }, { status: 400 });
 
   const counts = { created: 0, updated: 0, unchanged: 0, failed: 0 };
   for (const r of rows) {

@@ -40,6 +40,9 @@ const DAY_TYPE_COLOR: Record<string, string> = {
   frei:      "var(--muted)",
 };
 
+/** Handy: Tabelle breiter als der Bildschirm → Namensspalte bleibt beim seitlichen Wischen stehen */
+const stickyFirst: React.CSSProperties = { position: "sticky", left: 0, zIndex: 1, background: "var(--surface)", boxShadow: "1px 0 0 var(--border)" };
+
 export default async function CompanyDashboardPage() {
   const ctx = await getCompanyAdminContext();
   if (!ctx) redirect("/onboarding/type");
@@ -607,12 +610,12 @@ export default async function CompanyDashboardPage() {
             <table style={{ width: "100%", fontSize: 14, borderCollapse: "collapse" }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid var(--border)" }}>
-                  <th style={{ textAlign: "left",  padding: "12px 14px", fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>Mitarbeiter</th>
+                  <th style={{ textAlign: "left",  padding: "12px 14px", fontSize: 12, fontWeight: 600, color: "var(--muted)", ...stickyFirst }}>Mitarbeiter</th>
                   <th style={{ textAlign: "right", padding: "12px 14px", fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>Arbeitszeit</th>
                   <th style={{ textAlign: "right", padding: "12px 14px", fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>Urlaub übrig</th>
                   <th style={{ textAlign: "right", padding: "12px 14px", fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>Krank</th>
                   <th style={{ textAlign: "right", padding: "12px 14px", fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>Notdienst</th>
-                  <th style={{ textAlign: "right", padding: "12px 14px", fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>Pending</th>
+                  <th style={{ textAlign: "right", padding: "12px 14px", fontSize: 12, fontWeight: 600, color: "var(--muted)" }} title="Offene Urlaubsanträge">Offen</th>
                 </tr>
               </thead>
               <tbody>
@@ -621,7 +624,7 @@ export default async function CompanyDashboardPage() {
                     key={s.userId}
                     style={{ borderBottom: idx === stats.length - 1 ? "none" : "1px solid var(--border)" }}
                   >
-                    <td style={{ padding: "12px 14px" }}>
+                    <td style={{ padding: "12px 14px", ...stickyFirst }}>
                       <Link
                         href={`/company/employees/${s.userId}`}
                         style={{ color: "var(--text)", fontWeight: 600, textDecoration: "none" }}

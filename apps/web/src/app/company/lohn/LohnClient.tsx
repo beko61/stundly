@@ -126,7 +126,7 @@ export function LohnSettingsCard({ email, auto, digest, supported }: { email: st
         <span>
           <strong>Montags-Überblick an mich</strong>
           <span style={{ display: "block", color: "var(--muted)", fontSize: 12 }}>
-            Jeden Montag früh: Team-Stunden der letzten Woche, Rufbereitschaft und was zu erledigen ist.
+            Jeden Montag früh: Team-Stunden der letzten Woche, Notdienst und was zu erledigen ist.
           </span>
         </span>
       </label>

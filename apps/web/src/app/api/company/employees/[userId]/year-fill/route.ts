@@ -37,7 +37,7 @@ const iso = (d: Date) =>
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ userId: string }> }) {
   const ctx = await getCompanyAdminContext();
-  if (!ctx) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!ctx) return NextResponse.json({ error: "Keine Berechtigung." }, { status: 403 });
   const { admin, companyId, user } = ctx;
   const { userId } = await params;
 
@@ -117,7 +117,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ use
 
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ userId: string }> }) {
   const ctx = await getCompanyAdminContext();
-  if (!ctx) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!ctx) return NextResponse.json({ error: "Keine Berechtigung." }, { status: 403 });
   const { admin, companyId, user } = ctx;
   const { userId } = await params;
 

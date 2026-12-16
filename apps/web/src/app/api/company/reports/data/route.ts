@@ -1,9 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { rowsForYearByUser } from "@/lib/salary/byYear";
+import { rowForYear, rowsForYearByUser } from "@/lib/salary/byYear";
+import { salarySettingsFromRow } from "@/lib/salary/settings";
+import { applyContract, contractFromProfile, type Contract } from "@/lib/company/contract";
+import { overtimeCarry } from "@/lib/vacation/overtimeCarry";
+import { calcOvertimeToDate, notdienstYearLoadRange, DEFAULT_TARGET_HOURS_PER_MONTH, type NdEntry } from "@/lib/utils/monthStats";
+import type { SalarySettings, TimeEntry } from "@workly/shared";
+
+/** Vorjahre für die Übertrags-Kette (wie hooks/queries/useOvertimeCarry) */
+const CARRY_YEARS = 5;
 import { getCompanyAdminContext } from "@/lib/company/admin";
 import { getFeiertage } from "@/lib/utils/feiertage";
 import { notdienstBelongsToMonth, notdienstLoadRange } from "@/lib/utils/weekMonth";
-import { loadMemberAccess, visibleFn } from "@/lib/company/membership";
+import { loadMemberAccess, loadMonthMembers, visibleFn } from "@/lib/company/membership";
 import { applyBriefkopf, briefkopfFromCompany, COMPANY_BRIEFKOPF_SELECT } from "@/lib/company/briefkopf";
 
 /**
@@ -12,7 +20,7 @@ import { applyBriefkopf, briefkopfFromCompany, COMPANY_BRIEFKOPF_SELECT } from "
  *
  * Company admin için ay-bazlı veri dump (export için JSON).
  *  - userId verilirse: tek çalışan (PDF veya detail CSV için)
- *  - userId yoksa:    tüm aktif çalışanlar (bulk summary CSV için)
+ *  - userId yoksa:    alle, die im Zeitraum zur Firma gehörten (Sammel-CSV, DATEV) — lib/company/membership loadMonthMembers
  *
  * Güvenlik:
  *  - company_admin gate
@@ -24,7 +32,7 @@ import { applyBriefkopf, briefkopfFromCompany, COMPANY_BRIEFKOPF_SELECT } from "
  */
 export async function GET(req: NextRequest) {
   const ctx = await getCompanyAdminContext();
-  if (!ctx) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!ctx) return NextResponse.json({ error: "Keine Berechtigung." }, { status: 403 });
   const { admin, companyId } = ctx;
 
   const sp = req.nextUrl.searchParams;
@@ -64,13 +72,17 @@ export async function GET(req: NextRequest) {
     }
     employees = [emp];
   } else {
-    const { data: list } = await admin
-      .from("profiles")
-      .select("user_id, full_name, email, vorname, nachname, personal_nr, abteilung, vorgesetzter, signature_data, firma_strasse, firma_plz, firma_ort, firma_telefon, logo_data, bundesland")
-      .eq("company_id", companyId)
-      .eq("is_active", true)
-      .is("deleted_at", null)
-      .order("nachname", { ascending: true });
+    // Wer im Zeitraum zur Firma gehörte (wie Lohn-Vorbereitung und Monatsauswertung):
+    // auch ausgetretene/gelöschte Mitarbeiter, niemand vor dem Beitritt; Deaktivierte wie bisher nicht.
+    const { members } = await loadMonthMembers(admin, companyId, firstDay, lastDay);
+    const ids = members.filter((m) => m.active || m.former || m.deletedOn !== null).map((m) => m.user_id);
+    const { data: list } = ids.length > 0
+      ? await admin
+          .from("profiles")
+          .select("user_id, full_name, email, vorname, nachname, personal_nr, abteilung, vorgesetzter, signature_data, firma_strasse, firma_plz, firma_ort, firma_telefon, logo_data, bundesland")
+          .in("user_id", ids)
+          .order("nachname", { ascending: true })
+      : { data: [] };
     employees = list ?? [];
   }
   const userIds = employees.map(e => e.user_id as string);
@@ -87,12 +99,13 @@ export async function GET(req: NextRequest) {
         .order("date", { ascending: true })
     : { data: [] };
 
-  // ── Notdienst (aylık) — hafta-Pazar-ay-atfı ────────────────────
+  // ── Notdienst — hafta-Pazar-ay-atfı ────────────────────────────
   // Bir Notdienst-Woche, haftasının Pazar'ının bulunduğu ayda sayılır.
-  // ±7 gün pay ile fetch, sonra `notdienstBelongsToMonth` ile filter.
+  // Monat: ab Vormonat laden — DATEV-Brutto zahlt den Notdienst-Bonus des Vormonats (wie Gehalt).
+  const pm = month === 1 ? { y: year - 1, m: 12 } : { y: year, m: month - 1 };
   const ndRange = isYear
     ? { start: notdienstLoadRange(year, 1).start, end: notdienstLoadRange(year, 12).end }
-    : notdienstLoadRange(year, month);
+    : { start: notdienstLoadRange(pm.y, pm.m).start, end: notdienstLoadRange(year, month).end };
   const { data: ndRaw } = userIds.length > 0
     ? await admin
         .from("notdienst_entries")
@@ -104,46 +117,99 @@ export async function GET(req: NextRequest) {
   const ndEntries = (ndRaw ?? []).filter(n => isYear
     ? Array.from({ length: 12 }, (_, i) => i + 1).some(m => notdienstBelongsToMonth(n.date, year, m))
     : notdienstBelongsToMonth(n.date, year, month));
+  const ndVormonat = isYear ? [] : (ndRaw ?? []).filter(n => notdienstBelongsToMonth(n.date, pm.y, pm.m));
 
-  // ── Salary settings (DATEV export için) ────────────────────────
-  const { data: salarySettingsList } = userIds.length > 0
-    ? await admin
-        .from("salary_settings")
-        .select("user_id, hourly_rate, notdienst_bonus, monthly_target_hours, valid_from, created_at")
-        .in("user_id", userIds)
-    : { data: [] };
-  // Her user için en yeni salary_settings satırı (birden fazla varsa)
-  const salaryByUser = new Map<string, { hourly_rate: number; notdienst_bonus: number; monthly_target_hours: number }>();
-  // Lohn-Einstellung je Mitarbeiter für das Berichtsjahr (lib/salary/byYear)
-  for (const s of rowsForYearByUser(salarySettingsList ?? [], year).values()) {
-    if (!salaryByUser.has(s.user_id)) {
-      salaryByUser.set(s.user_id, {
-        hourly_rate:          Number(s.hourly_rate ?? 0),
-        notdienst_bonus:      Number(s.notdienst_bonus ?? 0),
-        monthly_target_hours: Number(s.monthly_target_hours ?? 174),
-      });
+  // ── Lohn-Einstellungen + Vertrag (DATEV, Soll für PDF) ─────────
+  // Gleiche Priorität wie Lohn-Vorbereitung und Gehalt: Vertrag > Lohn-Einstellung > 174
+  const [{ data: salaryRows }, contractRes, pauschaleRes] = userIds.length > 0
+    ? await Promise.all([
+        admin.from("salary_settings").select("*").in("user_id", userIds),
+        admin.from("profiles").select("user_id, contract_weekly_hours, contract_vacation_days, contract_start").in("user_id", userIds),
+        admin.from("companies").select("notdienst_pauschale").eq("id", companyId).maybeSingle(),
+      ])
+    : [{ data: [] }, { data: [], error: null }, { data: null, error: null }];
+  const rawPauschale = pauschaleRes.error ? null : (pauschaleRes.data as { notdienst_pauschale: number | string | null } | null)?.notdienst_pauschale;
+  const pauschale = rawPauschale != null ? Number(rawPauschale) : null;
+  const contractByUser = new Map<string, Contract | null>();
+  if (!contractRes.error) {
+    for (const r of (contractRes.data ?? []) as Record<string, unknown>[]) contractByUser.set(String(r["user_id"]), contractFromProfile(r));
+  }
+  const allSalaryRows = (salaryRows ?? []) as (SalarySettings & { created_at?: string | null })[];
+  const salaryByUser = rowsForYearByUser(allSalaryRows, year);
+  const settingsFor = (uid: string): SalarySettings => {
+    const row = salaryByUser.get(uid);
+    const base = row ? salarySettingsFromRow(row) : salarySettingsFromRow({
+      id: "", user_id: uid, valid_from: `${year}-01-01`, hourly_rate: 0, overtime_rate_multiplier: 1,
+      night_shift_bonus: 0, notdienst_bonus: 0, monthly_target_hours: DEFAULT_TARGET_HOURS_PER_MONTH,
+    });
+    if (!(base.monthly_target_hours > 0)) base.monthly_target_hours = DEFAULT_TARGET_HOURS_PER_MONTH;
+    const c = contractByUser.get(uid) ?? null;
+    // Steuerdaten des Mitarbeiters gehen nicht an den Browser der Firma (Brutto braucht sie nicht)
+    delete base.steuerklasse; delete base.kirchensteuer; delete base.hat_kinder; delete base.tax_mode; delete base.manuell_abzug;
+    return applyContract(base, pauschale != null ? { ...(c ?? { weekly_hours: null, vacation_days: null, start_date: null }), notdienst_pauschale: pauschale } : c);
+  };
+
+  // ── Feiertage je Mitarbeiter (sein Bundesland, Standard NI) ────
+  const feiertageCache = new Map<string, Record<string, string>>();
+  const feiertageFor = (bl: string) => {
+    if (!feiertageCache.has(bl)) feiertageCache.set(bl, getFeiertage(year, bl));
+    return feiertageCache.get(bl)!;
+  };
+  const bundesland = (employees[0]?.bundesland as string) ?? "NI";
+
+  // ── Jahresbericht: Überstunden-Übertrag aus den Vorjahren (wie useOvertimeCarry) ──
+  let uebertragMins: number | null = null;
+  if (isYear && userId) {
+    const thisYear = new Date().getFullYear();
+    const years = Array.from({ length: CARRY_YEARS }, (_, i) => year - 1 - i).filter((y) => y <= thisYear);
+    if (years.length > 0) {
+      const oldest = years[years.length - 1]!;
+      const [{ data: oldTe }, { data: oldNd }] = await Promise.all([
+        admin.from("time_entries").select("date, start_time, end_time, break_minutes, day_type, tags")
+          .eq("user_id", userId).gte("date", `${oldest}-01-01`).lte("date", `${year - 1}-12-31`),
+        admin.from("notdienst_entries").select("date, start_time, end_time, erledigt")
+          .eq("user_id", userId).gte("date", notdienstYearLoadRange(oldest).start).lte("date", notdienstYearLoadRange(year - 1).end),
+      ]);
+      const te = ((oldTe ?? []) as TimeEntry[]).filter((e) => visible(userId, e.date));
+      const nd = ((oldNd ?? []) as NdEntry[]).filter((n) => visible(userId, n.date));
+      const userRows = allSalaryRows.filter((r) => r.user_id === userId);
+      const bl = (employees[0]?.bundesland as string) ?? "NI";
+      const todayISO = new Date().toISOString().slice(0, 10);
+      const yearDiffs: Record<number, number> = {};
+      for (const y of years) {
+        const entries = te.filter((e) => e.date.startsWith(`${y}-`));
+        const row = rowForYear(userRows, y);
+        yearDiffs[y] = entries.length === 0 ? 0 : calcOvertimeToDate({
+          entries, ndEntries: nd, feiertage: getFeiertage(y, bl), year: y,
+          targetHoursPerMonth: row?.monthly_target_hours ? Number(row.monthly_target_hours) : DEFAULT_TARGET_HOURS_PER_MONTH,
+          todayISO,
+        }).diffMin;
+      }
+      uebertragMins = overtimeCarry(userRows, year, yearDiffs).carryMin;
     }
   }
-
-  // ── Feiertage (Bundesland: ilk Mitarbeiter'in bundesland'ı, default NI) ─
-  const bundesland = (employees[0]?.bundesland as string) ?? "NI";
-  const feiertage  = getFeiertage(year, bundesland);
 
   // ── Aggregate Mitarbeiter bazlı ────────────────────────────────
   const result = employees.map(emp => {
     const uid = emp.user_id as string;
+    const settings = settingsFor(uid);
     return {
       profile: applyBriefkopf(emp, briefkopf),
       entries:   (timeEntries ?? []).filter(t => t.user_id === uid && visible(uid, t.date)),
       notdienst: (ndEntries  ?? []).filter(n => n.user_id === uid && visible(uid, n.date)),
-      salarySettings: salaryByUser.get(uid) ?? null,
+      /** Notdienste des Vormonats (nur Monat) — DATEV-Bonus */
+      notdienstVormonat: ndVormonat.filter(n => n.user_id === uid && visible(uid, n.date)),
+      settings,
+      targetHoursPerMonth: settings.monthly_target_hours,
+      feiertage: feiertageFor((emp.bundesland as string | null) ?? "NI"),
+      uebertragMins,
     };
   });
 
   return NextResponse.json({
     year, month, scope: isYear ? "year" : "month", bundesland,
     companyName: (company as { name?: string } | null)?.name ?? null,
-    feiertage,
+    feiertage: feiertageFor(bundesland),
     employees: result,
   });
 }

@@ -3,6 +3,8 @@
 import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useModalA11y } from "@/hooks/useModalA11y";
+import { validateWorkTimes } from "@/lib/validation/timeEntry";
 
 interface Props {
   userId: string;
@@ -29,12 +31,17 @@ export function CorrectionButton({ userId, date, entry }: Props) {
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Esc schließt, Fokus bleibt im Fenster und kehrt danach zum Stift zurück
+  const dialogRef = useModalA11y<HTMLDivElement>({ onClose: () => { if (!busy) setOpen(false); }, active: open });
 
   const [, m, d] = date.split("-");
 
   async function save() {
     if (reason.trim().length < 3) { setError("Bitte einen Grund angeben (mind. 3 Zeichen)."); return; }
-    if (type === "arbeiten" && (!start || !end || start === end)) { setError("Beginn und Ende angeben."); return; }
+    if (type === "arbeiten") {
+      const invalid = validateWorkTimes(start, end, pause === "" ? 0 : Number(pause));
+      if (invalid) { setError(invalid); return; }
+    }
     if (type === "__delete" && !entry) { setError("Es gibt keinen Eintrag zum Löschen."); return; }
     setBusy(true); setError(null);
     try {
@@ -46,7 +53,7 @@ export function CorrectionButton({ userId, date, entry }: Props) {
             day_type: type,
             start_time: type === "arbeiten" ? start : null,
             end_time: type === "arbeiten" ? end : null,
-            break_minutes: type === "arbeiten" ? Math.max(0, parseInt(pause, 10) || 0) : 0,
+            break_minutes: type === "arbeiten" ? (pause === "" ? 0 : Number(pause)) : 0,
           },
         }),
       });
@@ -69,7 +76,7 @@ export function CorrectionButton({ userId, date, entry }: Props) {
       </button>
       {open && (
         <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && !busy && setOpen(false)}>
-          <div className="modal-sheet" role="dialog" aria-modal="true" aria-labelledby={`corr-${date}`} style={{ maxWidth: 440 }}>
+          <div ref={dialogRef} className="modal-sheet" role="dialog" aria-modal="true" aria-labelledby={`corr-${date}`} style={{ maxWidth: 440 }}>
             <h2 id={`corr-${date}`} style={{ fontSize: 18, fontWeight: 600, marginBottom: 4 }}>{d}.{m}. korrigieren</h2>
             <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 14, lineHeight: 1.5 }}>
               Der Mitarbeiter sieht die Änderung und deinen Grund in seiner App.

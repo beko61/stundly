@@ -24,7 +24,7 @@ function isMonday(iso: string): boolean {
 
 export async function POST(req: NextRequest) {
   const ctx = await getCompanyAdminContext();
-  if (!ctx) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!ctx) return NextResponse.json({ error: "Keine Berechtigung." }, { status: 403 });
   const { admin, companyId } = ctx;
 
   const parsed = bodySchema.safeParse(await req.json().catch(() => ({})));

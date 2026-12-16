@@ -28,7 +28,7 @@ const DELETE_EMP_WINDOW_SEC     = 3600;
  */
 export async function POST(req: NextRequest) {
   const ctx = await getCompanyAdminContext();
-  if (!ctx) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!ctx) return NextResponse.json({ error: "Keine Berechtigung." }, { status: 403 });
   const { admin, companyId } = ctx;
 
   const rl = await checkRateLimit({
@@ -79,7 +79,8 @@ export async function POST(req: NextRequest) {
     .eq("user_id", userId);
 
   if (updateErr) {
-    return NextResponse.json({ error: "Löschen fehlgeschlagen", detail: updateErr.message }, { status: 500 });
+    console.error("Mitarbeiter löschen:", updateErr);
+    return NextResponse.json({ error: "Löschen fehlgeschlagen" }, { status: 500 });
   }
 
   await logAudit({

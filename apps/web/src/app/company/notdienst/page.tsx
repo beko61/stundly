@@ -13,7 +13,7 @@ const MONTHS = ["Januar","Februar","März","April","Mai","Juni","Juli","August",
 interface Props { searchParams: Promise<{ month?: string; year?: string }> }
 
 /**
- * Notdienst-Zentrale: Rufbereitschafts-Plan, Pauschale, alle Einsätze des Teams im Monat
+ * Notdienst-Zentrale: Notdienst-Plan, Pauschale, alle Einsätze des Teams im Monat
  * (Wochen-Sonntag-Regel), Bezahlt setzen, CSV zum Abrechnen, Ruhezeit-Hinweise.
  */
 export default async function NotdienstZentralePage({ searchParams }: Props) {

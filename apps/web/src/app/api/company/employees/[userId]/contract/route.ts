@@ -21,7 +21,7 @@ const bodySchema = z.object({
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ userId: string }> }) {
   const ctx = await getCompanyAdminContext();
-  if (!ctx) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!ctx) return NextResponse.json({ error: "Keine Berechtigung." }, { status: 403 });
   const { admin, companyId } = ctx;
   const { userId } = await params;
 
@@ -33,6 +33,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ us
 
   const member = await getTeamMember(admin, companyId, userId);
   if (!member) return NextResponse.json({ error: "Mitarbeiter nicht gefunden" }, { status: 404 });
+
+  // Bisherige Werte fürs Audit-Log (vorher → nachher)
+  const { data: old } = await admin.from("profiles")
+    .select("contract_weekly_hours, contract_vacation_days, contract_start").eq("user_id", userId).maybeSingle();
+  const o = old as { contract_weekly_hours: number | null; contract_vacation_days: number | null; contract_start: string | null } | null;
 
   const { error: profErr } = await admin
     .from("profiles")
@@ -67,7 +72,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ us
     action:       "employee.contract_updated",
     resourceType: "profile",
     resourceId:   userId,
-    payload:      { weekly_hours, vacation_days, start_date },
+    payload:      {
+      weekly_hours, vacation_days, start_date,
+      ...(o ? { before: { weekly_hours: o.contract_weekly_hours != null ? Number(o.contract_weekly_hours) : null, vacation_days: o.contract_vacation_days, start_date: o.contract_start } } : {}),
+    },
   });
 
   return NextResponse.json({ ok: true });

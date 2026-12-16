@@ -32,6 +32,8 @@ export default async function LohnPage({ searchParams }: Props) {
 
   const th: React.CSSProperties = { textAlign: "right", padding: "10px 10px", fontSize: 12, fontWeight: 600, color: "var(--muted)", whiteSpace: "nowrap" };
   const td: React.CSSProperties = { textAlign: "right", padding: "10px 10px", fontFamily: "var(--font-sans),sans-serif", whiteSpace: "nowrap" };
+  // Erste Spalte bleibt beim seitlichen Wischen stehen (Handy: Tabelle breiter als der Bildschirm)
+  const first = (bg: string): React.CSSProperties => ({ position: "sticky", left: 0, zIndex: 1, background: bg, textAlign: "left", boxShadow: "1px 0 0 var(--border)" });
 
   return (
     <div>
@@ -57,11 +59,11 @@ export default async function LohnPage({ searchParams }: Props) {
       {rows.length === 0 ? (
         <div className="card" style={{ padding: 24, color: "var(--muted)", fontSize: 14, marginBottom: 20 }}>Keine Mitarbeiter-Daten für {monthLabel}.</div>
       ) : (
-        <div className="card" style={{ padding: 0, overflowX: "auto", marginBottom: 16 }}>
+        <div className="card" style={{ padding: 0, overflowX: "auto", marginBottom: 16 }} role="region" aria-label={`Lohn-Vorbereitung ${monthLabel}`} tabIndex={0}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
             <thead>
               <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--surface2)" }}>
-                <th style={{ ...th, textAlign: "left" }}>Mitarbeiter</th>
+                <th style={{ ...th, ...first("var(--surface2)") }}>Mitarbeiter</th>
                 <th style={th}>Soll</th><th style={th}>Arbeit</th><th style={th}>Urlaub/Krank/FT</th><th style={th}>Ist</th>
                 <th style={th}>Notdienst</th><th style={th}>Saldo</th><th style={th}>Urlaub</th><th style={th}>Krank</th>
                 {company.notdienst_pauschale != null && <th style={th}>Pauschale</th>}
@@ -71,9 +73,10 @@ export default async function LohnPage({ searchParams }: Props) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.user_id} style={{ borderBottom: "1px solid var(--border)" }}>
-                  <td style={{ ...td, textAlign: "left", fontFamily: "inherit" }}>
+                  <td style={{ ...td, ...first("var(--surface)"), fontFamily: "inherit" }}>
                     <Link href={`/company/employees/${r.user_id}?year=${year}&month=${month}`} style={{ color: "var(--text)", fontWeight: 600, textDecoration: "none" }}>{r.name}</Link>
                     {r.personal_nr && <span style={{ color: "var(--muted)", fontSize: 12 }}> · {r.personal_nr}</span>}
+                    {r.hinweis && <span style={{ color: "var(--orange)", fontSize: 12, fontWeight: 600 }}> · {r.hinweis}</span>}
                   </td>
                   <td style={td}>{hm(r.sollMin)}</td>
                   <td style={td}>{hm(r.arbeitMin)}</td>
@@ -92,7 +95,7 @@ export default async function LohnPage({ searchParams }: Props) {
                 </tr>
               ))}
               <tr style={{ background: "var(--surface2)", fontWeight: 600 }}>
-                <td style={{ ...td, textAlign: "left", fontFamily: "inherit" }}>Summe</td>
+                <td style={{ ...td, ...first("var(--surface2)"), fontFamily: "inherit" }}>Summe</td>
                 <td style={td}>{hm(sum((r) => r.sollMin))}</td>
                 <td style={td}>{hm(sum((r) => r.arbeitMin))}</td>
                 <td style={td}>{hm(sum((r) => r.bezahltAbwMin))}</td>
@@ -115,7 +118,8 @@ export default async function LohnPage({ searchParams }: Props) {
       />
       <p style={{ fontSize: 12, color: "var(--muted)", margin: "10px 0 28px", lineHeight: 1.6 }}>
         Ist = Arbeit + Urlaub/Krank/Feiertag (als Sollstunden). Saldo = Ist + Notdienst − Soll. Notdienst zählt zum Monat,
-        in dem der Sonntag seiner Woche liegt. CSV mit Dezimalstunden für Excel und Lohnprogramme.
+        in dem der Sonntag seiner Woche liegt{company.notdienst_pauschale != null ? "; die Pauschale gilt für die Notdienste des Vormonats (wie im Gehalt)" : ""}.
+        CSV mit Dezimalstunden für Excel und Lohnprogramme.
       </p>
 
       <div id="mail-einstellungen">

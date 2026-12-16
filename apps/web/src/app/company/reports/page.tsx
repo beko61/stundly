@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { getCompanyAdminContext, netMinutesForEntry, formatMinutes } from "@/lib/company/admin";
 import { notdienstBelongsToMonth, notdienstLoadRange } from "@/lib/utils/weekMonth";
-import { listFormerMembers, loadMemberAccess, visibleFn } from "@/lib/company/membership";
+import { loadMonthMembers, visibleFn } from "@/lib/company/membership";
 import { EmployeeExportButtons, BulkCsvButton, DatevBulkButton } from "./ReportExportButtons";
 
 const MONTHS = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
@@ -27,29 +27,20 @@ export default async function CompanyReportsPage({ searchParams }: Props) {
   const firstDay = `${year}-${String(month).padStart(2, "0")}-01`;
   const lastDay  = `${year}-${String(month).padStart(2, "0")}-${String(daysIn).padStart(2, "0")}`;
 
-  const { data: currentEmployees } = await admin
-    .from("profiles")
-    .select("user_id, full_name, email, personal_nr")
-    .eq("company_id", companyId)
-    .eq("is_active", true)
-    .is("deleted_at", null)
-    .order("nachname", { ascending: true });
-
-  if (!currentEmployees) notFound();
-
-  // Ehemalige Mitarbeiter (Migration 042), deren Zugehörigkeit in diesen Monat fällt
-  const formerIds = (await listFormerMembers(admin, companyId)).map((f) => f.user_id);
-  const allAccess = await loadMemberAccess(admin, companyId, [...currentEmployees.map(e => e.user_id), ...formerIds]);
-  const overlaps = (uid: string) => (allAccess.get(uid)?.ranges ?? [])
-    .some((r) => (r.from === null || r.from <= lastDay) && (r.to === null || r.to >= firstDay));
-  const formerInMonth = formerIds.filter(overlaps);
-  const { data: formerProfiles } = formerInMonth.length > 0
-    ? await admin.from("profiles").select("user_id, full_name, email, personal_nr").in("user_id", formerInMonth)
+  // Wer im Monat zur Firma gehörte — auch ausgetretene und gelöschte Mitarbeiter, niemand vor dem Beitritt.
+  // Deaktivierte (nicht gelöscht) bleiben wie bisher außen vor.
+  const { members, access: allAccess } = await loadMonthMembers(admin, companyId, firstDay, lastDay);
+  const listed = members.filter((m) => m.active || m.former || m.deletedOn !== null);
+  const memberOf = new Map(listed.map((m) => [m.user_id, m]));
+  const { data: profiles } = listed.length > 0
+    ? await admin.from("profiles").select("user_id, full_name, email, personal_nr, nachname").in("user_id", listed.map((m) => m.user_id))
     : { data: [] };
-  const employees = [
-    ...currentEmployees.map(e => ({ ...e, former: false })),
-    ...(formerProfiles ?? []).map(e => ({ ...e, former: true })),
-  ];
+  if (!profiles) notFound();
+  const employees = profiles
+    .sort((a, b) => (a.nachname ?? a.full_name ?? "").localeCompare(b.nachname ?? b.full_name ?? "", "de"))
+    .map(({ nachname: _n, ...e }) => ({
+      ...e, former: memberOf.get(e.user_id)?.former ?? false, deleted: memberOf.get(e.user_id)?.deletedOn != null,
+    }));
   const userIds = employees.map(e => e.user_id);
   const visible = visibleFn(allAccess);
 
@@ -167,7 +158,7 @@ export default async function CompanyReportsPage({ searchParams }: Props) {
       {/* Employee list */}
       {summaries.length === 0 ? (
         <div className="card" style={{ padding: 28, textAlign: "center", color: "var(--muted)" }}>
-          Keine aktiven Mitarbeiter gefunden.
+          Keine Mitarbeiter in diesem Monat.
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -179,8 +170,8 @@ export default async function CompanyReportsPage({ searchParams }: Props) {
                   {/* 220px Basis: auf dem Handy rutschen die Export-Buttons in eine eigene Zeile */}
                   <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 2 }}>
                     {emp.full_name ?? "—"}
-                    {emp.former && (
-                      <span style={{ fontSize: 12, color: "var(--orange)", marginLeft: 8, fontWeight: 600 }}>ausgeschieden</span>
+                    {(emp.former || emp.deleted) && (
+                      <span style={{ fontSize: 12, color: "var(--orange)", marginLeft: 8, fontWeight: 600 }}>{emp.deleted ? "gelöscht" : "ausgeschieden"}</span>
                     )}
                     {emp.personal_nr && (
                       <span style={{ fontSize: 12, color: "var(--muted)", marginLeft: 8, fontWeight: 500 }}>
@@ -204,22 +195,22 @@ export default async function CompanyReportsPage({ searchParams }: Props) {
                 <Stat label="Arbeitstage" value={emp.arbeitstage}             color="var(--text)" />
                 <Stat label="Urlaub"     value={emp.urlaubstage}              color="var(--blue)" />
                 <Stat label="Krank"      value={emp.kranktage}                color="var(--red)" />
-                <Stat label="Notdienst"  value={emp.ndCount > 0 ? `${emp.ndCount} (${emp.ndPaid}b)` : "—"} color="var(--blue)" />
+                <Stat label="Notdienst"  value={emp.ndCount > 0 ? `${emp.ndCount}× · ${emp.ndPaid} bezahlt` : "—"} color="var(--blue)" />
               </div>
             </div>
           ))}
         </div>
       )}
 
-      {/* GoBD note */}
+      {/* Hinweis zu den Dokumenten */}
       <div style={{
         marginTop: 24, padding: "12px 14px",
         background: "color-mix(in srgb, var(--muted) 8%, transparent)",
         border: "1px solid var(--border)", borderRadius: 10,
         fontSize: 12, color: "var(--muted)", lineHeight: 1.6,
       }}>
-        PDF und CSV enthalten Tagesdetails, Notdienst-Übersicht und Unterschriftfelder
-        gemäß GoBD-Empfehlungen. Generierungszeitpunkt wird im Dokument vermerkt.
+        PDF und CSV enthalten Tagesdetails und Notdienst-Übersicht, das PDF zusätzlich Unterschriftsfelder
+        und das Erstellungsdatum.
       </div>
     </div>
   );

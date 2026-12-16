@@ -30,7 +30,7 @@ async function isCompanyAccount(db: ReturnType<typeof admin>, userId: string): P
 export async function GET() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Nicht angemeldet" }, { status: 401 });
 
   const db = admin();
   const [{ data: pending }, companyAccount] = await Promise.all([
@@ -52,7 +52,7 @@ export async function GET() {
 export async function POST() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Nicht angemeldet" }, { status: 401 });
 
   const rl = await checkRateLimit({
     bucket:    `dsgvo_delete:${user.id}`,
@@ -106,7 +106,7 @@ export async function POST() {
   });
 
   return NextResponse.json({
-    message: `Löschantrag gestellt. Ihr Konto wird in ${WAIT_DAYS} Tagen gelöscht.`,
+    message: `Löschantrag gestellt. Dein Konto wird in ${WAIT_DAYS} Tagen gelöscht.`,
     scheduled_for: scheduledFor,
   });
 }
@@ -115,7 +115,7 @@ export async function POST() {
 export async function DELETE() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Nicht angemeldet" }, { status: 401 });
 
   const db = admin();
   const { error } = await db

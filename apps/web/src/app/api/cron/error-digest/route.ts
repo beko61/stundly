@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient as createAdmin } from "@supabase/supabase-js";
 import { groupErrors, type ErrorRow } from "@/lib/monitoring/errorEvents";
 import { sendErrorDigest } from "@/lib/email/errorDigest";
+import { MAIL_PAUSE_MS } from "@/lib/email/resend";
 
 /**
  * Täglich 07:00 UTC (vercel.json): Fehler der letzten 24 h an alle Super-Admins (is_super_admin; auch wenn eine Firma sie entfernt hat)
@@ -16,7 +17,7 @@ export async function GET(req: Request) {
   const cronSecret = process.env.CRON_SECRET;
   if (!cronSecret) return NextResponse.json({ error: "CRON_SECRET fehlt" }, { status: 500 });
   if ((req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "") !== cronSecret) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Nicht berechtigt" }, { status: 401 });
   }
 
   const admin = createAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
@@ -37,11 +38,16 @@ export async function GET(req: Request) {
   const { data: admins } = await admin.from("profiles")
     .select("email").eq("is_super_admin", true);
   let sent = 0;
+  let failed = 0;
   for (const a of (admins ?? []) as { email: string | null }[]) {
     if (!a.email) continue;
+    if (sent + failed > 0) await new Promise((r) => setTimeout(r, MAIL_PAUSE_MS));
     try { await sendErrorDigest(a.email, groups, rows.length); sent++; }
-    catch (e) { console.error("[cron/error-digest] mail", e); }
+    catch (e) { failed++; console.error("[cron/error-digest] mail", e); }
   }
 
-  return NextResponse.json({ ran_at: new Date().toISOString(), errors: rows.length, groups: groups.length, sent, deleted: deleted ?? 0 });
+  return NextResponse.json(
+    { ran_at: new Date().toISOString(), errors: rows.length, groups: groups.length, sent, failed, deleted: deleted ?? 0 },
+    { status: failed > 0 && sent === 0 ? 500 : 200 },
+  );
 }

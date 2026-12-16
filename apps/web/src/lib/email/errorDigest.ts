@@ -1,4 +1,4 @@
-import { resend } from "./resend";
+import { sendEmail } from "./resend";
 import type { ErrorGroup } from "@/lib/monitoring/errorEvents";
 
 const FROM = "Stundly <noreply@stundly.de>";
@@ -31,5 +31,5 @@ export function buildErrorDigest(groups: ErrorGroup[], total: number) {
 
 export async function sendErrorDigest(to: string, groups: ErrorGroup[], total: number) {
   const { subject, html } = buildErrorDigest(groups, total);
-  return resend.emails.send({ from: FROM, to, subject, html });
+  return sendEmail({ from: FROM, to, subject, html });
 }

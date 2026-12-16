@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || !user.email) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Nicht angemeldet" }, { status: 401 });
   }
 
   let plan: "individual" | "company" = "individual";
@@ -33,8 +33,8 @@ export async function POST(req: Request) {
     await sendWelcomeEmail({ to: user.email, name, plan });
     return NextResponse.json({ sent: true });
   } catch (err) {
-    // RESEND_API_KEY yoksa veya başka bir nedenle başarısız oldu — sessizce yut
+    // RESEND_API_KEY yoksa veya Resend hata döndü (sendEmail fırlatır) — logla, istemci yok sayar
     console.error("welcome email failed:", err);
-    return NextResponse.json({ sent: false, error: err instanceof Error ? err.message : "send failed" }, { status: 500 });
+    return NextResponse.json({ sent: false, error: "Willkommens-E-Mail konnte nicht gesendet werden." }, { status: 502 });
   }
 }

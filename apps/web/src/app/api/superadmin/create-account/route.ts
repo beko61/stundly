@@ -16,13 +16,14 @@ export async function POST(req: NextRequest) {
   const caller = await checkSuperAdmin();
   if (!caller) return NextResponse.json({ error: "Yetkisiz" }, { status: 403 });
 
-  const body = await req.json();
+  const body = await req.json().catch(() => null) as Record<string, string | undefined> | null;
+  if (!body) return NextResponse.json({ error: "Geçersiz istek" }, { status: 400 });
   const { email, password, full_name, role, company_name, bundesland } = body;
 
   if (!email || !password || !full_name || !role) {
     return NextResponse.json({ error: "Zorunlu alanlar eksik" }, { status: 400 });
   }
-  if (!["individual", "employee", "company_admin"].includes(role)) {
+  if (!["individual", "employee", "company_admin"].includes(role as string)) {
     return NextResponse.json({ error: "Geçersiz rol" }, { status: 400 });
   }
   if (typeof password !== "string" || password.length < 8 || password.length > 72) {
@@ -48,8 +49,20 @@ export async function POST(req: NextRequest) {
 
   const userId = created.user.id;
 
+  // Yarım kalan hesap bırakma: hata olursa oluşturulanları geri al (firma → auth kullanıcısı, profil cascade)
+  const rollback = async (msg: string, companyId?: string) => {
+    if (companyId) {
+      const { error } = await admin.from("companies").delete().eq("id", companyId);
+      if (error) console.error("[superadmin/create-account] rollback company:", error.message);
+    }
+    const { error } = await admin.auth.admin.deleteUser(userId);
+    if (error) console.error("[superadmin/create-account] rollback user:", error.message);
+    return NextResponse.json({ error: msg }, { status: 500 });
+  };
+
   // 2. Profile güncelle (trigger zaten oluşturur, role'ü set et)
-  await admin.from("profiles").update({ role, full_name }).eq("user_id", userId);
+  const { error: profErr } = await admin.from("profiles").update({ role, full_name }).eq("user_id", userId);
+  if (profErr) return rollback("Profil güncellenemedi: " + profErr.message);
 
   // 3. Firma oluştur (company_admin için)
   if (role === "company_admin" && company_name) {
@@ -64,22 +77,25 @@ export async function POST(req: NextRequest) {
     }).select("id").single();
 
     if (compErr || !company) {
-      return NextResponse.json({ error: "Firma oluşturulamadı: " + compErr?.message }, { status: 500 });
+      return rollback("Firma oluşturulamadı: " + compErr?.message);
     }
 
     // Profili firma ile ilişkilendir
-    await admin.from("profiles").update({ company_id: company.id }).eq("user_id", userId);
+    const { error: linkErr } = await admin.from("profiles").update({ company_id: company.id }).eq("user_id", userId);
+    if (linkErr) return rollback("Profil firmaya bağlanamadı: " + linkErr.message, company.id);
 
     // Trial subscription oluştur
     const trialEnd = new Date();
     trialEnd.setDate(trialEnd.getDate() + TRIAL_DAYS);
-    await admin.from("subscriptions").insert({
+    const { error: subErr } = await admin.from("subscriptions").insert({
       company_id: company.id,
       plan: "trial",
       status: "trialing",
       currency: "EUR",
       trial_end: trialEnd.toISOString(),
     });
+    // Hesap kullanılabilir; deneme kaydı eksikse logla (geri alma gerekmez)
+    if (subErr) console.error("[superadmin/create-account] trial subscription:", subErr.message);
   }
 
   await admin.from("audit_log").insert({

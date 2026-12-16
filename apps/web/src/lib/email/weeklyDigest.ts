@@ -12,7 +12,6 @@
  *  - CTA: /tracker'a git
  */
 
-import { Resend } from "resend";
 import type { TimeEntry } from "@workly/shared";
 import {
   findDailyCapViolations,
@@ -21,6 +20,7 @@ import {
 } from "@workly/shared";
 import { netMinutesForEntry } from "@/lib/company/admin";
 import { escapeHtml } from "./companyMails";
+import { sendEmail } from "./resend";
 
 const FROM = "Stundly <noreply@stundly.de>";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
@@ -70,6 +70,17 @@ function addDays(iso: string, days: number): string {
 function weekOfIso(iso: string, weekStartIso: string): boolean {
   const weekEndIso = addDays(weekStartIso, 6);
   return iso >= weekStartIso && iso <= weekEndIso;
+}
+
+/**
+ * Ab welchem Datum der Cron lesen muss. Die Vorwoche (refDate−7 … refDate−1) kann im
+ * Vormonat oder Vorjahr beginnen (z. B. Mo 04.01. → 28.12.–03.01.).
+ * Arbeitszeit: Woche + laufender Monat + Jahr (Krankheitsepisoden). Notdienst: nur die Woche.
+ */
+export function weeklyDigestFetchFrom(refDate: string): { timeFrom: string; notdienstFrom: string } {
+  const weekStart = addDays(refDate, -7);
+  const yearStart = `${refDate.slice(0, 4)}-01-01`;
+  return { timeFrom: weekStart < yearStart ? weekStart : yearStart, notdienstFrom: weekStart };
 }
 
 /**
@@ -135,16 +146,6 @@ function formatIsoDe(iso: string): string {
 // Email template
 // ─────────────────────────────────────────────────────────────
 
-let _resend: Resend | null = null;
-function getResend(): Resend {
-  if (!_resend) {
-    const key = process.env.RESEND_API_KEY;
-    if (!key) throw new Error("RESEND_API_KEY nicht konfiguriert");
-    _resend = new Resend(key);
-  }
-  return _resend;
-}
-
 export interface SendWeeklyDigestInput {
   to:    string;
   name:  string;
@@ -184,10 +185,10 @@ export async function sendWeeklyDigestEmail({ to, name, stats }: SendWeeklyDiges
       <div style="color: ${color}; font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 700; margin-top: 4px;">${value}</div>
     </div>`;
 
-  return getResend().emails.send({
+  return sendEmail({
     from: FROM,
     to,
-    subject: `Deine Stundly-Woche · ${weekLabel}`,
+    subject: `Dein Wochenüberblick · ${weekLabel}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; background: #f5f5f0; color: #232b33; padding: 40px 32px; border-radius: 16px;">
         <div style="color: #2f5f8f; font-weight: 600; font-size: 18px; letter-spacing: 3px; margin-bottom: 28px;">STUNDLY</div>
@@ -196,7 +197,7 @@ export async function sendWeeklyDigestEmail({ to, name, stats }: SendWeeklyDiges
           Hallo ${escapeHtml(name.split(" ")[0] ?? name)}
         </h1>
         <p style="color: #5a6570; font-size: 14px; line-height: 1.7; margin-bottom: 28px;">
-          Hier ist deine Wochenübersicht für <strong style="color:#232b33">${weekLabel}</strong>.
+          Hier ist dein Wochenüberblick für <strong style="color:#232b33">${weekLabel}</strong>.
         </p>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
@@ -225,7 +226,7 @@ export async function sendWeeklyDigestEmail({ to, name, stats }: SendWeeklyDiges
         </a>
 
         <p style="color: #5a6570; font-size: 11px; margin-top: 32px; border-top: 1px solid #d5d8d0; padding-top: 16px; line-height: 1.6;">
-          Du bekommst diese E-Mail, weil du in deinen Einstellungen den wöchentlichen Digest aktiviert hast.
+          Du bekommst diese E-Mail, weil du in deinen Einstellungen den Wochenüberblick aktiviert hast.
           <a href="${settingsUrl}" style="color: #2f5f8f;">Abbestellen / Einstellungen</a> ·
           <a href="${APP_URL}/impressum" style="color: #2f5f8f;">Impressum</a> ·
           <a href="${APP_URL}/datenschutz" style="color: #2f5f8f;">Datenschutz</a>

@@ -14,7 +14,38 @@ function getResend(): Resend {
   }
   return _resend;
 }
-export const resend = { get emails() { return getResend().emails; } };
+type SendPayload = Parameters<Resend["emails"]["send"]>[0];
+
+/** Resend antwortet mit Fehlerobjekt statt zu werfen — hier als echter Fehler. */
+export class EmailSendError extends Error {
+  constructor(message: string, readonly code: string, readonly statusCode: number | null) {
+    super(message);
+    this.name = "EmailSendError";
+  }
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Pause zwischen Massen-Mails: Resend erlaubt standardmäßig 2 Anfragen pro Sekunde. */
+export const MAIL_PAUSE_MS = 600;
+
+/**
+ * E-Mail senden und das Ergebnis prüfen. resend v6 wirft bei Fehlern nicht, sondern liefert
+ * `{ error }` (ungültige Adresse, Kontingent, 429 …) — ohne Prüfung gälte die Mail als gesendet.
+ * Wirft EmailSendError; bei 429 (Ratenlimit) einmal nach 1 s erneut versuchen.
+ */
+export async function sendEmail(payload: SendPayload): Promise<{ id: string }> {
+  for (let attempt = 0; ; attempt++) {
+    const { data, error } = await getResend().emails.send(payload);
+    if (!error) return { id: data?.id ?? "" };
+    const rateLimited = error.statusCode === 429 || error.name === "rate_limit_exceeded";
+    if (rateLimited && attempt === 0) {
+      await sleep(1000);
+      continue;
+    }
+    throw new EmailSendError(error.message, error.name, error.statusCode);
+  }
+}
 
 // Çalışan davet maili
 // Werte aus Nutzer-/Firmeneingaben nie roh ins HTML (Firmenname "<a href=…>" → Phishing-Link von noreply@stundly.de)
@@ -42,7 +73,7 @@ export async function sendInvitationEmail({
   const inviteUrl = `${APP_URL}/join/${encodeURIComponent(token)}`;
   const roleLabel = role === "company_admin" ? "Administrator" : "Mitarbeiter";
 
-  return getResend().emails.send({
+  return sendEmail({
     from: FROM,
     to,
     subject: subj(`Einladung zu ${companyName} auf Stundly`),
@@ -51,10 +82,10 @@ export async function sendInvitationEmail({
         <div style="color: #2f5f8f; font-weight: 600; font-size: 18px; letter-spacing: 3px; margin-bottom: 32px;">STUNDLY</div>
 
         <h1 style="font-size: 24px; font-weight: 600; margin-bottom: 12px;">
-          Sie wurden eingeladen
+          Du wurdest eingeladen
         </h1>
         <p style="color: #5a6570; font-size: 14px; line-height: 1.7; margin-bottom: 24px;">
-          <strong style="color: #232b33;">${esc(inviterName)}</strong> hat Sie eingeladen, dem Unternehmen
+          <strong style="color: #232b33;">${esc(inviterName)}</strong> hat dich eingeladen, dem Unternehmen
           <strong style="color: #232b33;"> ${esc(companyName)}</strong> als <strong style="color: #232b33;">${roleLabel}</strong> beizutreten.
         </p>
 
@@ -63,7 +94,7 @@ export async function sendInvitationEmail({
         </a>
 
         <p style="color: #5a6570; font-size: 12px; margin-top: 24px; border-top: 1px solid #d5d8d0; padding-top: 16px;">
-          Dieser Link ist 7 Tage gültig. Falls Sie diese Einladung nicht erwartet haben, können Sie diese E-Mail ignorieren.<br/>
+          Dieser Link ist 7 Tage gültig. Falls du diese Einladung nicht erwartet hast, kannst du diese E-Mail ignorieren.<br/>
           <a href="${APP_URL}/impressum" style="color: #2f5f8f;">Impressum</a> ·
           <a href="${APP_URL}/datenschutz" style="color: #2f5f8f;">Datenschutz</a>
         </p>
@@ -87,7 +118,7 @@ export async function sendWelcomeEmail({
   const isBeta = BETA_MODE;
   const daysLeft = betaDaysRemaining();
 
-  return getResend().emails.send({
+  return sendEmail({
     from: FROM,
     to,
     subject: isBeta
@@ -114,7 +145,7 @@ export async function sendWelcomeEmail({
         </p>
         ` : `
         <p style="color: #5a6570; font-size: 14px; line-height: 1.7; margin-bottom: 24px;">
-          Ihr Konto ist jetzt aktiv. Sie haben <strong style="color: #2f5f8f;">30 Tage kostenlos</strong> Zugang zu allen Funktionen.
+          Dein Konto ist jetzt aktiv. Du hast <strong style="color: #2f5f8f;">30 Tage kostenlos</strong> Zugang zu allen Funktionen.
         </p>
         `}
 
@@ -177,15 +208,15 @@ export async function sendVacationDecisionEmail({
   const accent     = isApproved ? "#35704f" : "#a8433d";
   const title      = isApproved ? "Urlaubsantrag genehmigt" : "Urlaubsantrag abgelehnt";
   const subject    = isApproved
-    ? `Ihr Urlaubsantrag wurde genehmigt`
-    : `Ihr Urlaubsantrag wurde abgelehnt`;
+    ? `Dein Urlaubsantrag wurde genehmigt`
+    : `Dein Urlaubsantrag wurde abgelehnt`;
 
   function fmt(iso: string): string {
     const [y, m, d] = iso.split("-");
     return `${d}.${m}.${y}`;
   }
 
-  return getResend().emails.send({
+  return sendEmail({
     from: FROM,
     to,
     subject,
@@ -195,7 +226,7 @@ export async function sendVacationDecisionEmail({
 
         <h1 style="font-size: 24px; font-weight: 600; margin-bottom: 12px;">${title}</h1>
         <p style="color: #5a6570; font-size: 14px; line-height: 1.7; margin-bottom: 24px;">
-          Hallo ${esc(employeeName)}, Ihr Urlaubsantrag wurde von <strong style="color: #232b33;">${esc(decidedByName)}</strong>
+          Hallo ${esc(employeeName)}, dein Urlaubsantrag wurde von <strong style="color: #232b33;">${esc(decidedByName)}</strong>
           ${isApproved ? "<strong style=\"color: #35704f;\">genehmigt</strong>" : "<strong style=\"color: #a8433d;\">abgelehnt</strong>"}.
         </p>
 
@@ -254,7 +285,7 @@ export async function sendContactFormEmail({
 
   const safeBody = esc(message).replace(/\n/g, "<br/>");
 
-  return getResend().emails.send({
+  return sendEmail({
     from: FROM,
     to,
     replyTo: fromEmail,
@@ -307,19 +338,20 @@ export async function sendSubscriptionConfirmationEmail({
   name: string;
   planName: string;
   periodEnd: string;
+  /** fertig formatiert, z. B. "9,99 €" */
   amount: string;
 }) {
-  return getResend().emails.send({
+  return sendEmail({
     from: FROM,
     to,
-    subject: subj(`Ihr Stundly ${planName}-Abonnement ist aktiv`),
+    subject: subj(`Dein Stundly ${planName}-Abonnement ist aktiv`),
     html: `
       <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; background: #f5f5f0; color: #232b33; padding: 40px 32px; border-radius: 16px;">
         <div style="color: #2f5f8f; font-weight: 600; font-size: 18px; letter-spacing: 3px; margin-bottom: 32px;">STUNDLY</div>
 
         <h1 style="font-size: 24px; font-weight: 600; margin-bottom: 12px;">Abonnement aktiv</h1>
         <p style="color: #5a6570; font-size: 14px; line-height: 1.7; margin-bottom: 24px;">
-          Hallo ${esc(name)}, Ihr <strong style="color: #232b33;">${esc(planName)}</strong>-Abonnement ist jetzt aktiv.
+          Hallo ${esc(name)}, dein <strong style="color: #232b33;">${esc(planName)}</strong>-Abonnement ist jetzt aktiv.
         </p>
 
         <div style="background: #fcfcf9; border: 1px solid #d5d8d0; border-radius: 12px; padding: 18px; margin-bottom: 24px;">
@@ -329,7 +361,7 @@ export async function sendSubscriptionConfirmationEmail({
           </div>
           <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px;">
             <span style="color: #5a6570;">Betrag (netto)</span>
-            <span style="font-weight: 700;">€${esc(amount)} / Monat</span>
+            <span style="font-weight: 700;">${esc(amount)} / Monat</span>
           </div>
           <div style="display: flex; justify-content: space-between; font-size: 13px;">
             <span style="color: #5a6570;">Nächste Zahlung</span>
@@ -338,7 +370,7 @@ export async function sendSubscriptionConfirmationEmail({
         </div>
 
         <p style="color: #5a6570; font-size: 12px;">
-          Rechnungen und Abonnementverwaltung finden Sie in Ihrem <a href="${APP_URL}/company/billing" style="color: #2f5f8f;">Abrechnungsbereich</a>.
+          Rechnungen und Abonnementverwaltung findest du in deinem <a href="${APP_URL}/company/billing" style="color: #2f5f8f;">Abrechnungsbereich</a>.
         </p>
       </div>
     `,

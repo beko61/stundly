@@ -19,7 +19,7 @@ const bodySchema = z.object({
 
 export async function POST(req: NextRequest) {
   const ctx = await getCompanyAdminContext();
-  if (!ctx) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!ctx) return NextResponse.json({ error: "Keine Berechtigung." }, { status: 403 });
   const { admin, companyId } = ctx;
 
   const parsed = bodySchema.safeParse(await req.json().catch(() => ({})));
@@ -34,15 +34,27 @@ export async function POST(req: NextRequest) {
   if (rows.length === 0) return NextResponse.json({ error: "Keine Mitarbeiter-Daten für diesen Monat." }, { status: 400 });
 
   try {
-    const { error } = await sendLohnToSteuerberater({
+    await sendLohnToSteuerberater({
       to: company.steuerberater_email, replyTo: ctx.user.email ?? null,
       firma: company.name, year, month, monthLabel, rows,
       sender: ctx.profile.full_name ?? ctx.user.email ?? "Betrieb",
     });
-    if (error) throw new Error(error.message);
   } catch (e) {
     console.error("[lohn/send]", e);
     return NextResponse.json({ error: "E-Mail konnte nicht gesendet werden." }, { status: 502 });
+  }
+
+  // Abgeschlossenen Monat als gesendet vermerken, damit der Cron am 5. ihn nicht noch einmal schickt.
+  // Laufender Monat nicht: das ist ein Zwischenstand, der fertige Monat soll trotzdem automatisch gehen.
+  const key = `${year}-${String(month).padStart(2, "0")}`;
+  const now = new Date();
+  const currentKey = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+  if (key < currentKey) {
+    const { error: markErr } = await admin.from("companies")
+      .update({ steuerberater_last_sent: key })
+      .eq("id", companyId)
+      .or(`steuerberater_last_sent.is.null,steuerberater_last_sent.lt.${key}`);
+    if (markErr) console.error("[lohn/send] steuerberater_last_sent:", markErr.message);
   }
 
   await logAudit({

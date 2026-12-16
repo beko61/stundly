@@ -29,12 +29,25 @@ const req = (body: unknown, method = "POST") => new NextRequest("http://l/x", { 
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mockSend.mockResolvedValue({ error: null });
+  mockSend.mockResolvedValue({ id: "m1" });
 });
+
+/** Admin-Client für lohn/send: merkt sich update + Filter auf companies. */
+function sendAdmin() {
+  const marks: { p: unknown; eq: unknown[]; or: string }[] = [];
+  const admin = {
+    from: () => ({
+      update: (p: unknown) => ({
+        eq: (...eq: unknown[]) => ({ or: (or: string) => { marks.push({ p, eq, or }); return Promise.resolve({ error: null }); } }),
+      }),
+    }),
+  };
+  return { admin, marks };
+}
 
 describe("POST /api/company/lohn/send", () => {
   it("sendet an den Steuerberater, Antwort-Adresse = Chef", async () => {
-    mockGetContext.mockResolvedValue(ctx());
+    mockGetContext.mockResolvedValue(ctx(sendAdmin().admin));
     mockLoad.mockResolvedValue({ company: company("lohn@stb.de"), rows: [ROW], monthLabel: "September 2026" });
     const res = await POST_SEND(req({ year: 2026, month: 9 }));
     expect(res.status).toBe(200);
@@ -50,9 +63,21 @@ describe("POST /api/company/lohn/send", () => {
   it("502, wenn der Mailversand scheitert", async () => {
     mockGetContext.mockResolvedValue(ctx());
     mockLoad.mockResolvedValue({ company: company("lohn@stb.de"), rows: [ROW], monthLabel: "x" });
-    mockSend.mockResolvedValue({ error: { message: "boom" } });
+    mockSend.mockRejectedValue(new Error("boom"));
     expect((await POST_SEND(req({ year: 2026, month: 9 }))).status).toBe(502);
     expect(mockLogAudit).not.toHaveBeenCalled();
+  });
+  it("abgeschlossener Monat → als gesendet vermerkt (Cron am 5. schickt ihn nicht nochmal); laufender Monat nicht", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-10-03T10:00:00Z"));
+    const { admin, marks } = sendAdmin();
+    mockGetContext.mockResolvedValue(ctx(admin));
+    mockLoad.mockResolvedValue({ company: company("lohn@stb.de"), rows: [ROW], monthLabel: "x" });
+    expect((await POST_SEND(req({ year: 2026, month: 9 }))).status).toBe(200);
+    expect(marks).toEqual([{ p: { steuerberater_last_sent: "2026-09" }, eq: ["id", "co-1"], or: "steuerberater_last_sent.is.null,steuerberater_last_sent.lt.2026-09" }]);
+    expect((await POST_SEND(req({ year: 2026, month: 10 }))).status).toBe(200);
+    expect(marks).toHaveLength(1);
+    vi.useRealTimers();
   });
 });
 

@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeEach } from "vitest";
-import { enqueue, getOutbox, removeOp, markFailed, getFailed, clearOutbox, hasPending, type OutboxOp } from "../outbox";
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { enqueue, getOutbox, removeOp, markFailed, getFailed, clearOutbox, hasPending, confirmSignOut, rebaseOp, type OutboxOp } from "../outbox";
+import { rememberUserId } from "../network";
 
 const te = (date: string, start: string, at = Date.now()): OutboxOp => ({
   kind: "te_upsert", key: `te:${date}`, userId: "u1", date, at,
@@ -59,5 +60,52 @@ describe("offline outbox", () => {
     clearOutbox();
     expect(getOutbox()).toEqual([]);
     expect(getFailed()).toEqual([]);
+  });
+
+  it("pro Nutzer getrennt: gleicher Tag zweier Nutzer ersetzt sich nicht", () => {
+    enqueue(te("2026-09-01", "07:00"));
+    enqueue({ ...te("2026-09-01", "09:00"), userId: "u2" });
+    expect(getOutbox("u1")).toHaveLength(1);
+    expect(getOutbox("u2")).toHaveLength(1);
+    expect(hasPending("te:2026-09-01", "u1")).toBe(true);
+    expect(hasPending("te:2026-09-02", "u2")).toBe(false);
+    rememberUserId("u3");
+    expect(hasPending("te:2026-09-01")).toBe(false); // Standard: angemeldeter Nutzer
+    rememberUserId(null);
+  });
+
+  it("clearOutbox(userId) löscht nur die Änderungen dieses Nutzers", () => {
+    const a = te("2026-09-01", "07:00");
+    enqueue(a);
+    enqueue({ ...te("2026-09-02", "07:00"), userId: "u2" });
+    markFailed(a, "x");
+    clearOutbox("u1");
+    expect(getOutbox().map((o) => o.userId)).toEqual(["u2"]);
+    expect(getFailed()).toEqual([]);
+  });
+
+  it("confirmSignOut: ohne offene Änderungen kein Dialog; abgebrochen → nichts gelöscht; bestätigt → gelöscht", () => {
+    const confirm = vi.spyOn(window, "confirm");
+    expect(confirmSignOut("u1")).toBe(true);
+    expect(confirm).not.toHaveBeenCalled();
+
+    enqueue(te("2026-09-01", "07:00"));
+    confirm.mockReturnValueOnce(false);
+    expect(confirmSignOut("u1")).toBe(false);
+    expect(getOutbox("u1")).toHaveLength(1);
+
+    confirm.mockReturnValueOnce(true);
+    expect(confirmSignOut("u1")).toBe(true);
+    expect(getOutbox("u1")).toEqual([]);
+    confirm.mockRestore();
+  });
+
+  it("Arbeitszeit: zweite Offline-Änderung behält den Serverstand der ersten; rebaseOp setzt ihn neu", () => {
+    const first = { ...te("2026-09-01", "07:00", 1), baseUpdatedAt: "2026-09-01T10:00:00Z" } as unknown as OutboxOp;
+    enqueue(first);
+    enqueue({ ...te("2026-09-01", "08:00", 2), baseUpdatedAt: undefined } as unknown as OutboxOp);
+    expect(getOutbox()[0]).toMatchObject({ baseUpdatedAt: "2026-09-01T10:00:00Z", at: 2 });
+    rebaseOp(first, "2026-09-02T00:00:00Z");
+    expect(getOutbox()[0]).toMatchObject({ baseUpdatedAt: "2026-09-02T00:00:00Z", at: 2 });
   });
 });

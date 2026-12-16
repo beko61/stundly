@@ -15,7 +15,7 @@ import { listFormerMembers, loadMemberAccess, visibleFn } from "@/lib/company/me
  */
 export async function GET(req: NextRequest) {
   const ctx = await getCompanyAdminContext();
-  if (!ctx) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!ctx) return NextResponse.json({ error: "Keine Berechtigung." }, { status: 403 });
 
   const { admin, companyId } = ctx;
 
@@ -29,11 +29,12 @@ export async function GET(req: NextRequest) {
     : [now.getFullYear(), now.getMonth() + 1];
 
   if (!y || !m || m < 1 || m > 12) {
-    return NextResponse.json({ error: "Invalid month" }, { status: 400 });
+    return NextResponse.json({ error: "Ungültiger Monat." }, { status: 400 });
   }
 
   const firstDay = `${y}-${String(m).padStart(2, "0")}-01`;
-  const lastDay  = new Date(y, m, 0).toISOString().split("T")[0];
+  // Ohne toISOString: in Europe/Berlin wäre das sonst der vorletzte Tag des Monats
+  const lastDay  = `${y}-${String(m).padStart(2, "0")}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`;
 
   // 1) Şirket çalışanları — soft-deleted by default haric tutulur
   let empQuery = admin

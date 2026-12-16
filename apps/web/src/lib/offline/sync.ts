@@ -1,14 +1,27 @@
 import { createClient } from "@/lib/supabase/client";
 import { getBrowserQueryClient } from "@/providers/QueryProvider";
-import { getOutbox, markFailed, removeOp, type OutboxOp } from "./outbox";
+import { getOutbox, markFailed, rebaseOp, removeOp, type OutboxOp } from "./outbox";
 import { isNetworkError, isOffline } from "./network";
 
 type Supa = ReturnType<typeof createClient>;
 
+/** Fehlertext in der "nicht übertragen"-Liste, wenn der Server inzwischen einen neueren Stand hat. */
+export const CONFLICT_MSG = "inzwischen geändert (z. B. vom Chef) – nicht überschrieben";
+
+/**
+ * Hat sich der Tag auf dem Server seit der Offline-Änderung geändert?
+ * base null = Tag war leer · string = bekannter updated_at. Ein Löschen auf dem Server zählt auch.
+ */
+export function serverIsNewer(server: string | null | undefined, base: string | null, kind: "te_upsert" | "te_delete"): boolean {
+  if (!server) return base !== null && kind === "te_upsert";
+  if (base === null) return true;
+  return Date.parse(server) > Date.parse(base);
+}
+
 function exec(supabase: Supa, userId: string, op: OutboxOp) {
   switch (op.kind) {
     case "te_upsert":
-      return supabase.from("time_entries").upsert({ ...op.row, user_id: userId }, { onConflict: "user_id,date" });
+      return supabase.from("time_entries").upsert({ ...op.row, user_id: userId }, { onConflict: "user_id,date" }).select("updated_at").maybeSingle();
     case "te_delete":
       return supabase.from("time_entries").delete().eq("user_id", userId).eq("date", op.date);
     case "nd_upsert":
@@ -41,13 +54,31 @@ export function flushOutbox(): Promise<number> {
     let failedNow = 0;
     for (const op of getOutbox(userId)) {
       try {
-        const { error } = await exec(supabase, userId, op);
+        // Konfliktprüfung: nicht über einen neueren Serverstand (z. B. Chef-Korrektur) schreiben
+        if ((op.kind === "te_upsert" || op.kind === "te_delete") && op.baseUpdatedAt !== undefined) {
+          const { data: cur, error: readErr } = await supabase
+            .from("time_entries").select("updated_at").eq("user_id", userId).eq("date", op.date).maybeSingle();
+          if (readErr) {
+            if (isNetworkError(readErr)) break;
+            markFailed(op, readErr.message);
+            failedNow++;
+            continue;
+          }
+          if (serverIsNewer((cur as { updated_at?: string } | null)?.updated_at, op.baseUpdatedAt, op.kind)) {
+            markFailed(op, CONFLICT_MSG);
+            failedNow++;
+            continue;
+          }
+        }
+        const { data, error } = await exec(supabase, userId, op);
         if (error) {
           if (isNetworkError(error)) break;
           markFailed(op, error.message);
           failedNow++;
           continue;
         }
+        if (op.kind === "te_upsert") rebaseOp(op, (data as { updated_at?: string } | null)?.updated_at);
+        else if (op.kind === "te_delete") rebaseOp(op, null);
         removeOp(op);
         synced++;
       } catch (e) {

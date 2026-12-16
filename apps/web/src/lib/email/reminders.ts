@@ -10,7 +10,7 @@
  */
 
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { resend } from "./resend";
+import { sendEmail } from "./resend";
 
 const FROM = "Stundly <noreply@stundly.de>";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://stundly.de";
@@ -115,9 +115,10 @@ const strong = (t: string) => `<strong style="color: #232b33;">${t}</strong>`;
 
 export function buildReminderEmail(
   type: ReminderType,
-  opts: { name: string; inactiveDays?: number; unsubUrl: string },
+  opts: { name: string; inactiveDays?: number; unsubUrl: string; /** false bei Firmen-Mitarbeitern: Karte "Jahres-Befüllung" ist dort ausgeschaltet */ yearFill?: boolean },
 ): { subject: string; html: string; text: string } {
   const hallo = opts.name ? `Hallo ${esc(opts.name)},` : "Hallo,";
+  const yearFill = opts.yearFill !== false;
 
   if (type === "start" || type === "start2") {
     const subject = type === "start"
@@ -129,7 +130,9 @@ export function buildReminderEmail(
     const steps = `
         <ol style="color: #5a6570; font-size: 14px; line-height: 1.9; padding-left: 20px; margin: 0 0 24px;">
           <li>${strong("Profil & Bundesland")} eintragen — für die richtigen Feiertage</li>
-          <li>${strong("Monatsbefüllung")}: das ganze Jahr mit einem Klick mit deinen Standardzeiten füllen</li>
+          <li>${yearFill
+            ? `${strong("Jahres-Befüllung")} (unter Profil): das ganze Jahr mit einem Klick mit deinen Standardzeiten füllen`
+            : `${strong("Standardzeiten")} (unter Profil) eintragen — sie werden für neue Tage vorgeschlagen`}</li>
           <li>Abweichungen, ${strong("Urlaub")} und ${strong("Notdienste")} einfach antippen und ändern</li>
         </ol>`;
     const html = layout(`
@@ -139,7 +142,7 @@ export function buildReminderEmail(
         ${button(`${APP_URL}/tracker`, "Jetzt Zeiten eintragen →")}
         ${p(`<span style="font-size: 12px;"><br>Tipp: Stundly lässt sich auf dem Handy wie eine App installieren — im Browser „Zum Home-Bildschirm“.</span>`)}
       `, opts.unsubUrl);
-    const text = `${hallo}\n\n${intro.replace(/<[^>]+>/g, "")}\n\n1. Profil & Bundesland eintragen\n2. Monatsbefüllung: ganzes Jahr mit einem Klick füllen\n3. Urlaub und Notdienste antippen und ändern\n\nJetzt starten: ${APP_URL}/tracker\n\nErinnerungen abbestellen: ${opts.unsubUrl}`;
+    const text = `${hallo}\n\n${intro.replace(/<[^>]+>/g, "")}\n\n1. Profil & Bundesland eintragen\n2. ${yearFill ? "Jahres-Befüllung (unter Profil): ganzes Jahr mit einem Klick füllen" : "Standardzeiten (unter Profil) eintragen"}\n3. Urlaub und Notdienste antippen und ändern\n\nJetzt starten: ${APP_URL}/tracker\n\nErinnerungen abbestellen: ${opts.unsubUrl}`;
     return { subject, html, text };
   }
 
@@ -151,21 +154,22 @@ export function buildReminderEmail(
         <h1 style="font-size: 22px; font-weight: 600; margin: 0 0 12px;">Deine Stunden warten</h1>
         ${p(intro)}
         ${button(`${APP_URL}/tracker`, "Zeiten nachtragen →")}
-        ${p(`<span style="font-size: 12px;"><br>Keine Zeit? Mit der Monatsbefüllung füllst du ganze Monate mit einem Klick und änderst nur die Ausnahmen.</span>`)}
+        ${yearFill ? p(`<span style="font-size: 12px;"><br>Keine Zeit? Mit der Jahres-Befüllung (unter Profil) füllst du alle leeren Werktage mit einem Klick und änderst nur die Ausnahmen.</span>`) : ""}
       `, opts.unsubUrl);
   const text = `${hallo}\n\nIn Stundly wurde seit ${days} Tagen nichts mehr eingetragen. Überstunden, Notdienste und Urlaub zählen nur, wenn sie erfasst sind.\n\nZeiten nachtragen: ${APP_URL}/tracker\n\nErinnerungen abbestellen: ${opts.unsubUrl}`;
   return { subject, html, text };
 }
 
 export async function sendReminderEmail(opts: {
-  to: string; userId: string; name: string; decision: ReminderDecision;
+  to: string; userId: string; name: string; decision: ReminderDecision; yearFill?: boolean;
 }) {
   const unsubUrl = unsubscribeUrl(opts.userId);
   const mail = buildReminderEmail(opts.decision.type, {
     name: opts.name, unsubUrl,
+    ...(opts.yearFill !== undefined ? { yearFill: opts.yearFill } : {}),
     ...(opts.decision.inactiveDays !== undefined ? { inactiveDays: opts.decision.inactiveDays } : {}),
   });
-  const res = await resend.emails.send({
+  return sendEmail({
     from: FROM,
     to: opts.to,
     subject: mail.subject,
@@ -176,6 +180,4 @@ export async function sendReminderEmail(opts: {
       "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
     },
   });
-  if (res.error) throw new Error(res.error.message);
-  return res;
 }

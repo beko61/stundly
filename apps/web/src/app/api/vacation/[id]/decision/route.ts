@@ -23,7 +23,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const ctx = await getCompanyAdminContext();
-  if (!ctx) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!ctx) return NextResponse.json({ error: "Keine Berechtigung." }, { status: 403 });
   const { admin, companyId, profile } = ctx;
   const { id } = await params;
 

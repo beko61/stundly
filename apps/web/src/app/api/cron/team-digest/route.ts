@@ -3,6 +3,7 @@ import { createClient as createAdmin } from "@supabase/supabase-js";
 import { netMinutesForEntry } from "@/lib/company/admin";
 import { addDays, berlinNowLocal, mondayOf } from "@/lib/company/notdienstZentrale";
 import { sendTeamDigest } from "@/lib/email/companyMails";
+import { MAIL_PAUSE_MS } from "@/lib/email/resend";
 import { loadMemberAccess, visibleFn } from "@/lib/company/membership";
 
 /**
@@ -20,7 +21,7 @@ export async function GET(req: Request) {
   const cronSecret = process.env.CRON_SECRET;
   if (!cronSecret) return NextResponse.json({ error: "CRON_SECRET fehlt" }, { status: 500 });
   if ((req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "") !== cronSecret) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Nicht berechtigt" }, { status: 401 });
   }
 
   const admin = createAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
@@ -37,14 +38,15 @@ export async function GET(req: Request) {
   const results: { company: string; sent: number; error?: string }[] = [];
   for (const c of (companies ?? []) as { id: string; name: string }[]) {
     try {
-      const { data: people } = await admin.from("profiles")
+      const { data: people, error: pErr } = await admin.from("profiles")
         .select("user_id, full_name, email, role, is_active").eq("company_id", c.id).is("deleted_at", null);
+      if (pErr) throw new Error(pErr.message);
       const all = (people ?? []) as { user_id: string; full_name: string | null; email: string | null; role: string; is_active: boolean }[];
       const ids = all.filter((p) => p.is_active).map((p) => p.user_id);
       const recipients = all.filter((p) => p.is_active && p.email && p.role === "company_admin");
       if (recipients.length === 0 || ids.length === 0) { results.push({ company: c.id, sent: 0 }); continue; }
 
-      const [{ data: teRaw }, { data: ndRows }, { data: rota }, { data: closingsRaw }, { data: vacRows }, { data: unpaidRows }] = await Promise.all([
+      const queries = await Promise.all([
         admin.from("time_entries").select("user_id, date, day_type, start_time, end_time, break_minutes").in("user_id", ids).gte("date", lastMonday).lte("date", lastSunday),
         admin.from("notdienst_entries").select("user_id, date").in("user_id", ids).gte("date", lastMonday).lte("date", lastSunday),
         admin.from("notdienst_rota").select("user_id").eq("company_id", c.id).eq("week_start", thisMonday).maybeSingle(),
@@ -52,6 +54,10 @@ export async function GET(req: Request) {
         admin.from("vacation_requests").select("user_id, start_date").in("user_id", ids).eq("status", "pending"),
         admin.from("notdienst_entries").select("user_id, date").in("user_id", ids).eq("erledigt", false).gte("date", addDays(today, -120)),
       ]);
+      // Lesefehler nicht als "nichts offen" mailen
+      const qErr = queries.find((q) => q.error)?.error;
+      if (qErr) throw new Error(qErr.message);
+      const [{ data: teRaw }, { data: ndRows }, { data: rota }, { data: closingsRaw }, { data: vacRows }, { data: unpaidRows }] = queries;
       // Neue Mitglieder mit Vorgeschichte: nur Daten ab Beitritt (Migration 042)
       const visible = visibleFn(await loadMemberAccess(admin, c.id, ids));
       const vis = <T extends { user_id: string; date: string }>(rows: unknown): T[] => ((rows ?? []) as T[]).filter((r) => visible(r.user_id, r.date));
@@ -78,12 +84,16 @@ export async function GET(req: Request) {
 
       let sent = 0;
       for (const r of recipients) {
-        const { error: e } = await sendTeamDigest(r.email!, r.full_name ?? r.email!, {
-          firma: c.name, weekLabel: `${dayDE(lastMonday)} – ${dayDE(lastSunday)}`,
-          teamMin, ndCount: ndCount ?? 0, onDuty, tasks,
-        });
-        if (!e) sent++;
-        await new Promise((res) => setTimeout(res, 250));
+        try {
+          await sendTeamDigest(r.email!, r.full_name ?? r.email!, {
+            firma: c.name, weekLabel: `${dayDE(lastMonday)} – ${dayDE(lastSunday)}`,
+            teamMin, ndCount: ndCount ?? 0, onDuty, tasks,
+          });
+          sent++;
+        } catch (e) {
+          console.error("[cron/team-digest] Mail fehlgeschlagen:", c.id, e instanceof Error ? e.message : e);
+        }
+        await new Promise((res) => setTimeout(res, MAIL_PAUSE_MS));
       }
       results.push({ company: c.id, sent });
     } catch (e) {

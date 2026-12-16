@@ -18,7 +18,7 @@ const CONTACT_WINDOW_SEC     = 3600;
  *   - Min message length (15)
  *   - Email regex
  *
- * Rate-limit yok (v1) — Vercel'in default rate-limit'i + honeypot yeterli.
+ * Rate-limit: IP başına saatte 5 mesaj (checkRateLimit).
  *
  * Env:
  *   - RESEND_API_KEY  (zaten kurulu)
@@ -94,9 +94,10 @@ export async function POST(req: NextRequest) {
         error: "Kontaktformular ist gerade nicht konfiguriert. Bitte direkt an info@stundly.de schreiben.",
       }, { status: 503 });
     }
+    // Resend-Fehler (sendEmail wirft) — Nachricht ist NICHT angekommen, Ausweg nennen
     console.error("[/api/contact] Resend hatası:", err);
     return NextResponse.json({
-      error: "Nachricht konnte nicht gesendet werden. Bitte später erneut versuchen.",
-    }, { status: 500 });
+      error: "Nachricht konnte nicht gesendet werden. Bitte schreib direkt an info@stundly.de.",
+    }, { status: 502 });
   }
 }

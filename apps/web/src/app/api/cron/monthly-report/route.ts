@@ -3,6 +3,11 @@ import { createClient as createAdmin } from "@supabase/supabase-js";
 import type { TimeEntry } from "@workly/shared";
 import { computeMonthlyReportStats, sendMonthlyReportEmail } from "@/lib/email/monthlyReport";
 import { notdienstBelongsToMonth, notdienstLoadRange } from "@/lib/utils/weekMonth";
+import { fetchAllRows, fetchForUsers } from "@/lib/email/fetchRows";
+import { MAIL_PAUSE_MS } from "@/lib/email/resend";
+
+const SKIPPED  = "empty month — skipped";
+const NO_EMAIL = "no email — skipped";
 
 /**
  * Monthly Report Cron — her ayın 1'i 06:00 UTC.
@@ -22,7 +27,7 @@ export async function GET(req: Request) {
 
   const authHeader = req.headers.get("authorization") ?? "";
   const token = authHeader.replace(/^Bearer\s+/i, "");
-  if (token !== cronSecret) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (token !== cronSecret) return NextResponse.json({ error: "Nicht berechtigt" }, { status: 401 });
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -45,64 +50,75 @@ export async function GET(req: Request) {
   const yearStartISO = `${prevYear}-01-01`;
   const yearEndISO   = `${prevYear}-12-31`;
 
-  // 1. Opt-in aktif kullanıcılar
-  const { data: subscribers, error: subErr } = await admin
-    .from("profiles")
-    .select("user_id, full_name, email, is_active, deleted_at")
-    .eq("monthly_report_enabled", true)
-    .eq("is_active", true)
-    .is("deleted_at", null);
+  // 1. Opt-in aktif kullanıcılar + 2. time_entries (o yıl) + notdienst_entries (o ay ±7 gün hafta atfı için)
+  //    parçalı/sayfalı; okuma hatasında 500 (eksik veriyle mail yok)
+  type Sub = { user_id: string; full_name: string | null; email: string | null };
+  type Nd = { user_id: string; date: string; start_time: string | null; end_time: string | null };
+  let subscribers: Sub[];
+  let allTimeEntries: TimeEntry[];
+  let allNotdienst: Nd[];
+  try {
+    subscribers = await fetchAllRows<Sub>((from, to) => admin
+      .from("profiles")
+      .select("user_id, full_name, email")
+      .eq("monthly_report_enabled", true)
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .order("user_id")
+      .range(from, to));
 
-  if (subErr) {
-    console.error("[cron/monthly-report] fetch subscribers failed:", subErr);
-    return NextResponse.json({ error: subErr.message }, { status: 500 });
+    if (subscribers.length === 0) {
+      return NextResponse.json({ ran_at: nowIso, total: 0, sent: 0, failed: 0 });
+    }
+
+    const userIds = subscribers.map((s) => s.user_id);
+    const ndRange = notdienstLoadRange(prevYear, prevMonth);
+    [allTimeEntries, allNotdienst] = await Promise.all([
+      fetchForUsers<TimeEntry>(userIds, (ids, from, to) => admin.from("time_entries")
+        .select("id, user_id, date, start_time, end_time, break_minutes, day_type, is_night_shift, note, tags, synced_at, created_at, updated_at")
+        .in("user_id", ids)
+        .gte("date", yearStartISO)
+        .lte("date", yearEndISO)
+        .order("id")
+        .range(from, to)),
+      fetchForUsers<Nd>(userIds, (ids, from, to) => admin.from("notdienst_entries")
+        .select("user_id, date, start_time, end_time")
+        .in("user_id", ids)
+        .gte("date", ndRange.start)
+        .lte("date", ndRange.end)
+        .order("id")
+        .range(from, to)),
+    ]);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error("[cron/monthly-report] Daten konnten nicht gelesen werden:", msg);
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
-
-  if (!subscribers || subscribers.length === 0) {
-    return NextResponse.json({ ran_at: nowIso, total: 0, sent: 0, failed: 0 });
-  }
-
-  // 2. Toplu time_entries (o yıl) + notdienst_entries (o ay ±7 gün hafta atfı için)
-  const userIds = subscribers.map((s) => s.user_id as string);
-  const ndRange = notdienstLoadRange(prevYear, prevMonth);
-
-  const [{ data: allTimeEntries }, { data: allNotdienst }] = await Promise.all([
-    admin.from("time_entries")
-      .select("id, user_id, date, start_time, end_time, break_minutes, day_type, is_night_shift, note, tags, synced_at, created_at, updated_at")
-      .in("user_id", userIds)
-      .gte("date", yearStartISO)
-      .lte("date", yearEndISO),
-    admin.from("notdienst_entries")
-      .select("user_id, date, start_time, end_time")
-      .in("user_id", userIds)
-      .gte("date", ndRange.start)
-      .lte("date", ndRange.end),
-  ]);
 
   const entriesByUser = new Map<string, TimeEntry[]>();
   const ndByUser      = new Map<string, Array<{ date: string; start_time: string | null; end_time: string | null }>>();
-  for (const e of allTimeEntries ?? []) {
-    const key = e.user_id as string;
+  for (const e of allTimeEntries) {
+    const key = e.user_id;
     if (!entriesByUser.has(key)) entriesByUser.set(key, []);
-    entriesByUser.get(key)!.push(e as TimeEntry);
+    entriesByUser.get(key)!.push(e);
   }
-  for (const n of allNotdienst ?? []) {
-    const key = n.user_id as string;
+  for (const n of allNotdienst) {
+    const key = n.user_id;
     // Hafta-Pazar-ay-atfı burada uygulanır
     if (!notdienstBelongsToMonth(n.date, prevYear, prevMonth)) continue;
     if (!ndByUser.has(key)) ndByUser.set(key, []);
     ndByUser.get(key)!.push({ date: n.date, start_time: n.start_time, end_time: n.end_time });
   }
 
-  // 3. Her user için email gönder (200ms delay)
+  // 3. Her user için email gönder (MAIL_PAUSE_MS delay)
   const results: Array<{ user_id: string; ok: boolean; error?: string }> = [];
 
   for (const sub of subscribers) {
-    const uid   = sub.user_id as string;
-    const email = sub.email   as string | null;
-    const name  = (sub.full_name as string | null) ?? "";
+    const uid   = sub.user_id;
+    const email = sub.email;
+    const name  = sub.full_name ?? "";
     if (!email) {
-      results.push({ user_id: uid, ok: false, error: "no email" });
+      results.push({ user_id: uid, ok: false, error: NO_EMAIL });
       continue;
     }
     try {
@@ -123,7 +139,7 @@ export async function GET(req: Request) {
         stats.monthKrankDays === 0 &&
         stats.monthNotdienstDays === 0
       ) {
-        results.push({ user_id: uid, ok: false, error: "empty month — skipped" });
+        results.push({ user_id: uid, ok: false, error: SKIPPED });
         continue;
       }
       await sendMonthlyReportEmail({ to: email, name: name || email, stats });
@@ -133,12 +149,17 @@ export async function GET(req: Request) {
       console.error(`[cron/monthly-report] send failed for ${uid}:`, msg);
       results.push({ user_id: uid, ok: false, error: msg });
     }
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await new Promise((resolve) => setTimeout(resolve, MAIL_PAUSE_MS));
   }
 
   const sent    = results.filter((r) => r.ok).length;
-  const failed  = results.filter((r) => !r.ok).length;
-  const skipped = results.filter((r) => r.error === "empty month — skipped").length;
+  const skipped = results.filter((r) => r.error === SKIPPED || r.error === NO_EMAIL).length;
+  const failed  = results.length - sent - skipped;
+  if (failed > 0) console.error(`[cron/monthly-report] ${failed} Mail(s) fehlgeschlagen`);
 
-  return NextResponse.json({ ran_at: nowIso, total: subscribers.length, sent, failed, skipped, year: prevYear, month: prevMonth });
+  // Alles fehlgeschlagen (z. B. RESEND_API_KEY fehlt) → 500, damit der Cron-Lauf als Fehler sichtbar wird
+  return NextResponse.json(
+    { ran_at: nowIso, total: subscribers.length, sent, failed, skipped, year: prevYear, month: prevMonth },
+    { status: failed > 0 && sent === 0 ? 500 : 200 },
+  );
 }

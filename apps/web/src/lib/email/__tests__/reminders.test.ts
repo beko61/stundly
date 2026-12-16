@@ -71,4 +71,15 @@ describe("buildReminderEmail", () => {
     expect(back.subject).toBe("Seit 21 Tagen nichts eingetragen — fehlen Stunden?");
     expect(back.html).toContain("Hallo,");
   });
+
+  it("nennt die echte Karte 'Jahres-Befüllung' — bei Firmen-Mitarbeitern (dort ausgeschaltet) nicht", () => {
+    const solo = buildReminderEmail("start", { name: "A", unsubUrl: "https://x/u" });
+    expect(solo.html).toContain("Jahres-Befüllung");
+    expect(solo.text).toContain("Jahres-Befüllung");
+    expect(solo.html + solo.text).not.toContain("Monatsbefüllung");
+    const emp = buildReminderEmail("start", { name: "A", unsubUrl: "https://x/u", yearFill: false });
+    const empBack = buildReminderEmail("comeback", { name: "A", unsubUrl: "https://x/u", yearFill: false });
+    for (const m of [emp, empBack]) expect(m.html + m.text).not.toMatch(/Jahres-Befüllung|Monatsbefüllung/);
+    expect(buildReminderEmail("comeback", { name: "A", unsubUrl: "https://x/u" }).html).toContain("Jahres-Befüllung");
+  });
 });

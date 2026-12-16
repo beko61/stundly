@@ -4,7 +4,7 @@
  *   - Montags-Überblick an den Chef (Team-Woche + offene Aufgaben)
  */
 
-import { resend } from "./resend";
+import { sendEmail } from "./resend";
 import { hm, lohnCsv, STATUS_LABEL, type LohnRow } from "@/lib/company/lohn";
 
 const FROM = "Stundly <noreply@stundly.de>";
@@ -58,7 +58,7 @@ export async function sendLohnToSteuerberater(p: {
   to: string; replyTo: string | null; firma: string; year: number; month: number; monthLabel: string; rows: LohnRow[]; sender: string;
 }) {
   const csv = lohnCsv(p.rows);
-  return resend.emails.send({
+  return sendEmail({
     from: FROM,
     to: p.to,
     ...(p.replyTo ? { replyTo: p.replyTo } : {}),
@@ -108,7 +108,7 @@ export function buildTeamDigestHtml(name: string, d: TeamDigest): string {
 }
 
 export async function sendTeamDigest(to: string, name: string, d: TeamDigest) {
-  return resend.emails.send({
+  return sendEmail({
     from: FROM, to,
     subject: `Wochenüberblick ${d.firma} · ${d.weekLabel}`.replace(/[\r\n]+/g, " "),
     html: buildTeamDigestHtml(name, d),

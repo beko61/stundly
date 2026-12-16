@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import type React from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useOnline, useOutbox } from "@/hooks/useOffline";
+import { useSessionUserId } from "@/hooks/useSessionUserId";
 import { flushOutbox } from "@/lib/offline/sync";
 import { SYNC_REQUEST_EVENT } from "@/lib/offline/timeEntries";
-import { clearFailed, clearOutbox, type OutboxOp } from "@/lib/offline/outbox";
+import { clearFailed, type OutboxOp } from "@/lib/offline/outbox";
 import { clearPersistedCache } from "@/lib/offline/cachePersist";
 import { rememberUserId } from "@/lib/offline/network";
 import { getBrowserQueryClient } from "@/providers/QueryProvider";
@@ -35,7 +36,11 @@ const pill: React.CSSProperties = {
  */
 export function OfflineSync() {
   const online = useOnline();
-  const { pending, failed } = useOutbox();
+  const uid = useSessionUserId();
+  const outbox = useOutbox();
+  // Nur eigene Änderungen anzeigen — die eines anderen Nutzers auf diesem Gerät warten auf dessen Anmeldung
+  const pending = uid ? outbox.pending.filter((o) => o.userId === uid) : [];
+  const failed = uid ? outbox.failed.filter((f) => f.op.userId === uid) : [];
   const [justSynced, setJustSynced] = useState(0);
   const [showFailed, setShowFailed] = useState(false);
 
@@ -80,11 +85,13 @@ export function OfflineSync() {
     return () => clearTimeout(t);
   }, []);
 
-  // Abmelden: Offline-Daten dieses Nutzers vom Gerät entfernen
+  // Abgemeldet: zwischengespeicherte Serverdaten vom Gerät entfernen.
+  // Die Outbox bleibt (pro Nutzer) erhalten: SIGNED_OUT kommt auch, wenn die Sitzung von selbst
+  // abläuft — dann wird nach der nächsten Anmeldung desselben Nutzers gesendet. Beim Abmelden-Knopf
+  // fragt confirmSignOut() vorher nach und löscht erst nach Bestätigung.
   useEffect(() => {
     const { data } = createClient().auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_OUT") return;
-      clearOutbox();
       clearPersistedCache();
       rememberUserId(null);
       try { navigator.serviceWorker?.controller?.postMessage({ type: "clear" }); } catch { /* ignore */ }
@@ -105,7 +112,7 @@ export function OfflineSync() {
         <button
           onClick={() => {
             if (confirm("Nicht übertragene Änderungen verwerfen? Sie gehen verloren.")) {
-              clearFailed();
+              clearFailed(uid);
               // Optimistische _pending-Zeilen aus dem Cache entfernen → Serverstand neu laden
               const qc = getBrowserQueryClient();
               void qc?.invalidateQueries({ queryKey: ["time_entries"] });

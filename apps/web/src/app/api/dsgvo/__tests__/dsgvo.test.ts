@@ -13,18 +13,25 @@ vi.mock("@/lib/rateLimit/check", () => ({
 type Row = Record<string, unknown>;
 const db: Record<string, Row[]> = {};
 const queried: string[] = [];
+const failTable: { name: string | null } = { name: null };
 
 function query(table: string) {
   queried.push(table);
   const filters: Array<[string, unknown]> = [];
-  const rows = () => (db[table] ?? []).filter(r => filters.every(([k, v]) => r[k] === v));
+  let slice: [number, number] | null = null;
+  const rows = () => {
+    const all = (db[table] ?? []).filter(r => filters.every(([k, v]) => r[k] === v));
+    return slice ? all.slice(slice[0], slice[1] + 1) : all;
+  };
   const q = {
     select: () => q,
     order:  () => q,
+    range:  (a: number, b: number) => { slice = [a, b]; return q; },
     eq: (k: string, v: unknown) => { filters.push([k, v]); return q; },
     single:      async () => ({ data: rows()[0] ?? null, error: null }),
     maybeSingle: async () => ({ data: rows()[0] ?? null, error: null }),
-    then: (res: (v: { data: Row[]; error: null }) => unknown) => Promise.resolve({ data: rows(), error: null }).then(res),
+    then: (res: (v: { data: Row[] | null; error: { message: string } | null }) => unknown) =>
+      Promise.resolve(failTable.name === table ? { data: null, error: { message: "boom" } } : { data: rows(), error: null }).then(res),
     insert: async (row: Row) => { (db[table] ??= []).push({ status: "pending", ...row }); return { error: null }; },
     update: (patch: Row) => ({
       eq: (k1: string, v1: unknown) => ({
@@ -45,6 +52,7 @@ import * as exp from "../export/route";
 beforeEach(() => {
   for (const k of Object.keys(db)) delete db[k];
   queried.length = 0;
+  failTable.name = null;
   mockGetUser.mockResolvedValue({ data: { user: { id: "u1", email: "a@b.de" } } });
   db.profiles = [{ user_id: "u1", company_id: null }];
 });
@@ -105,5 +113,19 @@ describe("DSGVO Export", () => {
     expect(body.salary_records).toHaveLength(1);
     expect(body.time_entries).toHaveLength(1); // nur eigene Daten
     expect(queried).not.toContain("daily_logs");
+  });
+
+  it("mehr als 1000 Zeilen: alles exportiert (seitenweise), nichts abgeschnitten", async () => {
+    db.time_entries = Array.from({ length: 2345 }, (_, i) => ({ user_id: "u1", id: i }));
+    const body = await (await exp.GET()).json() as Record<string, unknown[]>;
+    expect(body.time_entries).toHaveLength(2345);
+  });
+
+  it("Lesefehler einer Tabelle → Export schlägt fehl (500), keine unvollständige Datei", async () => {
+    failTable.name = "salary_records";
+    const res = await exp.GET();
+    expect(res.status).toBe(500);
+    expect(res.headers.get("Content-Disposition")).toBeNull();
+    expect(db.audit_log ?? []).toHaveLength(0);
   });
 });

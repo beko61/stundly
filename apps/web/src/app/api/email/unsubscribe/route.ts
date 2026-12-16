@@ -28,7 +28,7 @@ function params(req: Request) {
 }
 
 const INVALID = () => page("Ungültiger Link",
-  `<h1>Link ungültig</h1><p>Dieser Abmelde-Link ist ungültig oder beschädigt. Du kannst Erinnerungen auch in Stundly unter <b>Profil &amp; Settings → E-Mail Nachrichten</b> abschalten.</p>`, 400);
+  `<h1>Link ungültig</h1><p>Dieser Abmelde-Link ist ungültig oder beschädigt. Du kannst Erinnerungen auch in Stundly unter <b>Profil → E-Mail Nachrichten</b> abschalten.</p>`, 400);
 
 export async function GET(req: Request) {
   const { u, t } = params(req);

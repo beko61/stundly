@@ -9,7 +9,6 @@
  * boyutu Resend limit + attachment complexity artıyor).
  */
 
-import { Resend } from "resend";
 import type { TimeEntry } from "@workly/shared";
 import {
   findDailyCapViolations,
@@ -19,6 +18,7 @@ import {
 import { netMinutesForEntry } from "@/lib/company/admin";
 import { notdienstBelongsToMonth } from "@/lib/utils/weekMonth";
 import { escapeHtml } from "./companyMails";
+import { sendEmail } from "./resend";
 
 const FROM = "Stundly <noreply@stundly.de>";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
@@ -101,16 +101,6 @@ export function computeMonthlyReportStats(input: MonthlyReportInput): MonthlyRep
 // Email template
 // ─────────────────────────────────────────────────────────────
 
-let _resend: Resend | null = null;
-function getResend(): Resend {
-  if (!_resend) {
-    const key = process.env.RESEND_API_KEY;
-    if (!key) throw new Error("RESEND_API_KEY nicht konfiguriert");
-    _resend = new Resend(key);
-  }
-  return _resend;
-}
-
 export interface SendMonthlyReportInput {
   to:    string;
   name:  string;
@@ -146,7 +136,7 @@ export async function sendMonthlyReportEmail({ to, name, stats }: SendMonthlyRep
       <div style="color: ${color}; font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 700; margin-top: 4px;">${value}</div>
     </div>`;
 
-  return getResend().emails.send({
+  return sendEmail({
     from: FROM,
     to,
     subject: `Dein Stundly-Monat · ${stats.monthLabel}`,

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe/server";
 import { createClient as createSupabaseAdmin } from "@supabase/supabase-js";
 import { sendSubscriptionConfirmationEmail } from "@/lib/email/resend";
+import { euro, PLAN_PRICES, type PaidPlanId } from "@/lib/pricing";
 import type Stripe from "stripe";
 
 function getAdminClient() {
@@ -50,10 +51,18 @@ export async function POST(req: NextRequest) {
   const signature = req.headers.get("stripe-signature");
   if (!signature) return NextResponse.json({ error: "No signature" }, { status: 400 });
 
+  const secret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!secret) {
+    // Konfigurationsfehler sichtbar machen — sonst sähe es aus wie eine falsche Signatur
+    console.error("[stripe/webhook] STRIPE_WEBHOOK_SECRET ist nicht gesetzt");
+    return NextResponse.json({ error: "Webhook not configured" }, { status: 500 });
+  }
+
   let event: Stripe.Event;
   try {
-    event = stripe.webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET!);
-  } catch {
+    event = stripe.webhooks.constructEvent(body, signature, secret);
+  } catch (err) {
+    console.warn("[stripe/webhook] Signaturprüfung fehlgeschlagen:", err instanceof Error ? err.message : err);
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
@@ -187,8 +196,9 @@ async function handleCheckoutCompleted(supabase: SupabaseAdmin, session: Stripe.
     }
 
     const priceObj = stripeSub.items.data[0]?.price as unknown as { unit_amount?: number; recurring?: { interval?: string } };
-    const amount = priceObj?.unit_amount ? (priceObj.unit_amount / 100).toFixed(2) : "0.00";
-    const planName = plan === "team" ? "Team" : plan === "business" ? "Business" : "Individual";
+    const amount = euro(priceObj?.unit_amount ? priceObj.unit_amount / 100 : 0);
+    // Namen wie in der App (lib/pricing): Plus / Team / Unternehmen
+    const planName = PLAN_PRICES[plan as PaidPlanId]?.name ?? PLAN_PRICES.individual.name;
     const periodEnd = new Date((stripeSub.items.data[0]?.current_period_end ?? 0) * 1000).toLocaleDateString("de-DE");
 
     if (toEmail) {

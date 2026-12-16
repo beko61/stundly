@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient as createAdmin } from "@supabase/supabase-js";
 import { decideReminder, sendReminderEmail, type ReminderType } from "@/lib/email/reminders";
+import { fetchAllRows } from "@/lib/email/fetchRows";
+import { MAIL_PAUSE_MS } from "@/lib/email/resend";
 
 /**
  * Erinnerungs-Cron — täglich 08:00 UTC (10:00 Sommerzeit).
@@ -22,7 +24,7 @@ export async function GET(req: Request) {
   const cronSecret = process.env.CRON_SECRET;
   if (!cronSecret) return NextResponse.json({ error: "CRON_SECRET fehlt" }, { status: 500 });
   const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  if (token !== cronSecret) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (token !== cronSecret) return NextResponse.json({ error: "Nicht berechtigt" }, { status: 401 });
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -33,16 +35,22 @@ export async function GET(req: Request) {
   const admin = createAdmin(supabaseUrl, serviceRole, { auth: { persistSession: false } });
   const now = new Date();
 
-  // 1. Kandidaten: aktiv, nicht gelöscht, Erinnerungen nicht abbestellt
-  const { data: profiles, error: profErr } = await admin
-    .from("profiles")
-    .select("user_id, vorname, full_name, reminder_emails_enabled, reminder_last_type, reminder_last_sent_at")
-    .eq("is_active", true)
-    .is("deleted_at", null)
-    .or("reminder_emails_enabled.is.null,reminder_emails_enabled.eq.true");
-  if (profErr) {
-    console.error("[cron/reminders] profiles:", profErr);
-    return NextResponse.json({ error: profErr.message, hint: "Migration 031 ausgeführt?" }, { status: 500 });
+  // 1. Kandidaten: aktiv, nicht gelöscht, Erinnerungen nicht abbestellt (seitenweise, > 1000 Profile)
+  type Prof = { user_id: string; vorname: string | null; full_name: string | null; role: string | null; company_id: string | null; reminder_last_type: string | null; reminder_last_sent_at: string | null };
+  let profiles: Prof[];
+  try {
+    profiles = await fetchAllRows<Prof>((from, to) => admin
+      .from("profiles")
+      .select("user_id, vorname, full_name, role, company_id, reminder_emails_enabled, reminder_last_type, reminder_last_sent_at")
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .or("reminder_emails_enabled.is.null,reminder_emails_enabled.eq.true")
+      .order("user_id")
+      .range(from, to));
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error("[cron/reminders] profiles:", msg);
+    return NextResponse.json({ error: msg, hint: "Migration 031 ausgeführt?" }, { status: 500 });
   }
 
   // 2. Auth-Daten (E-Mail, Registrierung, letzter Login)
@@ -64,7 +72,7 @@ export async function GET(req: Request) {
   const results: { user_id: string; type?: ReminderType; sent?: boolean; error?: string }[] = [];
   let sent = 0;
 
-  for (const prof of profiles ?? []) {
+  for (const prof of profiles) {
     if (sent >= MAX_PER_RUN) break;
     const uid = prof.user_id as string;
     const a = auth.get(uid);
@@ -101,26 +109,35 @@ export async function GET(req: Request) {
 
     try {
       const name = ((prof.vorname as string | null) || (prof.full_name as string | null) || "").trim();
-      await sendReminderEmail({ to: a.email, userId: uid, name, decision });
-      await admin.from("profiles")
+      // Firmen-Mitarbeiter haben keine Jahres-Befüllung (AutoFillReports) → Mail nennt sie nicht
+      const yearFill = !(prof.company_id && prof.role === "employee");
+      await sendReminderEmail({ to: a.email, userId: uid, name, decision, yearFill });
+      sent++;
+      const { error: markErr } = await admin.from("profiles")
         .update({ reminder_last_type: decision.type, reminder_last_sent_at: now.toISOString() })
         .eq("user_id", uid);
-      results.push({ user_id: uid, type: decision.type, sent: true });
-      sent++;
+      if (markErr) {
+        // Mail ist raus, aber nicht vermerkt → morgen droht eine zweite Erinnerung
+        console.error(`[cron/reminders] ${uid}: gesendet, aber nicht vermerkt:`, markErr.message);
+        results.push({ user_id: uid, type: decision.type, sent: true, error: `nicht vermerkt: ${markErr.message}` });
+      } else {
+        results.push({ user_id: uid, type: decision.type, sent: true });
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       console.error(`[cron/reminders] ${uid}:`, msg);
       results.push({ user_id: uid, type: decision.type, error: msg });
     }
-    await new Promise((r) => setTimeout(r, 200)); // Resend-Rate-Limit
+    await new Promise((r) => setTimeout(r, MAIL_PAUSE_MS)); // Resend-Rate-Limit
   }
 
   return NextResponse.json({
     ran_at: now.toISOString(),
     dry,
-    candidates: profiles?.length ?? 0,
+    candidates: profiles.length,
     sent,
-    failed: results.filter((r) => r.error).length,
+    failed: results.filter((r) => r.error && !r.sent).length,
+    not_recorded: results.filter((r) => r.error && r.sent).length,
     by_type: results.reduce<Record<string, number>>((acc, r) => {
       if (r.type) acc[r.type] = (acc[r.type] ?? 0) + 1;
       return acc;

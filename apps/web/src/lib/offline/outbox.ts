@@ -10,13 +10,19 @@
  */
 
 import type { TimeEntry } from "@workly/shared";
+import { cachedUserId } from "./network";
 
 export type TimeEntryRow = Omit<TimeEntry, "id" | "user_id" | "created_at" | "updated_at" | "synced_at">;
 export type NotdienstRow = Record<string, unknown> & { date: string };
 
+/**
+ * baseUpdatedAt: updated_at des Server-Eintrags, den der Nutzer beim Offline-Ändern vor sich hatte.
+ *   string = bekannter Stand · null = Tag war leer · undefined = unbekannt (keine Prüfung).
+ * Ist der Server inzwischen neuer (z. B. Chef-Korrektur), wird nicht überschrieben (sync.ts).
+ */
 export type OutboxOp =
-  | { kind: "te_upsert"; key: string; userId: string; date: string; row: TimeEntryRow; at: number }
-  | { kind: "te_delete"; key: string; userId: string; date: string; at: number }
+  | { kind: "te_upsert"; key: string; userId: string; date: string; row: TimeEntryRow; at: number; baseUpdatedAt?: string | null | undefined }
+  | { kind: "te_delete"; key: string; userId: string; date: string; at: number; baseUpdatedAt?: string | null | undefined }
   | { kind: "nd_upsert"; key: string; userId: string; id: string; isNew: boolean; row: NotdienstRow; at: number }
   | { kind: "nd_delete"; key: string; userId: string; id: string; at: number };
 
@@ -52,13 +58,17 @@ export function getOutbox(userId?: string | null): OutboxOp[] {
   return userId ? all.filter((o) => o.userId === userId) : all;
 }
 
-export function getFailed(): FailedOp[] {
-  return read<FailedOp>(FAILED_KEY);
+export function getFailed(userId?: string | null): FailedOp[] {
+  const all = read<FailedOp>(FAILED_KEY);
+  return userId ? all.filter((f) => f.op.userId === userId) : all;
 }
 
-export function hasPending(key: string): boolean {
-  return getOutbox().some((o) => o.key === key);
+/** Wartet für diesen Datensatz noch eine Änderung? Standard: zuletzt angemeldeter Nutzer. */
+export function hasPending(key: string, userId: string | null = cachedUserId()): boolean {
+  return getOutbox(userId).some((o) => o.key === key);
 }
+
+const same = (a: OutboxOp, b: OutboxOp) => a.key === b.key && a.userId === b.userId;
 
 /**
  * Op einreihen — ersetzt eine vorhandene Op mit gleichem key (letzter Stand gewinnt).
@@ -66,7 +76,7 @@ export function hasPending(key: string): boolean {
  */
 export function enqueue(op: OutboxOp): boolean {
   const list = getOutbox();
-  const idx = list.findIndex((o) => o.key === op.key);
+  const idx = list.findIndex((o) => same(o, op));
   const prev = idx >= 0 ? list[idx] : undefined;
   let next: OutboxOp | null = op;
 
@@ -76,9 +86,12 @@ export function enqueue(op: OutboxOp): boolean {
   } else if (op.kind === "nd_delete" && prev?.kind === "nd_upsert" && prev.isNew) {
     // Offline angelegt und offline gelöscht → Server erfährt nie davon
     next = null;
+  } else if ((op.kind === "te_upsert" || op.kind === "te_delete") && (prev?.kind === "te_upsert" || prev?.kind === "te_delete")) {
+    // Der Cache zeigt schon den Offline-Stand → maßgeblich bleibt der Serverstand der ersten Änderung
+    next = { ...op, baseUpdatedAt: prev.baseUpdatedAt };
   }
 
-  const rest = list.filter((o) => o.key !== op.key);
+  const rest = list.filter((o) => !same(o, op));
   if (next) {
     // Reihenfolge bewahren: an alter Position ersetzen, sonst hinten anhängen
     if (idx >= 0) rest.splice(idx, 0, next);
@@ -89,7 +102,20 @@ export function enqueue(op: OutboxOp): boolean {
 
 /** Nach erfolgreichem Sync entfernen — nur wenn die Op inzwischen nicht ersetzt wurde. */
 export function removeOp(op: OutboxOp) {
-  write(OUTBOX_KEY, getOutbox().filter((o) => !(o.key === op.key && o.at === op.at)));
+  write(OUTBOX_KEY, getOutbox().filter((o) => !(same(o, op) && o.at === op.at)));
+}
+
+/**
+ * Nach erfolgreichem Senden: eine inzwischen nachgereihte Änderung desselben Tages
+ * baut auf dem eben geschriebenen Serverstand auf (sonst hielte sie den eigenen Sync für fremd).
+ */
+export function rebaseOp(op: OutboxOp, baseUpdatedAt: string | null | undefined) {
+  const list = getOutbox();
+  const i = list.findIndex((o) => same(o, op) && o.at !== op.at);
+  const o = list[i];
+  if (!o || (o.kind !== "te_upsert" && o.kind !== "te_delete")) return;
+  list[i] = { ...o, baseUpdatedAt };
+  write(OUTBOX_KEY, list);
 }
 
 export function markFailed(op: OutboxOp, error: string) {
@@ -97,11 +123,36 @@ export function markFailed(op: OutboxOp, error: string) {
   write(FAILED_KEY, [...getFailed(), { op, error }]);
 }
 
-export function clearFailed() {
-  write(FAILED_KEY, []);
+/** Fehlerliste leeren — mit userId nur die dieses Nutzers. */
+export function clearFailed(userId?: string | null) {
+  write(FAILED_KEY, userId ? read<FailedOp>(FAILED_KEY).filter((f) => f.op.userId !== userId) : []);
 }
 
-export function clearOutbox() {
-  write(OUTBOX_KEY, []);
-  write(FAILED_KEY, []);
+/** Wartende + fehlgeschlagene Änderungen löschen — mit userId nur die dieses Nutzers. */
+export function clearOutbox(userId?: string | null) {
+  write(OUTBOX_KEY, userId ? read<OutboxOp>(OUTBOX_KEY).filter((o) => o.userId !== userId) : []);
+  clearFailed(userId);
+}
+
+/** Anzahl noch nicht übertragener (wartender + fehlgeschlagener) Änderungen. */
+export function unsentCount(userId?: string | null): number {
+  return getOutbox(userId).length + getFailed(userId).length;
+}
+
+/**
+ * Vor dem Abmelden aufrufen (Abmelden-Knopf). Sind noch Änderungen nicht übertragen,
+ * wird nachgefragt. false = Nutzer bricht ab → nicht abmelden.
+ * Bei Bestätigung werden die Änderungen dieses Nutzers vom Gerät gelöscht.
+ * Ohne diesen Aufruf (z. B. Sitzung abgelaufen) bleiben sie erhalten und werden nach
+ * der nächsten Anmeldung desselben Nutzers gesendet.
+ */
+export function confirmSignOut(userId: string | null = cachedUserId()): boolean {
+  const n = unsentCount(userId);
+  if (n === 0) return true;
+  const text = n === 1 ? "1 Änderung wurde" : `${n} Änderungen wurden`;
+  const ok = window.confirm(
+    `${text} noch nicht übertragen. Wenn du dich jetzt abmeldest, gehen sie verloren.\n\nTrotzdem abmelden?`,
+  );
+  if (ok) clearOutbox(userId);
+  return ok;
 }

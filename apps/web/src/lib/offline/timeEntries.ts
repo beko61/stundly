@@ -41,13 +41,25 @@ function patchMonthCache(qc: QueryClient, userId: string, date: string, row: Tim
   });
 }
 
+/**
+ * Serverstand des Tages, den der Nutzer gerade sieht (für die Konfliktprüfung beim Sync):
+ * updated_at · null = Tag leer · undefined = Monat nicht geladen / Stand unbekannt.
+ */
+function serverBase(qc: QueryClient, userId: string, date: string): { existing?: MaybePending<TimeEntry>; base: string | null | undefined } {
+  const [y, m] = date.split("-").map(Number);
+  const month = qc.getQueryData<MaybePending<TimeEntry>[]>(["time_entries", userId, y, m]);
+  const existing = month?.find((e) => e.date === date);
+  if (!month) return { base: undefined };
+  if (!existing) return { base: null };
+  return { existing, base: existing._pending || !existing.updated_at ? undefined : existing.updated_at };
+}
+
 /** Arbeitszeit offline speichern: Outbox + sofort im Cache sichtbar. */
 export function offlineUpsertTimeEntry(qc: QueryClient, userId: string, row: TimeEntryRow): MaybePending<TimeEntry> {
-  if (!enqueue({ kind: "te_upsert", key: `te:${row.date}`, userId, date: row.date, row, at: Date.now() })) {
+  const { existing, base } = serverBase(qc, userId, row.date);
+  if (!enqueue({ kind: "te_upsert", key: `te:${row.date}`, userId, date: row.date, row, at: Date.now(), baseUpdatedAt: base })) {
     throw new Error(OUTBOX_FULL_MSG);
   }
-  const [y, m] = row.date.split("-").map(Number);
-  const existing = qc.getQueryData<TimeEntry[]>(["time_entries", userId, y, m])?.find((e) => e.date === row.date);
   const now = new Date().toISOString();
   const cached: MaybePending<TimeEntry> = {
     id:         existing?.id ?? `offline-${row.date}`,
@@ -64,7 +76,8 @@ export function offlineUpsertTimeEntry(qc: QueryClient, userId: string, row: Tim
 }
 
 export function offlineDeleteTimeEntry(qc: QueryClient, userId: string, date: string) {
-  if (!enqueue({ kind: "te_delete", key: `te:${date}`, userId, date, at: Date.now() })) {
+  const { base } = serverBase(qc, userId, date);
+  if (!enqueue({ kind: "te_delete", key: `te:${date}`, userId, date, at: Date.now(), baseUpdatedAt: base })) {
     throw new Error(OUTBOX_FULL_MSG);
   }
   patchMonthCache(qc, userId, date, null);

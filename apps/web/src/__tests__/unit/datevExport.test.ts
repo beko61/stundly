@@ -4,8 +4,11 @@ import {
   splitFullName,
   deNumber,
   csvEscape,
+  type DatevEmployeeMonth,
 } from "@/lib/export/datevExport";
-import type { TimeEntry } from "@workly/shared";
+import { bruttoForMonth } from "@/lib/salary/settings";
+import { computeLohnRows } from "@/lib/company/lohn";
+import type { SalarySettings, TimeEntry } from "@workly/shared";
 
 function mkEntry(p: Partial<TimeEntry> & { date: string }): TimeEntry {
   return {
@@ -78,6 +81,27 @@ describe("csvEscape", () => {
   });
 });
 
+// Lohn-Einstellung wie salarySettingsFromRow sie liefert
+const settings = (p: Partial<SalarySettings> = {}): SalarySettings => ({
+  hourly_rate: 20, overtime_rate_multiplier: 1.25, night_shift_bonus: 0, notdienst_bonus: 50,
+  monthly_target_hours: 174, steuerklasse: "I", kirchensteuer: 0, hat_kinder: false, tax_mode: "auto",
+  manuell_abzug: 0, urlaub_anspruch: 30, sfn_enabled: false, ...p,
+} as SalarySettings);
+
+const row = (p: Partial<DatevEmployeeMonth> = {}): DatevEmployeeMonth => ({
+  personalNummer: "EMP-001", vorname: "Ali", nachname: "Yildiz",
+  entries: [], notdienst: [], settings: settings(), feiertage: {}, ...p,
+});
+
+const col = (name: string) => [
+  "Personalnummer", "Nachname", "Vorname", "Abrechnungsmonat", "Arbeitsstunden", "Bezahlte_Abwesenheit_Stunden",
+  "Ist_Stunden", "Notdienststunden", "Urlaubstage", "Krankheitstage", "Notdiensteinsaetze",
+  "Notdienstbonus_Einsaetze_Vormonat", "Notdienstbonus_EUR", "Grundlohn_Brutto_EUR", "Ueberstunden_EUR",
+  "Zuschlaege_EUR", "Bruttolohn_Gesamt_EUR",
+].indexOf(name);
+
+const dataRow = (csv: string, i = 1) => csv.slice(1).split("\r\n")[i]!.split(";");
+
 describe("buildDatevMonthlyCsv", () => {
   it("UTF-8 BOM ile başlar", () => {
     const csv = buildDatevMonthlyCsv({ year: 2026, month: 6, rows: [] });
@@ -87,100 +111,88 @@ describe("buildDatevMonthlyCsv", () => {
   it("Başlık satırı doğru", () => {
     const csv = buildDatevMonthlyCsv({ year: 2026, month: 6, rows: [] });
     const lines = csv.slice(1).split("\r\n");
-    expect(lines[0]).toContain("Personalnummer;Nachname;Vorname;Abrechnungsmonat");
+    expect(lines[0]).toContain("Personalnummer;Nachname;Vorname;Abrechnungsmonat;Arbeitsstunden");
     expect(lines[0]).toContain("Bruttolohn_Gesamt_EUR");
+    expect(lines[0]!.split(";")[col("Bruttolohn_Gesamt_EUR")]).toBe("Bruttolohn_Gesamt_EUR");
   });
 
-  it("Tek mitarbeiter, 5 arbeiten günü, doğru toplam", () => {
-    const rows = [
-      {
-        personalNummer:        "EMP-001",
-        vorname:               "Ali",
-        nachname:              "Yildiz",
-        entries: [
-          arbeiten("2026-06-15"), arbeiten("2026-06-16"), arbeiten("2026-06-17"),
-          arbeiten("2026-06-18"), arbeiten("2026-06-19"),
-        ], // 5 × 8h = 40h
-        notdienst: [],
-        stundenlohn:           20,
-        notdienstBonus:        50,
-        monatlicheSollstunden: 174,
-      },
-    ];
-    const csv = buildDatevMonthlyCsv({ year: 2026, month: 6, rows });
-    const lines = csv.slice(1).split("\r\n");
-    const row = lines[1]!.split(";");
-    expect(row[0]).toBe("EMP-001");
-    expect(row[1]).toBe("Yildiz");
-    expect(row[2]).toBe("Ali");
-    expect(row[3]).toBe("06.2026");
-    expect(row[4]).toBe("40,00"); // Arbeitsstunden
-    expect(row[5]).toBe("0");     // Urlaubstage
-    expect(row[6]).toBe("0");     // Krankheitstage
-    expect(row[7]).toBe("0");     // Notdiensttage
-    expect(row[9]).toBe("3480,00"); // Grundlohn = 174 × 20
-    expect(row[10]).toBe("3480,00"); // Bruttolohn = Grundlohn (Notdienstbonus 0)
+  it("Tek mitarbeiter, 5 arbeiten günü", () => {
+    const csv = buildDatevMonthlyCsv({ year: 2026, month: 6, rows: [row({
+      entries: [arbeiten("2026-06-15"), arbeiten("2026-06-16"), arbeiten("2026-06-17"), arbeiten("2026-06-18"), arbeiten("2026-06-19")],
+    })] });
+    const r = dataRow(csv);
+    expect(r.slice(0, 4)).toEqual(["EMP-001", "Yildiz", "Ali", "06.2026"]);
+    expect(r[col("Arbeitsstunden")]).toBe("40,00");
+    expect(r[col("Ist_Stunden")]).toBe("40,00");
+    expect(r[col("Grundlohn_Brutto_EUR")]).toBe("3480,00");   // 174 × 20
+    expect(r[col("Bruttolohn_Gesamt_EUR")]).toBe("3480,00");
   });
 
-  it("Urlaub/Krank sayıları doğru", () => {
-    const rows = [
-      {
-        personalNummer:        "EMP-001",
-        vorname: "Ali", nachname: "Y",
-        entries: [
-          arbeiten("2026-06-01"),
-          urlaub("2026-06-15"), urlaub("2026-06-16"),
-          krank("2026-06-17"),
-        ],
-        notdienst: [],
-        stundenlohn: 15, notdienstBonus: 0, monatlicheSollstunden: 160,
-      },
-    ];
-    const csv = buildDatevMonthlyCsv({ year: 2026, month: 6, rows });
-    const lines = csv.slice(1).split("\r\n");
-    const row = lines[1]!.split(";");
-    expect(row[5]).toBe("2"); // Urlaub
-    expect(row[6]).toBe("1"); // Krank
-    expect(row[4]).toBe("8,00"); // sadece 1 arbeiten günü
+  it("Urlaub/Krank: Tage + 8 Std je Werktag im Ist, nicht in Arbeit", () => {
+    const csv = buildDatevMonthlyCsv({ year: 2026, month: 6, rows: [row({
+      entries: [arbeiten("2026-06-01"), urlaub("2026-06-15"), urlaub("2026-06-16"), krank("2026-06-17")],
+    })] });
+    const r = dataRow(csv);
+    expect(r[col("Urlaubstage")]).toBe("2");
+    expect(r[col("Krankheitstage")]).toBe("1");
+    expect(r[col("Arbeitsstunden")]).toBe("8,00");
+    expect(r[col("Bezahlte_Abwesenheit_Stunden")]).toBe("24,00");
+    expect(r[col("Ist_Stunden")]).toBe("32,00");
   });
 
-  it("Notdienst bonusu doğru", () => {
-    const rows = [
-      {
-        personalNummer: "EMP-002",
-        vorname: "B", nachname: "M",
-        entries: [],
-        notdienst: [
-          { date: "2026-06-15", start_time: "18:00", end_time: "22:00" },
-          { date: "2026-06-16", start_time: "18:00", end_time: "22:00" },
-        ], // 2 gün × 4h = 8h
-        stundenlohn: 20, notdienstBonus: 50, monatlicheSollstunden: 174,
-      },
-    ];
-    const csv = buildDatevMonthlyCsv({ year: 2026, month: 6, rows });
-    const row = csv.slice(1).split("\r\n")[1]!.split(";");
-    expect(row[4]).toBe("8,00");   // 8h Notdienst dahil
-    expect(row[7]).toBe("2");      // 2 Notdiensttage
-    expect(row[8]).toBe("100,00"); // 2 × 50
-    expect(row[10]).toBe("3580,00"); // 3480 + 100
+  it("Notdienst: Stunden/Einsätze im Wochen-Sonntag-Monat, Bonus aus dem Vormonat", () => {
+    const csv = buildDatevMonthlyCsv({ year: 2026, month: 6, rows: [row({
+      notdienst: [
+        { date: "2026-05-26", start_time: "18:00", end_time: "22:00" }, // Woche endet So 31.05. → Mai → Bonus Juni
+        { date: "2026-05-29", start_time: "18:00", end_time: "22:00" }, // Mai
+        { date: "2026-06-29", start_time: "18:00", end_time: "22:00" }, // Woche endet So 05.07. → Juli
+        { date: "2026-06-15", start_time: "18:00", end_time: "22:00" }, // Juni
+      ],
+    })] });
+    const r = dataRow(csv);
+    expect(r[col("Notdiensteinsaetze")]).toBe("1");
+    expect(r[col("Notdienststunden")]).toBe("4,00");
+    expect(r[col("Notdienstbonus_Einsaetze_Vormonat")]).toBe("2");
+    expect(r[col("Notdienstbonus_EUR")]).toBe("100,00");
+    expect(r[col("Bruttolohn_Gesamt_EUR")]).toBe("3580,00");
+  });
+
+  it("Brutto = Gehalt des Mitarbeiters (bruttoForMonth), inkl. Überstundenvergütung", () => {
+    // 22 Arbeitstage × 9h = 198h → 24h über 174h Soll
+    const entries: TimeEntry[] = [];
+    for (let d = 1; d <= 30; d++) {
+      const dow = new Date(2026, 5, d).getDay();
+      if (dow !== 0 && dow !== 6) entries.push(arbeiten(`2026-06-${String(d).padStart(2, "0")}`, "07:00", "17:00", 60));
+    }
+    const nd = [{ date: "2026-05-20", start_time: "18:00", end_time: "20:00" }];
+    const s = settings({ hourly_rate: 20.75 });
+    const csv = buildDatevMonthlyCsv({ year: 2026, month: 6, rows: [row({ entries, notdienst: nd, settings: s })] });
+    const gehalt = bruttoForMonth({ entries, ndDates: nd.map(n => n.date), settings: s, feiertage: {}, year: 2026, month: 6 });
+    const r = dataRow(csv);
+    expect(gehalt.overtime_pay).toBeGreaterThan(0);
+    expect(r[col("Ueberstunden_EUR")]).toBe(deNumber(gehalt.overtime_pay));
+    expect(r[col("Bruttolohn_Gesamt_EUR")]).toBe(deNumber(gehalt.total_gross));
+  });
+
+  it("Stunden = Firma → Lohn (Arbeit/Ist)", () => {
+    const entries = [arbeiten("2026-06-01"), urlaub("2026-06-05"), krank("2026-06-08")];
+    const feiertage = { "2026-06-04": "Fronleichnam" };
+    const csv = buildDatevMonthlyCsv({ year: 2026, month: 6, rows: [row({ entries, feiertage })] });
+    const [lohn] = computeLohnRows({
+      employees: [{ user_id: "u", name: "A", personal_nr: null, targetHours: 174, feiertage }],
+      entries: entries.map(e => ({ ...e, user_id: "u" })), ndEntries: [], closings: new Map(),
+      year: 2026, month: 6, pauschale: null,
+    });
+    const r = dataRow(csv);
+    expect(r[col("Arbeitsstunden")]).toBe(deNumber(lohn!.arbeitMin / 60));
+    expect(r[col("Ist_Stunden")]).toBe(deNumber(lohn!.istMin / 60));
   });
 
   it("Çoklu mitarbeiter her biri ayrı satır", () => {
-    const rows = [
-      {
-        personalNummer: "EMP-A", vorname: "A", nachname: "A",
-        entries: [arbeiten("2026-06-15")],
-        notdienst: [],
-        stundenlohn: 15, notdienstBonus: 0, monatlicheSollstunden: 160,
-      },
-      {
-        personalNummer: "EMP-B", vorname: "B", nachname: "B",
-        entries: [arbeiten("2026-06-15"), arbeiten("2026-06-16")],
-        notdienst: [],
-        stundenlohn: 20, notdienstBonus: 0, monatlicheSollstunden: 174,
-      },
-    ];
-    const csv = buildDatevMonthlyCsv({ year: 2026, month: 6, rows });
+    const csv = buildDatevMonthlyCsv({ year: 2026, month: 6, rows: [
+      row({ personalNummer: "EMP-A", entries: [arbeiten("2026-06-15")] }),
+      row({ personalNummer: "EMP-B", entries: [arbeiten("2026-06-15"), arbeiten("2026-06-16")] }),
+    ] });
     const lines = csv.slice(1).split("\r\n");
     expect(lines).toHaveLength(3); // header + 2 rows
     expect(lines[1]).toContain("EMP-A");
@@ -188,15 +200,7 @@ describe("buildDatevMonthlyCsv", () => {
   });
 
   it("Nachname'de semikolon → CSV escape", () => {
-    const rows = [
-      {
-        personalNummer: "EMP-1",
-        vorname: "Test", nachname: "Meier; GmbH & Co",
-        entries: [], notdienst: [],
-        stundenlohn: 0, notdienstBonus: 0, monatlicheSollstunden: 0,
-      },
-    ];
-    const csv = buildDatevMonthlyCsv({ year: 2026, month: 6, rows });
+    const csv = buildDatevMonthlyCsv({ year: 2026, month: 6, rows: [row({ nachname: "Meier; GmbH & Co" })] });
     expect(csv).toContain('"Meier; GmbH & Co"');
   });
 

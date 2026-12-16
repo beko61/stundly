@@ -96,10 +96,11 @@ describe("urlaubskontoFor — eine Zahl für alle Seiten", () => {
 });
 
 describe("Gehalt: Notdienst des Vormonats, Lohn eingetragen?", () => {
-  it("Januar rechnet die Dezember-Notdienste des Vorjahres ab", () => {
+  it("Januar rechnet die Dezember-Notdienste des Vorjahres ab (Wochen-Sonntag-Regel)", () => {
+    // Mo 29.12.2025 → Woche endet So 04.01.2026 → zählt im Januar (wie Zeit/Berichte), Bonus im Februar
     const dates = ["2025-12-28", "2025-12-29", "2026-01-05", "2026-02-02"];
-    expect(notdienstDaysForBilling(dates, 2026, 1)).toBe(2);
-    expect(notdienstDaysForBilling(dates, 2026, 2)).toBe(1);
+    expect(notdienstDaysForBilling(dates, 2026, 1)).toBe(1);
+    expect(notdienstDaysForBilling(dates, 2026, 2)).toBe(2);
   });
   it("ohne Zeile oder mit 0 €/h: kein Lohn", () => {
     expect(hasHourlyRate(null)).toBe(false);

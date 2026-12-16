@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildCsvDetail, buildCsvSummary, type CsvEmployeeMonth } from "@/lib/export/csvExport";
+import { computeLohnRows } from "@/lib/company/lohn";
 import type { TimeEntry } from "@workly/shared";
 
 function entry(date: string, day_type: TimeEntry["day_type"], start?: string, end?: string, brk = 0, note?: string): TimeEntry {
@@ -56,7 +57,7 @@ describe("buildCsvDetail", () => {
       },
     });
     expect(csv).toContain("08:00");
-    expect(csv).toContain("Summe Arbeitszeit");
+    expect(csv).toContain("Summe Arbeit;");
     expect(csv).toContain("16:00"); // 480+480 = 960 = 16:00
   });
 
@@ -116,7 +117,8 @@ describe("buildCsvSummary", () => {
   it("Header bütün KPI sütunlarını içerir", () => {
     const csv = buildCsvSummary({ year: 2026, month: 6, rows: [row("Max")] });
     expect(csv).toContain("Mitarbeiter");
-    expect(csv).toContain("Arbeitsstunden (HH:MM)");
+    expect(csv).toContain("Arbeit (HH:MM)");
+    expect(csv).toContain("Ist (HH:MM)");
     expect(csv).toContain("Notdienst");
   });
 
@@ -152,5 +154,48 @@ describe("buildCsvSummary", () => {
       l && !l.startsWith("﻿") && !l.startsWith("Monats") && !l.startsWith("Generiert") && !l.startsWith("Mitarbeiter")
     );
     expect(dataLines.length).toBe(0);
+  });
+});
+
+describe("CSV = Bildschirm/Lohn (Arbeit, Ist)", () => {
+  const entries = [
+    entry("2026-06-01", "arbeiten", "07:00:00", "16:15:00", 45),
+    entry("2026-06-05", "urlaub"),   // Freitag → 8:00 (nicht 6:15)
+    entry("2026-06-08", "krank"),    // Montag  → 8:00 (nicht 8:15)
+  ];
+  const feiertage = { "2026-06-04": "Fronleichnam" };
+  const row: CsvEmployeeMonth = { full_name: "A", email: null, entries, notdienst: [], feiertage };
+  const [lohn] = computeLohnRows({
+    employees: [{ user_id: "u1", name: "A", personal_nr: null, targetHours: 174, feiertage }],
+    entries: entries.map(e => ({ ...e, user_id: "u1" })), ndEntries: [], closings: new Map(),
+    year: 2026, month: 6, pauschale: null,
+  });
+
+  it("Monatsübersicht: Arbeit und Ist wie Lohn, Feiertag ohne Eintrag gezählt", () => {
+    const csv = buildCsvSummary({ year: 2026, month: 6, rows: [row] });
+    const line = csv.split("\r\n").find(l => l.startsWith("A;"))!.split(";");
+    expect(Number(line[4])).toBe(lohn!.arbeitMin);   // Arbeit (Min)
+    expect(Number(line[14])).toBe(lohn!.istMin);     // Ist (Min)
+    expect(line[13]).toBe("32:30");                  // 8:30 Arbeit + 3 × 8:00
+    expect(line[8]).toBe("1");                       // Feiertage
+  });
+
+  it("Detail: Zeiten ohne Sekunden, Urlaub 08:00, Summe Ist wie Lohn", () => {
+    const csv = buildCsvDetail({ year: 2026, month: 6, row });
+    expect(csv).toContain(";Montag;Arbeit;07:00;16:15;45;08:30;510;");
+    expect(csv).toContain(";Freitag;Urlaub;;;0;08:00;480;");
+    expect(csv).toContain(";Donnerstag;Feiertag;;;;08:00;480;");
+    expect(csv).toContain(`Summe Ist (Arbeit + bezahlte Abwesenheit);;;;;;32:30;${lohn!.istMin};`);
+    expect(csv).not.toContain(":00:00");
+  });
+
+  it("Detail: Notdienst mit deutschem Datum, sortiert", () => {
+    const csv = buildCsvDetail({ year: 2026, month: 6, row: { ...row, notdienst: [
+      { date: "2026-06-10", start_time: "19:00:00", end_time: "21:15:00" },
+      { date: "2026-05-29", start_time: "07:00:00", end_time: "09:00:00" },
+    ] } });
+    const i = csv.indexOf("29.05.2026;07:00;09:00");
+    expect(i).toBeGreaterThan(-1);
+    expect(csv.indexOf("10.06.2026;19:00;21:15")).toBeGreaterThan(i);
   });
 });

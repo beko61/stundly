@@ -18,8 +18,17 @@ const MAP: Record<string, string> = {
   " ": " ", " ": " ", "​": "",                                  // schmale/ Null-Leerzeichen
 };
 
+/** Buchstaben ohne Latin-1-Form (ş ı ğ İ Ş Ğ ł …): nächster Grundbuchstabe statt Löschen ("Ayşe" → "Ayse") */
+const LETTERS: Record<string, string> = { "ı": "i", "ł": "l", "Ł": "L", "đ": "d", "Đ": "D", "œ": "oe", "Œ": "OE" };
+
+function nearestLatin1(ch: string): string {
+  if (LETTERS[ch]) return LETTERS[ch];
+  const base = ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return /^[\u0000-ÿ]+$/u.test(base) ? base : "";
+}
+
 export function pdfSafe(text: string): string {
-  return text.replace(/[^\u0000-ÿ]/gu, ch => MAP[ch] ?? "");
+  return text.replace(/[^\u0000-ÿ]/gu, ch => MAP[ch] ?? nearestLatin1(ch));
 }
 
 /** doc.text / splitTextToSize so umhüllen, dass jeder Text automatisch pdfSafe ist. */

@@ -1,12 +1,17 @@
 /**
- * CSV export — GoBD-tauglich monatliche Arbeitszeit-Auswertung.
+ * CSV export — monatliche Arbeitszeit-Auswertung.
  *
  * Format: Excel-kompatibel (UTF-8 BOM + Semikolon-Trenner — DE locale).
  * Anführungszeichen-Escape: " → ""  (CSV RFC 4180).
  * Saatler: net_minutes (rakam) + HH:MM (human-readable) ikisi de var.
+ * Summen aus calcMonthStats (wie Bildschirm, PDF, Firma → Lohn):
+ *   Arbeit = nur Arbeitszeit; Ist = Arbeit + bezahlte Abwesenheit (Urlaub/Krank/Feiertag je Werktag 8 Std).
  */
 
+import { calculateWorkDuration } from "@workly/shared";
 import type { TimeEntry } from "@workly/shared";
+import { calcMonthStats, dayStdMinsOf, DEFAULT_TARGET_HOURS_PER_MONTH } from "@/lib/utils/monthStats";
+import { notdienstBelongsToMonth } from "@/lib/utils/weekMonth";
 
 export interface CsvNotdienst {
   date:       string;
@@ -28,6 +33,8 @@ export interface CsvEmployeeMonth {
   entries:    Pick<TimeEntry, "date" | "day_type" | "start_time" | "end_time" | "break_minutes" | "note">[];
   /** Notdienst entries (aynı ay) */
   notdienst:  CsvNotdienst[];
+  /** Feiertage seines Bundeslands — girişsiz tatiller Ist'e 8 Std (wie Bildschirm) */
+  feiertage?: Record<string, string>;
 }
 
 export interface CsvBuildInput {
@@ -43,14 +50,6 @@ const MONTHS_DE = [
 
 function pad2(n: number): string { return String(n).padStart(2, "0"); }
 
-function timeToMins(t: string | null | undefined): number {
-  if (!t) return 0;
-  const parts = t.split(":");
-  const h = Number(parts[0]); const m = Number(parts[1]);
-  if (Number.isNaN(h) || Number.isNaN(m)) return 0;
-  return h * 60 + m;
-}
-
 function minsToHHMM(mins: number): string {
   const sign = mins < 0 ? "-" : "";
   const abs  = Math.abs(mins);
@@ -58,17 +57,30 @@ function minsToHHMM(mins: number): string {
 }
 
 function entryNetMinutes(e: CsvEmployeeMonth["entries"][number]): number {
-  if (!e.start_time || !e.end_time) return 0;
-  let n = timeToMins(e.end_time) - timeToMins(e.start_time);
-  if (n < 0) n += 24 * 60;
-  return Math.max(0, n - (e.break_minutes ?? 0));
+  if (e.day_type !== "arbeiten" || !e.start_time || !e.end_time) return 0;
+  return calculateWorkDuration(e.start_time, e.end_time, e.break_minutes ?? 0).net_minutes;
 }
 
 function ndDurationMinutes(n: CsvNotdienst): number {
   if (!n.start_time || !n.end_time) return 0;
-  let m = timeToMins(n.end_time) - timeToMins(n.start_time);
-  if (m < 0) m += 24 * 60;
-  return Math.max(0, m);
+  return calculateWorkDuration(n.start_time, n.end_time, 0).net_minutes;
+}
+
+/** "07:00:00" (DB) → "07:00" */
+const hhmm = (t: string | null | undefined) => (t ? t.slice(0, 5) : "");
+
+/** ISO → "29.12.2025" */
+const deDate = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
+
+/** Dieselbe Monatsrechnung wie Bildschirm/PDF/Lohn */
+function monthStatsOf(year: number, month: number, row: CsvEmployeeMonth) {
+  const prefix = `${year}-${pad2(month)}-`;
+  return calcMonthStats({
+    entries:   row.entries.filter((e) => e.date.startsWith(prefix)) as TimeEntry[],
+    ndEntries: row.notdienst.filter((n) => notdienstBelongsToMonth(n.date, year, month)),
+    feiertage: row.feiertage ?? {},
+    year, month, targetHoursPerMonth: DEFAULT_TARGET_HOURS_PER_MONTH,
+  });
 }
 
 /** CSV alanı kaçırma — DE Excel uyumlu (semikolon). */
@@ -111,21 +123,23 @@ export function buildCsvDetail(input: { year: number; month: number; row: CsvEmp
   const daysIn = new Date(year, month, 0).getDate();
   const WD = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
 
-  let totalMin = 0;
+  const feiertage = row.feiertage ?? {};
   for (let d = 1; d <= daysIn; d++) {
     const iso = `${year}-${pad2(month)}-${pad2(d)}`;
     const dow = new Date(year, month - 1, d).getDay();
     const e = entryMap.get(iso);
-    const net = e ? entryNetMinutes(e) : 0;
-    totalMin += net;
+    const autoFeiertag = !e && !!feiertage[iso];
+    // Netto: Arbeit = erfasste Zeit; Urlaub/Krank/Feiertag = Gutschrift (Mo–Fr 8 Std)
+    const paidAbsence = autoFeiertag || e?.day_type === "urlaub" || e?.day_type === "krank" || e?.day_type === "feiertag";
+    const net = paidAbsence ? dayStdMinsOf(iso) : e ? entryNetMinutes(e) : 0;
 
     lines.push([
       csvEscape(row.full_name),
       csvEscape(`${pad2(d)}.${pad2(month)}.${year}`),
       csvEscape(WD[dow] ?? ""),
-      csvEscape(statusFromDayType(e?.day_type)),
-      csvEscape(e?.start_time ?? ""),
-      csvEscape(e?.end_time ?? ""),
+      csvEscape(autoFeiertag ? "Feiertag" : statusFromDayType(e?.day_type)),
+      csvEscape(hhmm(e?.start_time)),
+      csvEscape(hhmm(e?.end_time)),
       csvEscape(e?.break_minutes ?? ""),
       csvEscape(net > 0 ? minsToHHMM(net) : ""),
       csvEscape(net > 0 ? net : ""),
@@ -139,13 +153,13 @@ export function buildCsvDetail(input: { year: number; month: number; row: CsvEmp
     lines.push(csvEscape("NOTDIENST"));
     lines.push(["Datum","Start","Ende","Dauer (HH:MM)","Dauer (Min)","Bezahlt","Kunde / Notiz"].map(csvEscape).join(";"));
     let ndSum = 0;
-    for (const n of row.notdienst) {
+    for (const n of [...row.notdienst].sort((a, b) => a.date.localeCompare(b.date))) {
       const dur = ndDurationMinutes(n);
       ndSum += dur;
       lines.push([
-        csvEscape(n.date),
-        csvEscape(n.start_time ?? ""),
-        csvEscape(n.end_time ?? ""),
+        csvEscape(deDate(n.date)),
+        csvEscape(hhmm(n.start_time)),
+        csvEscape(hhmm(n.end_time)),
         csvEscape(minsToHHMM(dur)),
         csvEscape(dur),
         csvEscape(n.erledigt ? "Ja" : "Nein"),
@@ -160,14 +174,16 @@ export function buildCsvDetail(input: { year: number; month: number; row: CsvEmp
     ].join(";"));
   }
 
-  // Summe Arbeitszeit
+  // Summen (Arbeit / bezahlte Abwesenheit / Ist) — wie Bildschirm, PDF und Lohn
+  const stats = monthStatsOf(year, month, row);
   lines.push("");
-  lines.push([
-    csvEscape("Summe Arbeitszeit"), "", "", "", "", "",
-    csvEscape(minsToHHMM(totalMin)),
-    csvEscape(totalMin),
-    "",
-  ].join(";"));
+  for (const [label, min] of [
+    ["Summe Arbeit", stats.workedMinPure],
+    ["Bezahlte Abwesenheit (Urlaub/Krank/Feiertag)", stats.paidAbsenceMin],
+    ["Summe Ist (Arbeit + bezahlte Abwesenheit)", stats.workedMin],
+  ] as const) {
+    lines.push([csvEscape(label), "", "", "", "", "", csvEscape(minsToHHMM(min)), csvEscape(min), "", ""].join(";"));
+  }
 
   return "﻿" + lines.join("\r\n"); // UTF-8 BOM + Windows line ending
 }
@@ -177,9 +193,10 @@ export function buildCsvSummary(input: CsvBuildInput): string {
   const { year, month, rows } = input;
   const header = [
     "Mitarbeiter", "Email", "Personal-Nr",
-    "Arbeitsstunden (HH:MM)", "Arbeitsstunden (Min)",
+    "Arbeit (HH:MM)", "Arbeit (Min)",
     "Arbeitstage", "Urlaubstage", "Krankheitstage", "Feiertage",
-    "Notdienst-Einsaetze", "Notdienst (HH:MM)", "Notdienst (Min)",
+    "Notdienst-Einsätze", "Notdienst (HH:MM)", "Notdienst (Min)",
+    "Urlaub/Krank/Feiertag (HH:MM)", "Ist (HH:MM)", "Ist (Min)",
   ];
   const lines: string[] = [];
   lines.push(csvEscape(`Monats-Übersicht ${MONTHS_DE[month - 1]} ${year}`));
@@ -188,31 +205,24 @@ export function buildCsvSummary(input: CsvBuildInput): string {
   lines.push(header.map(csvEscape).join(";"));
 
   for (const row of rows) {
-    let workMin = 0;
-    let workDays = 0, urlaubDays = 0, krankDays = 0, feiertagDays = 0;
-    for (const e of row.entries) {
-      if (e.day_type === "arbeiten") {
-        workDays++;
-        workMin += entryNetMinutes(e);
-      } else if (e.day_type === "urlaub")   urlaubDays++;
-      else if (e.day_type === "krank")      krankDays++;
-      else if (e.day_type === "feiertag")   feiertagDays++;
-    }
-    const ndMin = row.notdienst.reduce((s, n) => s + ndDurationMinutes(n), 0);
+    const s = monthStatsOf(year, month, row);
 
     lines.push([
       csvEscape(row.full_name),
       csvEscape(row.email ?? ""),
       csvEscape(row.personal_nr ?? ""),
-      csvEscape(minsToHHMM(workMin)),
-      csvEscape(workMin),
-      csvEscape(workDays),
-      csvEscape(urlaubDays),
-      csvEscape(krankDays),
-      csvEscape(feiertagDays),
-      csvEscape(row.notdienst.length),
-      csvEscape(minsToHHMM(ndMin)),
-      csvEscape(ndMin),
+      csvEscape(minsToHHMM(s.workedMinPure)),
+      csvEscape(s.workedMinPure),
+      csvEscape(s.arbeitenEntries),
+      csvEscape(s.urlaubDays),
+      csvEscape(s.krankDays),
+      csvEscape(s.feiertagDays),
+      csvEscape(s.ndCount),
+      csvEscape(minsToHHMM(s.ndMin)),
+      csvEscape(s.ndMin),
+      csvEscape(minsToHHMM(s.paidAbsenceMin)),
+      csvEscape(minsToHHMM(s.workedMin)),
+      csvEscape(s.workedMin),
     ].join(";"));
   }
 

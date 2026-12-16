@@ -2,7 +2,10 @@
  * Gehaltseinstellungen + Notdienst-Abrechnungsmonat — gemeinsam für Gehalt und Dashboard,
  * damit beide denselben Brutto-Betrag zeigen (calculateMonthlySalary aus @workly/shared).
  */
-import type { SalarySettings, Steuerklasse, KirchensteuerRate, TaxMode } from "@workly/shared";
+import { calculateMonthlySalary } from "@workly/shared";
+import type { SalarySettings, SalaryBreakdown, Steuerklasse, KirchensteuerRate, TaxMode, TimeEntry } from "@workly/shared";
+import { notdienstBelongsToMonth } from "@/lib/utils/weekMonth";
+import { sollEntfallenMinOf } from "@/lib/utils/monthStats";
 
 /** DB-Zeile (numeric kommt teils als String) → typisierte Einstellungen */
 export function salarySettingsFromRow(row: SalarySettings): SalarySettings {
@@ -35,10 +38,33 @@ export function hasHourlyRate(row: SalarySettings | null | undefined): boolean {
   return !!row && Number(row.hourly_rate) > 0;
 }
 
-/** Notdienste im Brutto eines Monats = die des VORMONATS (Januar: Dezember des Vorjahres) */
+/**
+ * Notdienste im Brutto eines Monats = die des VORMONATS (Januar: Dezember des Vorjahres).
+ * Welcher Monat: Wochen-Sonntag-Regel (notdienstMonthOf) wie Zeit/Berichte — nicht das Kalenderdatum.
+ * ndDates muss deshalb ab notdienstLoadRange(Vormonat).start geladen sein (bis 6 Tage vor dem 1.).
+ */
 export function notdienstDaysForBilling(ndDates: readonly string[], billingYear: number, billingMonth: number): number {
   const prevMonth = billingMonth === 1 ? 12 : billingMonth - 1;
   const prevYear  = billingMonth === 1 ? billingYear - 1 : billingYear;
-  const prefix    = `${prevYear}-${String(prevMonth).padStart(2, "0")}-`;
-  return ndDates.filter(d => d.startsWith(prefix)).length;
+  return ndDates.filter(d => notdienstBelongsToMonth(d, prevYear, prevMonth)).length;
+}
+
+/**
+ * Brutto eines Monats — EINE Rechnung für Gehalt, Dashboard und Firma (DATEV).
+ * entries = Zeiteinträge dieses Monats; ndDates = Notdienst-Daten inkl. Vormonat (siehe oben);
+ * settings = Lohn-Einstellung des Jahres, Firmenvertrag schon angewendet (applyContract).
+ */
+export function bruttoForMonth(input: {
+  entries:   TimeEntry[];
+  ndDates:   readonly string[];
+  settings:  SalarySettings;
+  feiertage: Record<string, string>;
+  year:      number;
+  month:     number;
+}): SalaryBreakdown {
+  const { entries, ndDates, settings, feiertage, year, month } = input;
+  return calculateMonthlySalary(entries, settings, {
+    notdienstDaysOverride: notdienstDaysForBilling(ndDates, year, month),
+    feiertage, month: { year, month }, sollEntfallenMin: sollEntfallenMinOf(entries),
+  });
 }

@@ -101,6 +101,12 @@ function getDayStdMins(year: number, monthIdx0: number, day: number): number {
   return d === 0 || d === 6 ? 0 : 8 * 60;
 }
 
+/** Gutschrift eines Urlaub-/Krank-/Feiertags (Mo–Fr 8h, Sa/So 0) — dieselbe Zahl für Bildschirm, PDF und CSV. */
+export function dayStdMinsOf(iso: string): number {
+  const [y = 0, m = 0, d = 0] = iso.split("-").map(Number);
+  return getDayStdMins(y, m - 1, d);
+}
+
 /** Soll, das durch Unbezahlten Urlaub / Elternzeit entfällt (Minuten) — auch für die Lohnrechnung. */
 export function sollEntfallenMinOf(entries: Pick<TimeEntry, "date" | "day_type" | "tags">[]): number {
   let min = 0;

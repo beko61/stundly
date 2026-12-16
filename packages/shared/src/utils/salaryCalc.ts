@@ -29,7 +29,8 @@ export interface SalaryBreakdown {
  *   nachvollziehbar (jeder Urlaub-Tag = 8h, kein Mo-Do/Fr-Sonderfall).
  */
 function getDayStdMinutes(dateStr: string): number {
-  const dow = new Date(dateStr).getDay();
+  // Lokale Mitternacht — "YYYY-MM-DD" allein wäre UTC und westlich von UTC der Vortag
+  const dow = new Date(`${dateStr}T00:00:00`).getDay();
   if (dow === 0 || dow === 6) return 0;
   return 8 * 60;
 }
@@ -68,8 +69,7 @@ export function calculateMonthlySalary(
       continue;
     }
 
-    // Bezahlte Abwesenheit: IMMER Sollstunden, auch wenn Zeiten gespeichert sind
-    // (Fr = 6:15h, Mo-Do = 8:15h). Bisheriger Bug: 8h konstant.
+    // Bezahlte Abwesenheit: IMMER Sollstunden (Mo–Fr 8h, wie calcMonthStats), auch wenn Zeiten gespeichert sind
     if (
       entry.day_type === DAY_TYPES.KRANK    ||
       entry.day_type === DAY_TYPES.FEIERTAG ||

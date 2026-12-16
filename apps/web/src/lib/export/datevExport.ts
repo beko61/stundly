@@ -1,32 +1,21 @@
 /**
- * DATEV / LODAS-uyumlu Lohnjournal CSV export.
+ * Lohnjournal-CSV für das Lohnbüro / den Steuerberater (Datei "DATEV_Lohnjournal_…").
+ * Keine offizielle DATEV-Importdatei — eine Tabelle mit den Monatswerten je Mitarbeiter.
  *
- * Format: Alman Steuerberater standardı — Excel + Lohnbuchhaltung
- * (DATEV Lohn und Gehalt, LODAS, Lexware, Sage) importa uygun.
+ * Encoding: UTF-8 BOM + Semikolon-Trenner (DE-Excel). Dezimalkomma (12,50). CSV-Escape RFC 4180.
  *
- * Encoding: UTF-8 BOM + Semikolon-Trenner (DE-Excel default).
- * Ondalık: virgül (12,50). Tarih: DD.MM.JJJJ (DE-Format).
- * CSV escape: RFC 4180 (" → "").
- *
- * Sütunlar (v1 — minimum viable):
- *   1. Personalnummer         (settings.personal_nr veya user_id[:8].toUpper)
- *   2. Nachname
- *   3. Vorname
- *   4. Abrechnungsmonat       (MM.JJJJ)
- *   5. Arbeitsstunden         (ondalık, netto çalışma)
- *   6. Urlaubstage
- *   7. Krankheitstage
- *   8. Notdiensttage
- *   9. Notdienstbonus_EUR
- *  10. Grundlohn_Brutto_EUR
- *  11. Bruttolohn_Gesamt_EUR
- *
- * Steuerberater bu değerler üzerinden LSt/SV/Netto kendisi hesaplar.
- * Bu export "payroll input" formatı — SFN detayı, Krankengeld hesabı vs.
- * dahil değil (v2'de eklenebilir).
+ * Gleiche Zahlen wie in der App ("tek rakam"):
+ *   - Stunden aus calcMonthStats (wie Firma → Lohn): Arbeit = nur Arbeitszeit,
+ *     Ist = Arbeit + bezahlte Abwesenheit (Urlaub/Krank/Feiertag je Werktag 8 Std), Notdienst getrennt
+ *     (Monat nach Wochen-Sonntag-Regel).
+ *   - Brutto aus bruttoForMonth (wie Gehalt des Mitarbeiters): Grundlohn + Überstunden + Notdienst-Bonus
+ *     des Vormonats (Wochen-Sonntag-Regel) + Zuschläge.
  */
 
-import type { TimeEntry } from "@workly/shared";
+import type { SalarySettings, TimeEntry } from "@workly/shared";
+import { calcMonthStats } from "@/lib/utils/monthStats";
+import { notdienstBelongsToMonth } from "@/lib/utils/weekMonth";
+import { bruttoForMonth, notdienstDaysForBilling } from "@/lib/salary/settings";
 
 // ─────────────────────────────────────────────────────────────
 // Types
@@ -36,6 +25,7 @@ export interface DatevNotdienst {
   date:       string;
   start_time: string | null;
   end_time:   string | null;
+  erledigt?:  boolean | null;
 }
 
 export interface DatevEmployeeMonth {
@@ -44,16 +34,17 @@ export interface DatevEmployeeMonth {
   /** Kullanıcı adı bölünmesi. `full_name` "Ali Yıldız" → last="Yıldız", first="Ali". */
   vorname:  string;
   nachname: string;
-  /** Time entries (tüm ay) */
+  /** Zeiteinträge des Monats */
   entries:  TimeEntry[];
-  /** Notdienst entries (aynı ay) */
+  /**
+   * Notdienste ab notdienstLoadRange(Vormonat).start bis notdienstLoadRange(Monat).end:
+   * Stunden/Einsätze zählen im Wochen-Sonntag-Monat, der Bonus kommt aus dem Vormonat (wie Gehalt).
+   */
   notdienst: DatevNotdienst[];
-  /** Stundenlohn EUR/h (SalarySettings.hourly_rate) */
-  stundenlohn: number;
-  /** Notdienst-Bonus EUR/gün */
-  notdienstBonus: number;
-  /** Aylık Sollstunden (Grundlohn için baz) */
-  monatlicheSollstunden: number;
+  /** Lohn-Einstellung des Jahres (salarySettingsFromRow), Firmenvertrag schon angewendet (applyContract) */
+  settings:  SalarySettings;
+  /** Feiertage seines Bundeslands */
+  feiertage: Record<string, string>;
 }
 
 export interface DatevBuildInput {
@@ -67,28 +58,6 @@ export interface DatevBuildInput {
 // ─────────────────────────────────────────────────────────────
 
 function pad2(n: number): string { return String(n).padStart(2, "0"); }
-
-function timeToMins(t: string | null | undefined): number {
-  if (!t) return 0;
-  const parts = t.split(":");
-  const h = Number(parts[0]); const m = Number(parts[1]);
-  if (Number.isNaN(h) || Number.isNaN(m)) return 0;
-  return h * 60 + m;
-}
-
-function entryNetMinutes(e: TimeEntry): number {
-  if (!e.start_time || !e.end_time) return 0;
-  let n = timeToMins(e.end_time) - timeToMins(e.start_time);
-  if (n < 0) n += 24 * 60; // gece vardiyası
-  return Math.max(0, n - (e.break_minutes ?? 0));
-}
-
-function ndDurationMinutes(n: DatevNotdienst): number {
-  if (!n.start_time || !n.end_time) return 0;
-  let m = timeToMins(n.end_time) - timeToMins(n.start_time);
-  if (m < 0) m += 24 * 60;
-  return Math.max(0, m);
-}
 
 /** DE ondalık format: 168.75 → "168,75" */
 export function deNumber(n: number, decimals = 2): string {
@@ -127,59 +96,69 @@ const HEADERS = [
   "Nachname",
   "Vorname",
   "Abrechnungsmonat",
-  "Arbeitsstunden",
+  "Arbeitsstunden",               // nur Arbeit (= Lohn "Arbeit")
+  "Bezahlte_Abwesenheit_Stunden", // Urlaub/Krank/Feiertag (= Lohn "U/K/FT")
+  "Ist_Stunden",                  // Arbeit + bezahlte Abwesenheit (= Lohn "Ist")
+  "Notdienststunden",
   "Urlaubstage",
   "Krankheitstage",
-  "Notdiensttage",
+  "Notdiensteinsaetze",
+  "Notdienstbonus_Einsaetze_Vormonat",
   "Notdienstbonus_EUR",
   "Grundlohn_Brutto_EUR",
+  "Ueberstunden_EUR",
+  "Zuschlaege_EUR",
   "Bruttolohn_Gesamt_EUR",
 ];
 
+/** Stunden mit Dezimalkomma aus Minuten: 10500 → "175,00" */
+const std = (min: number) => deNumber(min / 60);
+
 /**
- * Aylık DATEV-uyumlu Lohnjournal CSV (bulk — tüm mitarbeiter).
- * UTF-8 BOM ile başlar. Steuerberater'a e-posta veya paylaşım için hazır.
+ * Lohnjournal-CSV (alle Mitarbeiter eines Monats). UTF-8 BOM.
  */
 export function buildDatevMonthlyCsv(input: DatevBuildInput): string {
   const { year, month, rows } = input;
   const monatStr = `${pad2(month)}.${year}`;
+  const prefix = `${year}-${pad2(month)}-`;
 
   const lines: string[] = [];
   lines.push(HEADERS.join(";"));
 
   for (const r of rows) {
-    const workMin  = r.entries
-      .filter((e) => e.day_type === "arbeiten")
-      .reduce((s, e) => s + entryNetMinutes(e), 0);
-    const ndMin    = r.notdienst.reduce((s, n) => s + ndDurationMinutes(n), 0);
-    const workStd  = (workMin + ndMin) / 60;  // Notdienst Arbeitsstunden'e dahil
-
-    const urlaub   = r.entries.filter((e) => e.day_type === "urlaub").length;
-    const krank    = r.entries.filter((e) => e.day_type === "krank").length;
-    const ndTage   = r.notdienst.length;
-
-    const notdienstBonusEur = ndTage * r.notdienstBonus;
-    const grundlohnEur      = r.monatlicheSollstunden * r.stundenlohn;
-    // MVP: Bruttolohn = grundlohn + notdienstBonus (Überstunden ayrı satır yok)
-    const bruttoGesamt      = grundlohnEur + notdienstBonusEur;
+    const entries = r.entries.filter((e) => e.date.startsWith(prefix));
+    const stats = calcMonthStats({
+      entries,
+      ndEntries: r.notdienst.filter((n) => notdienstBelongsToMonth(n.date, year, month)),
+      feiertage: r.feiertage, year, month,
+      targetHoursPerMonth: r.settings.monthly_target_hours,
+    });
+    const ndDates = r.notdienst.map((n) => n.date);
+    const bd = bruttoForMonth({ entries, ndDates, settings: r.settings, feiertage: r.feiertage, year, month });
 
     const row = [
       csvEscape(r.personalNummer),
       csvEscape(r.nachname),
       csvEscape(r.vorname),
       csvEscape(monatStr),
-      deNumber(workStd),
-      String(urlaub),
-      String(krank),
-      String(ndTage),
-      deNumber(notdienstBonusEur),
-      deNumber(grundlohnEur),
-      deNumber(bruttoGesamt),
+      std(stats.workedMinPure),
+      std(stats.paidAbsenceMin),
+      std(stats.workedMin),
+      std(stats.ndMin),
+      String(stats.urlaubDays),
+      String(stats.krankDays),
+      String(stats.ndCount),
+      String(notdienstDaysForBilling(ndDates, year, month)),
+      deNumber(bd.notdienst_bonus),
+      deNumber(bd.base_pay),
+      deNumber(bd.overtime_pay),
+      deNumber(bd.night_shift_bonus + bd.sfn_zuschlag),
+      deNumber(bd.total_gross),
     ];
     lines.push(row.join(";"));
   }
 
-  const BOM = "﻿";
+  const BOM = "\uFEFF";
   return BOM + lines.join("\r\n");
 }
 

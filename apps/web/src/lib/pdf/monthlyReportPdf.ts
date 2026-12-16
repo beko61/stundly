@@ -11,7 +11,10 @@
  *   6. UNTERSCHRIFT (imza alanı)
  */
 
+import { calculateWorkDuration } from "@workly/shared";
 import type { TimeEntry } from "@workly/shared";
+import { calcMonthStats, dayStdMinsOf, DEFAULT_TARGET_HOURS_PER_MONTH } from "@/lib/utils/monthStats";
+import { nameParts } from "@/lib/utils/personName";
 import { makePdfTextSafe } from "./pdfSafe";
 import { addVorschauWatermark } from "./watermark";
 
@@ -45,6 +48,8 @@ export interface ProfileInfo {
   // Mitarbeiter
   vorname?:        string;
   nachname?:       string;
+  /** Registrierung speichert nur den vollen Namen — Fallback, wenn Vor-/Nachname leer sind */
+  full_name?:      string | null;
   personal_nr?:    string;
   abteilung?:      string;
   vorgesetzter?:   string;
@@ -66,22 +71,13 @@ export interface MonthlyReportInput {
   notdienst:  NotdienstEntry[];
   feiertage:  Record<string, string>;
   profile:    ProfileInfo;
-  /** Wochen-Soll: Mo-Do, Fr default (Hannover standard) */
-  standardTimes?: {
-    monThu: { startMin: number; pauseMin: number; endMin: number };
-    fri:    { startMin: number; pauseMin: number; endMin: number };
-  };
+  /** Soll pro Monat in Stunden (Vertrag > Lohn-Einstellung > 174) — dieselbe Zahl wie auf dem Bildschirm */
+  targetHoursPerMonth?: number;
 }
 
 // ───────────────────────────────────────────────────────────────
 // Yardımcı fonksiyonlar
 // ───────────────────────────────────────────────────────────────
-
-function timeToMins(t: string | null | undefined): number {
-  if (!t) return 0;
-  const [h, m] = t.split(":").map(Number);
-  return (h ?? 0) * 60 + (m ?? 0);
-}
 
 export function minsToTime(m: number): string {
   const sign  = m < 0 ? "-" : "";
@@ -95,107 +91,77 @@ export function pad2(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-function calcEntryMinutes(e: TimeEntry): number {
+/** "07:00:00" (DB) → "07:00" */
+export function hhmm(t: string | null | undefined): string {
+  return t ? t.slice(0, 5) : "--";
+}
+
+/** Name für Kopf und Unterschrift: Vor-/Nachname, sonst aus full_name */
+export function pdfPersonName(p: ProfileInfo): string {
+  const n = nameParts(p);
+  return [n.vorname, n.nachname].filter(Boolean).join(" ") || "Mitarbeiter";
+}
+
+function entryNetMins(e: TimeEntry): number {
   if (!e.start_time || !e.end_time) return 0;
-  const s = timeToMins(e.start_time);
-  let n = timeToMins(e.end_time) - s;
-  if (n < 0) n += 24 * 60; // overnight
-  return Math.max(0, n - (e.break_minutes ?? 0));
+  return calculateWorkDuration(e.start_time, e.end_time, e.break_minutes ?? 0).net_minutes;
 }
 
-function getDayStdMins(dow: number, std: NonNullable<MonthlyReportInput["standardTimes"]>): number {
-  if (dow === 0 || dow === 6) return 0; // hafta sonu
-  if (dow === 5) return std.fri.endMin - std.fri.startMin - std.fri.pauseMin;
-  return std.monThu.endMin - std.monThu.startMin - std.monThu.pauseMin;
+function ndMinsOf(nd: NotdienstEntry): number {
+  if (!nd.start_time || !nd.end_time) return 0;
+  return calculateWorkDuration(nd.start_time, nd.end_time, 0).net_minutes;
 }
-
-const DEFAULT_STD = {
-  monThu: { startMin: 7 * 60 + 45, pauseMin: 60, endMin: 17 * 60 },        // 07:45-17:00 mit 60 Pause = 8:15
-  fri:    { startMin: 7 * 60 + 45, pauseMin: 30, endMin: 14 * 60 + 30 },   // 07:45-14:30 mit 30 Pause = 6:15
-};
 
 // ───────────────────────────────────────────────────────────────
-// Aylık istatistik hesabı
+// Aylık istatistik — dieselbe Rechnung wie Bildschirm und Lohn (lib/utils/monthStats)
 // ───────────────────────────────────────────────────────────────
 
 export interface MonthStats {
-  arbeitstage:  number;
-  workedMins:   number;
-  standardMins: number;
-  diffMins:     number;
-  urlaub:       number;
-  krank:        number;
+  /** Mo–Fr ohne Feiertage */
+  arbeitstage:    number;
+  /** Arbeit = nur Arbeitszeit */
+  arbeitMins:     number;
+  /** Urlaub + Krank + Feiertag (bezahlte Abwesenheit, Mo–Fr 8h) */
+  bezahltAbwMins: number;
+  /** Ist = Arbeit + bezahlte Abwesenheit (ohne Notdienst) */
+  istMins:        number;
+  /** Soll (Vertrag/Lohn-Einstellung) */
+  standardMins:   number;
+  /** Ist + Notdienst − Soll */
+  diffMins:       number;
+  urlaub:         number;
+  krank:          number;
   notdienstCount: number;
-  ndPaid:       number;
-  feiertage:    number;
-  ndMins:       number;
+  ndPaid:         number;
+  feiertage:      number;
+  ndMins:         number;
 }
 
-export function calcMonthStats(input: Omit<MonthlyReportInput, "profile">): MonthStats {
-  const std = input.standardTimes ?? DEFAULT_STD;
-  const daysInMonth = new Date(input.year, input.month, 0).getDate();
-  const entryMap = new Map(input.entries.map(e => [e.date, e]));
-
-  let arbeitstage = 0;
-  let workedMins = 0;
-  let standardMins = 0;
-  let urlaub = 0;
-  let krank = 0;
-  let feiertage = 0;
-
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dateStr = `${input.year}-${pad2(input.month)}-${pad2(d)}`;
-    const dow = new Date(input.year, input.month - 1, d).getDay();
-    const e = entryMap.get(dateStr);
-    const isFeiertag = !!input.feiertage[dateStr];
-
-    if (dow !== 0 && dow !== 6 && !isFeiertag) {
-      arbeitstage++;
-      standardMins += getDayStdMins(dow, std);
-    }
-
-    if (isFeiertag) feiertage++;
-    if (!e) continue;
-
-    switch (e.day_type) {
-      case "arbeiten":
-        workedMins += calcEntryMinutes(e);
-        break;
-      case "urlaub":
-        urlaub++;
-        workedMins += getDayStdMins(dow, std);
-        break;
-      case "krank":
-        krank++;
-        workedMins += getDayStdMins(dow, std);
-        break;
-      case "feiertag":
-        // Bayramda saat eklemek yerine sadece flag (zaten standardMins'a kayıtlı)
-        break;
-    }
-  }
-
-  const ndMins = input.notdienst.reduce((sum, nd) => {
-    const start = timeToMins(nd.start_time);
-    let n = timeToMins(nd.end_time) - start;
-    if (n < 0) n += 24 * 60;
-    return sum + Math.max(0, n);
-  }, 0);
-
-  const notdienstCount = input.notdienst.length;
-  const ndPaid = input.notdienst.filter(nd => nd.erledigt || nd.bezahlt).length;
-
+export function pdfMonthStats(input: Omit<MonthlyReportInput, "profile">): MonthStats {
+  const prefix = `${input.year}-${pad2(input.month)}-`;
+  const r = calcMonthStats({
+    entries:   input.entries.filter(e => e.date.startsWith(prefix)),
+    ndEntries: input.notdienst.map(nd => ({
+      date: nd.date, start_time: nd.start_time || null, end_time: nd.end_time || null,
+      erledigt: !!(nd.erledigt || nd.bezahlt),
+    })),
+    feiertage: input.feiertage,
+    year: input.year, month: input.month,
+    targetHoursPerMonth: input.targetHoursPerMonth ?? DEFAULT_TARGET_HOURS_PER_MONTH,
+  });
   return {
-    arbeitstage,
-    workedMins,
-    standardMins,
-    diffMins: workedMins + ndMins - standardMins,
-    urlaub,
-    krank,
-    notdienstCount,
-    ndPaid,
-    feiertage,
-    ndMins,
+    arbeitstage:    r.workDaysInPeriod,
+    arbeitMins:     r.workedMinPure,
+    bezahltAbwMins: r.paidAbsenceMin,
+    istMins:        r.workedMin,
+    standardMins:   Math.round(r.targetMin),
+    diffMins:       Math.round(r.diffMin),
+    urlaub:         r.urlaubDays,
+    krank:          r.krankDays,
+    notdienstCount: r.ndCount,
+    ndPaid:         r.ndPaid,
+    feiertage:      r.feiertagDays,
+    ndMins:         r.ndMin,
   };
 }
 
@@ -277,17 +243,38 @@ export function drawUnterschrift(doc: PdfDoc, profile: ProfileInfo, y: number, m
 // Ana fonksiyon — PDF üret + indir
 // ───────────────────────────────────────────────────────────────
 
+/**
+ * Zeilen der Notdienst-Tabelle: echtes Datum (die Woche kann im Vormonat beginnen), nach Datum sortiert,
+ * Zeiten ohne Sekunden.
+ */
+export function notdienstRows(notdienst: readonly NotdienstEntry[]): Array<{
+  nd: NotdienstEntry; datum: string; tag: string; zeit: string; mins: number; paid: boolean;
+}> {
+  return [...notdienst]
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.start_time ?? "").localeCompare(b.start_time ?? ""))
+    .map((nd) => {
+      const [y = 0, m = 1, d = 1] = nd.date.split("-").map(Number);
+      return {
+        nd,
+        datum: `${pad2(d)}.${pad2(m)}.`,
+        tag:   TAGE_KURZ[new Date(y, m - 1, d).getDay()]!,
+        zeit:  `${hhmm(nd.start_time)}-${hhmm(nd.end_time)}`,
+        mins:  ndMinsOf(nd),
+        paid:  !!(nd.erledigt || nd.bezahlt),
+      };
+    });
+}
+
 /** Normal: speichert die Datei. vorschau: Wasserzeichen + Blob zurück (Basic, nur ansehen). */
 export async function generateMonthlyReportPDF(input: MonthlyReportInput, opts: { vorschau?: boolean } = {}): Promise<Blob | void> {
   const { default: jsPDF } = await import("jspdf");
 
-  const std = input.standardTimes ?? DEFAULT_STD;
-  const stats = calcMonthStats(input);
-  const gesamtMit = stats.workedMins + stats.ndMins;
+  const stats = pdfMonthStats(input);
+  const gesamtMit = stats.istMins + stats.ndMins;
   const daysInMonth = new Date(input.year, input.month, 0).getDate();
   const entryMap = new Map(input.entries.map(e => [e.date, e]));
 
-  const maName = [input.profile.vorname, input.profile.nachname].filter(Boolean).join(" ") || "Mitarbeiter";
+  const maName = pdfPersonName(input.profile);
 
   const heute = new Date();
   const heuteStr = `${pad2(heute.getDate())}.${pad2(heute.getMonth()+1)}.${heute.getFullYear()}`;
@@ -337,15 +324,19 @@ export async function generateMonthlyReportPDF(input: MonthlyReportInput, opts: 
     doc.setFont("helvetica", "bold"); doc.text(String(v2), L + 150, y);
     doc.setDrawColor(225); doc.setLineWidth(0.1); doc.line(L, y + 1.5, R, y + 1.5); y += 5.5;
   };
-  sumRow("Arbeitstage:", stats.arbeitstage, "Gearbeitet:", `${minsToTime(stats.workedMins)} Std`);
-  sumRow("Soll-Stunden:", `${minsToTime(stats.standardMins)} Std`, "Differenz:", `${stats.diffMins >= 0 ? "+" : ""}${minsToTime(stats.diffMins)}`);
+  sumRow("Arbeitstage:", stats.arbeitstage, "Soll-Stunden:", `${minsToTime(stats.standardMins)} Std`);
+  sumRow("Arbeit:", `${minsToTime(stats.arbeitMins)} Std`, "Urlaub/Krank/Feiertag:", `${minsToTime(stats.bezahltAbwMins)} Std`);
+  sumRow("Ist (ohne Notdienst):", `${minsToTime(stats.istMins)} Std`, "Differenz:", `${stats.diffMins >= 0 ? "+" : ""}${minsToTime(stats.diffMins)}`);
   sumRow("Notdienst:", `${stats.notdienstCount}x  (${minsToTime(stats.ndMins)} Std)`, "davon bezahlt:", `${stats.ndPaid} / ${stats.notdienstCount}`);
   sumRow("Urlaub:", `${stats.urlaub} Tage`, "Krank:", `${stats.krank} Tage`);
-  sumRow("Feiertage:", `${stats.feiertage} Tage`, "GESAMT mit Nd:", `${minsToTime(gesamtMit)} Std`);
+  sumRow("Feiertage:", `${stats.feiertage} Tage`, "Ist mit Notdienst:", `${minsToTime(gesamtMit)} Std`);
+  doc.setFontSize(7); doc.setFont("helvetica", "normal"); doc.setTextColor(110);
+  doc.text("Arbeit = erfasste Arbeitszeit. Ist = Arbeit + bezahlte Abwesenheit (Urlaub/Krank/Feiertag je Werktag 8 Std). Differenz = Ist + Notdienst - Soll.", L + 2, y, { maxWidth: CW - 4 });
+  doc.setTextColor(0); y += 4;
   y += 4;
 
   // ===== TAGESÜBERSICHT =====
-  secTitle("TAGESUEBERSICHT");
+  secTitle("TAGESÜBERSICHT");
   const cx = [L + 1, L + 18, L + 30, L + 72, L + 96, L + 120, L + 150];
   const thRow = () => {
     doc.setFillColor(235, 235, 235); doc.rect(L, y - 4, CW, 5.5, "F");
@@ -372,7 +363,7 @@ export async function generateMonthlyReportPDF(input: MonthlyReportInput, opts: 
     if (e?.day_type === "arbeiten")     status = "Arbeiten";
     else if (e?.day_type === "urlaub")  status = "Urlaub";
     else if (e?.day_type === "krank")   status = "Krank";
-    else if (isFeiertag || e?.day_type === "feiertag") status = "Feiertag";
+    else if (e?.day_type === "feiertag" || (isFeiertag && !e)) status = "Feiertag";
     else if (weekend) status = "Wochenende";
 
     if (weekend) {
@@ -387,9 +378,9 @@ export async function generateMonthlyReportPDF(input: MonthlyReportInput, opts: 
 
     const showTimes = e?.day_type === "arbeiten" && e.start_time;
     if (showTimes && e) {
-      doc.text(e.start_time ?? "-", cx[3]!, y);
+      doc.text(hhmm(e.start_time), cx[3]!, y);
       doc.text(e.break_minutes != null ? `${pad2(Math.floor(e.break_minutes/60))}:${pad2(e.break_minutes%60)}` : "-", cx[4]!, y);
-      doc.text(e.end_time ?? "-", cx[5]!, y);
+      doc.text(hhmm(e.end_time), cx[5]!, y);
     } else {
       doc.text("-", cx[3]!, y); doc.text("-", cx[4]!, y); doc.text("-", cx[5]!, y);
     }
@@ -397,9 +388,9 @@ export async function generateMonthlyReportPDF(input: MonthlyReportInput, opts: 
     // Std column
     let dStd = "";
     if (status === "Arbeiten" && e) {
-      dStd = minsToTime(calcEntryMinutes(e));
+      dStd = minsToTime(entryNetMins(e));
     } else if (status === "Urlaub" || status === "Krank" || status === "Feiertag") {
-      dStd = minsToTime(getDayStdMins(dow, std));
+      dStd = minsToTime(dayStdMinsOf(dateStr));
     }
     doc.setFont("helvetica", "bold");
     doc.text(dStd || "-", cx[6]!, y);
@@ -411,14 +402,14 @@ export async function generateMonthlyReportPDF(input: MonthlyReportInput, opts: 
   checkPage(8);
   doc.setDrawColor(80); doc.setLineWidth(0.3); doc.line(L, y - 1, R, y - 1); y += 3;
   doc.setFontSize(8.5); doc.setFont("helvetica", "bold");
-  doc.text("Summe Arbeitszeit (ohne Notdienst):", cx[0]!, y);
-  doc.text(`${minsToTime(stats.workedMins)} Std`, cx[6]! - 4, y);
+  doc.text("Summe Ist (ohne Notdienst):", cx[0]!, y);
+  doc.text(`${minsToTime(stats.istMins)} Std`, cx[6]! - 4, y);
   y += 8;
 
   // ===== NOTDIENST-DETAILS =====
   if (input.notdienst.length > 0) {
     checkPage(20);
-    secTitle(`NOTDIENST-DETAILS (${input.notdienst.length} Einsaetze)`);
+    secTitle(`NOTDIENST-DETAILS (${input.notdienst.length} Einsätze)`);
     const nx = [L + 1, L + 16, L + 28, L + 58, L + 74, L + 92];
     doc.setFillColor(235, 235, 235); doc.rect(L, y - 4, CW, 5.5, "F");
     doc.setFontSize(7.5); doc.setFont("helvetica", "bold"); doc.setTextColor(40);
@@ -427,24 +418,15 @@ export async function generateMonthlyReportPDF(input: MonthlyReportInput, opts: 
     doc.setTextColor(0); y += 5.5;
     doc.setFontSize(7.5);
 
-    let ndSum = 0;
-    for (const nd of input.notdienst) {
+    for (const row of notdienstRows(input.notdienst)) {
       checkPage(9);
-      const sMin = timeToMins(nd.start_time);
-      let durMin = timeToMins(nd.end_time) - sMin;
-      if (durMin < 0) durMin += 24 * 60;
-      ndSum += durMin;
-      const std = minsToTime(durMin);
-      const dateParts = nd.date.split("-");
-      const dayNum = parseInt(dateParts[2] ?? "1", 10);
-      const dow = new Date(input.year, input.month - 1, dayNum).getDay();
-      const paid = nd.erledigt ?? nd.bezahlt ?? false;
+      const { nd, paid } = row;
 
       doc.setFont("helvetica", "normal");
-      doc.text(`${pad2(dayNum)}.${pad2(input.month)}.`, nx[0]!, y);
-      doc.text(TAGE_KURZ[dow]!, nx[1]!, y);
-      doc.text(`${nd.start_time || "--"}-${nd.end_time || "--"}`, nx[2]!, y);
-      doc.setFont("helvetica", "bold"); doc.text(std, nx[3]!, y);
+      doc.text(row.datum, nx[0]!, y);
+      doc.text(row.tag, nx[1]!, y);
+      doc.text(row.zeit, nx[2]!, y);
+      doc.setFont("helvetica", "bold"); doc.text(minsToTime(row.mins), nx[3]!, y);
       doc.setFont("helvetica", "normal");
       if (paid) doc.setTextColor(20, 120, 40); else doc.setTextColor(200, 50, 40);
       doc.text(paid ? "JA" : "NEIN", nx[4]!, y);
@@ -458,7 +440,7 @@ export async function generateMonthlyReportPDF(input: MonthlyReportInput, opts: 
     doc.setDrawColor(80); doc.setLineWidth(0.3); doc.line(L, y - 1, R, y - 1); y += 3;
     doc.setFont("helvetica", "bold"); doc.setFontSize(8.5);
     doc.text("Summe Notdienst:", nx[0]!, y);
-    doc.text(`${minsToTime(ndSum)} Std   (${stats.ndPaid} bezahlt, ${stats.notdienstCount - stats.ndPaid} offen)`, nx[3]! - 2, y);
+    doc.text(`${minsToTime(stats.ndMins)} Std   (${stats.ndPaid} bezahlt, ${stats.notdienstCount - stats.ndPaid} offen)`, nx[3]! - 2, y);
     y += 8;
   }
 

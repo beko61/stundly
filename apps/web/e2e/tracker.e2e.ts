@@ -234,7 +234,8 @@ test("Handy: Nach-oben-Button nur auf Zeit; Urlaubsantrag: PDF geht ans Teilen-M
     expect(m.x).toBeGreaterThanOrEqual(0);
     expect(m.x + m.width).toBeLessThanOrEqual(width);
     if (process.env["SHOT"]) await page.screenshot({ path: `${process.env["SHOT"]}/menu_${width}.png` });
-    await page.getByRole("heading", { name: "Zeiterfassung" }).click();
+    // Tippen daneben (freier Rand links) schließt — die Überschrift scrollt seit 16.12 mit und ist unten nicht mehr sichtbar
+    await page.mouse.click(4, 300);
     await expect(kontakt).toHaveCount(0);
 
     await hoch.click();

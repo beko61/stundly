@@ -5,6 +5,7 @@ import { useState, useRef, useEffect } from "react";
 import type { TimeEntry } from "@workly/shared";
 import { useModalA11y } from "@/hooks/useModalA11y";
 import { shrinkImage } from "@/lib/scan/shrinkImage";
+import { validateWorkTimes } from "@/lib/validation/timeEntry";
 
 // DSGVO Art. 6 (1) a — Einwilligung für OCR-Verarbeitung durch Anthropic (USA).
 // v1 Schema: `{ granted: true, timestamp: ISO }`. Erneute Änderung → v2 key.
@@ -65,6 +66,11 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
   const galleryRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { setConsent(loadConsent()); }, []);
+  // Seite dahinter nicht mitscrollen, solange das Fenster offen ist (Audit 16.12.2026)
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, []);
 
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -135,7 +141,8 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
     let skipped = 0;
     let failed = 0;
     for (const e of result.eintraege) {
-      if (!e.datum || e.datum === "unbekannt" || !e.beginn || !e.ende) { skipped++; continue; }
+      if (!e.datum || e.datum === "unbekannt" || !e.beginn || !e.ende
+        || validateWorkTimes(e.beginn, e.ende, e.pause_minuten ?? 0)) { skipped++; continue; }
       const r = await onCreate({
         date:           e.datum,
         day_type:       "arbeiten",
@@ -151,7 +158,7 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
 
     if (skipped || failed) {
       alert(`${count} Einträge übernommen` +
-        (skipped ? `, ${skipped} übersprungen (Datum/Zeiten unvollständig)` : "") +
+        (skipped ? `, ${skipped} übersprungen (Datum/Zeiten unvollständig oder ungültig)` : "") +
         (failed ? `, ${failed} fehlgeschlagen` : "") + ".");
     }
     setApplied(count);

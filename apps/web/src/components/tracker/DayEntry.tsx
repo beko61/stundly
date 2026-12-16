@@ -150,14 +150,23 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
   return (
     <>
       <div ref={rowRef} className="day-entry" style={{
-        opacity: isWeekend && !entry && ndEntries.length===0 && !rufbereitschaft ? 0.55 : 1, ...borderStyle,
+        // Leeres Wochenende: zurückgenommen über die Fläche, nicht über Deckkraft — Text bleibt ≥ 4,5:1 (Audit 16.12.2026)
+        ...(isWeekend && !entry && ndEntries.length===0 && !rufbereitschaft ? { background: "var(--bg)" } : {}), ...borderStyle,
         // Rufbereitschafts-Woche: Streifen links bleibt, Zeile selbst nicht getönt (Nutzerwunsch 11.12.2026)
         ...(rufbereitschaft ? { boxShadow: "inset 4px 0 0 var(--orange)" } : {}),
       }}>
         {/* Main row */}
-        <div style={{ display:"flex", alignItems:"center", padding:"12px 14px", gap:12, cursor: locked ? "default" : "pointer" }}
+        {/* Mit Tastatur erreichbar (Enter/Leertaste); Fokus kehrt nach dem Fenster hierher zurück (useModalA11y) */}
+        <div style={{ display:"flex", alignItems:"center", padding:"12px 14px", gap:12, cursor: locked ? "default" : "pointer",
+            outlineOffset:-3 /* Fokusrahmen innen — .day-entry schneidet (overflow:hidden) außen ab */ }}
           title={locked ? "Monat von deiner Firma freigegeben — Änderungen nur durch die Firma" : undefined}
-          onClick={() => { if (!locked) setModalOpen(true); }}>
+          role={locked ? undefined : "button"}
+          tabIndex={locked ? undefined : 0}
+          onClick={() => { if (!locked) setModalOpen(true); }}
+          onKeyDown={e => {
+            if (locked || e.target !== e.currentTarget) return; // Enter auf "×" nicht weiterreichen
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setModalOpen(true); }
+          }}>
           {/* Tageszahl und Wochentag gleich groß (Nutzerwunsch 11.11.2026) */}
           <div style={{ fontFamily:"var(--font-sans),sans-serif", fontSize:16, fontWeight:600, lineHeight:"22px",
             color: isToday?"var(--accent2)":"var(--muted)", width:24, textAlign:"center", flexShrink:0, alignSelf:"flex-start",
@@ -185,7 +194,7 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
             ) : isFeiertag ? (
               <div style={{ marginTop:1 }}>
                 <span style={{ fontSize:14, fontWeight:600, color:"var(--yellow)" }}>Feiertag</span>
-                <span style={{ fontSize:12, color:"var(--yellow)", marginLeft:6, opacity:0.8 }}>{feiertag}</span>
+                <span style={{ fontSize:12, color:"var(--yellow)", marginLeft:6 }}>{feiertag}</span>
                 {isAutoHoliday && netHours && getDayStdMins(date) > 0 && (
                   <span style={{ fontSize:12, color:"var(--muted)", marginLeft:8 }}>
                     · Soll {netHours}
@@ -414,7 +423,7 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
             Nutzerwunsch 19.11.2026: Freitag ohne Stunden → Notdienst muss trotzdem gehen) */}
         {ndEntries.length < 6 && !ndLocked && (
           <button onClick={e => { e.stopPropagation(); setNdModal("new"); }}
-            style={{ width:"calc(100% - 28px)", margin:"0 14px 12px", padding:"7px",
+            style={{ width:"calc(100% - 28px)", margin:"0 14px 12px", padding:"7px", minHeight:44,
               background:"transparent", border:"1px dashed var(--orange)", borderRadius:6,
               color:"var(--orange)", fontSize:12, fontWeight:600, cursor:"pointer",
               fontFamily:"var(--font-sans),sans-serif" }}>

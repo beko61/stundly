@@ -65,7 +65,7 @@ export function MonthNav() {
 
         {/* Steht neben dem Titel, damit nichts springt, wenn der Knopf im aktuellen Monat fehlt */}
         {!isCurrentMonth && (
-          <button type="button" onClick={goToday} className="btn btn-secondary" style={{ padding: "6px 14px", minHeight: 36, marginLeft: "auto" }}>
+          <button type="button" onClick={goToday} className="btn btn-secondary" style={{ padding: "6px 14px", minHeight: 44, marginLeft: "auto" }}>
             Heute
           </button>
         )}
@@ -84,9 +84,10 @@ export function MonthNav() {
           </select>
 
           <div className="month-switch">
-            <button type="button" onClick={prev} aria-label="Vorheriger Monat">‹</button>
+            {/* 44px Tippfläche: Rahmen des Felds (1px) sonst abgezogen → 42px (Audit 16.12.2026) */}
+            <button type="button" onClick={prev} aria-label="Vorheriger Monat" style={{ height: 44, margin: "-1px 0" }}>‹</button>
             <span>{MONTHS[month - 1]}</span>
-            <button type="button" onClick={next} aria-label="Nächster Monat">›</button>
+            <button type="button" onClick={next} aria-label="Nächster Monat" style={{ height: 44, margin: "-1px 0" }}>›</button>
           </div>
         </div>
       </div>

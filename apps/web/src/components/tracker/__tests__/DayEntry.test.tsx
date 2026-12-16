@@ -57,3 +57,34 @@ describe("DayEntry — Rufbereitschaft", () => {
     expect(screen.queryByText("Rufbereitschaft")).toBeNull();
   });
 });
+
+describe("DayEntry — Tastatur und Kontrast (Audit 16.12.2026)", () => {
+  it("Tageszeile ist fokussierbar und öffnet mit Enter bzw. Leertaste das Fenster", () => {
+    renderDay();
+    const row = screen.getByRole("button", { name: /Freitag/ });
+    expect(row.tabIndex).toBe(0);
+    fireEvent.keyDown(row, { key: "Enter" });
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("Leertaste öffnet ebenfalls", () => {
+    renderDay();
+    fireEvent.keyDown(screen.getByRole("button", { name: /Freitag/ }), { key: " " });
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("gesperrter Monat: Zeile nicht als Knopf, kein Fenster", () => {
+    const { container } = renderDay({ locked: true });
+    expect(screen.queryByRole("button", { name: /Freitag/ })).toBeNull();
+    const main = container.querySelector(".day-entry > div") as HTMLElement;
+    fireEvent.keyDown(main, { key: "Enter" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("leeres Wochenende ohne Deckkraft-Abdunklung (Text bleibt lesbar)", () => {
+    const { container } = renderDay({ date: "2026-11-21", dayOfWeek: 6 });
+    const row = container.querySelector(".day-entry") as HTMLElement;
+    expect(row.style.opacity).toBe("");
+    expect(row.style.background).toBe("var(--bg)");
+  });
+});

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   DAY_TYPES,
   DAY_TYPE_LABELS,
@@ -15,6 +15,7 @@ import { useModalA11y } from "@/hooks/useModalA11y";
 import { usePlan } from "@/hooks/usePlan";
 import { PlusSheet } from "@/components/plan/PlusSheet";
 import { isOffline } from "@/lib/offline/network";
+import { validateWorkTimes } from "@/lib/validation/timeEntry";
 
 /**
  * §4 ArbZG — Pausenregelung. Brutto Arbeitszeit bazlı (konservatif):
@@ -110,6 +111,12 @@ export function TimeEntryModal({ date, dayOfWeek, feiertag, entry, previousEntry
 
   const needsTime  = dayType === DAY_TYPES.ARBEITEN || dayType === DAY_TYPES.NOTDIENST;
 
+  // Seite dahinter nicht mitscrollen, solange das Fenster offen ist (Audit 16.12.2026)
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, []);
+
   // §4 ArbZG uyarısı — brutto süreye göre gerekli pause
   const pauseCheck = useMemo(() => {
     if (!needsTime) return null;
@@ -146,6 +153,11 @@ export function TimeEntryModal({ date, dayOfWeek, feiertag, entry, previousEntry
 
   async function handleSave() {
     setError(null);
+    // Pause/Beginn/Ende prüfen (Audit #1) — gleiche Regeln wie Migration 047 in der DB
+    if (needsTime) {
+      const invalid = validateWorkTimes(startTime, endTime, breakMinutes);
+      if (invalid) { setError(invalid); return; }
+    }
     // Basic: ohne Internet nicht speichern (Offline-Modus ist Plus)
     if (isOffline() && !plan.can("offline")) {
       setError("Keine Internetverbindung — bitte mit Netz erneut speichern.");
@@ -236,11 +248,13 @@ export function TimeEntryModal({ date, dayOfWeek, feiertag, entry, previousEntry
 
           {/* Day type */}
           <div>
-            <label className="label">Typ</label>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <div className="label" id="te-type-label">Typ</div>
+            <div role="group" aria-labelledby="te-type-label" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {DAY_TYPE_OPTIONS.map(([value, label]) => (
                 <button
                   key={value}
+                  type="button"
+                  aria-pressed={dayType === value}
                   onClick={() => setDayType(value)}
                   style={{
                     padding: "6px 12px", borderRadius: 6, cursor: "pointer",
@@ -261,18 +275,18 @@ export function TimeEntryModal({ date, dayOfWeek, feiertag, entry, previousEntry
             <>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <div>
-                  <label className="label">Beginn</label>
-                  <input className="input" type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
+                  <label className="label" htmlFor="te-start">Beginn</label>
+                  <input id="te-start" className="input" type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
                 </div>
                 <div>
-                  <label className="label">Ende</label>
-                  <input className="input" type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+                  <label className="label" htmlFor="te-end">Ende</label>
+                  <input id="te-end" className="input" type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
                 </div>
               </div>
 
               <div>
-                <label className="label">Pause (Minuten)</label>
-                <input className="input" type="number" min={0} max={240} inputMode="numeric"
+                <label className="label" htmlFor="te-pause">Pause (Minuten)</label>
+                <input id="te-pause" className="input" type="number" min={0} max={240} inputMode="numeric"
                   value={breakMinutes} onChange={(e) => setBreakMinutes(parseInt(e.target.value, 10) || 0)} />
                 {pauseCheck && (
                   <div
@@ -344,8 +358,9 @@ export function TimeEntryModal({ date, dayOfWeek, feiertag, entry, previousEntry
           )}
 
           <div>
-            <label className="label">Notiz (optional)</label>
+            <label className="label" htmlFor="te-note">Notiz (optional)</label>
             <textarea
+              id="te-note"
               className="input"
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -356,7 +371,7 @@ export function TimeEntryModal({ date, dayOfWeek, feiertag, entry, previousEntry
           </div>
 
           {error && (
-            <p style={{ color: "var(--red)", fontSize: 14, background: "color-mix(in srgb, var(--red) 10%, transparent)", padding: "10px 12px", borderRadius: 6 }}>
+            <p role="alert" style={{ color: "var(--red)", fontSize: 14, background: "color-mix(in srgb, var(--red) 10%, transparent)", padding: "10px 12px", borderRadius: 6 }}>
               {error}
             </p>
           )}

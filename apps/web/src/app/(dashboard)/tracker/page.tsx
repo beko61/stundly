@@ -13,12 +13,14 @@ import { WelcomeBanner } from "@/components/ui/WelcomeBanner";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
   useTimeEntriesQuery,
+  useTimeEntriesRangeQuery,
   useCreateTimeEntry,
   useUpdateTimeEntry,
   useDeleteTimeEntry,
 } from "@/hooks/queries/useTimeEntries";
 import { useNotdienstEntriesQuery } from "@/hooks/queries/useNotdienstEntries";
 import { useCompanyMembership } from "@/hooks/queries/useCompanyMembership";
+import { useSalarySettingsQuery } from "@/hooks/queries/useSalarySettings";
 import { getFeiertage } from "@/lib/utils/feiertage";
 import { notdienstLoadRange, notdienstMonthOf } from "@/lib/utils/weekMonth";
 import { monthKey, useEntryCorrections, useMonthClosings, useMyRota } from "@/hooks/queries/useCompanyWorkflow";
@@ -36,10 +38,9 @@ export default function TrackerPage() {
   const { year, month } = useTrackerStore();
   const entriesQ = useTimeEntriesQuery(year, month);
   const { data: entries = [], refetch } = entriesQ;
-  // isPending statt isLoading: solange die Session lädt, ist die Query deaktiviert (isLoading=false) —
-  // die Liste blitzte kurz auf, wurde dann vom Skeleton ersetzt und neu aufgebaut; ein schon
-  // geöffnetes Notdienst-Fenster ging dabei verloren (E2E gefunden).
-  const loading = entriesQ.isPending;
+  // Ladezustand: siehe queriesReady/pageReady unten (isPending statt isLoading: solange die Session
+  // lädt, ist die Query deaktiviert (isLoading=false) — die Liste blitzte kurz auf, wurde dann vom
+  // Skeleton ersetzt und neu aufgebaut; ein schon geöffnetes Notdienst-Fenster ging dabei verloren).
   // Notdienst des Monats (±1 Woche) — eine Query für alle Tageszeilen; gleicher Key wie
   // MonthlySummary/NotdienstWeekly → dedupliziert, kein Extra-Request.
   const ndRange = useMemo(() => notdienstLoadRange(year, month), [year, month]);
@@ -58,9 +59,13 @@ export default function TrackerPage() {
   // isLoading=false — der Scroll lief dann zu früh.
   const queriesReady = !entriesQ.isPending && !ndQ.isPending;
   // Firmen-Mitarbeiter: Notdienst-"Bezahlt" setzt die Firma, freigegebene Monate sind gesperrt (Migration 033)
-  const paidByCompany = !!useCompanyMembership().data?.isCompanyEmployee;
+  const membershipQ = useCompanyMembership();
+  const paidByCompany = !!membershipQ.data?.isCompanyEmployee;
   const closingsQ = useMonthClosings(paidByCompany);
   const correctionsQ = useEntryCorrections(paidByCompany);
+  // Gleiche Queries wie MonthlySummary (dedupliziert) — nur um zu wissen, wann alles da ist.
+  const yearQ = useTimeEntriesRangeQuery(`${year}-01-01`, `${year}-12-31`);
+  const salaryQ = useSalarySettingsQuery(year);
   const isApproved = (y: number, m: number) => closingsQ.data?.get(monthKey(y, m))?.status === "approved";
   const monthLocked = paidByCompany && isApproved(year, month);
   // Rufbereitschafts-Wochen dieses Monats → Tageszeilen markieren (oben im Hinweis allein wurde sie übersehen)
@@ -149,6 +154,14 @@ export default function TrackerPage() {
 
   const dataReady = queriesReady && bundeslandReady;
 
+  // Audit 16.12.2026 (#18, CLS bis 0,57): Kennzahlen, Notdienst-Karte, Firmen-Leiste und Hinweis
+  // erschienen nacheinander, schoben die Liste ~220px nach unten und zeigten erst falsche Werte
+  // (−70h → −65h 30m). Jetzt: Platzhalter, bis alles geladen ist, dann alles in einem Schritt.
+  // Offline pausierte Queries (fetchStatus "paused") blockieren nicht — sonst bliebe die Seite leer.
+  const settled = (q: { isPending: boolean; fetchStatus?: string }) => !q.isPending || q.fetchStatus === "paused";
+  const pageReady = queriesReady && settled(membershipQ) && settled(yearQ) && settled(salaryQ)
+    && (!paidByCompany || (settled(closingsQ) && settled(correctionsQ)));
+
   const today    = new Date();
   // Lokales Datum — toISOString() ist UTC und lieferte in DE zwischen 0 und 2 Uhr "gestern".
   const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
@@ -157,7 +170,7 @@ export default function TrackerPage() {
   // sind. Vorher luden NotdienstWeekly + jede Tageszeile nach dem Scroll nach, der Inhalt
   // darüber wuchs und "heute" rutschte aus dem Bild.
   useEffect(() => {
-    if (!dataReady) return;
+    if (!dataReady || !pageReady) return;
     const isCurrentMonth = year === today.getFullYear() && month === today.getMonth() + 1;
     if (!isCurrentMonth) return;
     // Layout settle olduktan sonra scroll
@@ -168,7 +181,7 @@ export default function TrackerPage() {
     return () => clearTimeout(timer);
   // intentionally only on readiness change + month/year change
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dataReady, year, month]);
+  }, [dataReady, pageReady, year, month]);
 
   const feiertage = useMemo(() => getFeiertage(year, bundesland), [year, bundesland]);
 
@@ -188,6 +201,14 @@ export default function TrackerPage() {
   return (
     <>
       <MonthNav />
+      {!pageReady && (
+        <div className="summary-wrapper" aria-hidden="true">
+          <Skeleton fullWidth height={160} radius={10} />
+        </div>
+      )}
+      {/* Schon gemountet, aber erst sichtbar, wenn alles da ist: die Kinder ermitteln ihre
+          Session/Queries selbst — sonst erschienen sie nach dem Platzhalter noch einmal versetzt. */}
+      <div hidden={!pageReady}>
       <MonthlySummary feiertage={feiertage} />
       {paidByCompany && <CompanyMonthBar year={year} month={month} />}
       {sampleCount > 0 && (
@@ -228,17 +249,21 @@ export default function TrackerPage() {
       <WelcomeBanner
         storageKey="stundly_tracker_welcome"
         title="Willkommen bei Stundly!"
-        text="Tippe auf den heutigen Tag (hervorgehoben), prüfe die Zeiten und speichere — das ist dein erster Eintrag. Tipp: Unter Profil & Settings → 'Monatsbefüllung & Berichte' füllst du das ganze Jahr mit einem Klick."
+        text={"Tippe auf den heutigen Tag (hervorgehoben), prüfe die Zeiten und speichere — das ist dein erster Eintrag."
+          // Jahres-Befüllung ist bei Firmenkonten ausgeschaltet (AutoFillReports)
+          + (paidByCompany ? "" : " Tipp: Unter Profil → 'Jahres-Befüllung' füllst du das ganze Jahr mit einem Klick.")}
         cta="Los geht's"
       />
+      </div>
 
       {/*
         Befüllen / PDF butonları artık Settings → "Monatsbefüllung & Berichte"
         kartında. Tracker sayfası sade ve uzun listeye odaklı tutuluyor.
       */}
 
-      <div style={{ padding: "14px 16px 0", maxWidth: 960, margin: "0 auto" }}>
-        {loading ? (
+      {/* key: Platzhalter und Liste sind getrennte Elemente — sonst zählt der Browser den Wechsel als Verschiebung */}
+      <div key={pageReady ? "list" : "skeleton"} style={{ padding: "14px 16px 0", maxWidth: 960, margin: "0 auto" }}>
+        {!pageReady ? (
           <div
             role="status"
             aria-label="Einträge werden geladen"

@@ -16,7 +16,7 @@ const box: React.CSSProperties = {
   display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap",
 };
 const btn: React.CSSProperties = {
-  padding: "8px 12px", borderRadius: 10, fontSize: 12, fontWeight: 600, cursor: "pointer",
+  padding: "8px 12px", minHeight: 44, borderRadius: 10, fontSize: 12, fontWeight: 600, cursor: "pointer",
   fontFamily: "var(--font-sans),sans-serif", border: "1px solid var(--border)", background: "var(--surface2)", color: "var(--text)",
 };
 const tint = (c: string): React.CSSProperties => ({

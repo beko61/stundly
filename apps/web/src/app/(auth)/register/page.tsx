@@ -1,5 +1,6 @@
 "use client";
 
+import { passwordError, PASSWORD_HINT } from "@/lib/validation/password";
 import { Icon } from "@/components/ui/Icon";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -71,15 +72,6 @@ function RegisterForm() {
   const [companyName, setCompanyName]   = useState<string | null>(null);
   const [source, setSource]             = useState(referredBy ? "kollege" : "");
 
-  // P1 fix — Password strength: min 8 karakter (wie Passwort ändern/zurücksetzen, schemas.ts) + en az 1 rakam veya
-  // özel karakter. Payroll-adjacent SaaS için 6 karakter compliance riski.
-  function passwordStrengthError(pw: string): string | null {
-    if (pw.length < 8) return "Passwort muss mindestens 8 Zeichen lang sein.";
-    if (!/[0-9]/.test(pw) && !/[^A-Za-z0-9]/.test(pw)) {
-      return "Passwort muss mindestens eine Zahl oder ein Sonderzeichen enthalten.";
-    }
-    return null;
-  }
 
   // Davet linki varsa şirket adını çek (UI'da göster)
   useEffect(() => {
@@ -108,7 +100,7 @@ function RegisterForm() {
     }
 
     // P1 fix — Password strength server-side signup öncesi
-    const pwErr = passwordStrengthError(password);
+    const pwErr = passwordError(password);
     if (pwErr) {
       setError(pwErr);
       setLoading(false);
@@ -281,7 +273,7 @@ function RegisterForm() {
             autoComplete="new-password"
           />
           <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>
-            Mindestens 8 Zeichen, mit mindestens einer Zahl oder einem Sonderzeichen.
+            {PASSWORD_HINT}
           </p>
         </div>
 

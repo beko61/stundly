@@ -8,7 +8,7 @@ import {
 describe("createEmployeeSchema", () => {
   const valid = {
     email:     "test@example.com",
-    password:  "supersecret",
+    password:  "supersecret1",
     full_name: "Ali Yildiz",
     role:      "employee" as const,
   };
@@ -38,6 +38,11 @@ describe("createEmployeeSchema", () => {
     const r = createEmployeeSchema.safeParse({ ...valid, email: "not-an-email" });
     expect(r.success).toBe(false);
     if (!r.success) expect(r.error.flatten().fieldErrors.email).toBeTruthy();
+  });
+
+  it("Passwort ohne Zahl/Sonderzeichen → reddedilir (gemeinsame Regel)", () => {
+    const r = createEmployeeSchema.safeParse({ ...valid, password: "nurbuchstaben" });
+    expect(r.success).toBe(false);
   });
 
   it("Password çok kısa", () => {

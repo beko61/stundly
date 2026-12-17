@@ -53,7 +53,7 @@ export function MonthNav() {
   };
 
   return (
-    <div className="page-header page-header-contained">
+    <div className="page-header page-header-contained page-header-sticky">
       <div style={{
         display:        "flex",
         justifyContent: "space-between",

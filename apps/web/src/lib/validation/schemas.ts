@@ -16,6 +16,7 @@
  *  - Prompt injection / SQL injection için ilk katman
  */
 
+import { passwordError } from "./password";
 import { z } from "zod";
 
 const emailSchema = z
@@ -42,8 +43,10 @@ export const createEmployeeSchema = z.object({
   email:     emailSchema,
   password:  z
     .string({ required_error: "Passwort fehlt" })
-    .min(8, { message: "Passwort muss mindestens 8 Zeichen haben" })
-    .max(200, { message: "Passwort zu lang" }),
+    .superRefine((pw, ctx) => {
+      const err = passwordError(pw);
+      if (err) ctx.addIssue({ code: z.ZodIssueCode.custom, message: err });
+    }),
   full_name: nonEmptyName,
   role:      z.enum(["employee", "company_admin"], {
     errorMap: () => ({ message: "Role muss 'employee' oder 'company_admin' sein" }),

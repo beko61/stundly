@@ -1,3 +1,13 @@
+## 2026-12-17 (260) – v0.121.0: Kullanıcı kararları (denetim 16.12): Kündigungsbutton, AGB §5/§7, Chef, Eintrittsmonat, Passwort-Regel
+
+Kullanıcı kararları 17.12: 1 Notdienst Gehalt-Überstunden'e girmesin (böyle kalsın) · 2 Zeit ay şeridi sabit kalsın · 3 Chef saat girmek zorunda değil · 4 mantıklı olanı test et · 5 nasıl olmalı · 6 çıkış düğmesi olsun · 7 doğru kural · 8 sen belirle · 9 şifre kuralı her yerde · 10 bilmiyorum.
+- § 312k BGB: "Verträge hier kündigen" (footer her sayfa, auth, Profil, Firma-Abrechnung) → /kuendigen (Art/Grund, Name+E-Mail, Vertrag, Zeitpunkt, Bestätigungs-E-Mail) → "jetzt kündigen" → Beleg mit Datum/Uhrzeit + Drucken; Mail an Kunde + info@; Stripe cancel_at_period_end wenn Abo gefunden. Migration 049 (kuendigungen) — kullanıcı çalıştıracak.
+- AGB §5 = koddaki kural (Basic dauerhaft kostenlos, Plus TRIAL_DAYS Tage ohne Karte, endet automatisch; Beta bis BETA_END + dauerhaft BETA_DISCOUNT_PCT % weniger); §7 nach § 309 Nr. 9 BGB (Verbraucher: danach unbefristet, 1 Monat kündbar); Stand Dezember 2026. Testzeit-Texte (billing/success "automatisch abgerechnet" falsch, Vergleich, onboarding, Startseite, Willkommensmail) vereinheitlicht.
+- Firma: Chef ohne eigene Einträge nicht in Lohn/Monatsauswertung/DATEV/Dashboard/Team-Digest/Mitarbeiterliste (mit Einträgen oder Vormonat-Notdienst → erscheint); Eintrittsmonat anteiliges Soll (wie Austritt; Einträge vor joined_at → volles Soll); DATEV/PDF-Soll = Lohn (memberSoll).
+- Passwort: eine Regel (lib/validation/password: 8–72 Zeichen, Zahl oder Sonderzeichen) in Registrieren, Zurücksetzen, Ändern, API, Mitarbeiter anlegen; Generieren enthält immer eine Zahl.
+- Zeit: Jahr/Monat-Leiste wieder sticky (nur Zeit). Abo-Mail: "Betrag (netto)" → "Betrag", Intervall Monat/Jahr, § 19 UStG-Hinweis.
+- Test: vitest 1038 geçti, tsc/lint temiz, E2E 63/63 (yeni kuendigen.e2e; Bestätigungsadresse folgt jetzt der Kontoadresse auch ohne Feldwechsel).
+
 ## 2026-12-16 (259) – v0.120.0: Denetim 16.12 düzeltmeleri (33 bulgu, 6 ekip)
 
 Kullanıcı: "Hatalarin hepsini düzenleyecek takim kur ve tüm yetkinle düzel". Rapor: Claude/Stundly_Denetim_2026-12-16.md. 6 commit:

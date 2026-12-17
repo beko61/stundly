@@ -1,5 +1,6 @@
 "use client";
 
+import { passwordError, PASSWORD_HINT } from "@/lib/validation/password";
 import { Icon } from "@/components/ui/Icon";
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -81,8 +82,9 @@ export default function ResetPasswordPage() {
     e.preventDefault();
     setError(null);
 
-    if (password.length < 8) {
-      setError("Passwort muss mindestens 8 Zeichen haben.");
+    const pwErr = passwordError(password);
+    if (pwErr) {
+      setError(pwErr);
       return;
     }
     if (password !== confirmPassword) {
@@ -178,7 +180,9 @@ export default function ResetPasswordPage() {
             minLength={8}
             autoComplete="new-password"
             autoFocus
+            aria-describedby="reset-password-hint"
           />
+          <p id="reset-password-hint" style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>{PASSWORD_HINT}</p>
         </div>
 
         <div>

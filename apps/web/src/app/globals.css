@@ -687,6 +687,12 @@ body:has(.zeit-menu) .scroll-top-fab { display: none !important; } /* !important
   padding: 28px 32px 22px;
   border-bottom: 1px solid var(--border);
 }
+/* Ausnahme Zeit: Jahr/Monat-Leiste bleibt beim Scrollen oben (Nutzerentscheidung 17.12.2026) */
+.page-header-sticky {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 100;
+}
 
 /* Einheitlicher Seitentitel (Größe über die Media-Queries: 18px mobil, 24px Desktop) */
 .page-header h1 {

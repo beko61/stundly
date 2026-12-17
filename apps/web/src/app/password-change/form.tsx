@@ -1,5 +1,6 @@
 "use client";
 
+import { passwordError, PASSWORD_HINT } from "@/lib/validation/password";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { homePathForRole } from "@/lib/auth/homePath";
@@ -21,8 +22,9 @@ export function PasswordChangeForm({ email, fullName, role }: Props) {
     e.preventDefault();
     setError(null);
 
-    if (pwd.length < 8) {
-      setError("Passwort muss mindestens 8 Zeichen haben.");
+    const pwErr = passwordError(pwd);
+    if (pwErr) {
+      setError(pwErr);
       return;
     }
     if (pwd !== confirm) {
@@ -121,7 +123,7 @@ export function PasswordChangeForm({ email, fullName, role }: Props) {
       </form>
 
       <p style={{ marginTop: 20, fontSize: 12, color: "var(--muted)", textAlign: "center" }}>
-        Tipp: Mind. 8 Zeichen. Verwende eine Kombination aus Buchstaben, Zahlen und Sonderzeichen.
+        {PASSWORD_HINT}
       </p>
     </div>
   );

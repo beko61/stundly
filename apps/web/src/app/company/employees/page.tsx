@@ -19,6 +19,8 @@ interface EmployeeSummary {
   sickDays:        number;
   /** Abschluss des Vormonats (Migration 033) */
   prevMonthStatus?: "submitted" | "approved" | null;
+  /** false = Chef ohne eigene Einträge im Vormonat → kein Abschluss-Status (team-summary) */
+  countsPrevMonth?: boolean;
 }
 
 interface FormerEmployee {
@@ -90,6 +92,8 @@ export default function EmployeesPage() {
     const buf = new Uint32Array(12);
     crypto.getRandomValues(buf);
     for (const n of buf) pwd += chars[n % chars.length];
+    // Passwort-Regel (lib/validation/password): mindestens eine Zahl
+    if (!/[0-9]/.test(pwd)) pwd = pwd.slice(0, 11) + "23456789"[buf[0]! % 8];
     return pwd;
   }
 
@@ -310,7 +314,7 @@ export default function EmployeesPage() {
             <input
               className="input" type="text" value={invitePwd}
               onChange={(e) => setInvitePwd(e.target.value)}
-              placeholder="Temporäres Passwort (min. 8 Zeichen)"
+              placeholder="Temporäres Passwort (min. 8 Zeichen, mit Zahl)"
               required
               minLength={8}
               style={{ flex: 1, fontFamily: "var(--font-sans),sans-serif" }}
@@ -504,12 +508,14 @@ export default function EmployeesPage() {
                     <div style={{ fontSize: 12, color: "var(--muted)" }}>
                       {emp.workDays}T · {emp.vacationDays} Urlaub · {emp.sickDays} krank
                     </div>
+                    {emp.countsPrevMonth !== false && (
                     <div style={{
                       fontSize: 12, fontWeight: 600, marginTop: 2,
                       color: emp.prevMonthStatus === "approved" ? "var(--green)" : emp.prevMonthStatus === "submitted" ? "var(--accent2)" : "var(--muted)",
                     }}>
                       {prevMonthName}: {emp.prevMonthStatus === "approved" ? "freigegeben" : emp.prevMonthStatus === "submitted" ? "eingereicht" : "offen"}
                     </div>
+                    )}
                   </div>
 
                   <span style={{ fontSize: 18, color: "var(--muted)", flexShrink: 0 }}>›</span>

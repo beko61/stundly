@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { passwordError } from "@/lib/validation/password";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/rateLimit/check";
@@ -28,8 +29,9 @@ export async function POST(req: Request) {
 
   const body = await req.json().catch(() => ({})) as { password?: unknown };
   const password = typeof body.password === "string" ? body.password : "";
-  if (password.length < 8 || password.length > 72) {
-    return NextResponse.json({ error: "Passwort muss 8 bis 72 Zeichen haben." }, { status: 400 });
+  const pwErr = passwordError(password);
+  if (pwErr) {
+    return NextResponse.json({ error: pwErr }, { status: 400 });
   }
 
   const admin = createAdminClient(

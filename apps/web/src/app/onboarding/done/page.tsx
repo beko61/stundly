@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { isBetaActive, FREE_UNTIL_TEXT } from "@/lib/beta";
+import { TRIAL_DAYS } from "@/lib/plan/entitlements";
 import { createClient } from "@/lib/supabase/client";
 import {
   hasDemoEdits,
@@ -151,7 +152,7 @@ function DoneContent() {
       }}>
         {isBetaActive()
           ? `${FREE_UNTIL_TEXT}`
-          : "✓ 30 Tage kostenlos testen – keine Kreditkarte erforderlich"}
+          : `Plus ${TRIAL_DAYS} Tage kostenlos – keine Kreditkarte erforderlich, endet automatisch`}
       </div>
 
       {/* Demo-Daten Import Prompt */}

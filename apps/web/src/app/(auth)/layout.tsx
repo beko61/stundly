@@ -20,6 +20,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <Link href="/impressum" style={{ color: "var(--muted)" }}>Impressum</Link>
           {" · "}
           <Link href="/datenschutz" style={{ color: "var(--muted)" }}>Datenschutz</Link>
+          {" · "}
+          <Link href="/kuendigen" style={{ color: "var(--muted)" }}>Verträge hier kündigen</Link>
         </p>
       </div>
     </div>

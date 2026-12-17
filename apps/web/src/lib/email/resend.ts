@@ -1,4 +1,6 @@
 ﻿import { Resend } from "resend";
+import { TRIAL_DAYS } from "@/lib/plan/entitlements";
+import { BETA_DISCOUNT_PCT } from "@/lib/pricing";
 
 const FROM = "Stundly <noreply@stundly.de>";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
@@ -140,12 +142,12 @@ export async function sendWelcomeEmail({
           </p>
         </div>
         <p style="color: #5a6570; font-size: 14px; line-height: 1.7; margin-bottom: 24px;">
-          Als Dankeschön fürs frühe Mitmachen zahlst du nach dem ${BETA_END_DATE_LABEL} <strong style="color: #2f5f8f;">dauerhaft 50 % weniger</strong>
+          Als Dankeschön fürs frühe Mitmachen zahlst du nach dem ${BETA_END_DATE_LABEL} <strong style="color: #2f5f8f;">dauerhaft ${BETA_DISCOUNT_PCT} % weniger</strong>
           für den Plan deiner Wahl.
         </p>
         ` : `
         <p style="color: #5a6570; font-size: 14px; line-height: 1.7; margin-bottom: 24px;">
-          Dein Konto ist jetzt aktiv. Du hast <strong style="color: #2f5f8f;">30 Tage kostenlos</strong> Zugang zu allen Funktionen.
+          Dein Konto ist jetzt aktiv. Du nutzt <strong style="color: #2f5f8f;">Plus ${TRIAL_DAYS} Tage kostenlos</strong> – ohne Kreditkarte, endet automatisch. Danach geht es mit Basic kostenlos weiter.
         </p>
         `}
 
@@ -333,6 +335,7 @@ export async function sendSubscriptionConfirmationEmail({
   planName,
   periodEnd,
   amount,
+  interval = "month",
 }: {
   to: string;
   name: string;
@@ -340,6 +343,8 @@ export async function sendSubscriptionConfirmationEmail({
   periodEnd: string;
   /** fertig formatiert, z. B. "9,99 €" */
   amount: string;
+  /** Stripe recurring.interval: "month" | "year" */
+  interval?: string;
 }) {
   return sendEmail({
     from: FROM,
@@ -360,8 +365,8 @@ export async function sendSubscriptionConfirmationEmail({
             <span style="font-weight: 700;">${esc(planName)}</span>
           </div>
           <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px;">
-            <span style="color: #5a6570;">Betrag (netto)</span>
-            <span style="font-weight: 700;">${esc(amount)} / Monat</span>
+            <span style="color: #5a6570;">Betrag</span>
+            <span style="font-weight: 700;">${esc(amount)} / ${interval === "year" ? "Jahr" : "Monat"}</span>
           </div>
           <div style="display: flex; justify-content: space-between; font-size: 13px;">
             <span style="color: #5a6570;">Nächste Zahlung</span>
@@ -369,6 +374,9 @@ export async function sendSubscriptionConfirmationEmail({
           </div>
         </div>
 
+        <p style="color: #5a6570; font-size: 12px; margin-bottom: 8px;">
+          Endpreis · gemäß § 19 UStG ohne Umsatzsteuer (Kleinunternehmer-Regelung).
+        </p>
         <p style="color: #5a6570; font-size: 12px;">
           Rechnungen und Abonnementverwaltung findest du in deinem <a href="${APP_URL}/company/billing" style="color: #2f5f8f;">Abrechnungsbereich</a>.
         </p>

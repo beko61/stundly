@@ -8,7 +8,7 @@ export interface VergleichZeile { thema: string; stundly: string; andere: string
 /** Stundly-Seite der Vergleiche an einer Stelle; `andere` kommt nur von der Website des Anbieters. */
 export const STUNDLY = {
   preis: `Bis ${BETA_END_DATE_LABEL} kostenlos. Danach ${euro(PLAN_PRICES.team.monthly)} im Monat für bis zu 10 Mitarbeiter, Endpreis.`,
-  test: `Nach der kostenlosen Zeit ${TRIAL_DAYS} Tage`,
+  test: `Basic dauerhaft kostenlos, Plus ${TRIAL_DAYS} Tage gratis ohne Kreditkarte – endet automatisch`,
   apps: "Läuft im Browser und lässt sich auf dem Startbildschirm ablegen",
   offline: "Ja, Zeiten werden später übertragen",
   gps: "Nein, bewusst nicht",

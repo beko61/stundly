@@ -202,7 +202,7 @@ async function handleCheckoutCompleted(supabase: SupabaseAdmin, session: Stripe.
     const periodEnd = new Date((stripeSub.items.data[0]?.current_period_end ?? 0) * 1000).toLocaleDateString("de-DE");
 
     if (toEmail) {
-      await sendSubscriptionConfirmationEmail({ to: toEmail, name, planName, periodEnd, amount });
+      await sendSubscriptionConfirmationEmail({ to: toEmail, name, planName, periodEnd, amount, interval: priceObj?.recurring?.interval ?? "month" });
     }
   } catch (err) {
     console.error("subscription email failed:", err);

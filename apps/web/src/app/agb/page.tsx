@@ -3,7 +3,9 @@ import { pageMeta } from "@/lib/marketing/pageMeta";
 import Link from "next/link";
 import { SiteNav } from "@/components/marketing/SiteNav";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
-import { BETA_END_DATE_LABEL } from "@/lib/beta";
+import { BETA_END_DATE_LABEL, BETA_MODE } from "@/lib/beta";
+import { TRIAL_DAYS } from "@/lib/plan/entitlements";
+import { BETA_DISCOUNT_PCT } from "@/lib/pricing";
 
 export const metadata: Metadata = pageMeta({
   path: "/agb",
@@ -33,9 +35,11 @@ const SECTIONS: { title: string; content: string }[] = [
       "Der Anbieter bemüht sich um eine Verfügbarkeit von 99% im Jahresmittel. Davon ausgenommen sind Zeiten geplanter Wartung (vorherige Ankündigung) sowie Ausfälle durch höhere Gewalt, Angriffe Dritter oder Probleme bei Subdienstleistern (z.B. Supabase, Vercel, Stripe). Während der kostenlosen Testphase besteht kein Verfügbarkeitsanspruch.",
   },
   {
-    title: "§5 Kostenlose Testphase / Beta-Phase",
+    title: "§5 Kostenloser Tarif und Testzeitraum",
     content:
-      `Stundly befindet sich aktuell in der Beta-Phase. Alle neu registrierten Kunden erhalten während dieser Phase bis einschließlich ${BETA_END_DATE_LABEL} kostenlosen Zugang zu sämtlichen Funktionen. Eine Zahlungsmethode ist während der Beta-Phase nicht erforderlich. Nach Ende der Beta-Phase startet eine optionale 30-tägige Testphase für kostenpflichtige Pläne. Ohne aktive Buchung endet der Zugang nach Beta-Ende — vorhandene Daten bleiben jedoch 30 Tage lang abrufbar.`,
+      `Der Tarif Basic ist dauerhaft kostenlos. Neue Konten nutzen den Tarif Plus ab der Registrierung ${TRIAL_DAYS} Tage kostenlos; ein Zahlungsmittel ist dafür nicht erforderlich. Der Testzeitraum endet automatisch, danach wird das Konto ohne Kosten im Tarif Basic weitergeführt.` +
+      (BETA_MODE ? ` Während der Beta-Phase gilt: Wer sich bis einschließlich ${BETA_END_DATE_LABEL} registriert, nutzt Plus bis zu diesem Datum kostenlos; endet der ${TRIAL_DAYS}-tägige Testzeitraum ab Registrierung später, gilt dieser. Wer sich bis einschließlich ${BETA_END_DATE_LABEL} registriert, zahlt für kostenpflichtige Tarife dauerhaft ${BETA_DISCOUNT_PCT} % weniger.` : "") +
+      ` Firmen-Tarife (Team, Unternehmen) können ab Anlage der Firma ${TRIAL_DAYS} Tage kostenlos getestet werden; auch dieser Testzeitraum endet automatisch und ohne Kosten. Ein kostenpflichtiger Vertrag entsteht nur durch eine ausdrückliche Buchung; die Zahlungspflicht beginnt mit der Buchung.`,
   },
   {
     title: "§6 Preise und Zahlung",
@@ -45,7 +49,7 @@ const SECTIONS: { title: string; content: string }[] = [
   {
     title: "§7 Vertragslaufzeit und Kündigung",
     content:
-      "Der Vertrag wird für die gewählte Laufzeit (monatlich oder jährlich) abgeschlossen und verlängert sich automatisch um die gleiche Laufzeit, sofern er nicht spätestens am Tag des Ablaufs gekündigt wird. Die Kündigung erfolgt über die Konto-Einstellungen oder per E-Mail an info@stundly.de und ist jederzeit ohne Angabe von Gründen möglich. Der Zugang bleibt bis zum Ende der bezahlten Periode bestehen. Eine anteilige Erstattung erfolgt nicht.",
+      "Kostenpflichtige Abos (Plus, Team, Unternehmen) werden für die gewählte Laufzeit (ein Monat oder ein Jahr) abgeschlossen.\n\nFür Verbraucher (§ 13 BGB): Eine Kündigung zum Ende der gewählten Laufzeit ist bis zu deren letztem Tag möglich. Wird nicht gekündigt, verlängert sich der Vertrag auf unbestimmte Zeit und ist dann jederzeit mit einer Frist von einem Monat kündbar. Im Voraus gezahlte Entgelte für die Zeit nach dem Vertragsende werden anteilig erstattet.\n\nFür Unternehmer (§ 14 BGB): Der Vertrag verlängert sich automatisch um die gleiche Laufzeit, sofern er nicht spätestens am letzten Tag der Laufzeit gekündigt wird. Eine anteilige Erstattung erfolgt nicht.\n\nDie Kündigung ist ohne Angabe von Gründen möglich über die Schaltfläche „Verträge hier kündigen\" (in der Fußzeile jeder Seite und im Profil) oder per E-Mail an info@stundly.de. Der Zugang bleibt bis zum Vertragsende bestehen. Für den Tarif Basic und den kostenlosen Testzeitraum ist keine Kündigung nötig.",
   },
   {
     title: "§8 Pflichten des Kunden",
@@ -84,7 +88,7 @@ export default function AgbPage() {
           Allgemeine Geschäftsbedingungen
         </h1>
         <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 32 }}>
-          Stand: November 2026
+          Stand: Dezember 2026
         </p>
 
         <div

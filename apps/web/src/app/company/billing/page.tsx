@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { PLAN_PRICES, euro } from "@/lib/pricing";
 import { startCheckout } from "@/lib/stripe/checkoutClient";
@@ -137,6 +138,10 @@ export default function CompanyBillingPage() {
           </p>
         </>
       )}
+      {/* § 312k BGB: Kündigungsschaltfläche ständig verfügbar */}
+      <p style={{ marginTop: 24, fontSize: 13 }}>
+        <Link href="/kuendigen" style={{ color: "var(--accent2)", fontWeight: 600 }}>Verträge hier kündigen</Link>
+      </p>
     </div>
   );
 }

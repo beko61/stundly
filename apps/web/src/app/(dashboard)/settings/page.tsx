@@ -2,6 +2,7 @@
 
 import { confirmSignOut } from "@/lib/offline/outbox";
 import { Icon } from "@/components/ui/Icon";
+import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { InviteColleaguesCard } from "@/components/ui/InviteColleaguesCard";
 import { ChefEinladenCard } from "@/components/ui/ChefEinladenCard";
@@ -824,6 +825,21 @@ export default function SettingsPage() {
 
         {/* ── Datenschutz & Konto (DSGVO Export / Löschung) ── */}
         <PrivacyAccountCard />
+
+        {/* ── Abo kündigen (§ 312k BGB: Schaltfläche genau so beschriftet) ── */}
+        <div className="card">
+          <div className="label" style={{ marginBottom: 8 }}>Abo & Vertrag</div>
+          <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6, marginBottom: 12 }}>
+            Plus, Team oder Unternehmen kündigen. Für Basic und die kostenlose Testzeit musst du nichts kündigen.
+          </p>
+          <Link href="/kuendigen" className="btn" style={{
+            display: "block", width: "100%", padding: "12px", textAlign: "center", textDecoration: "none",
+            background: "var(--surface2)", border: "1px solid var(--border)", color: "var(--text)",
+            borderRadius: 10, fontSize: 14, fontWeight: 600,
+          }}>
+            Verträge hier kündigen
+          </Link>
+        </div>
 
         {/* ── Daten zurücksetzen ── */}
         <div className="card" style={{ borderColor: "color-mix(in srgb, var(--red) 30%, transparent)" }}>

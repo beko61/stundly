@@ -23,6 +23,8 @@ const LINKS: [href: string, label: string][] = [
   ["/datenschutz", "Datenschutz"],
   ["/avv", "AVV"],
   ["/agb", "AGB"],
+  // § 312k BGB: Kündigungsschaltfläche ständig verfügbar, Beschriftung genau so
+  ["/kuendigen", "Verträge hier kündigen"],
 ];
 
 const link = { color: "var(--muted)", fontSize: 14, textDecoration: "none" } as const;

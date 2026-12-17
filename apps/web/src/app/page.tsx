@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { homePathForRole } from "@/lib/auth/homePath";
 import { BETA_MODE } from "@/lib/beta";
+import { TRIAL_DAYS } from "@/lib/plan/entitlements";
 import { PLAN_PRICES } from "@/lib/pricing";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
@@ -107,7 +108,7 @@ export default async function LandingPage() {
           </p>
           <div className="mkt-actions">
             <Link href="/register" className="btn btn-cta mkt-btn">
-              {BETA_MODE ? "Kostenlos starten" : "30 Tage gratis testen"}
+              {BETA_MODE ? "Kostenlos starten" : `Plus ${TRIAL_DAYS} Tage gratis testen`}
             </Link>
             <Link href="/demo" className="mkt-link">Demo ohne Anmeldung ansehen</Link>
           </div>

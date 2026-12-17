@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { weekSundayOf } from "@/lib/utils/weekMonth";
 
 /**
  * Firmenzugehörigkeit mit Zeitraum (Migration 042, Tabelle company_memberships).
@@ -96,18 +97,56 @@ export interface MonthMember {
 }
 
 /**
+ * Der Chef (company_admin) trägt meist keine Stunden ein — er wird nur als Mitarbeiter geführt
+ * (Lohn, Monatsauswertung, DATEV, Dashboard, Freigabe-Zähler), wenn er im Zeitraum selbst Einträge hat.
+ * In Monatslisten (loadMonthMembers) zählt auch ein Notdienst des Vormonats — dessen Pauschale wird
+ * in diesem Monat ausgezahlt (wie im Gehalt).
+ */
+export function countsAsEmployee(role: string | null | undefined, hasOwnEntries: boolean): boolean {
+  return role !== "company_admin" || hasOwnEntries;
+}
+
+/**
+ * Wer hat im Zeitraum [first, last] eigene, für die Firma sichtbare Einträge? (Zeiten; Notdienst nach Wochen-Sonntag)
+ * ndFirst: Notdienste zählen schon ab diesem Datum (Wochen-Sonntag), z. B. Vormonat für die Pauschale.
+ */
+export async function usersWithEntries(
+  admin: Admin, userIds: string[], first: string, last: string, visible: (userId: string, date: string) => boolean,
+  ndFirst: string = first,
+): Promise<Set<string>> {
+  const out = new Set<string>();
+  if (userIds.length === 0) return out;
+  // Notdienst zählt im Monat seines Wochen-Sonntags → Datum frühestens 6 Tage vor `ndFirst`
+  const ndStart = new Date(`${ndFirst}T00:00:00`);
+  ndStart.setDate(ndStart.getDate() - 6);
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const [{ data: te }, { data: nd }] = await Promise.all([
+    admin.from("time_entries").select("user_id, date").in("user_id", userIds).gte("date", first).lte("date", last),
+    admin.from("notdienst_entries").select("user_id, date").in("user_id", userIds).gte("date", iso(ndStart)).lte("date", last),
+  ]);
+  for (const e of (te ?? []) as { user_id: string; date: string }[]) if (visible(e.user_id, e.date)) out.add(e.user_id);
+  for (const n of (nd ?? []) as { user_id: string; date: string }[]) {
+    const sun = iso(weekSundayOf(n.date));
+    if (sun >= ndFirst && sun <= last && visible(n.user_id, n.date)) out.add(n.user_id);
+  }
+  return out;
+}
+
+/**
  * Alle, die im Monat [first, last] zur Firma gehörten — aktuelle, ausgetretene und gelöschte Mitarbeiter.
  * Gleiche Regel für Lohn-Vorbereitung, Monatsauswertung und DATEV:
  *  - vor dem Beitritt nicht gelistet (außer es gibt sichtbare Zeitdaten im Monat, z. B. Foto-Import der Vorgeschichte),
- *  - nach Austritt bzw. Löschung nicht mehr, in den Monaten davor weiter (Daten bleiben erhalten).
+ *  - nach Austritt bzw. Löschung nicht mehr, in den Monaten davor weiter (Daten bleiben erhalten),
+ *  - der Chef (company_admin) nur, wenn er im Monat selbst Einträge hat (countsAsEmployee).
  */
 export async function loadMonthMembers(admin: Admin, companyId: string, first: string, last: string): Promise<{
   members: MonthMember[]; access: Map<string, MemberAccess>;
 }> {
   const { data: profs } = await admin.from("profiles")
-    .select("user_id, is_active, deleted_at").eq("company_id", companyId);
-  const current = (profs ?? []) as { user_id: string; is_active: boolean | null; deleted_at: string | null }[];
+    .select("user_id, is_active, deleted_at, role").eq("company_id", companyId);
+  const current = (profs ?? []) as { user_id: string; is_active: boolean | null; deleted_at: string | null; role?: string | null }[];
   const currentIds = new Set(current.map((p) => p.user_id));
+  const roleOf = new Map(current.map((p) => [p.user_id, p.role ?? null]));
   const formerIds = (await listFormerMembers(admin, companyId)).map((f) => f.user_id).filter((u) => !currentIds.has(u));
   const access = await loadMemberAccess(admin, companyId, [...currentIds, ...formerIds]);
 
@@ -127,16 +166,18 @@ export async function loadMonthMembers(admin: Admin, companyId: string, first: s
     else if (memberDuring(a.ranges.map((r) => ({ from: r.from, to: r.to })), first, last, c.deletedOn)) beforeJoin.push(c);
   }
 
-  // Monat vor dem Beitritt, aber sichtbare Daten (visible_from leer) → trotzdem listen
-  if (beforeJoin.length > 0) {
-    const { data: te } = await admin.from("time_entries").select("user_id, date")
-      .in("user_id", beforeJoin.map((c) => c.user_id)).gte("date", first).lte("date", last);
-    const visible = visibleFn(access);
-    const withData = new Set(((te ?? []) as { user_id: string; date: string }[])
-      .filter((e) => visible(e.user_id, e.date)).map((e) => e.user_id));
-    members.push(...beforeJoin.filter((c) => withData.has(c.user_id)));
-  }
-  return { members, access };
+  // Monat vor dem Beitritt: nur mit eigenen sichtbaren Einträgen im Monat
+  const visible = visibleFn(access);
+  const withData = await usersWithEntries(admin, beforeJoin.map((c) => c.user_id), first, last, visible);
+  // Chef: eigene Einträge im Monat oder Notdienst des Vormonats (Pauschale wird diesen Monat gezahlt)
+  const isChef = (c: MonthMember) => !c.former && roleOf.get(c.user_id) === "company_admin";
+  const prev = new Date(`${first}T00:00:00`);
+  prev.setMonth(prev.getMonth() - 1);
+  const prevFirst = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, "0")}-01`;
+  const chefWorked = await usersWithEntries(admin, [...members, ...beforeJoin].filter(isChef).map((c) => c.user_id), first, last, visible, prevFirst);
+  const out = [...members, ...beforeJoin.filter((c) => withData.has(c.user_id))]
+    .filter((c) => !isChef(c) || countsAsEmployee("company_admin", chefWorked.has(c.user_id)));
+  return { members: out, access };
 }
 
 export async function getMemberAccess(admin: Admin, companyId: string, userId: string): Promise<MemberAccess | null> {

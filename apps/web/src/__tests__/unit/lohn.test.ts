@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { TimeEntry } from "@workly/shared";
-import { computeLohnRows, dec, hm, lohnCsv } from "@/lib/company/lohn";
+import { computeLohnRows, dec, hm, lohnCsv, memberWindow, sollForWindow } from "@/lib/company/lohn";
 import { buildLohnMailHtml, buildTeamDigestHtml, escapeHtml, lohnFileName } from "@/lib/email/companyMails";
 
 const te = (user_id: string, date: string, day_type: string, start: string | null, end: string | null, pause = 60) =>
@@ -89,5 +89,43 @@ describe("Mails", () => {
     expect(html).toContain("Guten Morgen, Anna");
     expect(html).toContain("2 Urlaubsanträge offen");
     expect(html).toContain("10:00 h");
+  });
+});
+
+describe("Soll im Eintrittsmonat (Dezember 2026: 23 Werktage)", () => {
+  const DEZ = ["2026-12-01", "2026-12-31"] as const;
+  const ft = { "2026-12-08": "Test-Feiertag", "2026-12-25": "1. Weihnachtstag" };
+  const soll = (win: ReturnType<typeof memberWindow>) => sollForWindow(174, ft, 2026, 12, win);
+
+  it("Eintritt am 10.12. ohne frühere Einträge → anteilig ab 10.12. (16 von 23 Werktagen)", () => {
+    const win = memberWindow([{ from: null, to: null, joined: "2026-12-10" }], null, ...DEZ);
+    expect(win).toEqual({ from: "2026-12-10", to: null });
+    const r = soll(win);
+    expect(r.targetHours).toBeCloseTo(174 * 16 / 23);
+    expect(Object.keys(r.feiertage)).toEqual(["2026-12-25"]);   // Feiertag vor dem Eintritt zählt nicht
+  });
+
+  it("Einträge vor dem Beitritt (Foto-Import der Vorgeschichte) → volles Soll", () => {
+    const win = memberWindow([{ from: null, to: null, joined: "2026-12-10" }], null, ...DEZ, "2026-12-02");
+    expect(win).toEqual({ from: null, to: null });
+    expect(soll(win).targetHours).toBe(174);
+  });
+
+  it("Erster Eintrag am Beitrittstag oder später → weiter anteilig", () => {
+    expect(memberWindow([{ from: null, to: null, joined: "2026-12-10" }], null, ...DEZ, "2026-12-10").from).toBe("2026-12-10");
+  });
+
+  it("Beitritt in einem früheren Monat → voller Monat", () => {
+    expect(soll(memberWindow([{ from: null, to: null, joined: "2026-01-05" }], null, ...DEZ)).targetHours).toBe(174);
+  });
+
+  it("Austritt am 16.12. unverändert anteilig (12 von 23 Werktagen)", () => {
+    const win = memberWindow([{ from: null, to: "2026-12-16", joined: "2026-01-05" }], null, ...DEZ);
+    expect(win).toEqual({ from: "2026-01-05", to: "2026-12-16" });
+    expect(soll(win).targetHours).toBeCloseTo(174 * 12 / 23);
+  });
+
+  it("Vertragsbeginn nach dem Beitritt gewinnt weiterhin", () => {
+    expect(memberWindow([{ from: null, to: null, joined: "2026-12-10" }], "2026-12-14", ...DEZ).from).toBe("2026-12-14");
   });
 });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { loadMonthMembers, memberDuring } from "../membership";
+import { countsAsEmployee, loadMonthMembers, memberDuring } from "../membership";
 import { auditDetails, auditMeta, dateDE } from "../auditLabels";
 
 /** Kettenbarer Supabase-Mock: `await` liefert resolve(table, ops) */
@@ -79,6 +79,46 @@ describe("loadMonthMembers", () => {
   it("Januar 2027: nach Löschung bzw. Austritt nicht mehr gelistet", async () => {
     const { members } = await loadMonthMembers(admin, "co", "2027-01-01", "2027-01-31");
     expect(members.map((m) => m.user_id).sort()).toEqual(["imke", "max", "neu"]);
+  });
+});
+
+describe("loadMonthMembers: Chef (company_admin)", () => {
+  // Chef ohne eigene Einträge → nicht gelistet; Chefin mit Notdienst (Woche endet im Dezember) → gelistet
+  const admin = fakeAdmin((table, ops) => {
+    if (table === "profiles") return { data: [
+      { user_id: "max",   is_active: true, deleted_at: null, role: "employee" },
+      { user_id: "chef",  is_active: true, deleted_at: null, role: "company_admin" },
+      { user_id: "chefin", is_active: true, deleted_at: null, role: "company_admin" },
+    ] };
+    if (table === "company_memberships") {
+      if (ops.some((o) => o.op === "not") || ops.some((o) => o.op === "is")) return { data: [] };
+      return { data: ["max", "chef", "chefin"].map((u) => ({ user_id: u, visible_from: null, left_at: null, joined_at: "2026-01-05" })) };
+    }
+    if (table === "time_entries") return { data: [] };
+    // 30.11. (Montag) — Woche endet 06.12. → zählt im Dezember
+    if (table === "notdienst_entries") return { data: [{ user_id: "chefin", date: "2026-11-30" }] };
+    return { data: [] };
+  });
+
+  it("Chef ohne eigene Einträge ist kein Mitarbeiter mit Soll; mit Einträgen erscheint er normal", async () => {
+    const { members } = await loadMonthMembers(admin, "co", ...DEZ);
+    expect(members.map((m) => m.user_id).sort()).toEqual(["chefin", "max"]);
+  });
+
+  it("Notdienst zählt nach Wochen-Sonntag — im November hat die Chefin keine Einträge", async () => {
+    const { members } = await loadMonthMembers(admin, "co", ...NOV);
+    expect(members.map((m) => m.user_id)).toEqual(["max"]);
+  });
+
+  it("Januar: Notdienst des Vormonats (Pauschale wird im Januar gezahlt) zählt als eigener Eintrag", async () => {
+    const { members } = await loadMonthMembers(admin, "co", "2027-01-01", "2027-01-31");
+    expect(members.map((m) => m.user_id).sort()).toEqual(["chefin", "max"]);
+  });
+
+  it("countsAsEmployee: nur der Chef braucht eigene Einträge", () => {
+    expect(countsAsEmployee("employee", false)).toBe(true);
+    expect(countsAsEmployee("company_admin", false)).toBe(false);
+    expect(countsAsEmployee("company_admin", true)).toBe(true);
   });
 });
 

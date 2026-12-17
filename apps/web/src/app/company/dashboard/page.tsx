@@ -14,7 +14,7 @@ import { urlaubskontoFor } from "@/lib/vacation/urlaubskonto";
 import { contractFromProfile, type Contract } from "@/lib/company/contract";
 import { checkMonth, type CheckEntry } from "@/lib/company/monthCheck";
 import { addDays, berlinNowLocal, restUntil } from "@/lib/company/notdienstZentrale";
-import { loadMemberAccess, visibleFn } from "@/lib/company/membership";
+import { countsAsEmployee, loadMemberAccess, visibleFn } from "@/lib/company/membership";
 import { rowsForYearByUser } from "@/lib/salary/byYear";
 
 // v0.33.0: dashboard komple redesign — patronun günlük iş akışına odaklı.
@@ -66,7 +66,7 @@ export default async function CompanyDashboardPage() {
   // Çalışanlar
   const { data: employees } = await admin
     .from("profiles")
-    .select("user_id, full_name, email, is_active")
+    .select("user_id, full_name, email, is_active, role")
     .eq("company_id", companyId)
     .is("deleted_at", null);
 
@@ -190,6 +190,10 @@ export default async function CompanyDashboardPage() {
     .eq("company_id", companyId)
     .eq("status", "pending");
 
+  // Chef ohne eigene Einträge im Monat ist kein Mitarbeiter mit Soll (lib/company/membership countsAsEmployee)
+  const ownThisMonth = new Set([...monthEntries, ...monthNdEntries].map((e) => e.user_id));
+  const staff = activeEmployees.filter((e) => countsAsEmployee(e.role, ownThisMonth.has(e.user_id)));
+
   // Team month totals
   const teamTotalMin = (monthEntries ?? []).reduce((sum, e) => sum + netMinutesForEntry(e), 0);
 
@@ -220,11 +224,18 @@ export default async function CompanyDashboardPage() {
   const unpaidNd   = vis(unpaidNdRows as { user_id: string; date: string }[] | null).length;
   const recentNd   = vis(recentNdRaw as { user_id: string; date: string }[] | null);
   const closingByUser = new Map(((pmClosings ?? []) as { user_id: string; status: string }[]).map((c) => [c.user_id, c.status]));
-  const pmApproved  = activeEmployees.filter((e) => closingByUser.get(e.user_id) === "approved").length;
-  const pmSubmitted = activeEmployees.filter((e) => closingByUser.get(e.user_id) === "submitted");
+  // Vormonat: Chef zählt nur mit eigenen Einträgen (oder eigenem Abschluss) als Mitarbeiter
+  const ownPm = new Set([
+    ...pmEntries.filter((e) => e.date >= pmFirst).map((e) => e.user_id),
+    ...pmNdRaw.filter((n) => notdienstBelongsToMonth(n.date, pm.y, pm.m)).map((n) => n.user_id),
+    ...closingByUser.keys(),
+  ]);
+  const pmStaff = activeEmployees.filter((e) => countsAsEmployee(e.role, ownPm.has(e.user_id)));
+  const pmApproved  = pmStaff.filter((e) => closingByUser.get(e.user_id) === "approved").length;
+  const pmSubmitted = pmStaff.filter((e) => closingByUser.get(e.user_id) === "submitted");
   const feiertagePm = getFeiertage(pm.y, company?.bundesland ?? "NI");
   const findingsByUser = new Map<string, number>();
-  for (const e of activeEmployees) {
+  for (const e of pmStaff) {
     const n = checkMonth({
       entries:   ((pmEntries ?? []) as (CheckEntry & { user_id: string })[]).filter((t) => t.user_id === e.user_id),
       ndEntries: ((pmNdRaw ?? []) as { user_id: string; date: string; start_time: string | null; end_time: string | null }[]).filter((t) => t.user_id === e.user_id),
@@ -265,7 +276,7 @@ export default async function CompanyDashboardPage() {
     verfallCarryOver:      number;
   }
 
-  const stats: EmployeeStats[] = activeEmployees.map((emp) => {
+  const stats: EmployeeStats[] = staff.map((emp) => {
     const uid = emp.user_id;
     const monthE = (monthEntries ?? []).filter((e) => e.user_id === uid);
     const yearE  = (yearEntries  ?? []).filter((e) => e.user_id === uid);
@@ -408,7 +419,7 @@ export default async function CompanyDashboardPage() {
           })),
         ];
         const toneColor = { red: "var(--red)", orange: "var(--orange)", neutral: "var(--text)" };
-        const total = activeEmployees.length;
+        const total = pmStaff.length;
         const pct = total ? pmApproved / total : 0;
         const C = 2 * Math.PI * 19;
         return (
@@ -462,7 +473,7 @@ export default async function CompanyDashboardPage() {
       })()}
 
       <p style={{ fontSize: 12, color: "var(--muted)", margin: "-14px 0 24px" }}>
-        {activeEmployees.length} aktive Mitarbeiter · Team {monthName}: {formatMinutes(teamTotalMin)}
+        {staff.length} aktive Mitarbeiter · Team {monthName}: {formatMinutes(teamTotalMin)}
         {(pendingInvites ?? 0) > 0 && <> · {pendingInvites} offene Einladungen</>}
       </p>
 

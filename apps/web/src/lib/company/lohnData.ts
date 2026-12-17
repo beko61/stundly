@@ -11,7 +11,7 @@ import { notdienstLoadRange } from "@/lib/utils/weekMonth";
 import { DEFAULT_TARGET_HOURS_PER_MONTH } from "@/lib/utils/monthStats";
 import { monthlyTargetFromWeekly } from "./contract";
 import { loadMonthMembers, visibleFn } from "./membership";
-import { computeLohnRows, memberWindow, type LohnEmployee, type LohnNd, type LohnRow } from "./lohn";
+import { clipRanges, computeLohnRows, firstDateIn, memberWindow, type LohnEmployee, type LohnNd, type LohnRow } from "./lohn";
 
 export const MONTHS_DE = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 
@@ -96,6 +96,9 @@ export async function loadLohnMonth(admin: SupabaseClient, companyId: string, ye
 
   const entries = ((te ?? []) as (TimeEntry & { user_id: string })[]).filter((e) => visible(e.user_id, e.date));
   const withData = new Set(entries.map((e) => e.user_id));
+  const ndVisible = ((nd ?? []) as LohnNd[]).filter((n) => visible(n.user_id, n.date));
+  // Frühester eigener Eintrag im Monat — liegt er vor dem Beitritt (Foto-Import), gilt volles Soll
+  const datesOf = (uid: string) => [...entries, ...ndVisible].filter((d) => d.user_id === uid).map((d) => d.date);
   const feiertageCache = new Map<string, Record<string, string>>();
   const employees: LohnEmployee[] = people
     // deaktiviert (nicht gelöscht/ausgetreten) ohne Daten → nicht listen (bisheriges Verhalten)
@@ -104,20 +107,20 @@ export async function loadLohnMonth(admin: SupabaseClient, companyId: string, ye
       const bl = p.bundesland ?? "NI";
       if (!feiertageCache.has(bl)) feiertageCache.set(bl, getFeiertage(year, bl));
       const m = memberOf.get(p.user_id);
-      // Löschung beendet die Zugehörigkeit wie ein Austritt → Soll im Löschmonat anteilig
-      const ranges = (access.get(p.user_id)?.ranges ?? []).map((r) => m?.deletedOn && (r.to === null || m.deletedOn < r.to) ? { ...r, to: m.deletedOn } : r);
+      // Löschung beendet die Zugehörigkeit wie ein Austritt → Soll im Löschmonat anteilig (Eintrittsmonat ebenso)
+      const ranges = clipRanges(access.get(p.user_id)?.ranges ?? [], m?.deletedOn ?? null);
       return {
         user_id: p.user_id, name: p.full_name ?? p.email ?? "—", personal_nr: p.personal_nr ?? null,
         targetHours: target.get(p.user_id) ?? DEFAULT_TARGET_HOURS_PER_MONTH,
         feiertage: feiertageCache.get(bl)!,
-        window: memberWindow(ranges, contractStart.get(p.user_id) ?? null, first, last),
+        window: memberWindow(ranges, contractStart.get(p.user_id) ?? null, first, last, firstDateIn(datesOf(p.user_id), first, last)),
         hinweis: m?.deletedOn ? "gelöscht" as const : m?.former ? "ausgeschieden" as const : null,
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name, "de"));
 
   const rows = computeLohnRows({
-    employees, entries, ndEntries: ((nd ?? []) as LohnNd[]).filter((n) => visible(n.user_id, n.date)),
+    employees, entries, ndEntries: ndVisible,
     closings: new Map(((cl ?? []) as { user_id: string; status: "approved" | "submitted" }[]).map((c) => [c.user_id, c.status])),
     year, month, pauschale: company.notdienst_pauschale,
   });

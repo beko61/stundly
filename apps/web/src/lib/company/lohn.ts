@@ -42,17 +42,52 @@ export interface LohnRow {
   hinweis?:     "ausgeschieden" | "gelöscht" | null;
 }
 
-/** Zeitraum, in dem der Mitarbeiter in diesem Monat zur Firma gehörte (null = ohne Grenze) */
+/**
+ * Zeitraum, in dem der Mitarbeiter in diesem Monat zur Firma gehörte (null = ohne Grenze).
+ * Untergrenze = Beitritt (joined_at) — außer es gibt im Monat sichtbare Einträge vor dem Beitritt
+ * (firstEntry, z. B. Foto-Import der Vorgeschichte): dann zählt wie bisher visible_from (meist voller Monat).
+ */
 export function memberWindow(
-  ranges: MemberRange[], contractStart: string | null, first: string, last: string,
+  ranges: MemberRange[], contractStart: string | null, first: string, last: string, firstEntry: string | null = null,
 ): MemberRange {
   const hit = ranges.filter((r) => overlaps([r], first, last));
-  const froms = hit.map((r) => r.from).sort();
+  const lower = (r: MemberRange) => !r.joined || (firstEntry !== null && firstEntry < r.joined) ? r.from
+    : r.from !== null && r.from > r.joined ? r.from : r.joined;
+  const froms = hit.map(lower).sort();
   const tos = hit.map((r) => r.to).sort();
-  let from = hit.some((r) => r.from === null) ? null : froms[0] ?? null;
+  let from = hit.some((r) => lower(r) === null) ? null : froms[0] ?? null;
   const to = hit.some((r) => r.to === null) ? null : tos[tos.length - 1] ?? null;
   if (contractStart && (from === null || contractStart > from)) from = contractStart;
   return { from, to };
+}
+
+/** Löschung beendet die Zugehörigkeit wie ein Austritt → Obergrenze = Löschdatum */
+export function clipRanges(ranges: MemberRange[], deletedOn: string | null): MemberRange[] {
+  return ranges.map((r) => deletedOn && (r.to === null || deletedOn < r.to) ? { ...r, to: deletedOn } : r);
+}
+
+/** Frühestes Datum im Monat [first, last] (eigene Einträge: Zeiten, Notdienst) — für memberWindow */
+export function firstDateIn(dates: string[], first: string, last: string): string | null {
+  let min: string | null = null;
+  for (const d of dates) if (d >= first && d <= last && (min === null || d < min)) min = d;
+  return min;
+}
+
+/**
+ * Soll eines Mitarbeiters im Monat — eine Rechnung für Lohn-Vorbereitung, Detailseite und DATEV/PDF:
+ * Ein-/Austritt bzw. Löschung mitten im Monat → anteilig (Eintritt nur ohne frühere Einträge im Monat).
+ */
+export function memberSoll(input: {
+  targetHours: number; feiertage: Record<string, string>; year: number; month: number;
+  ranges: MemberRange[]; deletedOn: string | null; contractStart: string | null; entryDates: string[];
+}): { targetHours: number; feiertage: Record<string, string> } {
+  const { year, month } = input;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const first = `${year}-${pad(month)}-01`;
+  const last = `${year}-${pad(month)}-${pad(new Date(year, month, 0).getDate())}`;
+  const win = memberWindow(clipRanges(input.ranges, input.deletedOn), input.contractStart, first, last,
+    firstDateIn(input.entryDates, first, last));
+  return sollForWindow(input.targetHours, input.feiertage, year, month, win);
 }
 
 /** Ein-/Austritt mitten im Monat: Soll anteilig nach Werktagen (Mo–Fr), Feiertage nur im Zeitraum. */

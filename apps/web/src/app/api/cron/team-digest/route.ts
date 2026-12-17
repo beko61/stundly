@@ -4,7 +4,7 @@ import { netMinutesForEntry } from "@/lib/company/admin";
 import { addDays, berlinNowLocal, mondayOf } from "@/lib/company/notdienstZentrale";
 import { sendTeamDigest } from "@/lib/email/companyMails";
 import { MAIL_PAUSE_MS } from "@/lib/email/resend";
-import { loadMemberAccess, visibleFn } from "@/lib/company/membership";
+import { countsAsEmployee, loadMemberAccess, usersWithEntries, visibleFn } from "@/lib/company/membership";
 
 /**
  * Montags-Überblick für den Chef — montags 05:30 UTC (vercel.json).
@@ -70,9 +70,15 @@ export async function GET(req: Request) {
       const teamMin = te.reduce((s, e) => s + netMinutesForEntry(e), 0);
       const onDutyId = (rota as { user_id: string } | null)?.user_id;
       const onDuty = onDutyId ? (all.find((p) => p.user_id === onDutyId)?.full_name ?? all.find((p) => p.user_id === onDutyId)?.email ?? null) : null;
-      const cl = (closings ?? []) as { status: string }[];
+      const cl = (closings ?? []) as { user_id: string; status: string }[];
       const submitted = cl.filter((x) => x.status === "submitted").length;
-      const notApproved = ids.length - cl.filter((x) => x.status === "approved").length;
+      // Chef ohne eigene Einträge im Vormonat zählt nicht als "nicht freigegeben"
+      const chefIds = all.filter((p) => p.is_active && p.role === "company_admin").map((p) => p.user_id);
+      const pmFirst = `${pm.y}-${String(pm.m).padStart(2, "0")}-01`;
+      const chefWorked = await usersWithEntries(admin, chefIds, pmFirst, pmLast, visible);
+      const closed = new Set(cl.map((x) => x.user_id));
+      const staffIds = all.filter((p) => p.is_active && countsAsEmployee(p.role, chefWorked.has(p.user_id) || closed.has(p.user_id))).map((p) => p.user_id);
+      const notApproved = staffIds.length - cl.filter((x) => x.status === "approved" && staffIds.includes(x.user_id)).length;
       const pmName = new Date(pm.y, pm.m - 1, 1).toLocaleDateString("de-DE", { month: "long" });
 
       const tasks: string[] = [];

@@ -77,6 +77,8 @@ test("Neu beigetreten: nicht in Monaten vor dem Beitritt", async ({ page }) => {
   await page.goto(lohnUrl(prev));
   await expect(row(page, "Lena Löschen")).toBeVisible({ timeout: 30_000 });
   await expect(row(page, "Nils Neu")).toHaveCount(0);
+  // Chef ohne eigene Einträge ist kein Mitarbeiter mit Soll
+  await expect(row(page, "Chef E2E")).toHaveCount(0);
   // ab dem Beitrittsmonat dabei
   await page.goto(lohnUrl(today));
   await expect(row(page, "Nils Neu")).toBeVisible({ timeout: 30_000 });

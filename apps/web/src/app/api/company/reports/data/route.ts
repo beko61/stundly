@@ -13,6 +13,7 @@ import { getFeiertage } from "@/lib/utils/feiertage";
 import { notdienstBelongsToMonth, notdienstLoadRange } from "@/lib/utils/weekMonth";
 import { loadMemberAccess, loadMonthMembers, visibleFn } from "@/lib/company/membership";
 import { applyBriefkopf, briefkopfFromCompany, COMPANY_BRIEFKOPF_SELECT } from "@/lib/company/briefkopf";
+import { memberSoll } from "@/lib/company/lohn";
 
 /**
  * GET /api/company/reports/data?year=2026&month=6&userId=<optional>
@@ -189,19 +190,38 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  // ── Löschdatum (Monat: Löschung beendet die Zugehörigkeit wie ein Austritt) ──
+  const { data: delRows } = !isYear && userIds.length > 0
+    ? await admin.from("profiles").select("user_id, deleted_at").in("user_id", userIds)
+    : { data: [] };
+  const deletedOn = new Map(((delRows ?? []) as { user_id: string; deleted_at: string | null }[])
+    .filter((r) => r.deleted_at).map((r) => [r.user_id, r.deleted_at!.slice(0, 10)]));
+
   // ── Aggregate Mitarbeiter bazlı ────────────────────────────────
   const result = employees.map(emp => {
     const uid = emp.user_id as string;
-    const settings = settingsFor(uid);
+    const base = settingsFor(uid);
+    const entries   = (timeEntries ?? []).filter(t => t.user_id === uid && visible(uid, t.date));
+    const notdienst = (ndEntries  ?? []).filter(n => n.user_id === uid && visible(uid, n.date));
+    const ft = feiertageFor((emp.bundesland as string | null) ?? "NI");
+    // Monat: gleiches Soll wie Lohn-Vorbereitung (Ein-/Austritt bzw. Löschung mitten im Monat → anteilig)
+    const soll = isYear ? { targetHours: base.monthly_target_hours, feiertage: ft } : memberSoll({
+      targetHours: base.monthly_target_hours, feiertage: ft, year, month,
+      ranges: access.get(uid)?.ranges ?? [], deletedOn: deletedOn.get(uid) ?? null,
+      contractStart: contractByUser.get(uid)?.start_date ?? null,
+      // wie Lohn: alle sichtbaren Notdienste mit Datum im Monat (firstDateIn filtert)
+      entryDates: [...entries, ...(ndRaw ?? []).filter(n => n.user_id === uid && visible(uid, n.date))].map((e) => e.date as string),
+    });
+    const settings = { ...base, monthly_target_hours: soll.targetHours };
     return {
       profile: applyBriefkopf(emp, briefkopf),
-      entries:   (timeEntries ?? []).filter(t => t.user_id === uid && visible(uid, t.date)),
-      notdienst: (ndEntries  ?? []).filter(n => n.user_id === uid && visible(uid, n.date)),
+      entries,
+      notdienst,
       /** Notdienste des Vormonats (nur Monat) — DATEV-Bonus */
       notdienstVormonat: ndVormonat.filter(n => n.user_id === uid && visible(uid, n.date)),
       settings,
-      targetHoursPerMonth: settings.monthly_target_hours,
-      feiertage: feiertageFor((emp.bundesland as string | null) ?? "NI"),
+      targetHoursPerMonth: soll.targetHours,
+      feiertage: soll.feiertage,
       uebertragMins,
     };
   });

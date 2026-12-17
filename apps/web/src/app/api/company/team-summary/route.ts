@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCompanyAdminContext, netMinutesForEntry } from "@/lib/company/admin";
-import { listFormerMembers, loadMemberAccess, visibleFn } from "@/lib/company/membership";
+import { countsAsEmployee, listFormerMembers, loadMemberAccess, usersWithEntries, visibleFn } from "@/lib/company/membership";
 
 /**
  * GET /api/company/team-summary?month=YYYY-MM
@@ -82,6 +82,10 @@ export async function GET(req: NextRequest) {
         .eq("year", pm.y).eq("month", pm.m)
     : { data: [] };
   const closingMap = new Map(((closings ?? []) as { user_id: string; status: string }[]).map((c) => [c.user_id, c.status]));
+  // Chef ohne eigene Einträge im Vormonat hat keinen Abschluss-Status ("offen" wäre irreführend)
+  const pmFirst = `${pm.y}-${String(pm.m).padStart(2, "0")}-01`;
+  const pmLast  = `${pm.y}-${String(pm.m).padStart(2, "0")}-${String(new Date(pm.y, pm.m, 0).getDate()).padStart(2, "0")}`;
+  const chefWorkedPm = await usersWithEntries(admin, empList.filter((e) => e.role === "company_admin").map((e) => e.user_id), pmFirst, pmLast, visible);
 
   // 4) Aggregate per employee
   const summaries = empList.map((emp) => {
@@ -89,6 +93,8 @@ export async function GET(req: NextRequest) {
     const monthlyMinutes = entries.reduce((sum, e) => sum + netMinutesForEntry(e), 0);
     return {
       prevMonthStatus: (closingMap.get(emp.user_id) ?? null) as "submitted" | "approved" | null,
+      /** false = Chef ohne eigene Einträge im Vormonat → kein Abschluss-Status */
+      countsPrevMonth: countsAsEmployee(emp.role, chefWorkedPm.has(emp.user_id) || closingMap.has(emp.user_id)),
       user_id:        emp.user_id,
       full_name:      emp.full_name,
       email:          emp.email,

@@ -20,6 +20,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { dbErrorText } from "@/lib/supabase/errorText";
 import { useSessionUserId } from "@/hooks/useSessionUserId";
 import { hasPending } from "@/lib/offline/outbox";
 import { isNetworkError, isOffline } from "@/lib/offline/network";
@@ -120,13 +121,13 @@ export function useHasAnyTimeEntry() {
 // (lib/offline) und erscheint sofort im Cache mit `_pending`. OfflineSync sendet sie später.
 type CreatePayload = Omit<TimeEntry, "id" | "user_id" | "created_at" | "updated_at" | "synced_at">;
 
-/** Supabase-Aufruf; Netzwerkfehler → "network" statt Exception. */
-async function tryOnline<T>(fn: () => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T | "network"> {
+/** Supabase-Aufruf; Netzwerkfehler → "network" statt Exception, sonst deutscher Fehlertext. */
+async function tryOnline<T>(fn: () => PromiseLike<{ data: unknown; error: { message: string } | null }>, fallback: string): Promise<T | "network"> {
   try {
     const { data, error } = await fn();
     if (error) {
       if (isNetworkError(error)) return "network";
-      throw new Error(error.message);
+      throw new Error(dbErrorText(error, fallback));
     }
     return data as T;
   } catch (e) {
@@ -152,14 +153,14 @@ export function useCreateTimeEntry() {
 
   return useMutation({
     mutationFn: async (entry: CreatePayload): Promise<MaybePending<TimeEntry>> => {
-      if (!userId) throw new Error("Not authenticated");
+      if (!userId) throw new Error("Nicht angemeldet.");
       const offline = () => offlineUpsertTimeEntry(qc, userId, toRow(entry));
       if (isOffline() || hasPending(`te:${entry.date}`)) return offline();
       const res = await tryOnline<TimeEntry>(() => createClient()
         .from("time_entries")
         .upsert({ ...entry, user_id: userId }, { onConflict: "user_id,date" })
         .select()
-        .single());
+        .single(), "Speichern fehlgeschlagen — bitte erneut versuchen.");
       return res === "network" ? offline() : res;
     },
     onSuccess: (created) => invalidate(userId, created),
@@ -184,7 +185,7 @@ export function useUpdateTimeEntry() {
         .update(patch)
         .eq("id", id)
         .select()
-        .single());
+        .single(), "Speichern fehlgeschlagen — bitte erneut versuchen.");
       return res === "network" ? offline() : res;
     },
     onSuccess: (updated) => invalidate(userId, updated),
@@ -200,12 +201,12 @@ export function useDeleteTimeEntry() {
   return useMutation({
     mutationFn: async ({ id, date }: { id: string; date: string }) => {
       const offline = () => {
-        if (!userId) throw new Error("Not authenticated");
+        if (!userId) throw new Error("Nicht angemeldet.");
         offlineDeleteTimeEntry(qc, userId, date);
         return { id, date, _pending: true };
       };
       if (isOffline() || id.startsWith("offline-") || hasPending(`te:${date}`)) return offline();
-      const res = await tryOnline<null>(() => createClient().from("time_entries").delete().eq("id", id));
+      const res = await tryOnline<null>(() => createClient().from("time_entries").delete().eq("id", id), "bitte erneut versuchen");
       return res === "network" ? offline() : { id, date };
     },
     onSuccess: (deleted) => invalidate(userId, deleted),

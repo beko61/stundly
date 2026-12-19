@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { dbErrorText } from "@/lib/supabase/errorText";
 import { getFeiertage } from "@/lib/utils/feiertage";
 import type { TimeEntry } from "@workly/shared";
 import { InfoTooltip } from "@/components/ui/InfoTooltip";
@@ -121,7 +122,7 @@ export function AutoFillReports() {
         const { error: err } = await supabase
           .from("time_entries")
           .upsert(batch, { onConflict: "user_id,date" });
-        if (err) throw new Error(err.message);
+        if (err) throw new Error(dbErrorText(err, "Befüllen fehlgeschlagen — bitte erneut versuchen."));
         inserted += batch.length;
       }
       // Monats- und Jahresansichten (Dashboard, Berichte, Gehalt) sonst bis zu 60 s / aus dem

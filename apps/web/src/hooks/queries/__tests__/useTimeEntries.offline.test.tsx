@@ -80,7 +80,7 @@ describe("useTimeEntries offline", () => {
     h.upsert.mockResolvedValue({ data: null, error: { message: "permission denied" } });
     const { wrapper } = setup();
     const { result } = renderHook(() => useCreateTimeEntry(), { wrapper });
-    await expect(act(() => result.current.mutateAsync({ ...existing, date: "2026-09-12" }))).rejects.toThrow("permission denied");
+    await expect(act(() => result.current.mutateAsync({ ...existing, date: "2026-09-12" }))).rejects.toThrow("Speichern fehlgeschlagen — bitte erneut versuchen.");
     expect(getOutbox()).toEqual([]);
   });
 });

@@ -14,9 +14,8 @@ export interface LohnEmployee {
   user_id:     string;
   name:        string;
   personal_nr: string | null;
-  targetHours: number;                    // Soll pro Monat (Vertrag > Lohn-Einstellung > 174)
-  feiertage:   Record<string, string>;    // Feiertage seines Bundeslands (Jahr)
-  window?:     MemberRange;               // Ein-/Austritt mitten im Monat → Soll anteilig
+  targetHours: number;                    // Soll des Monats aus memberSoll (Ein-/Austritt schon anteilig)
+  feiertage:   Record<string, string>;    // Feiertage seines Bundeslands, aus memberSoll
   hinweis?:    "ausgeschieden" | "gelöscht" | null;
 }
 
@@ -130,11 +129,8 @@ export function computeLohnRows(input: {
   return employees.map((emp) => {
     const own = entries.filter((e) => e.user_id === emp.user_id && e.date.startsWith(prefix));
     const nd = ndEntries.filter((n) => n.user_id === emp.user_id && notdienstBelongsToMonth(n.date, year, month));
-    const soll = emp.window
-      ? sollForWindow(emp.targetHours, emp.feiertage, year, month, emp.window)
-      : { targetHours: emp.targetHours, feiertage: emp.feiertage };
     const s = calcMonthStats({
-      entries: own, ndEntries: nd, feiertage: soll.feiertage, year, month, targetHoursPerMonth: soll.targetHours,
+      entries: own, ndEntries: nd, feiertage: emp.feiertage, year, month, targetHoursPerMonth: emp.targetHours,
     });
     return {
       user_id: emp.user_id, name: emp.name, personal_nr: emp.personal_nr,

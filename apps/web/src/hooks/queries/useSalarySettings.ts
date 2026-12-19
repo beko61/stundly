@@ -14,6 +14,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { dbErrorText } from "@/lib/supabase/errorText";
 import { useSessionUserId } from "@/hooks/useSessionUserId";
 import type { SalarySettings } from "@workly/shared";
 import { ownRowForYear, rowForYear } from "@/lib/salary/byYear";
@@ -78,13 +79,13 @@ export function useUpsertSalarySettings() {
         .select("id, valid_from, created_at")
         .eq("user_id", userId);
       // Ohne gelesene Zeilen würde sonst blind eine zweite Jahreszeile eingefügt
-      if (rowsErr) throw new Error(rowsErr.message);
+      if (rowsErr) throw new Error(dbErrorText(rowsErr, "bitte erneut versuchen"));
       const own = ownRowForYear((rows ?? []) as { id: string; valid_from: string | null; created_at: string | null }[], year);
 
       if (own) {
         const { data, error } = await supabase
           .from("salary_settings").update(values).eq("id", own.id).select().single();
-        if (error) throw new Error(error.message);
+        if (error) throw new Error(dbErrorText(error, "bitte erneut versuchen"));
         return data as SalarySettings;
       }
 
@@ -93,7 +94,7 @@ export function useUpsertSalarySettings() {
         .from("salary_settings")
         .insert({ ...values, user_id: userId, valid_from: `${year}-01-01` })
         .select().single();
-      if (error) throw new Error(error.message);
+      if (error) throw new Error(dbErrorText(error, "bitte erneut versuchen"));
       return data as SalarySettings;
     },
     onSuccess: () => {

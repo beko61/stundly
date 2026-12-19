@@ -11,7 +11,7 @@ import { notdienstLoadRange } from "@/lib/utils/weekMonth";
 import { DEFAULT_TARGET_HOURS_PER_MONTH } from "@/lib/utils/monthStats";
 import { monthlyTargetFromWeekly } from "./contract";
 import { loadMonthMembers, visibleFn } from "./membership";
-import { clipRanges, computeLohnRows, firstDateIn, memberWindow, type LohnEmployee, type LohnNd, type LohnRow } from "./lohn";
+import { computeLohnRows, memberSoll, type LohnEmployee, type LohnNd, type LohnRow } from "./lohn";
 
 export const MONTHS_DE = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 
@@ -107,13 +107,14 @@ export async function loadLohnMonth(admin: SupabaseClient, companyId: string, ye
       const bl = p.bundesland ?? "NI";
       if (!feiertageCache.has(bl)) feiertageCache.set(bl, getFeiertage(year, bl));
       const m = memberOf.get(p.user_id);
-      // Löschung beendet die Zugehörigkeit wie ein Austritt → Soll im Löschmonat anteilig (Eintrittsmonat ebenso)
-      const ranges = clipRanges(access.get(p.user_id)?.ranges ?? [], m?.deletedOn ?? null);
       return {
         user_id: p.user_id, name: p.full_name ?? p.email ?? "—", personal_nr: p.personal_nr ?? null,
-        targetHours: target.get(p.user_id) ?? DEFAULT_TARGET_HOURS_PER_MONTH,
-        feiertage: feiertageCache.get(bl)!,
-        window: memberWindow(ranges, contractStart.get(p.user_id) ?? null, first, last, firstDateIn(datesOf(p.user_id), first, last)),
+        ...memberSoll({
+          targetHours: target.get(p.user_id) ?? DEFAULT_TARGET_HOURS_PER_MONTH,
+          feiertage: feiertageCache.get(bl)!, year, month,
+          ranges: access.get(p.user_id)?.ranges ?? [], deletedOn: m?.deletedOn ?? null,
+          contractStart: contractStart.get(p.user_id) ?? null, entryDates: datesOf(p.user_id),
+        }),
         hinweis: m?.deletedOn ? "gelöscht" as const : m?.former ? "ausgeschieden" as const : null,
       };
     })

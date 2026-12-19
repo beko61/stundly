@@ -456,7 +456,7 @@ export default function VacationPage() {
     } catch (err) {
       console.error("[vacation] create failed:", err);
       setSaving(false);
-      alert("Antrag konnte nicht gespeichert werden: " + (err instanceof Error ? err.message : "Fehler") + "\nBitte erneut versuchen.");
+      alert("Antrag konnte nicht gespeichert werden: " + (err instanceof Error ? err.message : "Fehler"));
       return;
     }
 

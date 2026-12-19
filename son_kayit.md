@@ -1,3 +1,10 @@
+## 2026-12-19 (262) – v0.122.1: Kalan ham İngilizce hata metinleri Almanca, Lohn-Vorbereitung Soll = memberSoll
+
+Kullanıcı: "Stundly devam".
+- Ham DB hata metni yerine dbErrorText: Zeiteintrag (kaydet/güncelle/sil), Urlaub, Lohn-Einstellungen, Notdienst Bezahlt düğmesi, Einstellungen (Profil, Erinnerung, Import), Jahr ausfüllen. Trigger'ların Almanca mesajları ("Monat ist abgeschlossen…") aynen geçer; ayrıntı konsola yazılır. Yalnız okuyan sorgulardaki error.message bilerek bırakıldı (ekranda gösterilmiyor).
+- Lohn-Vorbereitung artık memberWindow yerine memberSoll kullanıyor (tek rakam: Lohn, DATEV/PDF, Detailseite, Jahresbericht aynı fonksiyon); LohnEmployee.window kaldırıldı.
+- Açık: Übertrag (önceki yıllar) üyelik süresine göre oranlansın mı — kullanıcı kararı; AdminPanelLinks CLS 0,066; telefon geri tuşu (#21).
+
 ## 2026-12-19 (261) – v0.122.0: Açık kalanlar turu (4 ajan): metin/biçim, /settings CLS, Firma-Jahresbericht Soll, Notdienst çevrimdışı çakışma
 
 Kullanıcı: "Stundly devam … sonra ajanları ayarla" + "hangileri gerekiyorsa yap, sen bir teamsın". Kalıcı ajan ekibi kuruldu (Claude/.claude/agents/stundly-*.md, kurallar Claude/stundly-ekip/EKIP_KURALLARI.md). 4 commit:

@@ -7,6 +7,7 @@ import { useState, useEffect, useRef } from "react";
 import { InviteColleaguesCard } from "@/components/ui/InviteColleaguesCard";
 import { ChefEinladenCard } from "@/components/ui/ChefEinladenCard";
 import { createClient } from "@/lib/supabase/client";
+import { dbErrorText } from "@/lib/supabase/errorText";
 import SignatureCanvas from "react-signature-canvas";
 import { BUNDESLAENDER } from "@/lib/utils/feiertage";
 import { filterNewNotdienst, parseInternetsizExport } from "@/lib/import/internetsizImport";
@@ -118,7 +119,7 @@ export default function SettingsPage() {
         const { error } = await supabase
           .from("time_entries")
           .upsert(batch, { onConflict: "user_id,date" });
-        if (error) throw new Error(`time_entries Batch ${i}: ${error.message}`);
+        if (error) throw new Error(dbErrorText(error, "Import fehlgeschlagen — bitte erneut versuchen."));
         teInserted += batch.length;
       }
 
@@ -133,7 +134,7 @@ export default function SettingsPage() {
         const { data: existing, error: exErr } = await supabase
           .from("notdienst_entries").select("date, start_time, end_time")
           .eq("user_id", userId).gte("date", ndDates[0]!).lte("date", ndDates[ndDates.length - 1]!);
-        if (exErr) throw new Error(`notdienst_entries lesen: ${exErr.message}`);
+        if (exErr) throw new Error(dbErrorText(exErr, "Import der Notdienste fehlgeschlagen — bitte erneut versuchen."));
         const f = filterNewNotdienst(importPreview.notdienst, existing ?? []);
         ndNew = f.rows;
         ndSkipped = f.skipped;
@@ -142,7 +143,7 @@ export default function SettingsPage() {
       for (let i = 0; i < ndRows.length; i += ndBatchSize) {
         const batch = ndRows.slice(i, i + ndBatchSize);
         const { error } = await supabase.from("notdienst_entries").insert(batch);
-        if (error) throw new Error(`notdienst_entries Batch ${i}: ${error.message}`);
+        if (error) throw new Error(dbErrorText(error, "Import der Notdienste fehlgeschlagen — bitte erneut versuchen."));
         ndInserted += batch.length;
       }
 
@@ -236,13 +237,12 @@ export default function SettingsPage() {
     let remErr: string | null = null;
     if (!error && reminders !== null) {
       const { error: re } = await supabase.from("profiles").update({ reminder_emails_enabled: reminders }).eq("user_id", session.user.id);
-      if (re) remErr = re.message;
+      if (re) remErr = dbErrorText(re, "bitte erneut versuchen");
     }
 
     setSaving(false);
     if (error) {
-      console.error("Profile save error:", error);
-      setSaveError(error.message);
+      setSaveError(dbErrorText(error, "Speichern fehlgeschlagen — bitte erneut versuchen."));
     } else if (remErr) {
       setSaveError("Profil gespeichert, aber die Erinnerungs-Einstellung nicht: " + remErr);
     } else {

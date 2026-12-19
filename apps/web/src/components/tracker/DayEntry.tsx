@@ -9,6 +9,7 @@ import { formatDur, formatDayMonth } from "@/lib/utils/formatDur";
 import { TimeEntryModal } from "./TimeEntryModal";
 import { NotdienstModal, type NotdienstEntry } from "./NotdienstModal";
 import { createClient } from "@/lib/supabase/client";
+import { dbErrorText } from "@/lib/supabase/errorText";
 import { cachedUserId, isNetworkError, isOffline } from "@/lib/offline/network";
 import { hasPending } from "@/lib/offline/outbox";
 import { offlineSaveNotdienst } from "@/lib/offline/notdienst";
@@ -393,7 +394,7 @@ export function DayEntry({ date, entry, previousEntry, isToday, dayOfWeek, feier
                         .single();
                       if (error && isNetworkError(error)) offline();
                       else if (!error && data) refreshNd();
-                      else alert("Statuswechsel fehlgeschlagen: " + (error?.message ?? "Eintrag nicht gefunden") + ".");
+                      else alert("Statuswechsel fehlgeschlagen: " + (error ? dbErrorText(error, "bitte erneut versuchen") : "Eintrag nicht gefunden") + ".");
                     }}
                     aria-label={nd.erledigt ? "Als unbezahlt markieren" : "Als bezahlt markieren"}
                     title={nd.erledigt ? "Als unbezahlt markieren" : "Als bezahlt markieren"}

@@ -18,6 +18,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { dbErrorText } from "@/lib/supabase/errorText";
 import { useSessionUserId } from "@/hooks/useSessionUserId";
 import type { VacationRequest } from "@workly/shared";
 
@@ -67,14 +68,14 @@ export function useCreateVacationRequest() {
 
   return useMutation({
     mutationFn: async (payload: CreatePayload) => {
-      if (!userId) throw new Error("Not authenticated");
+      if (!userId) throw new Error("Nicht angemeldet.");
       const supabase = createClient();
       const { data, error } = await supabase
         .from("vacation_requests")
         .insert({ ...payload, user_id: userId })
         .select()
         .single();
-      if (error) throw new Error(error.message);
+      if (error) throw new Error(dbErrorText(error, "bitte erneut versuchen"));
       return data as VacationRequest;
     },
     onSuccess: () => {
@@ -91,7 +92,7 @@ export function useDeleteVacationRequest() {
     mutationFn: async ({ id }: { id: string }) => {
       const supabase = createClient();
       const { error } = await supabase.from("vacation_requests").delete().eq("id", id);
-      if (error) throw new Error(error.message);
+      if (error) throw new Error(dbErrorText(error, "bitte erneut versuchen"));
       return { id };
     },
     onSuccess: () => {
@@ -113,7 +114,7 @@ export function useUpdateVacationRequest() {
         .eq("id", id)
         .select()
         .single();
-      if (error) throw new Error(error.message);
+      if (error) throw new Error(dbErrorText(error, "bitte erneut versuchen"));
       return data as VacationRequest;
     },
     onSuccess: () => {

@@ -9,13 +9,20 @@ type Supa = ReturnType<typeof createClient>;
 export const CONFLICT_MSG = "inzwischen geändert (z. B. vom Chef) – nicht überschrieben";
 
 /**
- * Hat sich der Tag auf dem Server seit der Offline-Änderung geändert?
+ * Hat sich der Datensatz auf dem Server seit der Offline-Änderung geändert?
  * base null = Tag war leer · string = bekannter updated_at. Ein Löschen auf dem Server zählt auch.
  */
-export function serverIsNewer(server: string | null | undefined, base: string | null, kind: "te_upsert" | "te_delete"): boolean {
-  if (!server) return base !== null && kind === "te_upsert";
+export function serverIsNewer(server: string | null | undefined, base: string | null, kind: OutboxOp["kind"]): boolean {
+  if (!server) return base !== null && (kind === "te_upsert" || kind === "nd_upsert");
   if (base === null) return true;
   return Date.parse(server) > Date.parse(base);
+}
+
+/** Aktueller updated_at des Datensatzes auf dem Server (null = existiert nicht). */
+function readUpdatedAt(supabase: Supa, userId: string, op: OutboxOp) {
+  return op.kind === "te_upsert" || op.kind === "te_delete"
+    ? supabase.from("time_entries").select("updated_at").eq("user_id", userId).eq("date", op.date).maybeSingle()
+    : supabase.from("notdienst_entries").select("updated_at").eq("id", op.id).maybeSingle();
 }
 
 function exec(supabase: Supa, userId: string, op: OutboxOp) {
@@ -27,8 +34,8 @@ function exec(supabase: Supa, userId: string, op: OutboxOp) {
     case "nd_upsert":
       // Neu: mit der offline vergebenen UUID anlegen (upsert → doppelter Sync ist harmlos)
       return op.isNew
-        ? supabase.from("notdienst_entries").upsert({ ...op.row, id: op.id, user_id: userId })
-        : supabase.from("notdienst_entries").update(op.row).eq("id", op.id);
+        ? supabase.from("notdienst_entries").upsert({ ...op.row, id: op.id, user_id: userId }).select("updated_at").maybeSingle()
+        : supabase.from("notdienst_entries").update(op.row).eq("id", op.id).select("updated_at").maybeSingle();
     case "nd_delete":
       return supabase.from("notdienst_entries").delete().eq("id", op.id);
   }
@@ -55,9 +62,8 @@ export function flushOutbox(): Promise<number> {
     for (const op of getOutbox(userId)) {
       try {
         // Konfliktprüfung: nicht über einen neueren Serverstand (z. B. Chef-Korrektur) schreiben
-        if ((op.kind === "te_upsert" || op.kind === "te_delete") && op.baseUpdatedAt !== undefined) {
-          const { data: cur, error: readErr } = await supabase
-            .from("time_entries").select("updated_at").eq("user_id", userId).eq("date", op.date).maybeSingle();
+        if (op.baseUpdatedAt !== undefined) {
+          const { data: cur, error: readErr } = await readUpdatedAt(supabase, userId, op);
           if (readErr) {
             if (isNetworkError(readErr)) break;
             markFailed(op, readErr.message);
@@ -77,7 +83,7 @@ export function flushOutbox(): Promise<number> {
           failedNow++;
           continue;
         }
-        if (op.kind === "te_upsert") rebaseOp(op, (data as { updated_at?: string } | null)?.updated_at);
+        if (op.kind === "te_upsert" || op.kind === "nd_upsert") rebaseOp(op, (data as { updated_at?: string } | null)?.updated_at);
         else if (op.kind === "te_delete") rebaseOp(op, null);
         removeOp(op);
         synced++;

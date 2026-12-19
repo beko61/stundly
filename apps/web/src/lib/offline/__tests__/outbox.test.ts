@@ -108,4 +108,15 @@ describe("offline outbox", () => {
     rebaseOp(first, "2026-09-02T00:00:00Z");
     expect(getOutbox()[0]).toMatchObject({ baseUpdatedAt: "2026-09-02T00:00:00Z", at: 2 });
   });
+
+  it("Notdienst: zweite Offline-Änderung behält den Serverstand der ersten; rebaseOp setzt ihn neu", () => {
+    const first = { ...nd("b", false, { erledigt: true }, 1), baseUpdatedAt: "2026-09-01T10:00:00Z" } as OutboxOp;
+    enqueue(first);
+    enqueue(nd("b", false, { kunde: "K" }, 2));
+    expect(getOutbox()[0]).toMatchObject({ baseUpdatedAt: "2026-09-01T10:00:00Z", at: 2, row: { erledigt: true, kunde: "K" } });
+    rebaseOp(first, "2026-09-02T00:00:00Z");
+    expect(getOutbox()[0]).toMatchObject({ baseUpdatedAt: "2026-09-02T00:00:00Z", at: 2 });
+    enqueue({ kind: "nd_delete", key: "nd:b", userId: "u1", id: "b", at: 3 });
+    expect(getOutbox()[0]).toMatchObject({ kind: "nd_delete", baseUpdatedAt: "2026-09-02T00:00:00Z" });
+  });
 });

@@ -1,3 +1,15 @@
+## 2026-12-19 (261) – v0.122.0: Açık kalanlar turu (4 ajan): metin/biçim, /settings CLS, Firma-Jahresbericht Soll, Notdienst çevrimdışı çakışma
+
+Kullanıcı: "Stundly devam … sonra ajanları ayarla" + "hangileri gerekiyorsa yap, sen bir teamsın". Kalıcı ajan ekibi kuruldu (Claude/.claude/agents/stundly-*.md, kurallar Claude/stundly-ekip/EKIP_KURALLARI.md). 4 commit:
+- Metin/Biçim: kullanıcıya giden API hataları Almanca ("Nicht angemeldet", change-password Supabase-Code same_password/weak_password, Stripe-Checkout, sample-data); ham DB hata metni yerine dbErrorText (lib/supabase/errorText — trigger'ların Almanca mesajları korunur) NotdienstModal/Gehalt/Onboarding'de; her sayfaya başlık "%s · Stundly"; ondalık virgül (Berichte, Dashboard-Soll, Gehalt); "dein Unternehmen"; tek tip "Laden…" ve "Speichert…"; Barlow 700 yükleniyor (strong/b/th).
+- /settings CLS mobil 0,24 → 0,07 (InstallPrompt useLayoutEffect, iskelet Firmendaten + Mitgliedschaft yüklenene kadar). Kalan 0,066 AdminPanelLinks (hedefin altında).
+- Firma: Jahresbericht Soll her ay memberSoll ile (Ein-/Austritt oranlı, üyelik dışı ay 0, silinme tarihi dahil); yıl içinde giriş/çıkış varsa Arbeitszeitkonto bugüne kadar (sollHeute); Mitarbeiter-Detailseite Soll = memberSoll (silinme ayı oranlı, Lohn/DATEV ile aynı).
+- Çevrimdışı: Notdienst op'ları baseUpdatedAt taşıyor → sunucuda daha yeni değişiklik üzerine yazılmıyor ("nicht übertragen"), sunucuda silinmiş kayda düzenleme artık sessizce kaybolmuyor; çakışma tabanı önbelleklerin en yeni updated_at'i. Migration 050 (notdienst_entries updated_at trigger) — test+canlıda kurulu.
+- Migration'lar artık Claude çalıştırıyor (Supabase Management API, Claude/stundly-ekip/araclar/runsql.cjs). 19.12 kontrol: 047–050 test ve canlıda kurulu. Canlıda 047 kontrol sorgusu: eksi Pause yok; 34 satır 00:00–00:00 "arbeiten" (kullanıcının deneme hesabı, 14.12, 2027 tarihli) — dokunulmadı.
+- İnceleme (stundly-inceleyici): 2 orta (Jahresbericht Konto cari yıl, Notdienst eski önbellek tabanı) + 1 düşük (şifre hata kodu) bulgu düzeltildi. Not: Lohn-Vorbereitung hâlâ memberWindow'u doğrudan çağırıyor (bugün etkisiz).
+- Açık: Übertrag (önceki yıllar) üyelik süresine göre oranlansın mı — kullanıcı kararı; hooks/queries'te ham error.message; telefon geri tuşu (#21).
+- Test: vitest 1057 geçti, tsc/lint temiz, E2E 63/63.
+
 ## 2026-12-17 (260) – v0.121.0: Kullanıcı kararları (denetim 16.12): Kündigungsbutton, AGB §5/§7, Chef, Eintrittsmonat, Passwort-Regel
 
 Kullanıcı kararları 17.12: 1 Notdienst Gehalt-Überstunden'e girmesin (böyle kalsın) · 2 Zeit ay şeridi sabit kalsın · 3 Chef saat girmek zorunda değil · 4 mantıklı olanı test et · 5 nasıl olmalı · 6 çıkış düğmesi olsun · 7 doğru kural · 8 sen belirle · 9 şifre kuralı her yerde · 10 bilmiyorum.

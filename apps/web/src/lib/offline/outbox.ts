@@ -17,14 +17,15 @@ export type NotdienstRow = Record<string, unknown> & { date: string };
 
 /**
  * baseUpdatedAt: updated_at des Server-Eintrags, den der Nutzer beim Offline-Ändern vor sich hatte.
- *   string = bekannter Stand · null = Tag war leer · undefined = unbekannt (keine Prüfung).
+ *   string = bekannter Stand · null = Tag war leer · undefined = unbekannt (keine Prüfung,
+ *   z. B. offline neu angelegter Notdienst).
  * Ist der Server inzwischen neuer (z. B. Chef-Korrektur), wird nicht überschrieben (sync.ts).
  */
 export type OutboxOp =
   | { kind: "te_upsert"; key: string; userId: string; date: string; row: TimeEntryRow; at: number; baseUpdatedAt?: string | null | undefined }
   | { kind: "te_delete"; key: string; userId: string; date: string; at: number; baseUpdatedAt?: string | null | undefined }
-  | { kind: "nd_upsert"; key: string; userId: string; id: string; isNew: boolean; row: NotdienstRow; at: number }
-  | { kind: "nd_delete"; key: string; userId: string; id: string; at: number };
+  | { kind: "nd_upsert"; key: string; userId: string; id: string; isNew: boolean; row: NotdienstRow; at: number; baseUpdatedAt?: string | null | undefined }
+  | { kind: "nd_delete"; key: string; userId: string; id: string; at: number; baseUpdatedAt?: string | null | undefined };
 
 export interface FailedOp { op: OutboxOp; error: string }
 
@@ -86,10 +87,9 @@ export function enqueue(op: OutboxOp): boolean {
   } else if (op.kind === "nd_delete" && prev?.kind === "nd_upsert" && prev.isNew) {
     // Offline angelegt und offline gelöscht → Server erfährt nie davon
     next = null;
-  } else if ((op.kind === "te_upsert" || op.kind === "te_delete") && (prev?.kind === "te_upsert" || prev?.kind === "te_delete")) {
-    // Der Cache zeigt schon den Offline-Stand → maßgeblich bleibt der Serverstand der ersten Änderung
-    next = { ...op, baseUpdatedAt: prev.baseUpdatedAt };
   }
+  // Der Cache zeigt schon den Offline-Stand → maßgeblich bleibt der Serverstand der ersten Änderung
+  if (next && prev) next = { ...next, baseUpdatedAt: prev.baseUpdatedAt };
 
   const rest = list.filter((o) => !same(o, op));
   if (next) {
@@ -106,14 +106,14 @@ export function removeOp(op: OutboxOp) {
 }
 
 /**
- * Nach erfolgreichem Senden: eine inzwischen nachgereihte Änderung desselben Tages
+ * Nach erfolgreichem Senden: eine inzwischen nachgereihte Änderung desselben Datensatzes
  * baut auf dem eben geschriebenen Serverstand auf (sonst hielte sie den eigenen Sync für fremd).
  */
 export function rebaseOp(op: OutboxOp, baseUpdatedAt: string | null | undefined) {
   const list = getOutbox();
   const i = list.findIndex((o) => same(o, op) && o.at !== op.at);
   const o = list[i];
-  if (!o || (o.kind !== "te_upsert" && o.kind !== "te_delete")) return;
+  if (!o) return;
   list[i] = { ...o, baseUpdatedAt };
   write(OUTBOX_KEY, list);
 }

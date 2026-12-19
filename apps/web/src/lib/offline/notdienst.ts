@@ -23,13 +23,32 @@ function patchNdCache(userId: string, id: string, row: CachedNd | null) {
 }
 
 /**
+ * Serverstand des Einsatzes, den der Nutzer gerade sieht (für die Konfliktprüfung beim Sync, sync.ts):
+ * updated_at · undefined = nicht geladen / selbst noch nicht übertragen (keine Prüfung).
+ * Liegt der Einsatz in mehreren Bereichen (Monat, Jahr …), zählt der neueste Stand —
+ * ein älterer, inaktiver Cache würde sonst einen falschen Konflikt melden.
+ */
+function serverBase(userId: string, id: string): string | undefined {
+  const qc = getBrowserQueryClient();
+  let base: string | undefined;
+  for (const [, data] of qc?.getQueriesData<CachedNd[]>({ queryKey: ["notdienst_entries", userId] }) ?? []) {
+    const e = Array.isArray(data) ? data.find((x) => x.id === id) : undefined;
+    if (!e) continue;
+    if (e._pending || typeof e.updated_at !== "string") return undefined;
+    if (!base || Date.parse(e.updated_at) > Date.parse(base)) base = e.updated_at;
+  }
+  return base;
+}
+
+/**
  * Notdienst ohne Netz speichern. Neue Einsätze bekommen hier ihre endgültige UUID —
  * der Sync schickt sie mit, dadurch bleibt die ID (und alles, was sie referenziert) stabil.
  */
 export function offlineSaveNotdienst(userId: string, id: string | null, payload: NotdienstRow): CachedNd {
   const finalId = id ?? newUuid();
   const isNew = !id || getOutbox().some((o) => o.kind === "nd_upsert" && o.id === id && o.isNew);
-  if (!enqueue({ kind: "nd_upsert", key: `nd:${finalId}`, userId, id: finalId, isNew, row: payload, at: Date.now() })) {
+  const baseUpdatedAt = isNew ? undefined : serverBase(userId, finalId);
+  if (!enqueue({ kind: "nd_upsert", key: `nd:${finalId}`, userId, id: finalId, isNew, row: payload, at: Date.now(), baseUpdatedAt })) {
     throw new Error(OUTBOX_FULL_MSG);
   }
   const row: CachedNd = { ...payload, id: finalId, user_id: userId, _pending: true };
@@ -39,7 +58,7 @@ export function offlineSaveNotdienst(userId: string, id: string | null, payload:
 }
 
 export function offlineDeleteNotdienst(userId: string, id: string) {
-  if (!enqueue({ kind: "nd_delete", key: `nd:${id}`, userId, id, at: Date.now() })) {
+  if (!enqueue({ kind: "nd_delete", key: `nd:${id}`, userId, id, at: Date.now(), baseUpdatedAt: serverBase(userId, id) })) {
     throw new Error(OUTBOX_FULL_MSG);
   }
   patchNdCache(userId, id, null);

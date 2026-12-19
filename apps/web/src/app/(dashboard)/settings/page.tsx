@@ -66,7 +66,8 @@ export default function SettingsPage() {
   const [sigSaved,   setSigSaved]   = useState(false);
   const sigRef = useRef<SignatureCanvas>(null);
   // Firmen-Mitarbeiter: Briefkopf pflegt der Chef im Firmen-Panel (nur Anzeige hier)
-  const [firmaBk, setFirmaBk] = useState<Briefkopf | null>(null);
+  // undefined = noch nicht geladen → Skeleton bleibt, ebenso bis membership da ist (sonst springt die Seite, CLS)
+  const [firmaBk, setFirmaBk] = useState<Briefkopf | null | undefined>(undefined);
   const membership = useCompanyMembership();
   const isChef = !!membership.data?.hasCompany && !membership.data.isCompanyEmployee;
 
@@ -340,7 +341,7 @@ export default function SettingsPage() {
     }
   }
 
-  if (loading) return (
+  if (loading || firmaBk === undefined || membership.isPending) return (
     <div
       role="status"
       aria-label="Profil wird geladen"
@@ -676,7 +677,7 @@ export default function SettingsPage() {
           disabled={saving}
           style={{ width: "100%", padding: "14px" }}
         >
-          {saved ? "Gespeichert!" : saving ? "Speichern..." : "Einstellungen speichern"}
+          {saved ? "Gespeichert!" : saving ? "Speichert…" : "Einstellungen speichern"}
         </button>
         {saveError && (
           <div style={{

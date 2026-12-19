@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/ui/Icon";
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -37,7 +37,8 @@ export function InstallPrompt() {
   const [show, setShow] = useState(false);
   const [howto, setHowto] = useState<"ios" | "android" | null>(null);
 
-  useEffect(() => {
+  // Layout-Effekt: Karte erscheint vor dem ersten Zeichnen, nicht danach (sonst springt die Seite, CLS)
+  useLayoutEffect(() => {
     if (typeof window === "undefined") return;
 
     // Already installed (standalone)?

@@ -246,7 +246,7 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
               Anthropic verarbeitet das Bild ausschließlich zur Textextraktion,
               löscht es in der Regel innerhalb von 30 Tagen und nutzt es nicht zum Training.
               Rechtsgrundlage: <strong style={{ color: "var(--text)" }}>Art. 6 (1) a DSGVO</strong> (Einwilligung).
-              Datenübermittlung in Drittland USA erfolgt auf Basis EU-US Data Privacy Framework.
+              Die Übermittlung in die USA (Vertragspartner im EWR: Anthropic Ireland Limited) erfolgt auf Grundlage der EU-Standardvertragsklauseln (Durchführungsbeschluss (EU) 2021/914).
               Details in der <a href="/datenschutz" target="_blank" rel="noopener" style={{ color: "var(--accent2)", textDecoration: "underline" }}>Datenschutzerklärung</a>.
               Widerruf jederzeit möglich (unten in diesem Dialog nach Zustimmung).
             </div>

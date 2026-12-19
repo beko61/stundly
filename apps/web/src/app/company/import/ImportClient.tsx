@@ -108,9 +108,14 @@ export function ImportClient({ team }: { team: Member[] }) {
             <input type="checkbox" style={{ marginTop: 3, width: 16, height: 16 }}
               onChange={(e) => { if (e.target.checked) { try { localStorage.setItem(CONSENT_KEY, "1"); } catch {} setConsent(true); } }} />
             <span>
-              Ich bestätige als Arbeitgeber, dass Fotos von Stundenzetteln (mit Namen und Arbeitszeiten) zur Texterkennung an
-              <strong> Anthropic PBC (USA)</strong> übertragen werden dürfen (EU-US Data Privacy Framework, dort Löschung in der
-              Regel innerhalb von 30 Tagen, kein Training). Details in der <a href="/datenschutz" target="_blank" rel="noopener" style={{ color: "var(--accent2)" }}>Datenschutzerklärung</a>.
+              Ich bestätige als Arbeitgeber, dass ich Fotos von Stundenzetteln zur Texterkennung an
+              <strong> Anthropic</strong> (Vertragspartner im EWR: Anthropic Ireland Limited; Verarbeitung in den USA durch Anthropic PBC)
+              übertragen darf. Die Fotos können Namen und Arbeitszeiten mehrerer Beschäftigter sowie Abwesenheitsgründe – auch das
+              Kennzeichen „K“ (Krankheit, Gesundheitsdaten nach Art. 9 DSGVO) – enthalten. Ich stelle sicher, dass für die Verarbeitung
+              dieser Daten eine Rechtsgrundlage besteht (§ 26 Abs. 3 BDSG i. V. m. Art. 9 Abs. 2 lit. b DSGVO oder ausdrückliche
+              Einwilligung der betroffenen Beschäftigten nach Art. 9 Abs. 2 lit. a DSGVO). Die Übermittlung in die USA erfolgt auf
+              Grundlage der EU-Standardvertragsklauseln (Durchführungsbeschluss (EU) 2021/914). Anthropic löscht die Bilder in der Regel
+              innerhalb von 30 Tagen und nutzt sie nicht zum Training. Details in der <a href="/datenschutz" target="_blank" rel="noopener" style={{ color: "var(--accent2)" }}>Datenschutzerklärung</a>.
             </span>
           </label>
         ) : (

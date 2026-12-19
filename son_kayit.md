@@ -1,3 +1,12 @@
+## 2026-12-19 (263) – v0.122.2: Güvenlik denetimi (5 ajan) + Foto-Scan rıza/Datenschutz düzeltmesi
+
+Kullanıcı: 5 kişilik yetkili savunma denetimi istedi (açık arama + Alman hukuk uyumu). Koordinatör = ana oturum; 5 ajan (auth, web, altyapi, veri, hukuk) statik + dış kaynak taradı, raporlar `Claude/stundly-ekip/guvenlik/RAPOR_*.md`. Sonuç: ACİL/kritik/yüksek-sistemik yok, sır sızıntısı yok, RLS 68/68 açık. Bulgular: veri-koruma + bağımlılık + metin.
+- İlk düzeltme (kullanıcı kararı A + "kalsın+rıza+metin"): Firma foto-taraması (ImportClient) rıza metni sağlık verisini (Krank = Art. 9) açıkça saymıyordu + rıza/Datenschutz "EU-US Data Privacy Framework" diyordu. stundly-hukuk birincil kaynaktan doğruladı: Anthropic DPF DEĞİL, EWR→USA için SCC (Durchführungsbeschluss (EU) 2021/914), EWR tarafı Anthropic Ireland Ltd.
+- Düzeltildi: (a) ImportClient rıza kutusu metni — sağlık verisi + § 26 Abs.3 BDSG/Art.9(2)(b) VEYA açık rıza + SCC; (b) PhotoScanModal rıza dayanak cümlesi DPF→SCC; (c) datenschutz/page.tsx Bölüm 5 (sağlayıcı-bazlı dayanak, Anthropic=SCC/Ireland, Stripe/Vercel SCC + "soweit zertifiziert DPF") ve Bölüm 9 (firma foto-scan sağlık verisi, Verantwortlicher=Arbeitgeber).
+- Krank/Urlaub firma taramasında KALIYOR (kullanıcı kararı); tek değişiklik rıza/aydınlatma metni.
+- KARAR GEREKİYOR (avukat): işveren Art.9 dayanağı §26 Abs.3 BDSG mi açık rıza mı; Stripe/Vercel/Resend DPF liste durumu birincil kaynaktan teyit (şu an ihtiyatlı "soweit zertifiziert").
+- Açık güvenlik bulguları (sıradaki): firma/birey OCR rızası yalnız localStorage, sunucu zorlamıyor; deaktif/silinmiş hesap token'ı sunucuda geçerli kalıyor (etki sınırlı); CSP unsafe-inline/eval; zod+postcss güncellemesi; kuendigungen/audit_log retention; CRON_SECRET sabit-zamanlı değil.
+
 ## 2026-12-19 (262) – v0.122.1: Kalan ham İngilizce hata metinleri Almanca, Lohn-Vorbereitung Soll = memberSoll
 
 Kullanıcı: "Stundly devam".

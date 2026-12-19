@@ -44,6 +44,7 @@ function makeRequest(body: unknown) {
 const VALID_BODY = {
   image: 'data:image/jpeg;base64,/9j/abc123',
   mediaType: 'image/jpeg',
+  consentAt: '2026-12-01T10:00:00.000Z',
 };
 
 const ANTHROPIC_SUCCESS = {

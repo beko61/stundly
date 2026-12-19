@@ -15,6 +15,12 @@ export type ImageCheck =
   | { ok: true; data: string; mediaType: MediaType }
   | { ok: false; error: string; status: number };
 
+/** Einwilligung zur OCR-Verarbeitung: Client schickt den Zeitpunkt der erteilten Einwilligung mit. */
+export function hasConsent(body: unknown): boolean {
+  const c = (body as { consentAt?: unknown } | null)?.consentAt;
+  return typeof c === "string" && !Number.isNaN(Date.parse(c));
+}
+
 export function checkImage(body: unknown): ImageCheck {
   const b = (body ?? {}) as { image?: unknown; mediaType?: unknown };
   if (typeof b.image !== "string" || typeof b.mediaType !== "string" || !b.image || !b.mediaType) {

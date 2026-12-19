@@ -19,7 +19,7 @@ function ctx() {
 const req = (body: unknown) => new NextRequest("http://l/api/company/scan", {
   method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "application/json" },
 });
-const IMG = { image: "data:image/jpeg;base64,/9j/abc", mediaType: "image/jpeg" };
+const IMG = { image: "data:image/jpeg;base64,/9j/abc", mediaType: "image/jpeg", consentAt: "2026-12-01T10:00:00.000Z" };
 
 describe("POST /api/company/scan", () => {
   beforeEach(() => {

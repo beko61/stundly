@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { checkRateLimit } from "@/lib/rateLimit/check";
 import { PAYWALL_ACTIVE, canTier, resolveTier } from "@/lib/plan/entitlements";
 import { fetchSubscriptionStatus } from "@/lib/plan/subscriptionStatus";
-import { checkImage, extractJson, runVision } from "@/lib/scan/vision";
+import { checkImage, extractJson, hasConsent, runVision } from "@/lib/scan/vision";
 
 export const runtime = "nodejs";
 export const maxDuration = 60; // ganzer Monat = lange Antwort
@@ -68,9 +68,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "ANTHROPIC_API_KEY nicht konfiguriert." }, { status: 500 });
   }
 
-  // 4. Parse and validate body
-  const img = checkImage(await req.json().catch(() => null));
+  // 4. Parse and validate body (Einwilligung + Bild)
+  const body = await req.json().catch(() => null);
+  const img = checkImage(body);
   if (!img.ok) return NextResponse.json({ error: img.error }, { status: img.status });
+  if (!hasConsent(body)) {
+    return NextResponse.json({ error: "Für den Foto-Scan ist deine Einwilligung erforderlich." }, { status: 403 });
+  }
 
   // 5. Call Anthropic
   let text = "";

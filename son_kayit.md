@@ -1,3 +1,11 @@
+## 2026-12-19 (264) – v0.122.3: Foto-Scan OCR rızası artık sunucuda zorunlu
+
+Güvenlik denetimi bulgusu (veri ajanı, YÜKSEK): OCR rızası yalnız tarayıcı localStorage'ındaydı; doğrudan POST rızayı atlayabiliyordu.
+- Yeni `hasConsent(body)` (lib/scan/vision): istek gövdesinde `consentAt` (geçerli ISO) var mı. /api/scan ve /api/company/scan artık resim kontrolünden SONRA rıza kontrol ediyor; yoksa 403 (Almanca). Sıra resim→rıza: bozuk resim yine 400/413 verir.
+- PhotoScanModal gövdeye `consentAt: consent.timestamp` ekliyor. ImportClient: firma rıza değeri artık ISO timestamp (eski "1" de kabul, scan anında now gönderilir); gövdeye consentAt.
+- Testler: scan route.test + company scan.test body'lerine consentAt; 14/14. tsc/lint temiz, scan + company-import E2E geçti.
+- NOT: Bu sunucu-tarafı ZORLAMA; kötü niyetli client consentAt uydurabilir → tam değeri kazara/basit atlamayı önlemek + sunucunun rıza sinyalini görmesi. Kalıcı rıza KAYDI (Nachweis, Art. 7(1)) ayrı adım: migration gerekir (canlı DB) → kullanıcı kararı.
+
 ## 2026-12-19 (263) – v0.122.2: Güvenlik denetimi (5 ajan) + Foto-Scan rıza/Datenschutz düzeltmesi
 
 Kullanıcı: 5 kişilik yetkili savunma denetimi istedi (açık arama + Alman hukuk uyumu). Koordinatör = ana oturum; 5 ajan (auth, web, altyapi, veri, hukuk) statik + dış kaynak taradı, raporlar `Claude/stundly-ekip/guvenlik/RAPOR_*.md`. Sonuç: ACİL/kritik/yüksek-sistemik yok, sır sızıntısı yok, RLS 68/68 açık. Bulgular: veri-koruma + bağımlılık + metin.

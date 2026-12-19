@@ -102,7 +102,7 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
       const res = await fetch("/api/scan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: imageData, mediaType }),
+        body: JSON.stringify({ image: imageData, mediaType, consentAt: consent?.timestamp }),
       });
 
       // Kein JSON (z. B. Server-Limit/Timeout) → echte Meldung statt "Netzwerkfehler"

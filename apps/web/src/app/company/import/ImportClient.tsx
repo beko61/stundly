@@ -34,7 +34,7 @@ export function ImportClient({ team }: { team: Member[] }) {
   const [consent, setConsent] = useState(false);
   // Wochenliste: Woche wählen (Standard: letzte Woche — der Zettel kommt meist nach Wochenende)
   const [week, setWeek] = useState(() => { const d = new Date(); d.setDate(d.getDate() - 7); return mondayOf(d); });
-  useEffect(() => { try { setConsent(localStorage.getItem(CONSENT_KEY) === "1"); } catch { /* privat */ } }, []);
+  useEffect(() => { try { setConsent(!!localStorage.getItem(CONSENT_KEY)); } catch { /* privat */ } }, []);
   const cameraRef  = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
 
@@ -60,10 +60,12 @@ export function ImportClient({ team }: { team: Member[] }) {
     if (!file) return;
     setBusy("scan"); setError(null); setHinweis(null); setDone(null);
     try {
+      const raw = (() => { try { return localStorage.getItem(CONSENT_KEY); } catch { return null; } })();
+      const consentAt = raw && !Number.isNaN(Date.parse(raw)) ? raw : new Date().toISOString();
       const img = await shrinkImage(file);
       const res = await fetch("/api/company/scan", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: img.data, mediaType: img.type, weekStart: week }),
+        body: JSON.stringify({ image: img.data, mediaType: img.type, weekStart: week, consentAt }),
       });
       const j = await res.json().catch(() => ({ error: `Scan fehlgeschlagen (Fehler ${res.status}).` })) as
         { rows?: ScanRow[]; hinweis?: string; error?: string };
@@ -106,7 +108,7 @@ export function ImportClient({ team }: { team: Member[] }) {
         {!consent ? (
           <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 12, lineHeight: 1.6, cursor: "pointer" }}>
             <input type="checkbox" style={{ marginTop: 3, width: 16, height: 16 }}
-              onChange={(e) => { if (e.target.checked) { try { localStorage.setItem(CONSENT_KEY, "1"); } catch {} setConsent(true); } }} />
+              onChange={(e) => { if (e.target.checked) { try { localStorage.setItem(CONSENT_KEY, new Date().toISOString()); } catch {} setConsent(true); } }} />
             <span>
               Ich bestätige als Arbeitgeber, dass ich Fotos von Stundenzetteln zur Texterkennung an
               <strong> Anthropic</strong> (Vertragspartner im EWR: Anthropic Ireland Limited; Verarbeitung in den USA durch Anthropic PBC)

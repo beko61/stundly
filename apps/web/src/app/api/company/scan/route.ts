@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCompanyAdminContext } from "@/lib/company/admin";
 import { checkRateLimit } from "@/lib/rateLimit/check";
-import { checkImage, extractJson, runVision } from "@/lib/scan/vision";
+import { checkImage, extractJson, hasConsent, runVision } from "@/lib/scan/vision";
 import { toRows, weekHint } from "@/lib/company/scanRows";
 import type { TeamMember } from "@/lib/company/nameMatch";
 
@@ -42,6 +42,9 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null) as { weekStart?: unknown } | null;
   const img = checkImage(body);
   if (!img.ok) return NextResponse.json({ error: img.error }, { status: img.status });
+  if (!hasConsent(body)) {
+    return NextResponse.json({ error: "Bitte bestätige zuerst die Einwilligung zur Texterkennung." }, { status: 403 });
+  }
 
   const { data: teamRaw } = await admin.from("profiles")
     .select("user_id, full_name, vorname, nachname")

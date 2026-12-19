@@ -114,7 +114,7 @@ export default function ResetPasswordPage() {
   if (hasSession === undefined) {
     return (
       <div className="card" style={{ padding: 32, textAlign: "center" }}>
-        Laden...
+        Laden…
       </div>
     );
   }
@@ -207,7 +207,7 @@ export default function ResetPasswordPage() {
         )}
 
         <button className="btn btn-primary" type="submit" disabled={loading} style={{ marginTop: 4 }}>
-          {loading ? "Wird gespeichert..." : "Passwort speichern"}
+          {loading ? "Speichert…" : "Passwort speichern"}
         </button>
       </form>
     </div>

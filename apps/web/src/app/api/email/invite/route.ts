@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   try {
     await sendInvitationEmail({
       to: invitation.email,
-      companyName: (invitation.companies as { name: string } | null)?.name ?? "Ihr Unternehmen",
+      companyName: (invitation.companies as { name: string } | null)?.name ?? "dein Unternehmen",
       inviterName: inviterProfile?.full_name ?? "Ein Administrator",
       token: invitation.token,
       role: invitation.role,

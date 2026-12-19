@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useState, useEffect } from "react";
 import type React from "react";
 import { createClient } from "@/lib/supabase/client";
+import { dbErrorText } from "@/lib/supabase/errorText";
 import { calculateWorkDuration } from "@workly/shared";
 import { formatDur } from "@/lib/utils/formatDur";
 import { useModalA11y } from "@/hooks/useModalA11y";
@@ -226,7 +227,7 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
 
       if (error && isNetworkError(error) && saveOffline(payload)) return;
       if (error || !data) {
-        setSaveError(error?.message || "Speichern fehlgeschlagen — bitte erneut versuchen.");
+        setSaveError(dbErrorText(error, "Speichern fehlgeschlagen — bitte erneut versuchen."));
         return;
       }
 
@@ -260,7 +261,7 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
     const { error } = await supabase.from("notdienst_entries").delete().eq("id", savedId);
     if (error && isNetworkError(error) && deleteOffline()) return;
     if (error) {
-      setSaveError(error.message || "Löschen fehlgeschlagen — bitte erneut versuchen.");
+      setSaveError(dbErrorText(error, "Löschen fehlgeschlagen — bitte erneut versuchen."));
       return;
     }
     onDelete?.(savedId);
@@ -538,7 +539,7 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
             borderRadius:10, color:"var(--on-accent)", fontFamily:"var(--font-sans),sans-serif",
             fontSize:16, fontWeight:600, cursor:"pointer",
           }}>
-            {saving ? "Speichern..." : savedId ? "Aktualisieren" : "Speichern"}
+            {saving ? "Speichert…" : savedId ? "Aktualisieren" : "Speichern"}
           </button>
 
           {/* Fotos, Kundenunterschrift, PDF-Bericht (braucht gespeicherten Einsatz) */}

@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCompanyAdminContext } from "@/lib/company/admin";
 import { loadLohnMonth } from "@/lib/company/lohnData";
 import { hm, STATUS_LABEL } from "@/lib/company/lohn";
 import { LohnActions, LohnSettingsCard } from "./LohnClient";
+
+export const metadata: Metadata = { title: "Lohn" };
 
 interface Props { searchParams: Promise<{ month?: string; year?: string }> }
 

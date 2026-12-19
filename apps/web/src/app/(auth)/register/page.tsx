@@ -320,7 +320,7 @@ function RegisterForm() {
         )}
 
         <button className="btn btn-cta" type="submit" disabled={loading} style={{ marginTop: 4 }}>
-          {loading ? "Laden..." : token ? "Konto erstellen & beitreten" : "Registrieren"}
+          {loading ? "Laden…" : token ? "Konto erstellen & beitreten" : "Registrieren"}
         </button>
       </form>
 
@@ -336,7 +336,7 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div className="card" style={{ padding: 32, textAlign: "center" }}>Laden...</div>}>
+    <Suspense fallback={<div className="card" style={{ padding: 32, textAlign: "center" }}>Laden…</div>}>
       <RegisterForm />
     </Suspense>
   );

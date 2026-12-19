@@ -280,7 +280,7 @@ function SetupForm() {
 
 export default function OnboardingSetupPage() {
   return (
-    <Suspense fallback={<div className="card" style={{ padding: 32, textAlign: "center" }}>Laden...</div>}>
+    <Suspense fallback={<div className="card" style={{ padding: 32, textAlign: "center" }}>Laden…</div>}>
       <SetupForm />
     </Suspense>
   );

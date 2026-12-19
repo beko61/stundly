@@ -144,7 +144,9 @@ describe("NotdienstModal", () => {
     const { onSave, onClose } = renderModal();
     fireEvent.click(screen.getByRole("button", { name: /Speichern/ }));
 
-    await screen.findByText(/RLS violation/);
+    // Englische DB-Rohmeldung wird nicht angezeigt, sondern der deutsche Ersatztext
+    await screen.findByText(/Speichern fehlgeschlagen — bitte erneut versuchen/);
+    expect(screen.queryByText(/RLS violation/)).toBeNull();
     expect(screen.getByRole("button", { name: /Speichern/ })).not.toBeDisabled();
     expect(onSave).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();

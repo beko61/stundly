@@ -377,7 +377,7 @@ export function TimeEntryModal({ date, dayOfWeek, feiertag, entry, previousEntry
           )}
 
           <button className="btn btn-primary" onClick={handleSave} disabled={saving} style={{ width: "100%" }}>
-            {saving ? "Speichern..." : "Speichern"}
+            {saving ? "Speichert…" : "Speichern"}
           </button>
         </div>
       </div>

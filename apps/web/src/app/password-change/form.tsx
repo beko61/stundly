@@ -118,7 +118,7 @@ export function PasswordChangeForm({ email, fullName, role }: Props) {
           disabled={loading}
           style={{ marginTop: 4 }}
         >
-          {loading ? "Speichern…" : "Passwort festlegen & fortfahren"}
+          {loading ? "Speichert…" : "Passwort festlegen & fortfahren"}
         </button>
       </form>
 

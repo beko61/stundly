@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
     const stripeType = (err as { type?: string })?.type;
     console.error("stripe/checkout failed:", { plan, interval, priceId: priceId.slice(0, 12) + "…", message, stripeType });
     return NextResponse.json(
-      { error: message, type: stripeType ?? "unknown", priceIdPrefix: priceId.slice(0, 12) + "…" },
+      { error: "Kauf konnte nicht gestartet werden. Bitte später erneut versuchen.", type: stripeType ?? "unknown", priceIdPrefix: priceId.slice(0, 12) + "…" },
       { status: 500 }
     );
   }

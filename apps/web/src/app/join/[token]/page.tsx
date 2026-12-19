@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { Icon } from "@/components/ui/Icon";
 import { createClient as createAdmin } from "@supabase/supabase-js";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { JoinNowButton } from "./JoinNowButton";
+
+export const metadata: Metadata = { title: "Einladung" };
 
 interface Props {
   params: Promise<{ token: string }>;

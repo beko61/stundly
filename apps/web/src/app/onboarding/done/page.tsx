@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { isBetaActive, FREE_UNTIL_TEXT } from "@/lib/beta";
 import { TRIAL_DAYS } from "@/lib/plan/entitlements";
 import { createClient } from "@/lib/supabase/client";
+import { dbErrorText } from "@/lib/supabase/errorText";
 import {
   hasDemoEdits,
   getDemoEntriesForImport,
@@ -87,7 +88,7 @@ function DoneContent() {
       .select("id");
 
     if (error) {
-      setImportError(error.message);
+      setImportError(dbErrorText(error, "bitte erneut versuchen"));
       setImportStatus("failed");
       return;
     }
@@ -332,7 +333,7 @@ function DoneContent() {
 
 export default function OnboardingDonePage() {
   return (
-    <Suspense fallback={<div className="card" style={{ padding: 32, textAlign: "center" }}>Laden...</div>}>
+    <Suspense fallback={<div className="card" style={{ padding: 32, textAlign: "center" }}>Laden…</div>}>
       <DoneContent />
     </Suspense>
   );

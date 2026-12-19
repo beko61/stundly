@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCompanyAdminContext } from "@/lib/company/admin";
 import { ImportClient } from "./ImportClient";
+
+export const metadata: Metadata = { title: "Foto-Import" };
 
 /**
  * Firma: Stundenzettel / Schichtplan fotografieren → KI liest Namen + Zeiten → Tabelle prüfen/korrigieren →

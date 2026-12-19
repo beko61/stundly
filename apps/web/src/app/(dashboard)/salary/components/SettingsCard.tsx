@@ -245,7 +245,7 @@ export function SettingsCard({
               ) : (
                 <button type="button" onClick={() => { setCarryDraft(null); onChange(s => ({ ...s, ueberstunden_uebertrag: null })); }}
                   style={{ marginTop: 4, padding: 0, background: "none", border: "none", color: "var(--accent2)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
-                  ↺ automatisch ({overtimeCarry.autoHours} Std.)
+                  ↺ automatisch ({overtimeCarry.autoHours.toLocaleString("de-DE")} Std.)
                 </button>
               )}
             </div>

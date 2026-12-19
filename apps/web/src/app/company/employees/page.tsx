@@ -267,7 +267,7 @@ export default function EmployeesPage() {
     void load();
   }
 
-  if (loading) return <div style={{ color: "var(--muted)", padding: 32 }}>Laden...</div>;
+  if (loading) return <div style={{ color: "var(--muted)", padding: 32 }}>Laden…</div>;
 
   const monthName = new Date().toLocaleDateString("de-DE", { month: "long" });
   const prevMonthName = (() => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.toLocaleDateString("de-DE", { month: "short" }); })();

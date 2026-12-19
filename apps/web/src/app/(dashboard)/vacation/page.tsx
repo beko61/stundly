@@ -1342,7 +1342,7 @@ export default function VacationPage() {
                       display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                     }}
                   >
-                    {saving ? "Wird gespeichert..." : (
+                    {saving ? "Speichert…" : (
                       <><Icon name="check" size={16} color="var(--on-accent)" strokeWidth={2.5} />
                         Speichern {mailTo ? "+ PDF & Mail senden" : ""}</>
                     )}

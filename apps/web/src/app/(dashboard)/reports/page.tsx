@@ -550,7 +550,7 @@ export default function ReportsPage() {
                       {minsToHM(gesamtUeber)}
                     </div>
                     <div style={{ fontSize:12, color:"var(--muted)", marginTop:4 }}>
-                      {bisLabel} · ≈ {gesamtUeber >= 0 ? "+" : ""}{ueberTage.toFixed(1)} Tage à 8 Std/Tag
+                      {bisLabel} · ≈ {gesamtUeber >= 0 ? "+" : ""}{ueberTage.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Tage à 8 Std/Tag
                     </div>
                     {otCarry.carryMin !== 0 && (
                       <div style={{ fontSize:12, color:"var(--muted)", marginTop:2 }}>
@@ -572,7 +572,7 @@ export default function ReportsPage() {
                       +{minsToHMNoSign(stats.ndMin)}
                     </div>
                     <div style={{ fontSize:12, color:"var(--muted)", marginTop:4 }}>
-                      ≈ {ndTage.toFixed(1)} Tage · {stats.notdienst} Einsätze
+                      ≈ {ndTage.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Tage · {stats.notdienst} Einsätze
                       {stats.notdienst > 0 && (
                         <> · <span style={{ color:"var(--green)" }}>{stats.ndPaid} bezahlt</span>, <span style={{ color:"var(--red)" }}>{stats.notdienst - stats.ndPaid} offen</span></>
                       )}
@@ -640,7 +640,7 @@ export default function ReportsPage() {
                 <div style={{ fontSize:12, color:"var(--muted)", fontWeight:600, marginBottom:10, display:"flex", justifyContent:"space-between" }}>
                   <span>Notdienst pro Monat</span>
                   <span style={{ color:"var(--muted)", fontWeight:600, textTransform:"none" }}>
-                    Ø {(stats.notdienst > 0 ? (stats.ndMin / 60 / stats.notdienst) : 0).toFixed(1)}h / Einsatz
+                    Ø {(stats.notdienst > 0 ? (stats.ndMin / 60 / stats.notdienst) : 0).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}h / Einsatz
                   </span>
                 </div>
                 <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>

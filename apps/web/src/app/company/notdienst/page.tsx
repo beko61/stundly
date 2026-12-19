@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { calculateWorkDuration } from "@workly/shared";
@@ -7,6 +8,8 @@ import { addDays, berlinNowLocal, mondayOf, restUntil, type CsvEinsatz } from "@
 import { TeamNotdienstList, type TeamNotdienst } from "../employees/[userId]/TeamNotdienstList";
 import { CsvButton, PauschaleCard, RotaCard } from "./ZentraleClient";
 import { loadMemberAccess, visibleFn } from "@/lib/company/membership";
+
+export const metadata: Metadata = { title: "Notdienst" };
 
 const MONTHS = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 

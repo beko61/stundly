@@ -557,7 +557,7 @@ export default function DashboardPage() {
           <span className="label" style={{ color: "var(--accent2)" }}>Brutto-Lohn (geschätzt)</span>
           {hasWage ? (<>
             <span className="value" style={{ color: "var(--accent2)" }}>{eur(stats.brutto, moneyHidden)}</span>
-            <span className="sub">{Number(salarySettings?.hourly_rate ?? 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €/Std · {settings.monthly_target_hours}h Soll</span>
+            <span className="sub">{Number(salarySettings?.hourly_rate ?? 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €/Std · {settings.monthly_target_hours.toLocaleString("de-DE")}h Soll</span>
           </>) : (<>
             <span className="value" style={{ color: "var(--muted)" }}>—</span>
             <Link href="/salary" className="sub" style={{ color: "var(--accent2)" }}>Stundenlohn eintragen →</Link>

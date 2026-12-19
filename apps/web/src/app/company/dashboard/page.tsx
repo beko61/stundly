@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Icon } from "@/components/ui/Icon";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -16,6 +17,8 @@ import { checkMonth, type CheckEntry } from "@/lib/company/monthCheck";
 import { addDays, berlinNowLocal, restUntil } from "@/lib/company/notdienstZentrale";
 import { countsAsEmployee, loadMemberAccess, visibleFn } from "@/lib/company/membership";
 import { rowsForYearByUser } from "@/lib/salary/byYear";
+
+export const metadata: Metadata = { title: "Firmen-Übersicht" };
 
 // v0.33.0: dashboard komple redesign — patronun günlük iş akışına odaklı.
 // HEUTE-Ansicht + Compliance-Warnings + Mitarbeiter-Übersicht eklendi.

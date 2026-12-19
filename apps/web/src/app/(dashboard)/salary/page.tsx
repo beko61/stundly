@@ -6,6 +6,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { dbErrorText } from "@/lib/supabase/errorText";
 import {
   calculateMonthlySalary,
   calcNettoFromBrutto,
@@ -425,11 +426,11 @@ export default function SalaryPage() {
 
     if (curRecord) {
       const { error } = await supabase.from("salary_records").update(payload).eq("id", curRecord.id);
-      if (error) { setMSaving(false); alert("Speichern fehlgeschlagen: " + error.message); return; }
+      if (error) { setMSaving(false); alert(dbErrorText(error, "Speichern fehlgeschlagen — bitte erneut versuchen.")); return; }
       setRecords(prev => prev.map(r => r.month === month ? { ...r, ...payload } : r));
     } else {
       const { data, error } = await supabase.from("salary_records").insert(payload).select().single();
-      if (error || !data) { setMSaving(false); alert("Speichern fehlgeschlagen: " + (error?.message ?? "Unbekannter Fehler")); return; }
+      if (error || !data) { setMSaving(false); alert(dbErrorText(error, "Speichern fehlgeschlagen — bitte erneut versuchen.")); return; }
       setRecords(prev => [...prev, data as MonthRecord].sort((a,b) => a.month - b.month));
     }
 
@@ -441,7 +442,7 @@ export default function SalaryPage() {
     if (!curRecord) return;
     const supabase = createClient();
     const { error } = await supabase.from("salary_records").delete().eq("id", curRecord.id);
-    if (error) { alert("Löschen fehlgeschlagen: " + error.message); return; }
+    if (error) { alert(dbErrorText(error, "Löschen fehlgeschlagen — bitte erneut versuchen.")); return; }
     setRecords(prev => prev.filter(r => r.month !== month));
     setRecordModal(false);
   }

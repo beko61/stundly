@@ -86,7 +86,7 @@ function RecordModalSheet({
           </div>
 
           <button className="btn btn-primary" onClick={onSave} disabled={saving || !brutto} style={{ width: "100%" }}>
-            {saving ? "Speichern..." : "Speichern"}
+            {saving ? "Speichert…" : "Speichern"}
           </button>
 
           {hasExistingRecord && (

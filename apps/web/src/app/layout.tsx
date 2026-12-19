@@ -15,9 +15,10 @@ import "./globals.css";
 
 // Schriften werden beim Build heruntergeladen und von unserer eigenen Domain ausgeliefert
 // (keine Anfrage an Google → DSGVO, LG München 20.01.2022). Genutzt über var(--font-sans).
+// 700: <strong>/<b>/<th> sind im Browser standardmäßig "bold" (700) — ohne diesen Schnitt fehlt er.
 const barlow = Barlow({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
   variable: "--font-sans",
 });

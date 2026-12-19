@@ -17,7 +17,7 @@ import { checkRateLimit } from "@/lib/rateLimit/check";
 export async function POST(req: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Nicht angemeldet" }, { status: 401 });
 
   const rl = await checkRateLimit({ bucket: `change_password:${user.id}`, limit: 10, windowSec: 3600 });
   if (!rl.allowed) {
@@ -49,7 +49,14 @@ export async function POST(req: Request) {
 
   const { error: pwdErr } = await admin.auth.admin.updateUserById(user.id, { password });
   if (pwdErr) {
-    return NextResponse.json({ error: pwdErr.message || "Passwort konnte nicht geändert werden." }, { status: 400 });
+    // Fehlercode bevorzugt; Textvergleich nur als Rückfall für ältere Auth-Versionen ohne code
+    const same = pwdErr.code === "same_password"
+      || pwdErr.message === "New password should be different from the old password.";
+    return NextResponse.json({
+      error: same ? "Neues Passwort muss anders sein als das alte."
+        : pwdErr.code === "weak_password" ? "Dieses Passwort ist zu unsicher oder schon in Datenlecks aufgetaucht. Bitte wähle ein anderes."
+        : "Passwort konnte nicht geändert werden.",
+    }, { status: 400 });
   }
 
   const { error } = await admin
@@ -58,7 +65,7 @@ export async function POST(req: Request) {
     .eq("user_id", user.id);
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: "Speichern fehlgeschlagen" }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true });

@@ -14,7 +14,7 @@ import { generateSampleData } from "@/lib/onboarding/sampleData";
 export async function POST() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Nicht angemeldet" }, { status: 401 });
 
   const now = new Date();
   const year  = now.getFullYear();
@@ -34,7 +34,8 @@ export async function POST() {
     .from("time_entries")
     .insert(timeRows, { count: "exact" });
   if (teErr) {
-    return NextResponse.json({ error: teErr.message }, { status: 500 });
+    console.error("[sample-data POST] time_entries error:", teErr);
+    return NextResponse.json({ error: "Beispieldaten konnten nicht geladen werden." }, { status: 500 });
   }
 
   // Insert notdienst_entries (bu tabloda `tags` yok, note'ta "Beispieldatensatz" ile işaretli)
@@ -63,7 +64,7 @@ export async function POST() {
 export async function DELETE() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Nicht angemeldet" }, { status: 401 });
 
   const [{ error: teErr, count: teCount }, { error: ndErr, count: ndCount }] = await Promise.all([
     supabase.from("time_entries")
@@ -76,7 +77,10 @@ export async function DELETE() {
       .like("note", "%Beispieldatensatz%"),
   ]);
 
-  if (teErr) return NextResponse.json({ error: teErr.message }, { status: 500 });
+  if (teErr) {
+    console.error("[sample-data DELETE] time_entries error:", teErr);
+    return NextResponse.json({ error: "Beispieldaten konnten nicht gelöscht werden." }, { status: 500 });
+  }
   if (ndErr) console.error("[sample-data DELETE] notdienst error:", ndErr);
 
   return NextResponse.json({
@@ -93,7 +97,7 @@ export async function DELETE() {
 export async function GET() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Nicht angemeldet" }, { status: 401 });
 
   const { count } = await supabase
     .from("time_entries")

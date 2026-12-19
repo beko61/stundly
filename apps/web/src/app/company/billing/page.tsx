@@ -57,7 +57,7 @@ export default function CompanyBillingPage() {
     setPortalLoading(false);
   }
 
-  if (loading) return <div style={{ color: "var(--muted)" }}>Laden...</div>;
+  if (loading) return <div style={{ color: "var(--muted)" }}>Laden…</div>;
 
   const planLabels: Record<string, string> = { trial: "Testphase", individual: "Plus", team: "Team", business: "Unternehmen" };
   const trialEnd = subscription?.trial_end ? new Date(subscription.trial_end) : null;

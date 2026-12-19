@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { Icon } from "@/components/ui/Icon";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCompanyAdminContext } from "@/lib/company/admin";
 import { auditDetails, auditMeta } from "@/lib/company/auditLabels";
+
+export const metadata: Metadata = { title: "Audit-Log" };
 
 interface AuditRow {
   id:            string;

@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCompanyAdminContext } from "@/lib/company/admin";
 import { briefkopfFromCompany, COMPANY_BRIEFKOPF_SELECT } from "@/lib/company/briefkopf";
 import { FirmendatenForm } from "./FirmendatenForm";
+
+export const metadata: Metadata = { title: "Firmendaten" };
 
 /**
  * Firmendaten / Briefkopf: Name, Adresse, Telefon, Logo — erscheint in allen PDFs des Teams.

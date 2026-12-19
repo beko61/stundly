@@ -373,7 +373,7 @@ export default function PricingPage() {
                       fontFamily: "var(--font-sans), sans-serif",
                     }}
                   >
-                    {isLoading ? "Lädt..." : plan.cta}
+                    {isLoading ? "Laden…" : plan.cta}
                   </button>
                 )}
               </div>

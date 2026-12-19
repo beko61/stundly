@@ -1,4 +1,8 @@
-﻿export default function OnboardingLayout({ children }: { children: React.ReactNode }) {
+﻿import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Einrichtung" };
+
+export default function OnboardingLayout({ children }: { children: React.ReactNode }) {
   return (
     <div
       className="onboarding-shell"

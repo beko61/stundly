@@ -82,7 +82,7 @@ export function VacationDecisionButtons({ vacationId, startDate, endDate, daysCo
               fontFamily: "var(--font-sans),sans-serif",
             }}
           >
-            {busy === "reject" ? "Speichern…" : "Endgültig ablehnen"}
+            {busy === "reject" ? "Speichert…" : "Endgültig ablehnen"}
           </button>
           <button
             onClick={() => { setShowReject(false); setReason(""); setError(null); }}

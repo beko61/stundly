@@ -157,7 +157,7 @@ function LoginForm() {
         )}
 
         <button className="btn btn-primary" type="submit" disabled={loading} style={{ marginTop: 4 }}>
-          {loading ? "Laden..." : token ? "Anmelden & beitreten" : "Anmelden"}
+          {loading ? "Laden…" : token ? "Anmelden & beitreten" : "Anmelden"}
         </button>
       </form>
 
@@ -173,7 +173,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="card" style={{ padding: 32, textAlign: "center" }}>Laden...</div>}>
+    <Suspense fallback={<div className="card" style={{ padding: 32, textAlign: "center" }}>Laden…</div>}>
       <LoginForm />
     </Suspense>
   );

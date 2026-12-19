@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { getCompanyAdminContext, netMinutesForEntry, formatMinutes } from "@/lib/company/admin";
 import { notdienstBelongsToMonth, notdienstLoadRange } from "@/lib/utils/weekMonth";
 import { loadMonthMembers, visibleFn } from "@/lib/company/membership";
 import { EmployeeExportButtons, BulkCsvButton, DatevBulkButton } from "./ReportExportButtons";
+
+export const metadata: Metadata = { title: "Firmen-Berichte" };
 
 const MONTHS = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 

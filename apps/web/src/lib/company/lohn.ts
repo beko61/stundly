@@ -76,6 +76,7 @@ export function firstDateIn(dates: string[], first: string, last: string): strin
 /**
  * Soll eines Mitarbeiters im Monat — eine Rechnung für Lohn-Vorbereitung, Detailseite und DATEV/PDF:
  * Ein-/Austritt bzw. Löschung mitten im Monat → anteilig (Eintritt nur ohne frühere Einträge im Monat).
+ * Monat ganz nach dem Austritt bzw. der Löschung → kein Soll (Jahresbericht: Monate außerhalb der Zugehörigkeit).
  */
 export function memberSoll(input: {
   targetHours: number; feiertage: Record<string, string>; year: number; month: number;
@@ -85,7 +86,9 @@ export function memberSoll(input: {
   const pad = (n: number) => String(n).padStart(2, "0");
   const first = `${year}-${pad(month)}-01`;
   const last = `${year}-${pad(month)}-${pad(new Date(year, month, 0).getDate())}`;
-  const win = memberWindow(clipRanges(input.ranges, input.deletedOn), input.contractStart, first, last,
+  const ranges = clipRanges(input.ranges, input.deletedOn);
+  if (ranges.length > 0 && !overlaps(ranges, first, last)) return { targetHours: 0, feiertage: {} };
+  const win = memberWindow(ranges, input.contractStart, first, last,
     firstDateIn(input.entryDates, first, last));
   return sollForWindow(input.targetHours, input.feiertage, year, month, win);
 }

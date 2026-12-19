@@ -190,12 +190,14 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  // ── Löschdatum (Monat: Löschung beendet die Zugehörigkeit wie ein Austritt) ──
-  const { data: delRows } = !isYear && userIds.length > 0
+  // ── Löschdatum (Löschung beendet die Zugehörigkeit wie ein Austritt) ──
+  const { data: delRows } = userIds.length > 0
     ? await admin.from("profiles").select("user_id, deleted_at").in("user_id", userIds)
     : { data: [] };
   const deletedOn = new Map(((delRows ?? []) as { user_id: string; deleted_at: string | null }[])
     .filter((r) => r.deleted_at).map((r) => [r.user_id, r.deleted_at!.slice(0, 10)]));
+
+  const todayLocal = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
   // ── Aggregate Mitarbeiter bazlı ────────────────────────────────
   const result = employees.map(emp => {
@@ -204,14 +206,19 @@ export async function GET(req: NextRequest) {
     const entries   = (timeEntries ?? []).filter(t => t.user_id === uid && visible(uid, t.date));
     const notdienst = (ndEntries  ?? []).filter(n => n.user_id === uid && visible(uid, n.date));
     const ft = feiertageFor((emp.bundesland as string | null) ?? "NI");
-    // Monat: gleiches Soll wie Lohn-Vorbereitung (Ein-/Austritt bzw. Löschung mitten im Monat → anteilig)
-    const soll = isYear ? { targetHours: base.monthly_target_hours, feiertage: ft } : memberSoll({
-      targetHours: base.monthly_target_hours, feiertage: ft, year, month,
-      ranges: access.get(uid)?.ranges ?? [], deletedOn: deletedOn.get(uid) ?? null,
-      contractStart: contractByUser.get(uid)?.start_date ?? null,
-      // wie Lohn: alle sichtbaren Notdienste mit Datum im Monat (firstDateIn filtert)
-      entryDates: [...entries, ...(ndRaw ?? []).filter(n => n.user_id === uid && visible(uid, n.date))].map((e) => e.date as string),
-    });
+    // Gleiches Soll wie Lohn-Vorbereitung (Ein-/Austritt bzw. Löschung mitten im Monat → anteilig)
+    // bis: Stichtag (Jahresbericht-Konto "bis heute") — begrenzt den Zeitraum wie eine Löschung
+    const sollIn = (m: number, bis: string | null = null) => {
+      const del = deletedOn.get(uid) ?? null;
+      return memberSoll({
+        targetHours: base.monthly_target_hours, feiertage: ft, year, month: m,
+        ranges: access.get(uid)?.ranges ?? [], deletedOn: bis && (!del || bis < del) ? bis : del,
+        contractStart: contractByUser.get(uid)?.start_date ?? null,
+        // wie Lohn: alle sichtbaren Notdienste mit Datum im Monat (firstDateIn filtert)
+        entryDates: [...entries, ...(ndRaw ?? []).filter(n => n.user_id === uid && visible(uid, n.date))].map((e) => e.date as string),
+      });
+    };
+    const soll = isYear ? { targetHours: base.monthly_target_hours, feiertage: ft } : sollIn(month);
     const settings = { ...base, monthly_target_hours: soll.targetHours };
     return {
       profile: applyBriefkopf(emp, briefkopf),
@@ -222,6 +229,10 @@ export async function GET(req: NextRequest) {
       settings,
       targetHoursPerMonth: soll.targetHours,
       feiertage: soll.feiertage,
+      /** Jahr: Soll je Monat (Index 0 = Januar), gleiche Rechnung wie der Monatsbericht */
+      ...(isYear ? { sollMonate: Array.from({ length: 12 }, (_, i) => sollIn(i + 1)) } : {}),
+      /** Jahr = laufendes Jahr: Soll des laufenden Monats bis heute (Arbeitszeitkonto "Stand heute") */
+      ...(isYear && year === now.getFullYear() ? { sollHeute: sollIn(now.getMonth() + 1, todayLocal) } : {}),
       uebertragMins,
     };
   });

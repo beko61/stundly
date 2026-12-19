@@ -25,6 +25,10 @@ export interface YearlyReportInput {
   profile:   ProfileInfo;
   /** Soll pro Monat in Stunden (Vertrag > Lohn-Einstellung > 174) — wie auf dem Bildschirm */
   targetHoursPerMonth?: number;
+  /** Firma: Soll je Monat (Index 0 = Januar) aus reports/data — Ein-/Austritt anteilig, außerhalb der Zugehörigkeit 0 */
+  sollMonate?: { targetHours: number; feiertage: Record<string, string> }[];
+  /** Firma, laufendes Jahr: Soll des laufenden Monats bis heute (für das Arbeitszeitkonto) */
+  sollHeute?: { targetHours: number; feiertage: Record<string, string> };
   /** Überstunden-Übertrag aus dem Vorjahr in Minuten (lib/vacation/overtimeCarry → carryMin) */
   uebertragMins?: number;
   /** Stichtag (Tests); Standard: heute */
@@ -61,12 +65,13 @@ export function calcYearRows(input: Omit<YearlyReportInput, "profile">): { rows:
   for (let month = 1; month <= 12; month++) {
     if (month > lastMonth) { rows.push({ month, stats: null, saldoMins: saldo }); continue; }
     const prefix = `${input.year}-${pad2(month)}-`;
+    const soll = input.sollMonate?.[month - 1];
     const stats = pdfMonthStats({
       year: input.year, month,
       entries:   input.entries.filter(e => e.date.startsWith(prefix)),
       notdienst: input.notdienst.filter(n => notdienstBelongsToMonth(n.date, input.year, month)),
-      feiertage: input.feiertage,
-      targetHoursPerMonth,
+      feiertage: soll?.feiertage ?? input.feiertage,
+      targetHoursPerMonth: soll?.targetHours ?? targetHoursPerMonth,
     });
     saldo += stats.diffMins;
     rows.push({ month, stats, saldoMins: saldo });
@@ -80,9 +85,25 @@ export function calcYearRows(input: Omit<YearlyReportInput, "profile">): { rows:
     totals.notdienstCount += stats.notdienstCount;
     totals.monate++;
   }
+  const iso = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  // Ein-/Austritt im Jahr: Konto = Saldo der Vormonate + laufender Monat bis heute (Soll nur im Zeitraum der Zugehörigkeit)
+  const anteilig = input.sollMonate?.some(s => s.targetHours !== targetHoursPerMonth) ?? false;
+  if (anteilig) {
+    const laufend = input.year === today.getFullYear() && lastMonth > 0 && input.sollHeute;
+    if (laufend) {
+      const todayISO = iso(today);
+      const cut = pdfMonthStats({
+        year: input.year, month: lastMonth,
+        entries:   input.entries.filter(e => e.date.startsWith(`${input.year}-${pad2(lastMonth)}-`) && e.date <= todayISO),
+        notdienst: input.notdienst.filter(n => notdienstBelongsToMonth(n.date, input.year, lastMonth) && n.date <= todayISO),
+        feiertage: input.sollHeute!.feiertage,
+        targetHoursPerMonth: input.sollHeute!.targetHours,
+      });
+      totals.kontoMins = (rows[lastMonth - 2]?.saldoMins ?? uebertragMins) + cut.diffMins;
+    } else totals.kontoMins = saldo;
+  }
   // Saldo bis heute wie Berichte/Urlaub: vorausgefüllte Zukunftstage zählen nicht
-  if (lastMonth > 0) {
-    const iso = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  else if (lastMonth > 0) {
     const yearEnd = `${input.year}-12-31`;
     const todayISO = iso(today) < yearEnd ? iso(today) : yearEnd;
     totals.kontoMins = uebertragMins + Math.round(calcOvertimeToDate({

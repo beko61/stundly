@@ -24,7 +24,7 @@ import { checkMonth, AUTOFILL_TAG, type CheckEntry, type CheckKind } from "@/lib
 import { MonthClosingCard } from "./MonthClosingCard";
 import { CorrectionButton } from "./CorrectionButton";
 import { getMemberAccess, inRanges } from "@/lib/company/membership";
-import { firstDateIn, memberWindow, sollForWindow } from "@/lib/company/lohn";
+import { memberSoll } from "@/lib/company/lohn";
 
 const FINDING_LABEL: Record<CheckKind, { icon: string; label: string; color: string }> = {
   over10h:  { icon: "clock", label: "Über 10 Stunden",  color: "var(--red)" },
@@ -91,7 +91,7 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
   // 1) Çalışan profili — güvenlik: aynı company'de mi?
   const { data: employee } = await admin
     .from("profiles")
-    .select("user_id, full_name, email, role, is_active, last_seen_at, company_id, created_at, bundesland")
+    .select("user_id, full_name, email, role, is_active, last_seen_at, company_id, created_at, bundesland, deleted_at")
     .eq("user_id", userId)
     .single();
 
@@ -250,12 +250,13 @@ export default async function EmployeeDetailPage({ params, searchParams }: Props
   const targetHours = contract?.weekly_hours != null
     ? monthlyTargetFromWeekly(contract.weekly_hours)
     : Number(settings?.monthly_target_hours) || DEFAULT_TARGET_HOURS_PER_MONTH;
-  // Ein-/Austritt mitten im Monat: anteiliges Soll (wie in der Lohn-Vorbereitung)
-  const soll = sollForWindow(
-    targetHours, getFeiertage(year, (employee.bundesland as string | null) ?? "NI"), year, month,
-    memberWindow(access.ranges, contract?.start_date ?? null, firstDay, lastDay,
-      firstDateIn([...entries.map((e) => e.date), ...ndEntries.map((n) => n.date)], firstDay, lastDay)),
-  );
+  // Ein-/Austritt bzw. Löschung mitten im Monat: anteiliges Soll — gleiche Rechnung wie Lohn-Vorbereitung und DATEV/PDF
+  const soll = memberSoll({
+    targetHours, feiertage: getFeiertage(year, (employee.bundesland as string | null) ?? "NI"), year, month,
+    ranges: access.ranges, deletedOn: (employee.deleted_at as string | null)?.slice(0, 10) ?? null,
+    contractStart: contract?.start_date ?? null,
+    entryDates: [...entries.map((e) => e.date), ...ndRaw.map((n) => n.date as string)],
+  });
   const stats = calcMonthStats({
     entries:   (entries ?? []) as unknown as TimeEntry[],
     ndEntries: ndEntries,

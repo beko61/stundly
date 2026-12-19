@@ -22,6 +22,10 @@ interface EmployeeData {
   targetHoursPerMonth: number;
   /** Feiertage seines Bundeslands */
   feiertage: Record<string, string>;
+  /** Soll je Monat mit Ein-/Austritt anteilig (nur Jahresbericht) */
+  sollMonate?: { targetHours: number; feiertage: Record<string, string> }[];
+  /** Soll des laufenden Monats bis heute (nur Jahresbericht des laufenden Jahres) */
+  sollHeute?: { targetHours: number; feiertage: Record<string, string> };
   /** Überstunden-Übertrag aus dem Vorjahr (nur Jahresbericht) */
   uebertragMins: number | null;
 }
@@ -77,6 +81,8 @@ export function EmployeeExportButtons({
           })),
           feiertage: emp.feiertage,
           targetHoursPerMonth: emp.targetHoursPerMonth,
+          ...(emp.sollMonate ? { sollMonate: emp.sollMonate } : {}),
+          ...(emp.sollHeute ? { sollHeute: emp.sollHeute } : {}),
           ...(emp.uebertragMins != null ? { uebertragMins: emp.uebertragMins } : {}),
           profile: emp.profile as Parameters<typeof generateYearlyReportPDF>[0]["profile"],
         });

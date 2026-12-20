@@ -45,16 +45,20 @@ function bigBmp(w = 3000, h = 2000): Buffer {
 }
 
 test("Großes Foto → verkleinert gesendet → Einträge übernommen", async ({ page }) => {
-  const now = new Date();
-  const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const ym = "2026-11"; // fest: 02. = Montag, 07./08. = Wochenende
   let sent: { image: string; mediaType: string } | null = null;
   await page.route("**/api/scan", async (route) => {
     sent = route.request().postDataJSON();
     await route.fulfill({ json: { result: "{}", parsed: {
-      hinweis: "2 Tage erkannt",
+      hinweis: "7 Tage erkannt",
       eintraege: [
-        { datum: `${ym}-01`, beginn: "07:00", ende: "15:30", pause_minuten: 30 },
-        { datum: `${ym}-02`, beginn: "07:00", ende: "16:00", pause_minuten: 45 },
+        { datum: `${ym}-02`, beginn: "07:00", ende: "15:30", pause_minuten: 30 },
+        { datum: `${ym}-03`, beginn: "07:00", ende: "16:00", pause_minuten: 45, typ: "A" },
+        { datum: `${ym}-04`, beginn: "08:00", ende: "17:00", pause_minuten: 60, typ: "K" },
+        { datum: `${ym}-05`, beginn: "", ende: "", pause_minuten: 0, typ: "Z" },
+        { datum: `${ym}-06`, beginn: "07:00", ende: "15:00", pause_minuten: 30, typ: "T" },
+        { datum: `${ym}-07`, beginn: "12:00", ende: "20:00", pause_minuten: 0, typ: "A" },
+        { datum: `${ym}-08`, beginn: "12:00", ende: "14:00", pause_minuten: 0, typ: "ND" },
       ],
     } } });
   });
@@ -75,12 +79,26 @@ test("Großes Foto → verkleinert gesendet → Einträge übernommen", async ({
   await page.getByRole("button", { name: "Zustimmen und fortfahren" }).click();
   await page.getByRole("button", { name: /KI scannen/ }).click();
 
-  await expect(page.getByText("Erkannte Einträge (2)")).toBeVisible();
+  await expect(page.getByText("Erkannte Einträge (7)")).toBeVisible();
   expect(sent!.mediaType).toBe("image/jpeg");
   expect(sent!.image.length).toBeLessThan(3 * 1024 * 1024); // Server-Limit (vorher ~24 MB base64)
 
-  await page.getByRole("button", { name: /Einträge übernehmen/ }).click();
-  await expect(page.getByText("2 Einträge übernommen")).toBeVisible();
+  await expect(page.getByTestId("scan-row").nth(2)).toContainText("Krank");
+  // Wochenende + ND: erst fragen, vorher nicht übernehmbar
+  const apply = page.getByRole("button", { name: "Einträge übernehmen" });
+  await expect(apply).toBeDisabled();
+  await expect(page.getByTestId("scan-nd-frage")).toContainText("07.11., 08.11.");
+  await page.screenshot({ path: test.info().outputPath("scan-nd-frage.png"), fullPage: true });
+  await page.getByRole("button", { name: "Ja, weglassen" }).click();
+  await expect(page.getByTestId("scan-row")).toHaveCount(5);
+  // Meldung steht nur 1,5 s → schon vor dem Klick darauf warten
+  await Promise.all([page.getByText("5 Einträge übernommen").waitFor(), apply.click()]);
   await expect.poll(async () => (await admin.from("time_entries")
-    .select("date").eq("user_id", userId)).data?.length).toBe(2);
+    .select("date").eq("user_id", userId)).data?.length).toBe(5);
+  const { data } = await admin.from("time_entries").select("day_type, start_time, note, tags").eq("user_id", userId).order("date");
+  expect(data!.slice(2)).toMatchObject([
+    { day_type: "krank", start_time: null },
+    { day_type: "frei", start_time: null, tags: ["ueberstundenabbau"] },
+    { day_type: "arbeiten", start_time: expect.stringMatching(/^07:00/), note: "Training / Seminar" },
+  ]);
 });

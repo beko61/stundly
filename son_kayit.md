@@ -1,3 +1,13 @@
+## 2026-12-20 (265) – v0.123.0: Foto-Scan Stundenzettel kodlarını okuyor + ChunkLoadError düzeltmesi
+
+**Foto-Scan (kullanıcının gerçek kâğıdında eksik çıktı):** Kendi taraman U/K günlerini bilerek atlıyordu; F, Z, G, T, S ve ND hiç tanımlı değildi.
+- Tek kaynak `lib/scan/dayCodes.ts` (scanDay + CODE_PROMPT), iki tarama da onu kullanır. U/K/F → Tagesart, saatsiz; Z → frei + tag ueberstundenabbau (Soll kalır); ND/G/T/S → saatler kalır, kod kendi taramada nota yazılır, firma tablosunda yalnız gösterilir.
+- Kendi taramada satır başına tür + ✕ (kaldır). ND ve kodsuz hafta sonu saatlerinde "War das Notdienst?" sorulur (cevapsız kaydedilemez): "Ja, weglassen" ya da "als Arbeitszeit". Kullanıcı kararı 20.12: Notdienst'i kendisi ayrıca giriyor, tarama ona sormadan eklemesin.
+- Model `claude-haiku-5-5` (önce haiku-4-5). Gerçek kâğıtta ölçüldü: eski model 4–11 gün hatalı (U/K → iş günü, boş güne saat uydurma), yenisi iki taramada 6/6 denemede 0 hata, 9–15 sn. E2E yapay zekâyı mock'lar, prompt/model değişirse GERÇEK kâğıtla dene. Gerçek kâğıt repoya konmaz (public).
+- Rıza: kendi tarama metni Krankheitstage (Art. 9 (2) a) içeriyor; iki anahtar da v3 → yeniden sorulur. Firma: v0.122.3'teki "eski onay için şimdiki zamanı gönder" kaldırıldı (gerçek olmayan rıza zamanı üretiyordu). Datenschutz 5. ve 9. bölüm güncellendi.
+
+**ChunkLoadError (stundly-offline ajanı):** Sayfa açılışında JS parçası yüklenememiş; tetikleyici kesin değil (muhtemelen deploy sonrası SW'den gelen eski HTML). Düzeltilen açıklar: sw.js chunk 404'te onu isteyen sayfanın kayıtlı HTML'ini siler; "Erneut versuchen" chunk hatasında sayfayı yeniden yükler (reset() işe yaramıyordu); otomatik yenileme 10 dk'da en çok 1, çevrimdışıyken ve form açıkken asla. Urlaub PDF hatası artık mesaj gösteriyor.
+
 ## 2026-12-19 (264) – v0.122.3: Foto-Scan OCR rızası artık sunucuda zorunlu
 
 Güvenlik denetimi bulgusu (veri ajanı, YÜKSEK): OCR rızası yalnız tarayıcı localStorage'ındaydı; doğrudan POST rızayı atlayabiliyordu.

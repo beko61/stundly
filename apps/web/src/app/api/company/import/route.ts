@@ -12,7 +12,7 @@ const time = z.string().regex(/^\d{2}:\d{2}$/);
 const rowSchema = z.object({
   userId:        z.string().uuid(),
   date:          z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  day_type:      z.enum(["arbeiten", "urlaub", "krank"]),
+  day_type:      z.enum(["arbeiten", "urlaub", "krank", "feiertag", "frei"]),
   start_time:    time.nullable(),
   end_time:      time.nullable(),
   break_minutes: z.number().int().min(0).max(600),

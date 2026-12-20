@@ -5,9 +5,10 @@ import { checkRateLimit } from "@/lib/rateLimit/check";
 import { PAYWALL_ACTIVE, canTier, resolveTier } from "@/lib/plan/entitlements";
 import { fetchSubscriptionStatus } from "@/lib/plan/subscriptionStatus";
 import { checkImage, extractJson, hasConsent, runVision } from "@/lib/scan/vision";
+import { CODE_PROMPT } from "@/lib/scan/dayCodes";
 
 export const runtime = "nodejs";
-export const maxDuration = 60; // ganzer Monat = lange Antwort
+export const maxDuration = 120; // ganzer Monat = lange Antwort
 
 // Persistent rate limit (R4 fix): serverless-safe.
 // Anthropic API çağrısı $$: dar limitler.
@@ -79,10 +80,10 @@ export async function POST(req: NextRequest) {
   // 5. Call Anthropic
   let text = "";
   try {
-    // Ein ganzer Monat (bis 31 Zeilen) braucht ~2–3k Tokens; mit 1024 brach das JSON ab → nichts erkannt
+    // Ein ganzer Monat (bis 31 Zeilen) braucht ~3k Tokens; mit 1024 brach das JSON ab → nichts erkannt
     text = await runVision(apiKey, img, `Du bist ein Arbeitszeiterfassungs-Assistent. Analysiere dieses Bild einer Arbeitszeitaufzeichnung oder eines Stundenzettels.
 
-Extrahiere alle Arbeitszeiten und gib sie im folgenden JSON-Format zurück (nur JSON, kein anderer Text):
+Extrahiere alle Arbeits- und Abwesenheitstage und gib sie im folgenden JSON-Format zurück (nur JSON, kein anderer Text):
 
 {
   "eintraege": [
@@ -91,6 +92,8 @@ Extrahiere alle Arbeitszeiten und gib sie im folgenden JSON-Format zurück (nur 
       "beginn": "HH:MM",
       "ende": "HH:MM",
       "pause_minuten": 60,
+      "kuerzel": "",
+      "typ": "A",
       "notiz": "Optional"
     }
   ],
@@ -98,9 +101,11 @@ Extrahiere alle Arbeitszeiten und gib sie im folgenden JSON-Format zurück (nur 
 }
 
 Heute ist ${new Date().toISOString().slice(0, 10)}. Steht im Bild nur Tag und Monat (z. B. "03.11." oder nur "3" in einer Monatstabelle), ergänze Monat/Jahr aus der Überschrift des Zettels, sonst das aktuelle Jahr.
-Nimm nur Tage mit Arbeitszeiten auf (keine leeren, Urlaubs- oder Krankheitstage). Pause in Minuten; fehlt sie, schätze sie nicht, sondern setze 0.
+"kuerzel": genau abschreiben, was in dieser Zeile in der Spalte Abwesenheit/Bemerkung steht (leer = ""). Erst danach "typ" daraus ableiten.
+${CODE_PROMPT}
+Nichts aus Nachbarzeilen übernehmen. Leere Tage (keine Zeiten und kein Kürzel, z. B. nur "0:00") weglassen. Pause in Minuten; fehlt sie, schätze sie nicht, sondern setze 0.
 Falls gar kein Datum erkennbar ist, schreibe "unbekannt".
-Wenn das Bild keine Arbeitszeiten enthält, gib zurück: {"eintraege": [], "hinweis": "Keine Arbeitszeiten erkannt"}`, 4096);
+Wenn das Bild weder Arbeitszeiten noch Abwesenheiten enthält, gib zurück: {"eintraege": [], "hinweis": "Keine Arbeitszeiten erkannt"}`, 8000);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unbekannter Fehler";
     console.error("Anthropic API error:", message);

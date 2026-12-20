@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCompanyAdminContext } from "@/lib/company/admin";
 import { checkRateLimit } from "@/lib/rateLimit/check";
 import { checkImage, extractJson, hasConsent, runVision } from "@/lib/scan/vision";
+import { CODE_PROMPT } from "@/lib/scan/dayCodes";
 import { toRows, weekHint } from "@/lib/company/scanRows";
 import type { TeamMember } from "@/lib/company/nameMatch";
 
@@ -14,9 +15,9 @@ function prompt(week: string | null): string {
   return `Du liest einen Stundenzettel / Schichtplan einer Firma mit mehreren Mitarbeitern (Namen + Arbeitszeiten).
 Gib NUR dieses kompakte JSON zurück (kein anderer Text):
 {"personen":[{"name":"Vorname Nachname wie auf dem Zettel","tage":[["YYYY-MM-DD","HH:MM","HH:MM",PauseMinuten,"A"]]}],"hinweis":"kurz, was erkannt wurde"}
-Typ: "A" = gearbeitet, "U" = Urlaub, "K" = krank (bei U/K Zeiten als "" und Pause 0).
+${CODE_PROMPT}
 ${week ? `${week}\n` : ""}Heute ist ${new Date().toISOString().slice(0, 10)}. Fehlt Monat/Jahr bei einem Tag, nimm sie aus der Überschrift des Zettels, sonst den aktuellen Monat/Jahr.
-Ganz leere Tage/Zellen weglassen. Steht etwas da, ist aber unleserlich: Tag NICHT weglassen, sondern nur die unleserliche Zeit als "" eintragen (Typ "A"); unleserlicher Name = "".
+Nichts aus Nachbarzeilen übernehmen. Ganz leere Tage/Zellen (auch nur "0:00") weglassen. Steht etwas da, ist aber unleserlich: Tag NICHT weglassen, sondern nur die unleserliche Zeit als "" eintragen (Typ "A"); unleserlicher Name = "".
 Pause nur, wenn sie dasteht, sonst 0 (nicht schätzen). Nichts erfinden.
 Wenn keine Arbeitszeiten erkennbar: {"personen":[],"hinweis":"Keine Arbeitszeiten erkannt"}`;
 }

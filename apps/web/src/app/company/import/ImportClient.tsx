@@ -9,9 +9,10 @@ type Row = ScanRow & { key: number };
 interface Member { user_id: string; name: string }
 
 // DSGVO: Firma (Verantwortliche) bestätigt einmal die Übermittlung an Anthropic (USA) zur Texterkennung
-const CONSENT_KEY = "stundly_company_ocr_consent_v2" /* v2: Löschfrist 30 Tage statt „keine Speicherung“ → neu fragen */;
+const CONSENT_KEY = "stundly_company_ocr_consent_v3" /* v3: Text nennt Gesundheitsdaten; Wert = Zeitpunkt der Einwilligung → neu fragen */;
 const TYPES: { v: Row["day_type"]; l: string }[] = [
   { v: "arbeiten", l: "Arbeit" }, { v: "urlaub", l: "Urlaub" }, { v: "krank", l: "Krank" },
+  { v: "feiertag", l: "Feiertag" }, { v: "frei", l: "Frei / Zeitausgleich" },
 ];
 
 let nextKey = 1;
@@ -31,10 +32,10 @@ export function ImportClient({ team }: { team: Member[] }) {
   const [error, setError]     = useState<string | null>(null);
   const [hinweis, setHinweis] = useState<string | null>(null);
   const [done, setDone]       = useState<{ created: number; updated: number; unchanged: number; failed: number } | null>(null);
-  const [consent, setConsent] = useState(false);
+  const [consentAt, setConsentAt] = useState<string | null>(null);
   // Wochenliste: Woche wählen (Standard: letzte Woche — der Zettel kommt meist nach Wochenende)
   const [week, setWeek] = useState(() => { const d = new Date(); d.setDate(d.getDate() - 7); return mondayOf(d); });
-  useEffect(() => { try { setConsent(!!localStorage.getItem(CONSENT_KEY)); } catch { /* privat */ } }, []);
+  useEffect(() => { try { setConsentAt(localStorage.getItem(CONSENT_KEY)); } catch { /* privat */ } }, []);
   const cameraRef  = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
 
@@ -60,8 +61,6 @@ export function ImportClient({ team }: { team: Member[] }) {
     if (!file) return;
     setBusy("scan"); setError(null); setHinweis(null); setDone(null);
     try {
-      const raw = (() => { try { return localStorage.getItem(CONSENT_KEY); } catch { return null; } })();
-      const consentAt = raw && !Number.isNaN(Date.parse(raw)) ? raw : new Date().toISOString();
       const img = await shrinkImage(file);
       const res = await fetch("/api/company/scan", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -105,10 +104,10 @@ export function ImportClient({ team }: { team: Member[] }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       {/* 1. Foto */}
       <div className="card" style={{ padding: 20 }}>
-        {!consent ? (
+        {!consentAt ? (
           <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 12, lineHeight: 1.6, cursor: "pointer" }}>
             <input type="checkbox" style={{ marginTop: 3, width: 16, height: 16 }}
-              onChange={(e) => { if (e.target.checked) { try { localStorage.setItem(CONSENT_KEY, new Date().toISOString()); } catch {} setConsent(true); } }} />
+              onChange={(e) => { if (e.target.checked) { const at = new Date().toISOString(); try { localStorage.setItem(CONSENT_KEY, at); } catch {} setConsentAt(at); } }} />
             <span>
               Ich bestätige als Arbeitgeber, dass ich Fotos von Stundenzetteln zur Texterkennung an
               <strong> Anthropic</strong> (Vertragspartner im EWR: Anthropic Ireland Limited; Verarbeitung in den USA durch Anthropic PBC)
@@ -164,7 +163,7 @@ export function ImportClient({ team }: { team: Member[] }) {
               }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 8 }}>
                   <span style={{ fontSize: 12, color: "var(--muted)", minWidth: 0, overflowWrap: "anywhere" }}>
-                    Zettel: <strong style={{ color: "var(--text)" }}>{r.name || "—"}</strong>
+                    Zettel: <strong style={{ color: "var(--text)" }}>{r.name || "—"}</strong>{r.zusatz && ` · ${r.zusatz}`}
                     {issues[i] && <span style={{ color: "var(--red)", fontWeight: 600 }}> · {issues[i]}</span>}
                   </span>
                   <button className="btn btn-ghost" aria-label="Zeile löschen" style={{ padding: "2px 8px" }}

@@ -180,12 +180,12 @@ describe('POST /api/scan', () => {
     expect(json.parsed).toBeNull();
   });
 
-  it('doğru model kullanılıyor (claude-haiku-4-5-20251001)', async () => {
+  it('doğru model kullanılıyor (claude-haiku-5-5)', async () => {
     mockGetUser.mockResolvedValue({ data: { user: { id: `model-${Date.now()}` } } });
     mockAnthropicCreate.mockResolvedValue(ANTHROPIC_SUCCESS);
     await POST(makeRequest(VALID_BODY));
     expect(mockAnthropicCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ model: 'claude-haiku-4-5-20251001' })
+      expect.objectContaining({ model: 'claude-haiku-5-5' })
     );
   });
 

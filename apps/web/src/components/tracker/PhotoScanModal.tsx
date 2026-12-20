@@ -6,10 +6,11 @@ import type { TimeEntry } from "@workly/shared";
 import { useModalA11y } from "@/hooks/useModalA11y";
 import { shrinkImage } from "@/lib/scan/shrinkImage";
 import { validateWorkTimes } from "@/lib/validation/timeEntry";
+import { maybeNotdienst, scanDay } from "@/lib/scan/dayCodes";
 
-// DSGVO Art. 6 (1) a — Einwilligung für OCR-Verarbeitung durch Anthropic (USA).
+// DSGVO Art. 6 (1) a, Art. 9 (2) a — Einwilligung für OCR-Verarbeitung durch Anthropic (USA).
 // v1 Schema: `{ granted: true, timestamp: ISO }`. Erneute Änderung → v2 key.
-const OCR_CONSENT_STORAGE_KEY = "stundly_ocr_consent_v2" /* v2: Löschfrist 30 Tage statt „nicht dauerhaft“ → neu fragen */;
+const OCR_CONSENT_STORAGE_KEY = "stundly_ocr_consent_v3" /* v3: Krankheitstage (Gesundheitsdaten) werden gelesen → neu fragen */;
 
 interface OcrConsent { granted: boolean; timestamp: string; }
 
@@ -34,6 +35,7 @@ interface ScanEntry {
   beginn:          string;
   ende:            string;
   pause_minuten:   number;
+  typ?:            string; // Kürzel, siehe lib/scan/dayCodes
   notiz?:          string;
 }
 
@@ -62,6 +64,8 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
   const [error,      setError]      = useState<string | null>(null);
   const [consent,    setConsent]    = useState<OcrConsent | null>(null);
   const [consentChecked, setConsentChecked] = useState(false);
+  /** Notdienst-Frage mit „Nein, als Arbeitszeit“ beantwortet */
+  const [ndAlsArbeit, setNdAlsArbeit] = useState(false);
   const cameraRef  = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
 
@@ -76,6 +80,7 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
     const file = e.target.files?.[0];
     if (!file) return;
     setResult(null);
+    setNdAlsArbeit(false);
     setRawText("");
     setError(null);
     try {
@@ -128,8 +133,12 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
     setLoading(false);
   }
 
+  // Mögliche Notdienste: erst fragen, sonst zählen sie neben "Notdienst" doppelt
+  const ndTage = (result?.eintraege ?? []).filter((e) => maybeNotdienst(e.typ, e.datum));
+  const ndOffen = ndTage.length > 0 && !ndAlsArbeit && applied === 0;
+
   async function handleApply() {
-    if (!result?.eintraege?.length) return;
+    if (ndOffen || !result?.eintraege?.length) return;
     const overlap = result.eintraege.filter((e) => e.datum && existingDates?.has(e.datum));
     if (overlap.length > 0 && !confirm(
       `An ${overlap.length} Tag${overlap.length === 1 ? "" : "en"} gibt es schon Einträge ` +
@@ -141,17 +150,19 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
     let skipped = 0;
     let failed = 0;
     for (const e of result.eintraege) {
-      if (!e.datum || e.datum === "unbekannt" || !e.beginn || !e.ende
-        || validateWorkTimes(e.beginn, e.ende, e.pause_minuten ?? 0)) { skipped++; continue; }
+      const day = scanDay(e.typ);
+      const works = day.day_type === "arbeiten";
+      if (!e.datum || e.datum === "unbekannt"
+        || (works && validateWorkTimes(e.beginn, e.ende, e.pause_minuten ?? 0))) { skipped++; continue; }
       const r = await onCreate({
         date:           e.datum,
-        day_type:       "arbeiten",
-        start_time:     e.beginn,
-        end_time:       e.ende,
-        break_minutes:  e.pause_minuten ?? 0,
+        day_type:       day.day_type,
+        start_time:     works ? e.beginn : null,
+        end_time:       works ? e.ende : null,
+        break_minutes:  works ? e.pause_minuten ?? 0 : 0,
         is_night_shift: false,
-        note:           e.notiz ?? null,
-        tags:           [],
+        note:           [day.zusatz, e.notiz].filter(Boolean).join(" · ") || null,
+        tags:           day.tags,
       });
       if (!r?.error) count++; else failed++;
     }
@@ -245,7 +256,8 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
               Für die OCR-Erkennung wird dein Foto an <strong style={{ color: "var(--text)" }}>Anthropic PBC (Claude API, USA)</strong> übertragen.
               Anthropic verarbeitet das Bild ausschließlich zur Textextraktion,
               löscht es in der Regel innerhalb von 30 Tagen und nutzt es nicht zum Training.
-              Rechtsgrundlage: <strong style={{ color: "var(--text)" }}>Art. 6 (1) a DSGVO</strong> (Einwilligung).
+              Auf dem Zettel können auch Krankheitstage stehen (Gesundheitsdaten). Sie werden mit erkannt und nach deiner Prüfung gespeichert.
+              Rechtsgrundlage: <strong style={{ color: "var(--text)" }}>Art. 6 (1) a und Art. 9 (2) a DSGVO</strong> (Einwilligung).
               Die Übermittlung in die USA (Vertragspartner im EWR: Anthropic Ireland Limited) erfolgt auf Grundlage der EU-Standardvertragsklauseln (Durchführungsbeschluss (EU) 2021/914).
               Details in der <a href="/datenschutz" target="_blank" rel="noopener" style={{ color: "var(--accent2)", textDecoration: "underline" }}>Datenschutzerklärung</a>.
               Widerruf jederzeit möglich (unten in diesem Dialog nach Zustimmung).
@@ -258,7 +270,7 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
                 style={{ marginTop: 2, width: 16, height: 16, accentColor: "var(--accent)" }}
               />
               <span style={{ fontSize: 12, color: "var(--text)" }}>
-                Ich willige ein, dass mein Foto zur automatischen Texterkennung an Anthropic (USA) übertragen wird.
+                Ich willige ein, dass mein Foto, einschließlich darauf vermerkter Krankheitstage (Gesundheitsdaten), zur automatischen Texterkennung an Anthropic (USA) übertragen wird.
               </span>
             </label>
             <button
@@ -341,8 +353,11 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
             {result.eintraege.length > 0 ? (
               <>
                 <div className="label" style={{ marginBottom: 8 }}>Erkannte Einträge ({result.eintraege.length})</div>
-                {result.eintraege.map((e, i) => (
-                  <div key={i} style={{
+                {result.eintraege.map((e, i) => {
+                  const day = scanDay(e.typ);
+                  const works = day.day_type === "arbeiten";
+                  return (
+                  <div key={i} data-testid="scan-row" style={{
                     background: "var(--surface2)", border: "1px solid var(--green)",
                     borderRadius: 10, padding: "10px 12px", marginBottom: 8,
                     display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap",
@@ -350,13 +365,43 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
                     <span style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 14, color: "var(--green)", fontWeight: 600 }}>
                       {e.datum !== "unbekannt" ? e.datum : "?"}
                     </span>
-                    <span style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 14 }}>
-                      {e.beginn} – {e.ende}
-                    </span>
-                    <span style={{ fontSize: 12, color: "var(--muted)" }}>Pause: {e.pause_minuten} min</span>
+                    {works && (<>
+                      <span style={{ fontFamily: "var(--font-sans),sans-serif", fontSize: 14 }}>
+                        {e.beginn} – {e.ende}
+                      </span>
+                      <span style={{ fontSize: 12, color: "var(--muted)" }}>Pause: {e.pause_minuten} min</span>
+                    </>)}
+                    {(!works || day.zusatz) && <span style={{ fontSize: 14, fontWeight: 600 }}>{day.label}</span>}
                     {e.notiz && <span style={{ fontSize: 12, color: "var(--muted)", whiteSpace: "pre-line" }}>{e.notiz}</span>}
+                    {applied === 0 && (
+                      <button className="btn btn-ghost" aria-label={`${e.datum} entfernen`} disabled={applying}
+                        style={{ padding: "2px 8px", marginLeft: "auto" }}
+                        onClick={() => setResult({ ...result, eintraege: result.eintraege.filter((_, j) => j !== i) })}>✕</button>
+                    )}
                   </div>
-                ))}
+                  );
+                })}
+                {ndOffen && (
+                  <div data-testid="scan-nd-frage" style={{
+                    border: "1px solid var(--orange)", borderRadius: 10, padding: "10px 12px", marginBottom: 10,
+                    fontSize: 14, lineHeight: 1.5,
+                  }}>
+                    <div style={{ fontWeight: 600 }}>War das Notdienst?</div>
+                    <div style={{ color: "var(--muted)", marginBottom: 10 }}>
+                      {ndTage.map((e) => `${e.datum.slice(8, 10)}.${e.datum.slice(5, 7)}.`).join(", ")}: Notdienste trägst du
+                      unter „Notdienst“ ein. Hier übernommen, würden die Stunden doppelt zählen.
+                    </div>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <button className="btn btn-primary" style={{ minHeight: 44 }}
+                        onClick={() => setResult({ ...result, eintraege: result.eintraege.filter((e) => !ndTage.includes(e)) })}>
+                        Ja, weglassen
+                      </button>
+                      <button className="btn" style={{ minHeight: 44 }} onClick={() => setNdAlsArbeit(true)}>
+                        Nein, als Arbeitszeit übernehmen
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {applied > 0 ? (
                   <div style={{ textAlign: "center", padding: "12px 0", color: "var(--green)", fontWeight: 600 }}>
@@ -365,11 +410,11 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
                 ) : (
                   <button
                     onClick={handleApply}
-                    disabled={applying}
+                    disabled={applying || ndOffen}
                     style={{
                       width: "100%", padding: 14, background: "var(--green)", border: "none",
                       borderRadius: 10, color: "var(--on-accent)", fontFamily: "var(--font-sans),sans-serif",
-                      fontSize: 16, fontWeight: 600, cursor: "pointer",
+                      fontSize: 16, fontWeight: 600, cursor: ndOffen ? "not-allowed" : "pointer", opacity: ndOffen ? 0.5 : 1,
                     }}
                   >
                     {applying ? "Übernehme..." : "Einträge übernehmen"}
@@ -384,7 +429,7 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
 
             {/* Retry */}
             <button
-              onClick={() => { setResult(null); setRawText(""); setPreview(null); setImageData(null); }}
+              onClick={() => { setResult(null); setNdAlsArbeit(false); setRawText(""); setPreview(null); setImageData(null); }}
               style={{
                 width: "100%", marginTop: 10, padding: 12, background: "transparent",
                 border: "1px solid var(--border)", borderRadius: 10,

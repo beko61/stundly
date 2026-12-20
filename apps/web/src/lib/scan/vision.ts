@@ -5,7 +5,7 @@ import Anthropic from "@anthropic-ai/sdk";
  * Bild prüfen → Claude Vision → JSON aus der Antwort ziehen.
  */
 
-export const SCAN_MODEL = "claude-haiku-4-5-20251001";
+export const SCAN_MODEL = "claude-haiku-5-5";
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"] as const;
 type MediaType = (typeof ALLOWED_TYPES)[number];
 // Max 4 MB base64 (~3 MB Bild) — der Client verkleinert vorher auf ~0,5 MB
@@ -52,7 +52,8 @@ export async function runVision(
       ],
     }],
   });
-  return message.content[0]?.type === "text" ? message.content[0].text : "";
+  // Vor dem Text kann ein anderer Block stehen (z. B. thinking)
+  return message.content.map((c) => (c.type === "text" ? c.text : "")).join("");
 }
 
 /** Erstes JSON-Objekt aus der Antwort (Text davor/danach erlaubt); null wenn keins/abgeschnitten. */

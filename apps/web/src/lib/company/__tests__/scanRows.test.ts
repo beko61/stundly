@@ -30,6 +30,15 @@ describe("toRows (KI-Antwort Firma → Tabelle)", () => {
     ]);
   });
 
+  it("weitere Kürzel: F, Z ohne Zeiten; ND behält die Stunden und zeigt den Zusatz", () => {
+    const rows = toRows({ personen: [{ name: "Max Müller", tage: [
+      ["2026-11-01", "08:00", "17:00", 60, "F"], ["2026-11-02", "", "", 0, "Z"], ["2026-11-07", "12:00", "20:00", 0, "nd"],
+    ] }] }, team);
+    expect(rows.map(r => [r.day_type, r.start_time, r.break_minutes, r.zusatz])).toEqual([
+      ["feiertag", null, 0, undefined], ["frei", null, 0, undefined], ["arbeiten", "12:00", 0, "Notdienst"],
+    ]);
+  });
+
   it("nicht lesbarer Name: Tage bleiben, ohne Mitarbeiter-Vorschlag", () => {
     const rows = toRows({ personen: [{ name: " ", tage: [["2026-11-05", "07:00", "15:00", 30, "A"]] }] }, team);
     expect(rows).toEqual([{ name: "", userId: null, date: "2026-11-05", day_type: "arbeiten", start_time: "07:00", end_time: "15:00", break_minutes: 30 }]);

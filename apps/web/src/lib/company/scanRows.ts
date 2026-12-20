@@ -1,23 +1,24 @@
 import { matchEmployee, type TeamMember } from "@/lib/company/nameMatch";
+import { scanDay, type ScanDayType } from "@/lib/scan/dayCodes";
 
 /** Eine Zeile der Foto-Import-Tabelle (Firma). */
 export interface ScanRow {
   name:          string;          // wie auf dem Zettel, "" = nicht lesbar
   userId:        string | null;   // Vorschlag (eindeutiger Treffer), sonst wählt der Admin
   date:          string;          // YYYY-MM-DD oder "" (unbekannt)
-  day_type:      "arbeiten" | "urlaub" | "krank";
+  day_type:      ScanDayType;
   start_time:    string | null;
   end_time:      string | null;
   break_minutes: number;
+  zusatz?:       string;          // z. B. "Notdienst" — nur Anzeige beim Prüfen
 }
 
-const TYP: Record<string, ScanRow["day_type"]> = { A: "arbeiten", U: "urlaub", K: "krank" };
 const TIME = /^([01]?\d|2[0-3]):[0-5]\d$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const hhmm = (v: unknown) => (typeof v === "string" && TIME.test(v) ? v.padStart(5, "0") : null);
 
 /**
- * KI-Antwort (kompakt: je Person eine Tagesliste ["YYYY-MM-DD","HH:MM","HH:MM",Pause,"A|U|K"])
+ * KI-Antwort (kompakt: je Person eine Tagesliste ["YYYY-MM-DD","HH:MM","HH:MM",Pause,Kürzel]), Kürzel siehe lib/scan/dayCodes
  * → flache, geprüfte Zeilen mit Mitarbeiter-Vorschlag. Nicht lesbare Zeiten/Namen bleiben leer stehen:
  * die Tabelle markiert sie rot, damit kein Arbeitstag still verloren geht.
  */
@@ -32,7 +33,7 @@ export function toRows(parsed: unknown, team: TeamMember[]): ScanRow[] {
     for (const t of p.tage as unknown[]) {
       if (!Array.isArray(t)) continue;
       const [datum, beginn, ende, pause, typ] = t as unknown[];
-      const day_type = TYP[String(typ ?? "A").toUpperCase()] ?? "arbeiten";
+      const { day_type, zusatz } = scanDay(typ);
       const start_time = hhmm(beginn), end_time = hhmm(ende);
       rows.push({
         name, userId,
@@ -41,6 +42,7 @@ export function toRows(parsed: unknown, team: TeamMember[]): ScanRow[] {
         start_time: day_type === "arbeiten" ? start_time : null,
         end_time:   day_type === "arbeiten" ? end_time : null,
         break_minutes: day_type === "arbeiten" ? Math.max(0, Math.min(600, Math.round(Number(pause) || 0))) : 0,
+        ...(zusatz ? { zusatz } : {}),
       });
     }
   }

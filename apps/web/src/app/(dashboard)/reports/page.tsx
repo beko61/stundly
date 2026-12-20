@@ -17,6 +17,7 @@ import { getFeiertage } from "@/lib/utils/feiertage";
 import {
   calcMonthStats,
   calcOvertimeToDate,
+  isNextYearPlanned,
   notdienstYearLoadRange,
   DEFAULT_TARGET_HOURS_PER_MONTH,
   type NdEntry as NdEntryHelper,
@@ -523,11 +524,14 @@ export default function ReportsPage() {
               // Zukünftiges Jahr: noch kein Tag vergangen → bis heute 0, Gesamt = Übertrag (wie Urlaub-Seite).
               // Früher: ganzes Plan-Jahr (−Soll) → −1653h, während Urlaub/Gehalt +395h zeigten.
               const futureYear = year > Number(todayISO.slice(0, 4));
-              const gesamtUeber = (overtimeToDate?.diffMin ?? 0)  // bis heute: (worked + nd) − soll
+              // Nächstes Jahr komplett geplant → Saldo am Jahresende (Übertrag + Differenz), z. B. freie Freitage aus Überstunden
+              const planned = isNextYearPlanned(entries, year, todayISO);
+              const gesamtUeber = (planned ? stats.diffMin : overtimeToDate?.diffMin ?? 0)  // bis heute: (worked + nd) − soll
                 + otCarry.carryMin;                               // + Übertrag aus dem Vorjahr
               const ueberTage = gesamtUeber / 60 / 8;
               const bisLabel = todayISO.startsWith(`${year}-`)
                 ? `bis heute (${todayISO.slice(8, 10)}.${todayISO.slice(5, 7)}.)`
+                : planned ? `Ende ${year} (geplant)`
                 : futureYear ? "Stand heute" : `Jahr ${year}`;
               const ndStunden = stats.ndMin / 60;
               const ndTage = ndStunden / 8;

@@ -1,3 +1,10 @@
+## 2026-12-20 (269) – v0.124.3: Berichte: planlanmış gelecek yılda "Gesamt Überstunden" = yıl sonu
+
+Kullanıcı 2027'de cumaları fazla mesaiden kullanacak (plan −255h); kart yine de +145h gösteriyordu.
+- Gelecek yılın 12 ayı da doluysa (`isNextYearPlanned`) kart Übertrag + yılın Differenz'ini gösterir, yazı "Ende 2027 (geplant)": −109h 55m.
+- Boş / yarım dolu yılda ve daha sonraki yıllarda eskisi gibi "Stand heute" = Übertrag (16.12 denetimindeki −1653h geri gelmez). v0.80.4 ↔ v0.120.0 arasında gidip gelen davranışın son kuralı bu.
+- Urlaub/Gehalt sayfaları ve PDF bugünkü bakiyeyi göstermeye devam eder.
+
 ## 2026-12-20 (268) – v0.124.2: Berichte: gelecek yılda "Geplant"
 
 Kullanıcı 2027 yıl raporunda "Gearbeitet 1785h" görünce hesap bozuk sandı; saatler yıl doldurmadan gelen plan, hesap doğru.

@@ -277,6 +277,17 @@ export function notdienstYearLoadRange(year: number): { start: string; end: stri
   return { start: `${year - 1}-12-25`, end: `${year + 1}-01-07` };
 }
 
+/**
+ * Nächstes Jahr komplett vorausgefüllt (Arbeitstage in allen 12 Monaten)? Nur dann ist der Saldo am
+ * Jahresende aussagekräftig — leere oder halb gefüllte Jahre ergäben fast das ganze Soll als Minus.
+ * Spätere Jahre nicht: deren Übertrag enthält das noch geplante Jahr davor nicht.
+ */
+export function isNextYearPlanned(entries: Pick<TimeEntry, "date" | "day_type">[], year: number, todayISO: string): boolean {
+  if (year !== Number(todayISO.slice(0, 4)) + 1) return false;
+  const months = new Set(entries.filter(e => e.day_type === DAY_TYPES.ARBEITEN && e.date.startsWith(`${year}-`)).map(e => e.date.slice(5, 7)));
+  return months.size === 12;
+}
+
 export interface OvertimeToDateInput {
   /** time_entries — dürfen über das Jahr hinausgehen, werden gefiltert. */
   entries: TimeEntry[];

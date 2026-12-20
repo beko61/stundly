@@ -585,7 +585,7 @@ export default function ReportsPage() {
             {/* KPI Cards — Gearbeitet (pure arbeiten), Soll, Differenz, Arbeitstage */}
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:14 }}>
               {[
-                { label:"Gearbeitet",  val:fmt(stats.workedMinPure), color:"green",  hint:`Soll: ${fmt(stats.targetMin)}` },
+                { label: year > Number(todayISO.slice(0, 4)) ? "Geplant" : "Gearbeitet", val:fmt(stats.workedMinPure), color:"green",  hint:`Soll: ${fmt(stats.targetMin)}` },
                 // Differenz = Gearbeitet + bezahlte Abwesenheit (Urlaub/Krank/Feiertag) + Notdienst − Soll
                 // Laufender Monat: Soll ist der ganze Monat → am 1. stand rot „−166h“. Nicht rot, mit Hinweis.
                 { label:"Differenz",   val:formatDur(stats.diffMin, true),

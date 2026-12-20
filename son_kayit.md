@@ -1,3 +1,8 @@
+## 2026-12-20 (268) – v0.124.2: Berichte: gelecek yılda "Geplant"
+
+Kullanıcı 2027 yıl raporunda "Gearbeitet 1785h" görünce hesap bozuk sandı; saatler yıl doldurmadan gelen plan, hesap doğru.
+- Seçili yıl bugünkü yıldan büyükse kart "Geplant" yazar (Monat ve Jahr görünümü). Rakamlar değişmedi, yeni satır eklenmedi (kullanıcı kararı: kalabalık yapma).
+
 ## 2026-12-20 (267) – v0.124.1: Firma tarama limiti 20, Übertrag üyelik süresine göre
 
 Kullanıcı kararları (Sohbet 2):

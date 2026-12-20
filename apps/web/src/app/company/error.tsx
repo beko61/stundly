@@ -2,7 +2,7 @@
 
 import { Icon } from "@/components/ui/Icon";
 import { useEffect } from "react";
-import { reportError } from "@/lib/monitoring/reportError";
+import { reportError, retryAfterError } from "@/lib/monitoring/reportError";
 
 export default function CompanyError({
   error,
@@ -29,7 +29,7 @@ export default function CompanyError({
           Fehler-ID: {error.digest}
         </p>
       )}
-      <button onClick={reset} className="btn btn-primary" style={{ minHeight: 44, padding: "10px 20px" }}>
+      <button onClick={() => retryAfterError(error, reset)} className="btn btn-primary" style={{ minHeight: 44, padding: "10px 20px" }}>
         Erneut versuchen
       </button>
     </div>

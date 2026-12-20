@@ -6,6 +6,7 @@
  * instrumentation.ts (onRequestError) in dieselbe Tabelle.
  */
 import { STUNDLY_VERSION } from "@/lib/version";
+import { isOffline } from "@/lib/offline/network";
 
 interface ErrorContext {
   where?: string;
@@ -33,10 +34,12 @@ function send(body: Record<string, unknown>) {
 /**
  * Nach einem neuen Deployment sucht eine offene ältere Seite nicht mehr vorhandene JS-Dateien
  * ("Loading chunk … failed" / ChunkLoadError). Dann einmal neu laden (holt die neue Version) —
- * höchstens einmal pro Minute, damit bei echtem Netzproblem keine Schleife entsteht.
+ * höchstens einmal in 10 Minuten (Webpack gibt einen Chunk erst nach 120 s auf), damit bei
+ * echtem Netzproblem keine Schleife entsteht. Offline nie.
  */
 const CHUNK_RE = /Loading (CSS )?chunk [\w-]+ failed|ChunkLoadError|Failed to fetch dynamically imported module/i;
 const RELOAD_KEY = "stundly_chunk_reload_at";
+const RELOAD_PAUSE_MS = 10 * 60_000;
 
 export function isChunkLoadError(err: unknown): boolean {
   const msg = err instanceof Error ? `${err.name} ${err.message}` : String(err);
@@ -45,10 +48,10 @@ export function isChunkLoadError(err: unknown): boolean {
 
 /** true = Seite wird neu geladen (Fehler nicht melden) */
 export function reloadOnceForChunkError(err: unknown): boolean {
-  if (typeof window === "undefined" || !isChunkLoadError(err)) return false;
+  if (typeof window === "undefined" || !isChunkLoadError(err) || isOffline()) return false;
   try {
     const last = Number(sessionStorage.getItem(RELOAD_KEY) || 0);
-    if (Date.now() - last < 60_000) return false;
+    if (Date.now() - last < RELOAD_PAUSE_MS) return false;
     sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
   } catch {
     return false;
@@ -57,8 +60,20 @@ export function reloadOnceForChunkError(err: unknown): boolean {
   return true;
 }
 
+/**
+ * Knopf „Erneut versuchen“: React merkt sich den fehlgeschlagenen Chunk, reset() scheitert
+ * daher immer wieder — nur Neuladen hilft.
+ */
+export function retryAfterError(err: unknown, reset: () => void): void {
+  if (isChunkLoadError(err) && !isOffline()) window.location.reload();
+  else reset();
+}
+
+// Außerhalb der Fehlerseiten steht die Seite noch — Neuladen würde Formulareingaben löschen
+const PAGE_STILL_ALIVE = ["window.error", "unhandledrejection"];
+
 export function reportError(err: unknown, context: ErrorContext = {}): void {
-  if (reloadOnceForChunkError(err)) return;
+  if (!PAGE_STILL_ALIVE.includes(context.where ?? "") && reloadOnceForChunkError(err)) return;
 
   const message = err instanceof Error ? err.message : String(err);
   const stack   = err instanceof Error ? err.stack   : undefined;

@@ -41,6 +41,11 @@ async function cacheFirst(req) {
   if (res.ok) {
     await cache.put(req, res.clone());
     trimStatic();
+  } else if (res.status === 404 && req.referrer) {
+    // Datei gehört zu einem alten Deployment → gespeicherte Seite ist veraltet. Löschen, sonst
+    // liefert networkFirst sie bei lahmem Netz auch nach dem Neuladen wieder aus.
+    const page = new URL(req.referrer);
+    await (await caches.open(PAGES)).delete(page.origin + page.pathname, { ignoreVary: true });
   }
   return res;
 }

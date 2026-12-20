@@ -2,7 +2,7 @@
 
 import { Icon } from "@/components/ui/Icon";
 import { useEffect } from "react";
-import { reportError } from "@/lib/monitoring/reportError";
+import { reportError, retryAfterError } from "@/lib/monitoring/reportError";
 
 /**
  * Dashboard scope error boundary — layout & alt rotalardaki throw'ları yakalar.
@@ -35,7 +35,7 @@ export default function DashboardError({
       )}
       <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
         <button
-          onClick={reset}
+          onClick={() => retryAfterError(error, reset)}
           className="btn btn-primary"
           style={{ minHeight: 44, padding: "10px 20px" }}
         >

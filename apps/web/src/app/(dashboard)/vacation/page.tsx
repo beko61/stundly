@@ -1320,9 +1320,10 @@ export default function VacationPage() {
                 {/* Actions */}
                 <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 4 }}>
                   <button
-                    type="button" onClick={() => plan.can("download")
-                      ? void generatePDF().then((r) => downloadFile(r.file))
-                      : void generatePDF(undefined, true).then((r) => setPreviewPdf(r.file))}
+                    type="button" onClick={() => void (plan.can("download")
+                      ? generatePDF().then((r) => downloadFile(r.file))
+                      : generatePDF(undefined, true).then((r) => setPreviewPdf(r.file))
+                    ).catch(() => alert("PDF konnte nicht erstellt werden. Prüfe deine Verbindung und versuche es erneut."))}
                     disabled={!startDate || !endDate}
                     style={{
                       width: "100%", padding: 12, background: "var(--surface)",

@@ -2,7 +2,7 @@
 
 import { Icon } from "@/components/ui/Icon";
 import { useEffect } from "react";
-import { reportError } from "@/lib/monitoring/reportError";
+import { reportError, retryAfterError } from "@/lib/monitoring/reportError";
 
 /**
  * Global error boundary — Root layout throw'larını yakalar.
@@ -49,7 +49,7 @@ export default function GlobalError({
             </p>
           )}
           <button
-            onClick={reset}
+            onClick={() => retryAfterError(error, reset)}
             style={{
               padding: "10px 24px",
               borderRadius: 10,

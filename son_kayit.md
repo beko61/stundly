@@ -1,3 +1,11 @@
+## 2026-12-20 (267) – v0.124.1: Firma tarama limiti 20, Übertrag üyelik süresine göre
+
+Kullanıcı kararları (Sohbet 2):
+- Firma foto taraması ayda 4 → **20** (`SCANS_PER_MONTH.company`); kişi 2 kalır. /pricing ve import ekranı aynı sabitten.
+- Firma-Jahresbericht: önceki yılların Übertrag'ı artık o yılın Jahresbericht'indeki "Arbeitszeitkonto" ile aynı fonksiyondan (`calcYearRows` + `memberSoll`). Girişten önceki / çıkıştan sonraki aylar eksi yazılmaz (1 Temmuz girişi: yaklaşık −1.044 saat yanlış eksi). Sözleşmedeki haftalık saat de artık önceki yıllarda geçerli (eskiden Lohn-Einstellung/174). Elle girilen Übertrag aynen geçerli.
+- Çalışanın kendi ekranı (useOvertimeCarry) değişmedi: üyelik tarihini bilmez, orada elle Übertrag girilir.
+- Test: reports/data yearSoll +4 (Übertrag = önceki yıl Konto; tam yıl değişmez).
+
 ## 2026-12-20 (266) – v0.124.0: Foto-Scan aylık limit (kişi 2, firma 4)
 
 Kullanıcı kararı: kişi başı ayda 2, firma başına (tüm adminler birlikte) ayda 4 tarama. Tek kaynak `SCANS_PER_MONTH` (entitlements.ts), sayaç `lib/scan/monthLimit.ts` (takvim ayı, Berlin saati, mevcut rate_limit_events tablosu, migration yok).

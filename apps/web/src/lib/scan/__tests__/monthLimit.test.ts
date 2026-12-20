@@ -15,7 +15,7 @@ describe("takeMonthlyScan", () => {
     vi.setSystemTime(new Date("2026-12-31T23:30:00Z")); // 00:30 am 01.01.
     await takeMonthlyScan("company", "c1");
     expect(check.mock.calls[0]![0]).toMatchObject({ bucket: "scan_month:person:u1:2026-12", limit: 2, failClosed: true });
-    expect(check.mock.calls[1]![0]).toMatchObject({ bucket: "scan_month:company:c1:2027-01", limit: 4 });
+    expect(check.mock.calls[1]![0]).toMatchObject({ bucket: "scan_month:company:c1:2027-01", limit: 20 });
   });
 
   it("aufgebraucht und Datenbankfehler haben verschiedene Meldungen", async () => {

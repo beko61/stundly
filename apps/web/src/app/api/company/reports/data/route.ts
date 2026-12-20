@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { rowForYear, rowsForYearByUser } from "@/lib/salary/byYear";
+import { rowForYear } from "@/lib/salary/byYear";
 import { salarySettingsFromRow } from "@/lib/salary/settings";
 import { applyContract, contractFromProfile, type Contract } from "@/lib/company/contract";
 import { overtimeCarry } from "@/lib/vacation/overtimeCarry";
-import { calcOvertimeToDate, notdienstYearLoadRange, DEFAULT_TARGET_HOURS_PER_MONTH, type NdEntry } from "@/lib/utils/monthStats";
+import { notdienstYearLoadRange, DEFAULT_TARGET_HOURS_PER_MONTH } from "@/lib/utils/monthStats";
+import { calcYearRows, type YearlyReportInput } from "@/lib/pdf/yearlyReportPdf";
 import type { SalarySettings, TimeEntry } from "@workly/shared";
 
 /** Vorjahre für die Übertrags-Kette (wie hooks/queries/useOvertimeCarry) */
 const CARRY_YEARS = 5;
 import { getCompanyAdminContext } from "@/lib/company/admin";
 import { getFeiertage } from "@/lib/utils/feiertage";
-import { notdienstBelongsToMonth, notdienstLoadRange } from "@/lib/utils/weekMonth";
+import { notdienstBelongsToMonth, notdienstLoadRange, notdienstMonthOf } from "@/lib/utils/weekMonth";
 import { loadMemberAccess, loadMonthMembers, visibleFn } from "@/lib/company/membership";
 import { applyBriefkopf, briefkopfFromCompany, COMPANY_BRIEFKOPF_SELECT } from "@/lib/company/briefkopf";
 import { memberSoll } from "@/lib/company/lohn";
@@ -136,11 +137,10 @@ export async function GET(req: NextRequest) {
     for (const r of (contractRes.data ?? []) as Record<string, unknown>[]) contractByUser.set(String(r["user_id"]), contractFromProfile(r));
   }
   const allSalaryRows = (salaryRows ?? []) as (SalarySettings & { created_at?: string | null })[];
-  const salaryByUser = rowsForYearByUser(allSalaryRows, year);
-  const settingsFor = (uid: string): SalarySettings => {
-    const row = salaryByUser.get(uid);
+  const settingsFor = (uid: string, y = year): SalarySettings => {
+    const row = rowForYear(allSalaryRows.filter((r) => r.user_id === uid), y);
     const base = row ? salarySettingsFromRow(row) : salarySettingsFromRow({
-      id: "", user_id: uid, valid_from: `${year}-01-01`, hourly_rate: 0, overtime_rate_multiplier: 1,
+      id: "", user_id: uid, valid_from: `${y}-01-01`, hourly_rate: 0, overtime_rate_multiplier: 1,
       night_shift_bonus: 0, notdienst_bonus: 0, monthly_target_hours: DEFAULT_TARGET_HOURS_PER_MONTH,
     });
     if (!(base.monthly_target_hours > 0)) base.monthly_target_hours = DEFAULT_TARGET_HOURS_PER_MONTH;
@@ -158,10 +158,31 @@ export async function GET(req: NextRequest) {
   };
   const bundesland = (employees[0]?.bundesland as string) ?? "NI";
 
-  // ── Jahresbericht: Überstunden-Übertrag aus den Vorjahren (wie useOvertimeCarry) ──
+  // ── Löschdatum (Löschung beendet die Zugehörigkeit wie ein Austritt) ──
+  const { data: delRows } = userIds.length > 0
+    ? await admin.from("profiles").select("user_id, deleted_at").in("user_id", userIds)
+    : { data: [] };
+  const deletedOn = new Map(((delRows ?? []) as { user_id: string; deleted_at: string | null }[])
+    .filter((r) => r.deleted_at).map((r) => [r.user_id, r.deleted_at!.slice(0, 10)]));
+
+  const todayLocal = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+  // Gleiches Soll wie Lohn-Vorbereitung (Ein-/Austritt bzw. Löschung mitten im Monat → anteilig)
+  // bis: Stichtag (Jahresbericht-Konto "bis heute") — begrenzt den Zeitraum wie eine Löschung
+  const sollFor = (uid: string, targetHours: number, feiertage: Record<string, string>, entryDates: string[], y: number, m: number, bis: string | null = null) => {
+    const del = deletedOn.get(uid) ?? null;
+    return memberSoll({
+      targetHours, feiertage, year: y, month: m, entryDates,
+      ranges: access.get(uid)?.ranges ?? [], deletedOn: bis && (!del || bis < del) ? bis : del,
+      contractStart: contractByUser.get(uid)?.start_date ?? null,
+    });
+  };
+
+  // ── Jahresbericht: Überstunden-Übertrag aus den Vorjahren (Kette wie useOvertimeCarry) ──
+  // Saldo je Vorjahr = Arbeitszeitkonto seines Jahresberichts (Soll nur für die Zeit der Zugehörigkeit)
   let uebertragMins: number | null = null;
   if (isYear && userId) {
-    const thisYear = new Date().getFullYear();
+    const thisYear = now.getFullYear();
     const years = Array.from({ length: CARRY_YEARS }, (_, i) => year - 1 - i).filter((y) => y <= thisYear);
     if (years.length > 0) {
       const oldest = years[years.length - 1]!;
@@ -172,32 +193,24 @@ export async function GET(req: NextRequest) {
           .eq("user_id", userId).gte("date", notdienstYearLoadRange(oldest).start).lte("date", notdienstYearLoadRange(year - 1).end),
       ]);
       const te = ((oldTe ?? []) as TimeEntry[]).filter((e) => visible(userId, e.date));
-      const nd = ((oldNd ?? []) as NdEntry[]).filter((n) => visible(userId, n.date));
-      const userRows = allSalaryRows.filter((r) => r.user_id === userId);
-      const bl = (employees[0]?.bundesland as string) ?? "NI";
-      const todayISO = new Date().toISOString().slice(0, 10);
+      const nd = ((oldNd ?? []) as YearlyReportInput["notdienst"]).filter((n) => visible(userId, n.date));
+      const dates = [...te, ...nd].map((e) => e.date);
       const yearDiffs: Record<number, number> = {};
       for (const y of years) {
         const entries = te.filter((e) => e.date.startsWith(`${y}-`));
-        const row = rowForYear(userRows, y);
-        yearDiffs[y] = entries.length === 0 ? 0 : calcOvertimeToDate({
-          entries, ndEntries: nd, feiertage: getFeiertage(y, bl), year: y,
-          targetHoursPerMonth: row?.monthly_target_hours ? Number(row.monthly_target_hours) : DEFAULT_TARGET_HOURS_PER_MONTH,
-          todayISO,
-        }).diffMin;
+        const feiertage = getFeiertage(y, bundesland);
+        const targetHoursPerMonth = settingsFor(userId, y).monthly_target_hours;
+        const soll = (m: number, bis?: string) => sollFor(userId, targetHoursPerMonth, feiertage, dates, y, m, bis);
+        yearDiffs[y] = entries.length === 0 ? 0 : calcYearRows({
+          year: y, entries, feiertage, targetHoursPerMonth, today: now,
+          notdienst: nd.filter((n) => notdienstMonthOf(n.date).year === y),
+          sollMonate: Array.from({ length: 12 }, (_, i) => soll(i + 1)),
+          ...(y === thisYear ? { sollHeute: soll(now.getMonth() + 1, todayLocal) } : {}),
+        }).totals.kontoMins;
       }
-      uebertragMins = overtimeCarry(userRows, year, yearDiffs).carryMin;
+      uebertragMins = overtimeCarry(allSalaryRows.filter((r) => r.user_id === userId), year, yearDiffs).carryMin;
     }
   }
-
-  // ── Löschdatum (Löschung beendet die Zugehörigkeit wie ein Austritt) ──
-  const { data: delRows } = userIds.length > 0
-    ? await admin.from("profiles").select("user_id, deleted_at").in("user_id", userIds)
-    : { data: [] };
-  const deletedOn = new Map(((delRows ?? []) as { user_id: string; deleted_at: string | null }[])
-    .filter((r) => r.deleted_at).map((r) => [r.user_id, r.deleted_at!.slice(0, 10)]));
-
-  const todayLocal = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
   // ── Aggregate Mitarbeiter bazlı ────────────────────────────────
   const result = employees.map(emp => {
@@ -206,18 +219,9 @@ export async function GET(req: NextRequest) {
     const entries   = (timeEntries ?? []).filter(t => t.user_id === uid && visible(uid, t.date));
     const notdienst = (ndEntries  ?? []).filter(n => n.user_id === uid && visible(uid, n.date));
     const ft = feiertageFor((emp.bundesland as string | null) ?? "NI");
-    // Gleiches Soll wie Lohn-Vorbereitung (Ein-/Austritt bzw. Löschung mitten im Monat → anteilig)
-    // bis: Stichtag (Jahresbericht-Konto "bis heute") — begrenzt den Zeitraum wie eine Löschung
-    const sollIn = (m: number, bis: string | null = null) => {
-      const del = deletedOn.get(uid) ?? null;
-      return memberSoll({
-        targetHours: base.monthly_target_hours, feiertage: ft, year, month: m,
-        ranges: access.get(uid)?.ranges ?? [], deletedOn: bis && (!del || bis < del) ? bis : del,
-        contractStart: contractByUser.get(uid)?.start_date ?? null,
-        // wie Lohn: alle sichtbaren Notdienste mit Datum im Monat (firstDateIn filtert)
-        entryDates: [...entries, ...(ndRaw ?? []).filter(n => n.user_id === uid && visible(uid, n.date))].map((e) => e.date as string),
-      });
-    };
+    // wie Lohn: alle sichtbaren Notdienste mit Datum im Monat (firstDateIn filtert)
+    const entryDates = [...entries, ...(ndRaw ?? []).filter(n => n.user_id === uid && visible(uid, n.date))].map((e) => e.date as string);
+    const sollIn = (m: number, bis: string | null = null) => sollFor(uid, base.monthly_target_hours, ft, entryDates, year, m, bis);
     const soll = isYear ? { targetHours: base.monthly_target_hours, feiertage: ft } : sollIn(month);
     const settings = { ...base, monthly_target_hours: soll.targetHours };
     return {

@@ -19,7 +19,7 @@ export type Feature = "share" | "download" | "nd_unlimited" | "salary_details" |
 
 export const ND_BASIC_PER_MONTH = 5;
 /** Foto-Scans je Kalendermonat (KI-Kosten): eigener Zettel je Person, Foto-Import je Firma. */
-export const SCANS_PER_MONTH = { person: 2, company: 4 } as const;
+export const SCANS_PER_MONTH = { person: 2, company: 20 } as const;
 export const TRIAL_DAYS = 30;
 
 /** Bezahlschranke aktiv? Erst einschalten, wenn Stripe läuft (Vercel-Env NEXT_PUBLIC_PAYWALL=1). */

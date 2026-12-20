@@ -26,10 +26,16 @@ function fakeAdmin(resolve: (table: string, ops: Op[], single: boolean) => { dat
 
 // 2026: Eintritt Mi 11.03., Austritt Di 15.09. (ausgeschieden); zweiter Test: ohne Austritt
 let leftAt: string | null = "2026-09-15";
+let timeEntries: Record<string, unknown>[] = [];
+let weeklyHours: number | null = null;
 const profile = { user_id: "jo", full_name: "Jo", is_active: true, deleted_at: null, role: "employee", bundesland: "NI", company_id: "co" };
-const admin = fakeAdmin((table, _ops, single) => {
+const admin = fakeAdmin((table, ops, single) => {
   if (table === "companies") return { data: { name: "Test GmbH", notdienst_pauschale: null } };
-  if (table === "profiles") return { data: single ? profile : [profile] };
+  if (table === "profiles") { const p = { ...profile, contract_weekly_hours: weeklyHours }; return { data: single ? p : [p] }; }
+  if (table === "time_entries") {
+    const arg = (op: string) => String(ops.find((o) => o.op === op)!.args[1]);
+    return { data: timeEntries.filter((e) => String(e.date) >= arg("gte") && String(e.date) <= arg("lte")) };
+  }
   if (table === "company_memberships") return { data: [{ user_id: "jo", visible_from: null, left_at: leftAt, joined_at: "2026-03-11" }] };
   return { data: [] };
 });
@@ -37,7 +43,7 @@ const admin = fakeAdmin((table, _ops, single) => {
 vi.mock("@/lib/company/admin", () => ({ getCompanyAdminContext: async () => ({ admin, companyId: "co" }) }));
 
 type Soll = { targetHours: number; feiertage: Record<string, string> };
-type Emp = { targetHoursPerMonth: number; feiertage: Record<string, string>; sollMonate?: Soll[]; sollHeute?: Soll };
+type Emp = { entries: TimeEntry[]; uebertragMins: number | null; targetHoursPerMonth: number; feiertage: Record<string, string>; sollMonate?: Soll[]; sollHeute?: Soll };
 const get = async (q: string) => ((await (await GET(new NextRequest(`http://l/api/company/reports/data?${q}`))).json()) as { employees: Emp[] }).employees[0]!;
 const sollMin = (s: Soll, month: number) =>
   Math.round(calcMonthStats({ entries: [], ndEntries: [], feiertage: s.feiertage, year: 2026, month, targetHoursPerMonth: s.targetHours }).targetMin);
@@ -74,7 +80,7 @@ describe("reports/data Jahresbericht: Soll je Monat wie Monatsbericht (Ein-/Aust
     expect(totals.kontoMins).toBe(rows[11]!.saldoMins);
   });
 
-  afterEach(() => { vi.useRealTimers(); leftAt = "2026-09-15"; });
+  afterEach(() => { vi.useRealTimers(); leftAt = "2026-09-15"; timeEntries = []; weeklyHours = null; });
 
   it("laufendes Jahr mit Eintritt: Konto nur bis heute (laufender Monat anteilig, Zukunftstage zählen nicht)", async () => {
     leftAt = null;
@@ -93,5 +99,38 @@ describe("reports/data Jahresbericht: Soll je Monat wie Monatsbericht (Ein-/Aust
     expect(year.sollHeute!.targetHours).toBeCloseTo(174 * 14 / 23);
     expect(totals.kontoMins).toBe(rows[10]!.saldoMins + 450 - Math.round(174 * 14 / 23 * 60));
     expect(rows[11]!.stats!.standardMins).toBe(174 * 60);   // Monatszeile bleibt voller Monat
+  });
+
+  // Übertrag 2027 = Arbeitszeitkonto im Jahresbericht 2026 (Monate vor dem Eintritt zählen nicht als Minus)
+  const te = (date: string) => ({ id: date, user_id: "jo", date, day_type: "arbeiten", start_time: "08:00", end_time: "16:00", break_minutes: 30, tags: [] });
+  const konto2026 = async (today: Date) => {
+    const y = await get("year=2026&month=12&userId=jo&scope=year");
+    return calcYearRows({
+      year: 2026, entries: y.entries, notdienst: [], feiertage: y.feiertage, targetHoursPerMonth: y.targetHoursPerMonth,
+      sollMonate: y.sollMonate!, ...(y.sollHeute ? { sollHeute: y.sollHeute } : {}), uebertragMins: y.uebertragMins ?? 0, today,
+    }).totals.kontoMins;
+  };
+  it.each([
+    ["abgeschlossenes Vorjahr, Ein- und Austritt", "2026-09-15", null, new Date(2027, 0, 15, 12)],
+    ["abgeschlossenes Vorjahr, Vertrag 35 h", null, 35, new Date(2027, 0, 15, 12)],
+    ["Vorjahr läuft noch", null, null, new Date(2026, 11, 19, 12)],
+  ])("Übertrag = Konto des Vorjahresberichts: %s", async (_name, left, weekly, today) => {
+    leftAt = left; weeklyHours = weekly;
+    timeEntries = [te("2026-03-12"), te("2026-06-02")];
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(today);
+    const next = await get("year=2027&month=1&userId=jo&scope=year");
+    expect(next.uebertragMins).toBe(await konto2026(today));
+  });
+
+  it("ohne Ein-/Austritt im Vorjahr bleibt der Übertrag wie bisher (12 × Monats-Soll)", async () => {
+    leftAt = null;
+    timeEntries = [te("2026-01-02"), ...Array.from({ length: 12 }, (_, i) => te(`2027-${String(i + 1).padStart(2, "0")}-01`))];
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2028, 0, 15, 12));
+    const y2027 = calcMonthStats({ entries: timeEntries.filter((e) => String(e.date) >= "2027") as unknown as TimeEntry[],
+      feiertage: (await get("year=2027&month=1&userId=jo&scope=year")).feiertage, year: 2027, month: null, targetHoursPerMonth: 174 }).diffMin;
+    const bis2026 = (await get("year=2027&month=1&userId=jo&scope=year")).uebertragMins!;
+    expect((await get("year=2028&month=1&userId=jo&scope=year")).uebertragMins).toBe(bis2026 + y2027);
   });
 });

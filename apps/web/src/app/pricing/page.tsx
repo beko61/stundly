@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { BETA_MODE, BETA_END_DATE_LABEL, betaDaysRemaining, EARLY_NAME } from "@/lib/beta";
 import { BETA_DISCOUNT_PCT, PAID_START_LABEL, PLAN_PRICES, euro, type PaidPlanId } from "@/lib/pricing";
-import { ND_BASIC_PER_MONTH, PLUS_BENEFITS, TRIAL_DAYS } from "@/lib/plan/entitlements";
+import { ND_BASIC_PER_MONTH, PLUS_BENEFITS, SCANS_PER_MONTH, TRIAL_DAYS } from "@/lib/plan/entitlements";
 import { startCheckout } from "@/lib/stripe/checkoutClient";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
@@ -60,7 +60,7 @@ const PLANS: Plan[] = [
     desc: "Für Betriebe bis 10 Mitarbeiter",
     monthlyPrice: PLAN_PRICES.team.monthly,
     yearlyPrice:  PLAN_PRICES.team.yearly / 12,
-    features: ["Alle Mitarbeiter mit Plus", "Firmen-Panel & Team-Übersicht", "Monatsfreigabe & Korrekturen", "Lohn-Vorbereitung & Mail an Steuerberater", "Foto-Import für Stundenzettel", "Notdienst-Plan & Pauschale"],
+    features: ["Alle Mitarbeiter mit Plus", "Firmen-Panel & Team-Übersicht", "Monatsfreigabe & Korrekturen", "Lohn-Vorbereitung & Mail an Steuerberater", `Foto-Import für Stundenzettel (${SCANS_PER_MONTH.company} Fotos/Monat)`, "Notdienst-Plan & Pauschale"],
     cta: "Team buchen",
   },
 ];
@@ -77,7 +77,8 @@ const COMPARISON_ROWS = [
   { feature: "Berichte & Anträge senden",        basic: "–",          individual: "✓",   team: "✓" },
   { feature: "Lohn im Detail (Netto, Steuer)",   basic: "–",          individual: "✓",   team: "✓" },
   { feature: "Ohne Internet arbeiten",           basic: "–",          individual: "✓",   team: "✓" },
-  { feature: "Foto-Scan",                        basic: "–",          individual: "✓",   team: "✓" },
+  { feature: "Foto-Scan",                        basic: "–",          individual: `${SCANS_PER_MONTH.person}/Monat`, team: `${SCANS_PER_MONTH.person}/Monat je Person` },
+  { feature: "Foto-Import für die Firma",        basic: "–",          individual: "–",   team: `${SCANS_PER_MONTH.company}/Monat` },
   { feature: "Firmen-Panel & Lohn-Vorbereitung", basic: "–",          individual: "–",   team: "✓" },
   { feature: "Meine Daten herunterladen (DSGVO)", basic: "✓",         individual: "✓",   team: "✓" },
 ];

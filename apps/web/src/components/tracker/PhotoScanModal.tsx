@@ -7,6 +7,7 @@ import { useModalA11y } from "@/hooks/useModalA11y";
 import { shrinkImage } from "@/lib/scan/shrinkImage";
 import { validateWorkTimes } from "@/lib/validation/timeEntry";
 import { maybeNotdienst, scanDay } from "@/lib/scan/dayCodes";
+import { SCANS_PER_MONTH } from "@/lib/plan/entitlements";
 
 // DSGVO Art. 6 (1) a, Art. 9 (2) a — Einwilligung für OCR-Verarbeitung durch Anthropic (USA).
 // v1 Schema: `{ granted: true, timestamp: ISO }`. Erneute Änderung → v2 key.
@@ -305,6 +306,7 @@ export function PhotoScanModal({ onCreate, onClose, existingDates }: Props) {
         )}
         {imageData && !loading && !result && consent?.granted && (
           <div style={{ fontSize: 12, color: "var(--muted)", textAlign: "center", marginBottom: 10, lineHeight: 1.5 }}>
+            {SCANS_PER_MONTH.person} Scans pro Monat{" · "}
             OCR-Einwilligung erteilt am {new Date(consent.timestamp).toLocaleDateString("de-DE")}
             {" · "}
             <button

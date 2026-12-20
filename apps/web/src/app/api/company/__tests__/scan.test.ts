@@ -8,6 +8,9 @@ vi.mock("@/lib/company/admin", () => ({ getCompanyAdminContext: () => mockGetCon
 vi.mock("@/lib/rateLimit/check", () => ({
   checkRateLimit: vi.fn().mockResolvedValue({ allowed: true, count: 1, limit: 30, retryAfterSec: 0 }),
 }));
+const mockTake = vi.fn();
+const mockRefund = vi.fn();
+vi.mock("@/lib/scan/monthLimit", () => ({ takeMonthlyScan: (...a: unknown[]) => mockTake(...a) }));
 vi.mock("@anthropic-ai/sdk", () => ({ default: vi.fn().mockImplementation(() => ({ messages: { create: mockCreate } })) }));
 
 function ctx() {
@@ -24,6 +27,7 @@ const IMG = { image: "data:image/jpeg;base64,/9j/abc", mediaType: "image/jpeg", 
 describe("POST /api/company/scan", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockTake.mockResolvedValue({ allowed: true, error: "", refund: mockRefund });
     process.env.ANTHROPIC_API_KEY = "test-key";
   });
 
@@ -43,9 +47,18 @@ describe("POST /api/company/scan", () => {
     expect(prompt).toContain("Fr=2026-11-06");
     expect(prompt).not.toContain("unleserliche Zellen weglassen");
     expect(prompt).toContain("NICHT weglassen");
+    expect(mockTake).toHaveBeenCalledWith("company", "co-1");
+    expect(mockRefund).not.toHaveBeenCalled();
     const j = await res.json();
     expect(j.rows).toEqual([{ name: "Müller", userId: "u1", date: "2026-11-02", day_type: "arbeiten", start_time: "07:00", end_time: "15:30", break_minutes: 30 }]);
     expect(j.team).toEqual([{ user_id: "u1", name: "Max Müller" }]);
+  });
+
+  it("Monatslimit der Firma aufgebraucht → 429 ohne KI-Aufruf", async () => {
+    ctx();
+    mockTake.mockResolvedValue({ allowed: false, error: "aufgebraucht", refund: mockRefund });
+    expect((await POST(req(IMG))).status).toBe(429);
+    expect(mockCreate).not.toHaveBeenCalled();
   });
 
   it("ohne Woche kein Wochen-Hinweis; abgeschnittene KI-Antwort → 422", async () => {
@@ -53,6 +66,7 @@ describe("POST /api/company/scan", () => {
     mockCreate.mockResolvedValue({ content: [{ type: "text", text: '{"personen":[{"name":"Müller","tage":[["2026-11' }] });
     const res = await POST(req(IMG));
     expect(res.status).toBe(422);
+    expect(mockRefund).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(mockCreate.mock.calls[0]![0])).not.toContain("Woche ab Montag");
   });
 });

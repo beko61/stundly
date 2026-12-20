@@ -3,6 +3,7 @@ import { getCompanyAdminContext } from "@/lib/company/admin";
 import { checkRateLimit } from "@/lib/rateLimit/check";
 import { checkImage, extractJson, hasConsent, runVision } from "@/lib/scan/vision";
 import { CODE_PROMPT } from "@/lib/scan/dayCodes";
+import { takeMonthlyScan } from "@/lib/scan/monthLimit";
 import { toRows, weekHint } from "@/lib/company/scanRows";
 import type { TeamMember } from "@/lib/company/nameMatch";
 
@@ -52,6 +53,9 @@ export async function POST(req: NextRequest) {
     .eq("company_id", companyId).is("deleted_at", null).order("full_name");
   const team = (teamRaw ?? []) as TeamMember[];
 
+  const month = await takeMonthlyScan("company", companyId);
+  if (!month.allowed) return NextResponse.json({ error: month.error }, { status: 429 });
+
   let text = "";
   try {
     const week = typeof body?.weekStart === "string" ? weekHint(body.weekStart) : null;
@@ -59,18 +63,22 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unbekannter Fehler";
     console.error("Anthropic API error (company scan):", message);
+    await month.refund();
     return NextResponse.json({ error: "Texterkennung fehlgeschlagen. Bitte erneut versuchen." }, { status: 502 });
   }
 
   const parsed = extractJson(text);
   if (!parsed) {
+    await month.refund();
     return NextResponse.json(
       { error: "Die KI-Antwort war unvollständig. Bitte einen kleineren Teil des Zettels fotografieren." },
       { status: 422 },
     );
   }
+  const rows = toRows(parsed, team);
+  if (rows.length === 0) await month.refund();
   return NextResponse.json({
-    rows: toRows(parsed, team),
+    rows,
     hinweis: String((parsed as { hinweis?: unknown }).hinweis ?? ""),
     team: team.map(m => ({ user_id: m.user_id, name: m.full_name || [m.vorname, m.nachname].filter(Boolean).join(" ") || "—" })),
   });

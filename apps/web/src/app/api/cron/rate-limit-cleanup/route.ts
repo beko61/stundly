@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { createClient as createAdmin } from "@supabase/supabase-js";
+import { SCAN_MONTH_PREFIX } from "@/lib/scan/monthLimit";
 
 /**
  * Rate-limit cleanup cron — günlük 24h'den eski rate_limit_events kaydını siler.
  *
  * Sliding window en fazla 1h; 24h fazla margin. Tablo şişmesini önler.
+ * İstisna: aylık foto-tarama sayaçları 40 gün kalır (yoksa aylık limit her gün sıfırlanır).
  * Autorization: Bearer $CRON_SECRET (aynı DSGVO cron gibi).
  */
 export const runtime = "nodejs";
@@ -35,7 +37,14 @@ export async function GET(req: Request) {
   const { error, count } = await admin
     .from("rate_limit_events")
     .delete({ count: "exact" })
-    .lt("created_at", cutoffIso);
+    .lt("created_at", cutoffIso)
+    .not("bucket", "like", `${SCAN_MONTH_PREFIX}%`);
+
+  const { error: monthErr } = await admin
+    .from("rate_limit_events")
+    .delete()
+    .lt("created_at", new Date(Date.now() - 40 * 24 * 60 * 60 * 1000).toISOString());
+  if (monthErr) console.error("[cron/rate-limit-cleanup] month counters:", monthErr);
 
   if (error) {
     console.error("[cron/rate-limit-cleanup] delete failed:", error);

@@ -24,6 +24,10 @@ vi.mock('@/lib/rateLimit/check', () => ({
   checkRateLimit: vi.fn().mockResolvedValue({ allowed: true, count: 1, limit: 20, retryAfterSec: 0 }),
 }));
 
+const mockTake = vi.fn();
+const mockRefund = vi.fn();
+vi.mock('@/lib/scan/monthLimit', () => ({ takeMonthlyScan: (...a: unknown[]) => mockTake(...a) }));
+
 const mockAnthropicCreate = vi.fn();
 vi.mock('@anthropic-ai/sdk', () => ({
   default: vi.fn().mockImplementation(() => ({
@@ -67,6 +71,7 @@ describe('POST /api/scan', () => {
     mockGetUser.mockResolvedValue({ data: { user: { id: 'user-123' } } });
     mockAnthropicCreate.mockResolvedValue(ANTHROPIC_SUCCESS);
     vi.clearAllMocks();
+    mockTake.mockResolvedValue({ allowed: true, error: '', refund: mockRefund });
   });
 
   afterEach(() => {
@@ -139,6 +144,27 @@ describe('POST /api/scan', () => {
     const json = await res.json() as { error: string };
     expect(json.error).toMatch(/Scan|Anfragen|Limit/);
     expect(res.headers.get('Retry-After')).toBe('3600');
+  });
+
+  it('Monatslimit: aufgebraucht → 429 ohne KI-Aufruf; ungültiges Bild zählt nicht', async () => {
+    mockTake.mockResolvedValue({ allowed: false, error: 'Die 2 Foto-Scans', refund: mockRefund });
+    expect((await POST(makeRequest({ image: 'x', mediaType: 'image/bmp' }))).status).toBe(400);
+    expect(mockTake).not.toHaveBeenCalled();
+    expect((await POST(makeRequest(VALID_BODY))).status).toBe(429);
+    expect(mockTake).toHaveBeenCalledWith('person', 'user-123');
+    expect(mockAnthropicCreate).not.toHaveBeenCalled();
+  });
+
+  it('Scan ohne Ergebnis oder mit KI-Fehler wird zurückgegeben, erfolgreicher nicht', async () => {
+    mockAnthropicCreate.mockResolvedValue(ANTHROPIC_SUCCESS); // leere Liste
+    await POST(makeRequest(VALID_BODY));
+    expect(mockRefund).toHaveBeenCalledTimes(1);
+    mockAnthropicCreate.mockRejectedValue(new Error('x'));
+    await POST(makeRequest(VALID_BODY));
+    expect(mockRefund).toHaveBeenCalledTimes(2);
+    mockAnthropicCreate.mockResolvedValue({ content: [{ type: 'text', text: '{"eintraege":[{"datum":"2026-04-01"}]}' }] });
+    await POST(makeRequest(VALID_BODY));
+    expect(mockRefund).toHaveBeenCalledTimes(2);
   });
 
   // ── Anthropic API ──

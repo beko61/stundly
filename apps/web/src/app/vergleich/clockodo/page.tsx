@@ -3,6 +3,7 @@ import { pageMeta } from "@/lib/marketing/pageMeta";
 import Link from "next/link";
 import { BETA_END_DATE_LABEL, FREE_UNTIL_TEXT } from "@/lib/beta";
 import { BETA_PRICE_LINE, PLAN_PRICES, euro } from "@/lib/pricing";
+import { SCANS_PER_MONTH } from "@/lib/plan/entitlements";
 import { STUNDLY } from "@/components/marketing/Vergleich";
 
 import { SiteNav } from "@/components/marketing/SiteNav";
@@ -47,7 +48,7 @@ const rows: Row[] = [
   { category: "§3 EntgFG 6-Wochen Krank",    stundly: "automatisch",        clockodo: "nicht dokumentiert", advantage: "stundly" },
   { category: "§5+§7 BUrlG Urlaubskonto",    stundly: "Zwölftelung + Verfall", clockodo: "Urlaubsverwaltung generisch", advantage: "stundly" },
   { category: "Export",                      stundly: "CSV und PDF",        clockodo: "DATEV-Schnittstelle (Add-On)", advantage: "clockodo" },
-  { category: "Foto-Scan (KI-OCR)",          stundly: "inklusive",          clockodo: "kein KI-Scan",      advantage: "stundly" },
+  { category: "Foto-Scan (KI-OCR)",          stundly: `${SCANS_PER_MONTH.person} pro Monat`, clockodo: "kein KI-Scan",      advantage: "stundly" },
   { category: "Projekt-/Zeitkonto-Tracking", stundly: "Basis (Zeitkonto)",     clockodo: "ausführlich",     advantage: "clockodo" },
   { category: "GPS-Standort-Erfassung",      stundly: "(bewusst weggelassen)", clockodo: "Ja",              advantage: "clockodo" },
   { category: "Kunden/Baustellen-Verwaltung", stundly: "Basis (Notdienst-Kunde-Feld)", clockodo: "ausführlich", advantage: "clockodo" },

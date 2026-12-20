@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { shrinkImage } from "@/lib/scan/shrinkImage";
+import { SCANS_PER_MONTH } from "@/lib/plan/entitlements";
 import { mondayOf, type ScanRow } from "@/lib/company/scanRows";
 
 type Row = ScanRow & { key: number };
@@ -137,6 +138,9 @@ export function ImportClient({ team }: { team: Member[] }) {
             <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={onFile} />
             <input ref={galleryRef} type="file" accept="image/*" hidden onChange={onFile} aria-label="Foto aus Galerie" />
           </div>
+        )}
+        {consentAt && (
+          <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 10 }}>{SCANS_PER_MONTH.company} Fotos pro Monat je Firma.</p>
         )}
         {hinweis && <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 10 }}>{hinweis}</p>}
         {error && <p style={{ fontSize: 14, color: "var(--red)", marginTop: 10 }}>{error}</p>}

@@ -1,3 +1,10 @@
+## 2026-12-20 (266) – v0.124.0: Foto-Scan aylık limit (kişi 2, firma 4)
+
+Kullanıcı kararı: kişi başı ayda 2, firma başına (tüm adminler birlikte) ayda 4 tarama. Tek kaynak `SCANS_PER_MONTH` (entitlements.ts), sayaç `lib/scan/monthLimit.ts` (takvim ayı, Berlin saati, mevcut rate_limit_events tablosu, migration yok).
+- Geçersiz istek sayılmaz; yapay zekâ hatası ya da boş sonuçta hak geri verilir. Saatlik limitler duruyor.
+- rate-limit-cleanup cron'u `scan_month:` sayaçlarını 40 gün tutar (yoksa limit her gün sıfırlanırdı).
+- Limit tarama ekranlarında, /pricing ve Clockodo karşılaştırmasında yazıyor.
+
 ## 2026-12-20 (265) – v0.123.0: Foto-Scan Stundenzettel kodlarını okuyor + ChunkLoadError düzeltmesi
 
 **Foto-Scan (kullanıcının gerçek kâğıdında eksik çıktı):** Kendi taraman U/K günlerini bilerek atlıyordu; F, Z, G, T, S ve ND hiç tanımlı değildi.

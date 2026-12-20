@@ -6,6 +6,7 @@ import { PAYWALL_ACTIVE, canTier, resolveTier } from "@/lib/plan/entitlements";
 import { fetchSubscriptionStatus } from "@/lib/plan/subscriptionStatus";
 import { checkImage, extractJson, hasConsent, runVision } from "@/lib/scan/vision";
 import { CODE_PROMPT } from "@/lib/scan/dayCodes";
+import { takeMonthlyScan } from "@/lib/scan/monthLimit";
 
 export const runtime = "nodejs";
 export const maxDuration = 120; // ganzer Monat = lange Antwort
@@ -77,6 +78,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Für den Foto-Scan ist deine Einwilligung erforderlich." }, { status: 403 });
   }
 
+  // Monatslimit erst hier: ungültige Anfragen kosten keinen Scan
+  const month = await takeMonthlyScan("person", user.id);
+  if (!month.allowed) return NextResponse.json({ error: month.error }, { status: 429 });
+
   // 5. Call Anthropic
   let text = "";
   try {
@@ -109,9 +114,13 @@ Wenn das Bild weder Arbeitszeiten noch Abwesenheiten enthält, gib zurück: {"ei
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unbekannter Fehler";
     console.error("Anthropic API error:", message);
+    await month.refund();
     return NextResponse.json({ error: `KI-Fehler: ${message}` }, { status: 502 });
   }
 
   // 6. Extract JSON — handle text before/after the JSON block
-  return NextResponse.json({ result: text, parsed: extractJson(text) });
+  const parsed = extractJson(text);
+  const found = (parsed as { eintraege?: unknown[] } | null)?.eintraege;
+  if (!Array.isArray(found) || found.length === 0) await month.refund();
+  return NextResponse.json({ result: text, parsed });
 }

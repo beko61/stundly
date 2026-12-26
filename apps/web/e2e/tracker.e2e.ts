@@ -45,6 +45,8 @@ test("Login → Zeiterfassung → Tag eintragen → bleibt nach Neuladen", async
   const modal = page.locator('[aria-labelledby="time-entry-modal-title"]');
   await expect(modal).toBeVisible();
   await expect(banner).toBeHidden(); // Fenster offen → Banner weg
+  // An Feiertagen (z.B. 26.12.) ist "Feiertag" vorgewählt — ohne Zeitfelder
+  await modal.getByRole("button", { name: "Arbeiten" }).click();
   const times = modal.locator('input[type="time"]');
   await times.nth(0).fill("07:00");
   await times.nth(1).fill("15:30");

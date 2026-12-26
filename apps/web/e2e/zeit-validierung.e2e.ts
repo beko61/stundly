@@ -47,6 +47,8 @@ test("Negative Pause wird nicht gespeichert; Tageszeile öffnet mit Enter", asyn
   await expect(modal).toBeVisible();
 
   // Negative Pause → Fehler, Fenster bleibt offen, nichts gespeichert
+  // An Feiertagen (z.B. 26.12.) ist "Feiertag" vorgewählt — ohne Zeitfelder
+  await modal.getByRole("button", { name: "Arbeiten" }).click();
   await modal.getByLabel("Beginn").fill("08:00");
   await modal.getByLabel("Ende").fill("16:00");
   await modal.getByLabel("Pause (Minuten)").fill("-30");

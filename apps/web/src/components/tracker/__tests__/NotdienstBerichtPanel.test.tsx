@@ -128,9 +128,36 @@ describe("NotdienstBerichtPanel", () => {
     expect(compressMock).toHaveBeenCalledTimes(1);
     expect(h.inserts[0]).toEqual({ notdienst_id: "nd-1", art: "foto", data: "data:image/jpeg;base64,FOTO" });
 
+    // Nur mit Rückfrage: ✕ liegt direkt neben der Tippfläche zum Vergrößern (26.12.2026)
+    const confirmMock = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
     fireEvent.click(screen.getByRole("button", { name: "Foto 1 löschen" }));
+    expect(h.deletes).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Foto 1 löschen" }));
+    confirmMock.mockRestore();
     await waitFor(() => expect(screen.queryByAltText("Foto 1")).not.toBeInTheDocument());
     expect(h.deletes[0]).toEqual([["id", "a1"]]);
+  });
+
+  // 26.12.2026, Nutzerwunsch: Foto antippen → groß öffnen, schließen → zurück im Einsatz
+  it("Foto antippen öffnet es im Vollbild, ✕ und Esc schließen nur das Foto", async () => {
+    h.rows = [{ id: "f1", notdienst_id: "nd-1", art: "foto", data: "data:image/jpeg;base64,X", unterzeichner: null, created_at: "2026-09-27T10:00:00Z" }];
+    renderPanel();
+    const open = await screen.findByRole("button", { name: "Foto 1 vergrößern" });
+    fireEvent.click(open);
+    const dialog = screen.getByRole("dialog", { name: "Foto 1" });
+    const img = dialog.querySelector("img")!;
+    expect(img.src).toBe("data:image/jpeg;base64,X");
+
+    fireEvent.click(img); // Tippen aufs Foto zoomt, schließt nicht
+    expect(img.style.transform).toContain("scale(2.5)");
+    fireEvent.click(screen.getByRole("button", { name: "Foto schließen" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    fireEvent.click(open);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByAltText("Foto 1")).toBeInTheDocument();
+    expect(h.deletes).toHaveLength(0);
   });
 
   it("maximal 6 Fotos: danach kein Hinzufügen mehr", async () => {

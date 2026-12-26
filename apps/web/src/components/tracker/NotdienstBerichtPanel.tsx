@@ -10,6 +10,7 @@ import { dataUrlToFile, shareOrDownload } from "@/lib/share/shareFile";
 import { usePlan } from "@/hooks/usePlan";
 import { PlusBadge, PlusSheet } from "@/components/plan/PlusSheet";
 import { PdfPreview } from "@/components/plan/PdfPreview";
+import { PhotoViewer } from "@/components/ui/PhotoViewer";
 import { buildBerichtText } from "@/lib/notdienst/berichtText";
 import { applyBriefkopf, loadMyBriefkopf } from "@/lib/company/briefkopf";
 import {
@@ -101,6 +102,7 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
   const [plusOpen, setPlusOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [uploading, setUploading] = useState(0);
+  const [big, setBig] = useState<{ src: string; alt: string } | null>(null);
 
   // ── Unterschrift ──
   const [sigOpen, setSigOpen] = useState(false);
@@ -269,9 +271,12 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(72px, 1fr))", gap: 8, marginBottom: 8 }}>
             {fotos.map((f, i) => (
               <div key={f.id} style={{ position: "relative", aspectRatio: "1", borderRadius: 6, overflow: "hidden", background: "var(--surface2)" }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={f.data} alt={`Foto ${i + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                <button type="button" aria-label={`Foto ${i + 1} löschen`} onClick={() => delAnhang.mutate(f.id)} style={{
+                <button type="button" aria-label={`Foto ${i + 1} vergrößern`} onClick={() => setBig({ src: f.data, alt: `Foto ${i + 1}` })}
+                  style={{ display: "block", width: "100%", height: "100%", padding: 0, border: "none", background: "transparent", cursor: "zoom-in" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={f.data} alt={`Foto ${i + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                </button>
+                <button type="button" aria-label={`Foto ${i + 1} löschen`} onClick={() => { if (confirm("Foto löschen?")) delAnhang.mutate(f.id); }} style={{
                   position: "absolute", top: 2, right: 2, width: 26, height: 26, borderRadius: 10,
                   border: "none", background: "rgba(27,33,39,0.65)", color: "var(--on-accent)", fontSize: 14, cursor: "pointer",
                 }}>✕</button>
@@ -293,6 +298,7 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
           ) : (
             <span style={{ fontSize: 12, color: "var(--muted)" }}>Maximal {MAX_FOTOS} Fotos.</span>
           )}
+          {big && <PhotoViewer {...big} onClose={() => setBig(null)} />}
         </div>
       )}
 

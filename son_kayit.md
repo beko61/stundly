@@ -1,3 +1,12 @@
+## 2026-12-26 (270) – v0.125.0: Fotoğraflar dokununca tam ekran açılıyor
+
+Kullanıcı isteği: Notdienst fotoğrafına dokununca büyüsün, kapatınca uygulamaya dönülsün (eskiden yalnız telefonun basılı tutma önizlemesi vardı).
+- Yeni ortak bileşen `components/ui/PhotoViewer.tsx`: iki parmakla zoom (en fazla 5x), tek parmakla kaydırma, fotoğrafa dokunma = zoom aç/kapa; ✕, Esc veya boş alana dokunma yalnız fotoğrafı kapatır.
+- Çalışan (Notdienst penceresi) ve firma (Einsatz detayı) aynı bileşeni kullanır; firmadaki sayfa içi büyütme kaldırıldı.
+- Fotoğraf silme artık "Foto löschen?" diye sorar (✕ dokunma alanının hemen yanında).
+- Test: NotdienstBerichtPanel +1, yeni E2E `foto-vollbild` (gerçek iki parmak hareketi).
+- İki E2E testi (tracker, zeit-validierung) tatil gününde kalıyordu (26.12: pencere "Feiertag" ile açılır, saat alanı yok) → testler önce "Arbeiten" seçiyor; uygulama değişmedi.
+
 ## 2026-12-20 (269) – v0.124.3: Berichte: planlanmış gelecek yılda "Gesamt Überstunden" = yıl sonu
 
 Kullanıcı 2027'de cumaları fazla mesaiden kullanacak (plan −255h); kart yine de +145h gösteriyordu.

@@ -9,6 +9,7 @@ import { formatDur } from "@/lib/utils/formatDur";
 import { dataUrlToFile, downloadFile } from "@/lib/share/shareFile";
 import { generateNotdienstReportPdf, reportFileName, fotoFileName, formatDateDE } from "@/lib/pdf/notdienstReportPdf";
 import { applyBriefkopf, loadMyBriefkopf } from "@/lib/company/briefkopf";
+import { PhotoViewer } from "@/components/ui/PhotoViewer";
 
 export interface TeamNotdienst {
   id:            string;
@@ -172,7 +173,7 @@ function Field({ label, value }: { label: string; value: string | null }) {
 function EinsatzDetails({ userId, entry }: { userId: string; entry: TeamNotdienst }) {
   const [anhaenge, setAnhaenge] = useState<Anhang[] | null>(null);
   const [loadError, setLoadError] = useState(false);
-  const [big, setBig] = useState<string | null>(null);
+  const [big, setBig] = useState<{ src: string; alt: string } | null>(null);
   const [files, setFiles] = useState<File[] | null>(null);
   const [generating, setGenerating] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
@@ -260,7 +261,7 @@ function EinsatzDetails({ userId, entry }: { userId: string; entry: TeamNotdiens
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(84px, 1fr))", gap: 8 }}>
             {fotos.map((f, i) => (
-              <button key={f.id} type="button" onClick={() => setBig(big === f.id ? null : f.id)}
+              <button key={f.id} type="button" onClick={() => setBig({ src: f.data, alt: `Foto ${i + 1}` })}
                 aria-label={`Foto ${i + 1} vergrößern`}
                 style={{ padding: 0, border: "none", borderRadius: 6, overflow: "hidden", aspectRatio: "1", cursor: "zoom-in", background: "var(--surface)" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -268,13 +269,7 @@ function EinsatzDetails({ userId, entry }: { userId: string; entry: TeamNotdiens
               </button>
             ))}
           </div>
-          {big && (
-            <button type="button" onClick={() => setBig(null)} aria-label="Foto schließen"
-              style={{ marginTop: 8, padding: 0, border: "none", background: "transparent", cursor: "zoom-out", width: "100%" }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={fotos.find(f => f.id === big)?.data} alt="Foto groß" style={{ maxWidth: "100%", maxHeight: 480, borderRadius: 6, display: "block", margin: "0 auto" }} />
-            </button>
-          )}
+          {big && <PhotoViewer {...big} onClose={() => setBig(null)} />}
         </div>
       )}
 

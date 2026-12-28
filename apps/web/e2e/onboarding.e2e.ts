@@ -110,3 +110,96 @@ test("Anderes Gerät (leerer Speicher): Standardzeiten kommen aus dem Profil", a
   ).friEnd).toBe("15:30");
   await ctx.close();
 });
+
+test("Freitag frei (00:00–00:00): Jahres-Befüllung füllt nur Mo–Do", async ({ page }) => {
+  await page.goto("/login");
+  await page.locator('input[type="email"]').fill(email);
+  await page.locator('input[type="password"]').fill(password);
+  await page.locator('button[type="submit"]').click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"));
+
+  await page.goto("/settings");
+  await expect(page.locator("#af-fri-end")).toHaveValue("15:30"); // Profil-Abgleich fertig
+  await page.locator("#af-fri-start").fill("00:00");
+  await page.locator("#af-fri-end").fill("00:00");
+  const year = new Date().getFullYear() + 1;
+  await page.locator("#af-year").selectOption(String(year));
+  page.on("dialog", (d) => void d.accept());
+  await page.getByRole("button", { name: new RegExp(`${year} komplett befüllen · \\d+ Werktage offen`) }).click();
+  await expect(page.getByText(`${year} ist komplett befüllt`)).toBeVisible({ timeout: 20_000 });
+  await page.locator("#af-fri-end").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: test.info().outputPath("freitag-frei.png") });
+
+  const { data } = await admin.from("time_entries").select("date")
+    .eq("user_id", userId).gte("date", `${year}-01-01`).lte("date", `${year}-12-31`);
+  expect(data!.length).toBeGreaterThan(150);
+  expect(data!.some((r) => new Date(`${r.date}T12:00:00`).getDay() === 5)).toBe(false);
+});
+
+test("7 Tage einzeln: speichern, neu laden, Jahr füllen", async ({ page, browser }) => {
+  const login = async (p: typeof page) => {
+    await p.goto("/login");
+    const nur = p.getByRole("button", { name: "Nur notwendige" });
+    if (await nur.isVisible()) await nur.click();
+    await p.locator('input[type="email"]').fill(email);
+    await p.locator('input[type="password"]').fill(password);
+    await p.locator('button[type="submit"]').click();
+    await p.waitForURL((u) => !u.pathname.startsWith("/login"));
+  };
+  await admin.from("time_entries").delete().eq("user_id", userId);
+  await login(page);
+  await page.goto("/settings");
+  await expect(page.locator("#af-fri-end")).toHaveValue("00:00"); // Profil-Abgleich fertig
+  await page.getByRole("button", { name: "Jeden Tag einzeln einstellen" }).click();
+  const modal = page.getByRole("dialog", { name: "Zeiten pro Wochentag" });
+  await expect(modal.getByText("frei", { exact: true })).toHaveCount(3); // Fr, Sa, So
+
+  // Handy: nichts ragt aus dem Fenster
+  const box = (await modal.boundingBox())!;
+  const pause = (await modal.getByLabel("Mo Pause in Minuten").boundingBox())!;
+  expect(pause.x + pause.width).toBeLessThanOrEqual(box.x + box.width);
+
+  await modal.getByLabel("Di Ende").fill("07:45");
+  await modal.getByRole("button", { name: "Speichern" }).click();
+  await expect(modal.getByRole("alert")).toContainText("Di: Beginn und Ende sind gleich");
+  await modal.getByLabel("Di Ende").fill("12:00");
+  await modal.getByLabel("Di Pause in Minuten").fill("0");
+  await modal.getByLabel("So arbeiten").check();
+  await modal.getByLabel("So Beginn").fill("10:00");
+  await modal.getByLabel("So Ende").fill("14:00");
+  await modal.getByLabel("So Pause in Minuten").fill("0");
+  await page.screenshot({ path: test.info().outputPath("7-tage.png") });
+  await modal.getByRole("button", { name: "Speichern" }).click();
+  await expect(modal).toBeHidden();
+  await expect(page.getByText("07:45–12:00 · 0 Min. Pause")).toBeVisible();
+  await expect(page.getByText(/Prüfe deine Sollstunden/)).toBeVisible();
+  await page.getByRole("button", { name: "Zeiten ändern" }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: test.info().outputPath("7-tage-karte.png") });
+
+  // anderes Gerät: kommt aus dem Profil
+  await expect.poll(async () => {
+    const { data } = await admin.from("profiles").select("standard_times").eq("user_id", userId).single();
+    return (data?.standard_times as { days?: unknown[] })?.days?.length;
+  }).toBe(7);
+  const ctx = await browser.newContext();
+  const other = await ctx.newPage();
+  await login(other);
+  await other.goto("/settings");
+  await expect(other.getByText("10:00–14:00 · 0 Min. Pause")).toBeVisible();
+  await ctx.close();
+
+  const year = new Date().getFullYear() + 1;
+  await page.locator("#af-year").selectOption(String(year));
+  let asked = "";
+  page.on("dialog", (d) => { asked = d.message(); void d.accept(); });
+  await page.getByRole("button", { name: new RegExp(`${year} komplett befüllen`) }).click();
+  await expect(page.getByText(`${year} ist komplett befüllt`)).toBeVisible({ timeout: 20_000 });
+  expect(asked).toContain("Frei: Fr, Sa");
+  const { data } = await admin.from("time_entries").select("date, start_time, end_time")
+    .eq("user_id", userId).gte("date", `${year}-01-01`).lte("date", `${year}-12-31`);
+  const on = (dow: number) => data!.filter((r) => new Date(`${r.date}T12:00:00`).getDay() === dow);
+  expect(on(2)[0]).toMatchObject({ start_time: "07:45:00", end_time: "12:00:00" });
+  expect(on(0)[0]).toMatchObject({ start_time: "10:00:00", end_time: "14:00:00" });
+  expect(on(5)).toHaveLength(0);
+  expect(on(6)).toHaveLength(0);
+});

@@ -13,15 +13,23 @@ import { planYearFill, weekFromStandard } from "@/lib/utils/yearFill";
 import { calendarYears } from "@/lib/utils/years";
 import {
   DEFAULT_STANDARD_TIMES,
+  getDefaultForDow,
   getStandardTimes,
+  isFreeDay,
+  monthlyTargetHoursFromStandard,
   STANDARD_TIMES_LS_KEY,
+  WEEK_ORDER,
+  weeklyNetMinutes,
   type StandardTimes,
 } from "@/lib/utils/standardTimes";
 import { saveStandardTimes } from "@/lib/utils/standardTimesSync";
+import { validateWorkTimes } from "@/lib/validation/timeEntry";
+import { formatDur } from "@/lib/utils/formatDur";
+import { WeekTimesModal } from "./WeekTimesModal";
 
 /**
  * Settings → "Jahres-Befüllung" kartı.
- * Yıl seç → "Jahr komplett befüllen" — Mo-Fr boş günler standart saatlerle dolar.
+ * Yıl seç → "Jahr komplett befüllen" — boş çalışma günleri standart saatlerle dolar.
  * Buton, yıl tamamen dolduysa pasifleşir; reset sonrası aktif olur.
  * (PDF Monatsbericht artık /reports sayfasında.)
  */
@@ -41,6 +49,7 @@ export function AutoFillReports() {
   // Standardzeiten — kullanıcı ayarlanabilir
   const [std, setStd] = useState<StandardTimes>(DEFAULT_STANDARD_TIMES);
   const [stdSaved, setStdSaved] = useState(false);
+  const [stdError, setStdError] = useState(false);
   useEffect(() => {
     setStd(getStandardTimes());
     const onStorage = (e: StorageEvent) => {
@@ -49,12 +58,20 @@ export function AutoFillReports() {
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
+  const [weekOpen, setWeekOpen] = useState(false);
+  const [weekSaved, setWeekSaved] = useState(false); // Hinweis auf die Sollstunden
   function updateStd<K extends keyof StandardTimes>(key: K, value: StandardTimes[K]) {
-    const next = { ...std, [key]: value };
+    applyStd({ ...std, [key]: value });
+  }
+  function applyStd(next: StandardTimes) {
     setStd(next);
-    void saveStandardTimes(next); // Gerät + Profil (geräteübergreifend, Migration 040)
-    setStdSaved(true);
-    setTimeout(() => setStdSaved(false), 1200);
+    // Gerät + Profil (geräteübergreifend, Migration 040)
+    void saveStandardTimes(next).then(({ error: err }) => {
+      setStdError(!!err);
+      if (err) return;
+      setStdSaved(true);
+      setTimeout(() => setStdSaved(false), 1200);
+    });
   }
 
   // Profil + tüm yılın entries'ini yükle (Werktage hesabı + buton pasiflik kontrolü için)
@@ -81,7 +98,7 @@ export function AutoFillReports() {
     return () => { cancelled = true; };
   }, [year, yearFillResult]); // refresh after auto-fill
 
-  // Boş Mo-Fr Werktage sayısı (Feiertag + mevcut entry hariç)
+  // Boş çalışma günü sayısı (Feiertag + mevcut entry hariç)
   function plan() {
     const existingDates = new Set(yearEntries.map(e => e.date));
     return planYearFill({
@@ -93,15 +110,25 @@ export function AutoFillReports() {
   }
 
   const remaining = loadingYear ? null : computeRemainingWorkdays();
-  const fullyFilled = remaining === 0;
+  const friFree = isFreeDay(std.friStart, std.friEnd);
+  const week = WEEK_ORDER.map(({ dow, label }) => ({ label, t: getDefaultForDow(dow, std) }));
+  const allFree = week.every((d) => !d.t);
+  const fullyFilled = remaining === 0 && !allFree;
   // Firmen-Mitarbeiter: keine Pauschal-Befüllung — die Firma braucht echte Zeiten
   const isCompanyEmployee = !!useCompanyMembership().data?.isCompanyEmployee;
 
-  /** Tüm yılın boş Mo-Fr günlerini standart saatlerle doldur. */
+  /** Tüm yılın boş çalışma günlerini standart saatlerle doldur. */
   async function handleYearFill() {
-    if (fullyFilled || yearFilling) return;
+    if (remaining === 0 || yearFilling) return;
+    for (const { label, t } of week) {
+      const invalid = t && validateWorkTimes(t.start, t.end, t.pause);
+      if (invalid) { setError(`${label}: ${invalid}`); return; }
+    }
+    const work = week.filter((d) => d.t).map(({ label, t }) => `${label} ${t!.start}–${t!.end} (${t!.pause} Min. Pause)`);
+    const free = week.filter((d) => !d.t).map((d) => d.label);
     const confirmed = window.confirm(
-      `${year}: alle leeren Mo-Fr-Werktage werden ausgefüllt — Mo–Do ${std.monThuStart}–${std.monThuEnd} (${std.monThuPause}min Pause), Fr ${std.friStart}–${std.friEnd} (${std.friPause}min Pause). Bestehende Einträge bleiben unverändert. Fortfahren?`
+      `${year}: Alle leeren Arbeitstage ausfüllen?\n\n${work.join("\n")}${free.length ? `\nFrei: ${free.join(", ")}` : ""}\n\n` +
+      "Feiertage und bestehende Einträge bleiben unverändert."
     );
     if (!confirmed) return;
 
@@ -145,7 +172,7 @@ export function AutoFillReports() {
       <div className="label" style={{ marginBottom: 6, fontSize: 12, display: "inline-flex", alignItems: "center" }}>
         Jahres-Befüllung
         <InfoTooltip title="Was macht dieser Knopf?">
-          Trägt alle leeren Mo–Fr-Werktage (ohne Feiertage) im
+          Trägt alle leeren Arbeitstage (ohne Feiertage) im
           ausgewählten Jahr mit deinen Standardzeiten ein.
           Bestehende Einträge werden nicht überschrieben.
           {"\n\n"}
@@ -178,11 +205,24 @@ export function AutoFillReports() {
         </div>
         <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.5, marginBottom: 12 }}>
           Diese Zeiten werden beim <strong>Auto-Befüllen</strong> und für neue <strong>Arbeiten</strong>-Einträge im Tracker verwendet.
+          {!std.days && " Tag frei? Beginn und Ende auf 00:00 stellen."}
         </p>
 
+        {std.days ? (
+          <div style={{ display: "grid", gridTemplateColumns: "32px 1fr", rowGap: 6, fontSize: 14 }}>
+            {week.map(({ label, t }) => (
+              <div key={label} style={{ display: "contents" }}>
+                <span style={{ fontWeight: 600 }}>{label}</span>
+                <span style={{ color: t ? "var(--text)" : "var(--muted)" }}>
+                  {t ? `${t.start}–${t.end} · ${t.pause} Min. Pause` : "frei"}
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : (<>
         {/* Mo-Do block */}
         <div style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 600, marginBottom: 6 }}>Montag – Donnerstag</div>
+          <div style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 600, marginBottom: 6 }}>Montag – Donnerstag{isFreeDay(std.monThuStart, std.monThuEnd) ? " · frei" : ""}</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
             <div>
               <label className="label" htmlFor="af-monthu-start" style={{ fontSize: 12 }}>Beginn</label>
@@ -205,7 +245,7 @@ export function AutoFillReports() {
 
         {/* Fr block */}
         <div>
-          <div style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 600, marginBottom: 6 }}>Freitag</div>
+          <div style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 600, marginBottom: 6 }}>Freitag{friFree ? " · frei" : ""}</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
             <div>
               <label className="label" htmlFor="af-fri-start" style={{ fontSize: 12 }}>Beginn</label>
@@ -225,7 +265,29 @@ export function AutoFillReports() {
             </div>
           </div>
         </div>
+        </>)}
+
+        <button type="button" className="btn" onClick={() => setWeekOpen(true)}
+          style={{ width: "100%", marginTop: 14, background: "var(--surface)", border: "1px solid var(--border)" }}>
+          {std.days ? "Zeiten ändern" : "Jeden Tag einzeln einstellen"}
+        </button>
+        {stdError && (
+          <p role="alert" style={{ fontSize: 12, color: "var(--red)", lineHeight: 1.5, marginTop: 10 }}>
+            Die Zeiten sind nur auf diesem Gerät gespeichert. Bitte mit Internet noch einmal speichern.
+          </p>
+        )}
+        {weekSaved && !isCompanyEmployee && (
+          <p role="status" style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.5, marginTop: 10 }}>
+            Deine Woche hat jetzt {formatDur(weeklyNetMinutes(std))}, das sind {formatDur(monthlyTargetHoursFromStandard(std) * 60)} im Monat.
+            Prüfe deine Sollstunden unter{" "}
+            <Link href="/salary" style={{ color: "var(--accent2)", fontWeight: 600 }}>Gehalt</Link>, damit deine Überstunden stimmen.
+          </p>
+        )}
       </div>
+      {weekOpen && (
+        <WeekTimesModal std={std} onClose={() => setWeekOpen(false)}
+          onSave={(next) => { applyStd(next); setWeekOpen(false); setWeekSaved(true); }} />
+      )}
 
       {/* Jahr selector */}
       <div style={{ marginBottom: 14 }}>
@@ -248,7 +310,7 @@ export function AutoFillReports() {
       <button
         type="button"
         onClick={() => void handleYearFill()}
-        disabled={loadingYear || yearFilling || fullyFilled}
+        disabled={loadingYear || yearFilling || remaining === 0}
         style={{
           width: "100%",
           padding: "13px",
@@ -261,7 +323,7 @@ export function AutoFillReports() {
           fontFamily: "var(--font-sans), sans-serif",
           fontSize: 14,
           fontWeight: 600,
-          cursor: (loadingYear || yearFilling || fullyFilled) ? "not-allowed" : "pointer",
+          cursor: (loadingYear || yearFilling || remaining === 0) ? "not-allowed" : "pointer",
           marginBottom: 10,
         }}
       >
@@ -271,6 +333,8 @@ export function AutoFillReports() {
             ? "Wird ausgefüllt..."
             : fullyFilled
               ? `✓ ${year} ist komplett befüllt`
+              : allFree
+              ? "Keine Arbeitszeiten eingetragen"
               : `${year} komplett befüllen${remaining !== null ? ` · ${remaining} Werktage offen` : ""}`}
       </button>
       )}

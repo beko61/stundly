@@ -256,6 +256,8 @@ body {
   transition: border-color 0.15s;
 }
 .input:focus  { border-color: var(--accent); }
+/* iOS: time-Felder haben sonst eine feste Mindestbreite und überlappen nebeneinander */
+.input[type="time"] { -webkit-appearance: none; appearance: none; min-width: 0; }
 .input::placeholder { color: var(--muted); }
 
 /* iOS Safari zoomt beim Antippen jedes Eingabefelds mit Schrift < 16px in die Seite

@@ -1,25 +1,26 @@
-import type { StandardTimes } from "./standardTimes";
+import { getDefaultForDow, type DayTimes, type StandardTimes } from "./standardTimes";
 import { AUTOFILL_TAG } from "@/lib/company/monthCheck";
 
 /**
  * Jahres-Befüllung — eine Stelle für Mitarbeiter-Einstellungen (AutoFillReports) und
  * Firma (Chef füllt das Jahr eines Mitarbeiters, /api/company/employees/[userId]/year-fill).
- * Wochenplan je Wochentag (1 = Mo … 6 = Sa; Sonntag nie); Feiertage und alles, was `skip` meldet, bleiben leer.
+ * Wochenplan je Wochentag (0 = So, 1 = Mo … 6 = Sa; Sonntag nur aus eigenen Standardzeiten, nie beim Chef); Feiertage und alles, was `skip` meldet, bleiben leer.
  * Markierung "autofill": die Firma sieht, dass die Tage automatisch eingetragen wurden.
  */
-export interface DayTimes { start: string; end: string; pause: number }
-/** Schlüssel = Wochentag wie Date.getDay() (1 = Mo … 6 = Sa); null/fehlend = frei */
-export type WeekPlan = Partial<Record<1 | 2 | 3 | 4 | 5 | 6, DayTimes | null>>;
+export type { DayTimes };
+/** Schlüssel = Wochentag wie Date.getDay() (0 = So, 1 = Mo … 6 = Sa); null/fehlend = frei */
+export type WeekPlan = Partial<Record<0 | 1 | 2 | 3 | 4 | 5 | 6, DayTimes | null>>;
 
+/** Tage, die der Chef füllen kann (Mo–Sa) */
 export const WEEKDAYS: { dow: 1 | 2 | 3 | 4 | 5 | 6; label: string }[] = [
   { dow: 1, label: "Mo" }, { dow: 2, label: "Di" }, { dow: 3, label: "Mi" },
   { dow: 4, label: "Do" }, { dow: 5, label: "Fr" }, { dow: 6, label: "Sa" },
 ];
 
-/** Standardzeiten (Mo–Do / Fr) als Wochenplan, Samstag frei */
+/** Standardzeiten als Wochenplan; freie Tage = null */
 export function weekFromStandard(std: StandardTimes): WeekPlan {
-  const monThu = { start: std.monThuStart, end: std.monThuEnd, pause: std.monThuPause };
-  return { 1: monThu, 2: monThu, 3: monThu, 4: monThu, 5: { start: std.friStart, end: std.friEnd, pause: std.friPause }, 6: null };
+  const day = (dow: number) => getDefaultForDow(dow, std);
+  return { 0: day(0), 1: day(1), 2: day(2), 3: day(3), 4: day(4), 5: day(5), 6: day(6) };
 }
 
 export interface YearFillRow {
@@ -46,7 +47,7 @@ export function planYearFill(opts: {
     for (let d = 1; d <= daysInMonth; d++) {
       const date = `${year}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
       const dow = new Date(year, m - 1, d).getDay();
-      const t = dow === 0 ? null : week[dow as 1 | 2 | 3 | 4 | 5 | 6];
+      const t = week[dow as 0 | 1 | 2 | 3 | 4 | 5 | 6];
       if (!t) continue;
       if (feiertage[date]) continue;
       if (skip?.(date)) continue;

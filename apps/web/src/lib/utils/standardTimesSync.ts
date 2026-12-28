@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import {
-  getStandardTimes, setStandardTimes, STANDARD_TIMES_LS_KEY, type StandardTimes,
+  getStandardTimes, setStandardTimes, STANDARD_TIMES_LS_KEY, type DayTimes, type StandardTimes,
 } from "./standardTimes";
 
 /**
@@ -10,7 +10,18 @@ import {
  * gespeichert wird zusätzlich im Profil, beim Start wird abgeglichen.
  */
 
-const TIME = /^\d{2}:\d{2}$/;
+const TIME = /^(\d{2}:\d{2})?$/; // leer = freier Tag (isFreeDay)
+
+/** Einzelne Tage prüfen — unvollständig oder ungültig → undefined (dann gelten Mo–Do/Fr). */
+function parseDays(v: unknown): (DayTimes | null)[] | undefined {
+  if (!Array.isArray(v) || v.length !== 7) return undefined;
+  const ok = v.every((d) => d === null || (
+    typeof d === "object"
+    && /^\d{2}:\d{2}$/.test(d.start) && /^\d{2}:\d{2}$/.test(d.end)
+    && typeof d.pause === "number" && d.pause >= 0
+  ));
+  return ok ? v.map((d) => d && { start: d.start, end: d.end, pause: d.pause }) : undefined;
+}
 
 /** DB-Wert prüfen — nur vollständige, gültige Standardzeiten übernehmen. */
 export function parseStandardTimes(v: unknown): StandardTimes | null {
@@ -20,9 +31,11 @@ export function parseStandardTimes(v: unknown): StandardTimes | null {
   const pauses = ["monThuPause", "friPause"] as const;
   if (!times.every((k) => typeof o[k] === "string" && TIME.test(o[k] as string))) return null;
   if (!pauses.every((k) => typeof o[k] === "number" && (o[k] as number) >= 0)) return null;
+  const days = parseDays(o.days);
   return {
     monThuStart: o.monThuStart as string, monThuEnd: o.monThuEnd as string, monThuPause: o.monThuPause as number,
     friStart: o.friStart as string, friEnd: o.friEnd as string, friPause: o.friPause as number,
+    ...(days ? { days } : {}),
   };
 }
 
@@ -31,12 +44,25 @@ async function sessionUserId(supabase: SupabaseClient): Promise<string | null> {
   return session?.user?.id ?? null;
 }
 
-/** Speichern: Gerät sofort, Profil im Hintergrund (offline → bleibt auf dem Gerät, nächster Start lädt hoch). */
-export async function saveStandardTimes(
+// Nacheinander speichern: Beginn und Ende kurz hintereinander geändert → zwei Anfragen gleichzeitig,
+// die ältere konnte zuletzt ankommen und die neue Zeit im Profil überschreiben.
+let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Speichern: Gerät sofort, Profil im Hintergrund. `error` gesetzt (z. B. offline) → nur auf dem Gerät;
+ * beim nächsten Start gewinnt dann der ältere Profil-Wert — der Aufrufer muss warnen.
+ */
+export function saveStandardTimes(
   t: StandardTimes,
   supabase: SupabaseClient = createClient(),
 ): Promise<{ error: string | null }> {
   setStandardTimes(t);
+  const run = queue.then(() => saveToProfile(t, supabase));
+  queue = run;
+  return run;
+}
+
+async function saveToProfile(t: StandardTimes, supabase: SupabaseClient): Promise<{ error: string | null }> {
   try {
     const userId = await sessionUserId(supabase);
     if (!userId) return { error: null };

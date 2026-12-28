@@ -448,7 +448,7 @@ export default function DashboardPage() {
               n: 2,
               icon: "clock",
               title: "Standardzeiten festlegen",
-              desc: "Beginn / Ende / Pause für Mo–Do und Fr — wird beim Auto-Befüllen und für neue Einträge verwendet.",
+              desc: "Beginn / Ende / Pause je Wochentag — wird beim Auto-Befüllen und für neue Einträge verwendet.",
               cta: "Standardzeiten einstellen",
               href: "/settings",
               done: hasStdTimes,

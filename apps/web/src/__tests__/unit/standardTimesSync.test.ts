@@ -28,7 +28,12 @@ describe("parseStandardTimes", () => {
     expect(parseStandardTimes(MINE)).toEqual(MINE);
     expect(parseStandardTimes(null)).toBeNull();
     expect(parseStandardTimes({ ...MINE, friEnd: "12" })).toBeNull();
+    expect(parseStandardTimes({ ...MINE, friStart: "", friEnd: "" })).toMatchObject({ friStart: "", friEnd: "" }); // freier Tag
     expect(parseStandardTimes({ ...MINE, friPause: "30" })).toBeNull();
+    // einzelne Tage bleiben beim Abgleich erhalten; kaputte → Mo–Do/Fr
+    const days = [null, { start: "07:00", end: "12:00", pause: 0 }, null, null, null, null, null];
+    expect(parseStandardTimes({ ...MINE, days })).toEqual({ ...MINE, days });
+    expect(parseStandardTimes({ ...MINE, days: [{ start: "7" }] })).toEqual(MINE);
   });
 });
 
@@ -61,5 +66,23 @@ describe("saveStandardTimes", () => {
     expect(await saveStandardTimes(MINE, client)).toEqual({ error: null });
     expect(getStandardTimes()).toEqual(MINE);
     expect(updates).toEqual([{ standard_times: MINE }]);
+  });
+
+  it("zwei schnelle Änderungen: die letzte bleibt im Profil, auch wenn die erste Anfrage langsamer ist", async () => {
+    let profile: unknown = null;
+    let first = true;
+    const client = {
+      auth: { getSession: async () => ({ data: { session: { user: { id: "u1" } } } }) },
+      from: () => ({ update: (p: { standard_times: unknown }) => ({ eq: async () => {
+        const wait = first ? 30 : 0;
+        first = false;
+        await new Promise((r) => setTimeout(r, wait));
+        profile = p.standard_times;
+        return { error: null };
+      } }) }),
+    } as unknown as SupabaseClient;
+    const last = { ...MINE, friStart: "00:00", friEnd: "00:00" };
+    await Promise.all([saveStandardTimes({ ...MINE, friStart: "00:00" }, client), saveStandardTimes(last, client)]);
+    expect(profile).toEqual(last);
   });
 });

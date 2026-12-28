@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  getDefaultForDow, DEFAULT_STANDARD_TIMES, dayNetMinutes, weeklyNetMinutes, monthlyTargetHoursFromStandard,
+  getDefaultForDow, DEFAULT_STANDARD_TIMES, dayNetMinutes, defaultTimesFor, withDays, weeklyNetMinutes, monthlyTargetHoursFromStandard,
 } from "@/lib/utils/standardTimes";
 
 describe("Soll aus Standardzeiten (Onboarding)", () => {
@@ -19,6 +19,46 @@ describe("Soll aus Standardzeiten (Onboarding)", () => {
     const t = { monThuStart: "07:00", monThuEnd: "15:30", monThuPause: 30, friStart: "07:00", friEnd: "15:30", friPause: 30 };
     expect(weeklyNetMinutes(t)).toBe(40 * 60);
     expect(monthlyTargetHoursFromStandard(t)).toBe(173.33);
+  });
+});
+
+describe("freier Freitag (00:00–00:00 oder leer)", () => {
+  const free = { ...DEFAULT_STANDARD_TIMES, friStart: "00:00", friEnd: "00:00", friPause: 30 };
+  it("zählt 0 Minuten (auch mit eingetragener Pause) und hat keine Vorgabe", () => {
+    expect(weeklyNetMinutes(free)).toBe(4 * 495);
+    expect(getDefaultForDow(5, free)).toBeNull();
+    expect(getDefaultForDow(5, { ...free, friStart: "", friEnd: "" })).toBeNull();
+  });
+});
+
+describe("jeder Tag einzeln (days)", () => {
+  const d = (start: string, end = "16:00", pause = 30) => ({ start, end, pause });
+  // Index = getDay(): So, Mo, …, Sa
+  const days = [d("10:00", "12:00", 0), d("07:00"), null, d("08:00"), d("07:30"), null, d("09:00", "13:00", 0)];
+
+  it("jeder Tag liefert seine eigenen Zeiten, Summe = Woche", () => {
+    const t = withDays(days);
+    for (let i = 0; i < 7; i++) expect(getDefaultForDow(i, t)).toEqual(days[i]);
+    expect(weeklyNetMinutes(t)).toBe(120 + 510 + 450 + 480 + 240);
+  });
+  it("freier Tag: neuer Eintrag schlägt den ersten Arbeitstag vor, nie 00:00–00:00", () => {
+    expect(defaultTimesFor(5, withDays(days))).toEqual(d("07:00"));
+    expect(defaultTimesFor(6, DEFAULT_STANDARD_TIMES).start).toBe("07:45"); // wie bisher: Sa → Mo–Do
+  });
+  it("Mo–Do gleich und Wochenende frei → wieder die einfachen Felder; Freitag frei = 143 h Soll", () => {
+    const m = d("07:45", "17:00", 60);
+    const t = withDays([null, m, m, m, m, null, null]);
+    expect(t.days).toBeUndefined();
+    expect(getDefaultForDow(5, t)).toBeNull();
+    expect(monthlyTargetHoursFromStandard(t)).toBe(143);
+  });
+  it("Montag frei bleibt frei", () => {
+    const t = withDays([null, null, d("07:00"), d("07:00"), d("07:00"), d("07:00"), null]);
+    expect(getDefaultForDow(1, t)).toBeNull();
+    expect(getDefaultForDow(2, t)).toEqual(d("07:00"));
+  });
+  it("Nachtschicht über Mitternacht zählt voll", () => {
+    expect(weeklyNetMinutes(withDays([null, d("22:00", "06:00", 30), null, null, null, null, null]))).toBe(450);
   });
 });
 

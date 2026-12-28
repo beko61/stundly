@@ -10,7 +10,7 @@ import {
   isRuhezeitViolation,
 } from "@workly/shared";
 import type { TimeEntry, DayType } from "@workly/shared";
-import { getStandardTimes, getDefaultForDow } from "@/lib/utils/standardTimes";
+import { getStandardTimes, defaultTimesFor } from "@/lib/utils/standardTimes";
 import { useModalA11y } from "@/hooks/useModalA11y";
 import { usePlan } from "@/hooks/usePlan";
 import { PlusSheet } from "@/components/plan/PlusSheet";
@@ -64,7 +64,7 @@ const DAY_TYPE_OPTIONS = (Object.entries(DAY_TYPE_LABELS) as [DayType, string][]
  * - Bestehende Einträge → vorhandene Werte beibehalten.
  * - Neue Einträge → aus Standardzeiten (Settings → Standardzeiten),
  *   abhängig vom Wochentag.
- * - Sa/So: kein Default — fallback auf Mo-Do Werte (Nutzer kann editieren).
+ * - Freie Tage: Zeiten des ersten Arbeitstags (Nutzer kann editieren).
  */
 function getDefaults(dayOfWeek: number, existing?: TimeEntry | null, feiertag?: string) {
   if (existing) {
@@ -78,11 +78,7 @@ function getDefaults(dayOfWeek: number, existing?: TimeEntry | null, feiertag?: 
     };
   }
 
-  const std    = getStandardTimes();
-  const dayStd = getDefaultForDow(dayOfWeek, std);
-  // Sa/So için fallback: Mo-Do
-  const fallback = { start: std.monThuStart, end: std.monThuEnd, pause: std.monThuPause };
-  const { start, end, pause } = dayStd ?? fallback;
+  const { start, end, pause } = defaultTimesFor(dayOfWeek, getStandardTimes());
 
   return {
     dayType:      feiertag ? DAY_TYPES.FEIERTAG : DAY_TYPES.ARBEITEN as DayType,

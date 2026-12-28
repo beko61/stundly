@@ -1,3 +1,16 @@
+## 2026-12-28 (271) – v0.126.0: Standardzeiten her gün ayrı; serbest cuma yıl doldurmayı bozmuyor
+
+Kullanıcı cumayı 00:00–00:00 yaptı, "2027 komplett befüllen" hata verdi: 0 saatlik satırları DB kuralı (Migration 047) reddediyordu, toplu kayıt olduğu için hiçbir gün yazılmıyordu.
+- Beginn = Ende veya boş alan = serbest gün (`isFreeDay`): yıl doldurma atlar, haftalık toplam 0 sayar, onboarding kabul eder.
+- Kullanıcı isteği: "Jeden Tag einzeln einstellen" düğmesi (Profil → Standardzeiten, Freitag'ın altı) → pencerede Mo–So, işaretsiz gün serbest. Farklı günler varsa kartta özet görünür.
+- Kayıt: `profiles.standard_times.days` (jsonb, migration yok); Mo–Do/Fr alanları eski sürüm için yazılmaya devam eder. Günü okuyan tek yer `getDefaultForDow`.
+- Pazar yalnız kişinin kendi saatlerinde varsa dolar; şefin yıl doldurması Mo–Sa kalır.
+- Sollstunden otomatik değişmez; kaydedince haftalık/aylık toplam ve "Gehalt'ta kontrol et" notu çıkar.
+- iPhone'da Beginn/Ende kutuları üst üste biniyordu (`.input[type=time]` appearance none).
+- Eski hata: Beginn ve Ende arka arkaya değişince iki kayıt yarışıyor, profilde eski saat kalabiliyordu → kayıtlar sırayla gider. Profile yazılamazsa (internet yok) "Gespeichert" yerine uyarı.
+- Yıl doldurma geçersiz saatte (Pause ≥ süre) hangi günün yanlış olduğunu söyler.
+- Test: birim +9, E2E +2; tracker E2E'si ay sonunda (haftanın pazarı sonraki ayda) kalıyordu, test düzeltildi.
+
 ## 2026-12-26 (270) – v0.125.0: Fotoğraflar dokununca tam ekran açılıyor
 
 Kullanıcı isteği: Notdienst fotoğrafına dokununca büyüsün, kapatınca uygulamaya dönülsün (eskiden yalnız telefonun basılı tutma önizlemesi vardı).

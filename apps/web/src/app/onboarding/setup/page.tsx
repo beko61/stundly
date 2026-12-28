@@ -6,7 +6,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { DemoDataBadge } from "@/components/ui/DemoDataBadge";
 import {
-  DEFAULT_STANDARD_TIMES, dayNetMinutes, weeklyNetMinutes,
+  DEFAULT_STANDARD_TIMES, dayNetMinutes, isFreeDay, weeklyNetMinutes,
   monthlyTargetHoursFromStandard, type StandardTimes,
 } from "@/lib/utils/standardTimes";
 import { saveStandardTimes } from "@/lib/utils/standardTimesSync";
@@ -50,7 +50,7 @@ function SetupForm() {
   const setTime = (k: keyof StandardTimes, v: string) =>
     setTimes((t) => ({ ...t, [k]: typeof t[k] === "number" ? Math.max(0, Number(v) || 0) : v }));
   const timesValid = dayNetMinutes(times.monThuStart, times.monThuEnd, times.monThuPause) > 0
-    && dayNetMinutes(times.friStart, times.friEnd, times.friPause) > 0;
+    && (isFreeDay(times.friStart, times.friEnd) || dayNetMinutes(times.friStart, times.friEnd, times.friPause) > 0);
 
   useEffect(() => {
     // Kullanıcı giriş yapmamışsa login'e yönlendir
@@ -231,11 +231,11 @@ function SetupForm() {
               </div>
             ))}
             <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>
-              Beginn · Ende · Pause (Min.).{" "}
+              Beginn · Ende · Pause (Min.). Freitag frei? Beginn und Ende auf 00:00 stellen.{" "}
               {timesValid
                 ? <>= <strong>{formatDur(weeklyNetMinutes(times))}</strong> pro Woche → Soll {formatDur(monthlyTargetHoursFromStandard(times) * 60)} im Monat.</>
                 : <span style={{ color: "var(--red)" }}>Ende muss nach Beginn + Pause liegen.</span>}
-              {" "}Später änderbar (Profil → Standardzeiten, Lohn → Sollstunden).
+              {" "}Später änderbar (Profil → Standardzeiten, auch jeder Tag einzeln; Lohn → Sollstunden).
             </p>
           </fieldset>
         )}

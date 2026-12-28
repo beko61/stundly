@@ -110,13 +110,18 @@ test("Notdienst mit Kunde und Adresse → beides steht in der Tagesliste", async
   expect(await opened()).toEqual(["https://www.google.com/maps/search/?api=1&query=Musterstra%C3%9Fe%201%2C%2030159%20Hannover"]);
   await modal.getByRole("button", { name: "Schließen" }).first().click();
 
-  // Notdienst-Karte oben: standardmäßig offen, zu- und wieder aufklappen
-  const card = page.getByRole("button", { name: /^Notdienst Notdienst/ });
-  await expect(page.getByText("Nd-Std")).toBeVisible();
-  await card.click();
-  await expect(page.getByText("Nd-Std")).toBeHidden();
-  await card.click();
-  await expect(page.getByText("Nd-Std")).toBeVisible();
+  // Notdienst-Karte oben: standardmäßig offen, zu- und wieder aufklappen.
+  // Liegt der Sonntag dieser Woche im nächsten Monat, zählt der Notdienst dort — dann hier keine Karte.
+  const sunday = new Date();
+  sunday.setDate(sunday.getDate() + ((7 - sunday.getDay()) % 7));
+  if (sunday.getMonth() === new Date().getMonth()) {
+    const card = page.getByRole("button", { name: /^Notdienst Notdienst/ });
+    await expect(page.getByText("Nd-Std")).toBeVisible();
+    await card.click();
+    await expect(page.getByText("Nd-Std")).toBeHidden();
+    await card.click();
+    await expect(page.getByText("Nd-Std")).toBeVisible();
+  }
 
   // Profil → Navigation → Waze; danach startet der 📍-Knopf Waze
   await page.goto("/settings");

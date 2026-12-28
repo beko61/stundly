@@ -25,6 +25,14 @@ function makeEntry(overrides: Partial<TimeEntry> = {}): TimeEntry {
 }
 
 describe("calculateMonthlySalary — wie calcMonthStats", () => {
+  // 28.12.2026: ein negativer Faktor ließ das Gehalt ins Minus fallen
+  it("Überstunden-Faktor unter 1 zieht nichts vom Festgehalt ab", () => {
+    const pay = (m: number) => calculateMonthlySalary([makeEntry({ end_time: "19:00" })], { ...BASE_SETTINGS, overtime_rate_multiplier: m });
+    expect(pay(-25).overtime_hours).toBeCloseTo(2);
+    for (const m of [-25, 0, 1]) expect(pay(m).total_gross).toBeCloseTo(160);
+    expect(pay(1.25).total_gross).toBeCloseTo(170);
+  });
+
   it("Feiertag ohne Eintrag zählt 8h, mit Eintrag nicht doppelt, anderer Monat nicht", () => {
     const feiertage = { "2024-01-01": "Neujahr", "2024-05-01": "Tag der Arbeit" };
     const opt = { feiertage, month: { year: 2024, month: 1 } };

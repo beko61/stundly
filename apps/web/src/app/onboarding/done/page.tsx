@@ -80,6 +80,7 @@ function DoneContent() {
       start_time:    e.start_time,
       end_time:      e.end_time,
       break_minutes: e.break_minutes,
+      tags:          [], // eigene Einträge, nicht "autofill"
     }));
 
     const { error, data } = await supabase

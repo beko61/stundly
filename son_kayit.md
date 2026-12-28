@@ -1,3 +1,18 @@
+## 2026-12-28 (272) – v0.127.0: Doldurulan yıl silinebilir (firmada kapalı)
+
+Kullanıcı isteği: yılı doldurabilen kişi silebilsin, firmaya girerse silemesin.
+- Profil → Jahres-Befüllung: "Automatisch gefüllte Tage in 2027 löschen" (yalnız otomatik gün varsa görünür, onay sorar).
+- Yeni route `DELETE /api/account/year-fill`: yalnız "autofill" işaretli günler; elle girilen veya değiştirilen günler kalır. Firmada 403; eski firma dönemleri ve onaylı aylar korunur (`deletableRanges`, "Daten zurücksetzen" ile aynı).
+- Silme seçili yılın geçmiş günlerini de kapsar; onay penceresi söyler (kullanıcıya soruldu, cevap bekleniyor).
+- Standardzeiten kartı: telefonda saatler kesik görünüyordu ("07:4"); Pause alt satıra indi.
+- Üyelik bilgisi yüklenmeden doldurma düğmesi kapalı; demodan aktarılan günler elle girilmiş sayılır.
+- Açık sorular: fazla mesaide yalnız zam mı; kayıtsız aylar tam maaş sayılsın mı.
+- Dolu yılda saat değişince düğme "2027 an neue Zeiten anpassen": otomatik günler (bugünden itibaren) yeni saatleri alır, serbest yapılan günler silinir, elle girilenler kalır (şefteki v0.100.2/v0.102.0 kuralı; `planOwnYearFill`).
+- "Überstunden ×" 1'in altındaysa (ör. eksi değer) hesaba zam olarak girmez, alanda uyarı çıkar; Brutto artık eksiye düşmez.
+- Standardzeiten notu: serbest günü Überstunden/Urlaub'dan alan Sollstunden'i değiştirmesin (20.12 kararı: Soll 174 kalır). Soll'u değiştiren düğme denetimde çıkarıldı, hiç yayınlanmadı.
+- Denetim takımı kuruldu (gecmis, kullanici, rakam); yayın kapısı `stundly-ekip/EKIP_KURALLARI.md`.
+- Test: planOwnYearFill 3, salaryCalc +1, E2E onboarding (sil, firmada 403, yeniden doldur).
+
 ## 2026-12-28 (271) – v0.126.0: Standardzeiten her gün ayrı; serbest cuma yıl doldurmayı bozmuyor
 
 Kullanıcı cumayı 00:00–00:00 yaptı, "2027 komplett befüllen" hata verdi: 0 saatlik satırları DB kuralı (Migration 047) reddediyordu, toplu kayıt olduğu için hiçbir gün yazılmıyordu.

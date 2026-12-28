@@ -135,6 +135,11 @@ export function SettingsCard({
                   style={isLocked ? lockedStyle : isHourly && belowMindestlohn ? { borderColor: "var(--red)" } : undefined}
                 />
                 {isLocked && <LockNote />}
+                {ready && key === "overtime_rate_multiplier" && Number(settings[key]) < 1 && (
+                  <div role="alert" style={{ fontSize: 12, marginTop: 4, lineHeight: 1.5, color: "var(--red)" }}>
+                    Mindestens 1,00. Für 25 % Aufschlag 1,25 eintragen. Bis dahin rechnen wir ohne Aufschlag.
+                  </div>
+                )}
                 {isHourly && (
                   <div style={{ fontSize: 12, marginTop: 4, lineHeight: 1.5 }}>
                     <div style={{ color: belowMindestlohn ? "var(--red)" : "var(--muted)" }}>

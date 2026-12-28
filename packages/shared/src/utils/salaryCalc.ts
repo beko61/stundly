@@ -120,7 +120,8 @@ export function calculateMonthlySalary(
   // Base pay: garantili Festgehalt (Soll-Stunden × Rate)
   const base_pay        = targetHours * settings.hourly_rate;
   // Mehrarbeit ek tutar (multiplier - 1, çünkü baz zaten ödendi)
-  const overtime_pay    = overtimeHours * settings.hourly_rate * (settings.overtime_rate_multiplier - 1);
+  // Unter 1 (z. B. -25 oder leer) ist kein gültiger Faktor und würde vom Festgehalt abziehen
+  const overtime_pay    = overtimeHours * settings.hourly_rate * Math.max(0, settings.overtime_rate_multiplier - 1);
   const night_bonus     = nightHours * settings.night_shift_bonus;
   const effectiveNotdienstDays = options?.notdienstDaysOverride ?? notdienstDays;
   const notdienst_bonus = effectiveNotdienstDays * settings.notdienst_bonus;

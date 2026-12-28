@@ -172,7 +172,7 @@ test("7 Tage einzeln: speichern, neu laden, Jahr füllen", async ({ page, browse
   await modal.getByRole("button", { name: "Speichern" }).click();
   await expect(modal).toBeHidden();
   await expect(page.getByText("07:45–12:00 · 0 Min. Pause")).toBeVisible();
-  await expect(page.getByText(/Prüfe deine Sollstunden/)).toBeVisible();
+  await expect(page.getByText(/lass die Sollstunden unverändert/)).toBeVisible();
   await page.getByRole("button", { name: "Zeiten ändern" }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: test.info().outputPath("7-tage-karte.png") });
 
@@ -195,6 +195,11 @@ test("7 Tage einzeln: speichern, neu laden, Jahr füllen", async ({ page, browse
   await page.getByRole("button", { name: new RegExp(`${year} komplett befüllen`) }).click();
   await expect(page.getByText(`${year} ist komplett befüllt`)).toBeVisible({ timeout: 20_000 });
   expect(asked).toContain("Frei: Fr, Sa");
+
+  // Kein Knopf, der die Sollstunden ändert (20.12.2026: freie Freitage aus Überstunden, Soll bleibt)
+  await expect(page.getByRole("button", { name: /Sollstunden/ })).toHaveCount(0);
+  const { data: soll } = await admin.from("salary_settings").select("monthly_target_hours").eq("user_id", userId);
+  expect(soll!.map((r) => Number(r.monthly_target_hours))).toEqual([174.42]);
   const { data } = await admin.from("time_entries").select("date, start_time, end_time")
     .eq("user_id", userId).gte("date", `${year}-01-01`).lte("date", `${year}-12-31`);
   const on = (dow: number) => data!.filter((r) => new Date(`${r.date}T12:00:00`).getDay() === dow);
@@ -202,4 +207,76 @@ test("7 Tage einzeln: speichern, neu laden, Jahr füllen", async ({ page, browse
   expect(on(0)[0]).toMatchObject({ start_time: "10:00:00", end_time: "14:00:00" });
   expect(on(5)).toHaveLength(0);
   expect(on(6)).toHaveLength(0);
+
+  // Zeiten ändern und erneut füllen: gefüllte Tage ziehen mit, freier Tag verschwindet, eigener Tag bleibt
+  const thursdays = on(4).map((r) => r.date).sort();
+  await admin.from("time_entries").update({ tags: [], end_time: "11:00" }).eq("user_id", userId).eq("date", thursdays[0]!);
+  await page.getByRole("button", { name: "Zeiten ändern" }).click();
+  await modal.getByRole("checkbox", { name: /Do/ }).uncheck();
+  await modal.getByRole("button", { name: "Speichern" }).click();
+  await page.reload();
+  await page.locator("#af-year").selectOption(String(year));
+  await page.getByRole("button", { name: new RegExp(`${year} an neue Zeiten anpassen`) }).click();
+  await expect(page.getByText(`${thursdays.length - 1} freie Tage gelöscht.`)).toBeVisible({ timeout: 20_000 });
+  const { data: after } = await admin.from("time_entries").select("date")
+    .eq("user_id", userId).gte("date", `${year}-01-01`).lte("date", `${year}-12-31`);
+  expect(after!.filter((r) => new Date(`${r.date}T12:00:00`).getDay() === 4).map((r) => r.date)).toEqual([thursdays[0]]);
+});
+
+test("Gefülltes Jahr löschen: eigene Tage bleiben; in einer Firma gesperrt", async ({ page }) => {
+  const year = new Date().getFullYear() + 1;
+  const rows = async () => (await admin.from("time_entries").select("date")
+    .eq("user_id", userId).gte("date", `${year}-01-01`).lte("date", `${year}-12-31`)).data!.map((r) => r.date as string);
+  await admin.from("time_entries").delete().eq("user_id", userId);
+  const day = (date: string, tags: string[]) => ({
+    user_id: userId, date, day_type: "arbeiten", start_time: "08:00", end_time: "12:00", break_minutes: 0, tags,
+  });
+  const own = `${year}-02-03`;
+  const seed = [day(`${year}-02-01`, ["autofill"]), day(`${year}-02-02`, ["autofill"]), day(own, [])];
+  expect((await admin.from("time_entries").insert(seed)).error).toBeNull();
+  const { data: co, error } = await admin.from("companies").insert({ name: `E2E Löschen ${Date.now()}` }).select("id").single();
+  expect(error).toBeNull();
+  const button = page.getByRole("button", { name: `Automatisch gefüllte Tage in ${year} löschen` });
+  try {
+    await page.goto("/login");
+    await page.locator('input[type="email"]').fill(email);
+    await page.locator('input[type="password"]').fill(password);
+    await page.locator('button[type="submit"]').click();
+    await page.waitForURL((u) => !u.pathname.startsWith("/login"));
+
+    // In der Firma: kein Knopf, und die Route lehnt ab
+    await admin.from("profiles").update({ company_id: co!.id, role: "employee" }).eq("user_id", userId);
+    await page.goto("/settings");
+    await page.locator("#af-year").selectOption(String(year));
+    await expect(page.getByText(/bei Firmenkonten ausgeschaltet/)).toBeVisible();
+    await expect(button).toHaveCount(0);
+    expect(await page.evaluate(async (y) => (await fetch(`/api/account/year-fill?year=${y}`, { method: "DELETE" })).status, year)).toBe(403);
+    expect(await rows()).toHaveLength(3);
+  } finally {
+    await admin.from("profiles").update({ company_id: null, role: "individual" }).eq("user_id", userId);
+    await admin.from("company_memberships").delete().eq("user_id", userId);
+    await admin.from("companies").delete().eq("id", co!.id);
+  }
+
+  // Ohne Firma: nur die automatisch gefüllten Tage verschwinden
+  await page.evaluate(() => { localStorage.removeItem("REACT_QUERY_OFFLINE_CACHE"); });
+  await page.context().clearCookies();
+  await page.goto("/login");
+  await page.evaluate(() => localStorage.clear());
+  await page.goto("/login");
+  await page.locator('input[type="email"]').fill(email);
+  await page.locator('input[type="password"]').fill(password);
+  await page.locator('button[type="submit"]').click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"));
+  await page.goto("/settings");
+  await page.locator("#af-year").selectOption(String(year));
+  await button.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: test.info().outputPath("jahr-loeschen.png") });
+  let asked = "";
+  page.on("dialog", (d) => { asked = d.message(); void d.accept(); });
+  await button.click();
+  await expect(page.getByText(`2 Tage in ${year} gelöscht.`)).toBeVisible();
+  expect(asked).toContain("2 automatisch gefüllte Tage");
+  await expect(button).toHaveCount(0);
+  expect(await rows()).toEqual([own]);
 });

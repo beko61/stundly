@@ -8,8 +8,9 @@ import { dbErrorText } from "@/lib/supabase/errorText";
 import { getFeiertage } from "@/lib/utils/feiertage";
 import type { TimeEntry } from "@workly/shared";
 import { InfoTooltip } from "@/components/ui/InfoTooltip";
+import { AUTOFILL_TAG } from "@/lib/company/monthCheck";
 import { useCompanyMembership } from "@/hooks/queries/useCompanyMembership";
-import { planYearFill, weekFromStandard } from "@/lib/utils/yearFill";
+import { planOwnYearFill, weekFromStandard } from "@/lib/utils/yearFill";
 import { calendarYears } from "@/lib/utils/years";
 import {
   DEFAULT_STANDARD_TIMES,
@@ -45,6 +46,7 @@ export function AutoFillReports() {
   const [yearFilling, setYearFilling] = useState(false);
   const [yearFillResult, setYearFillResult] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
 
   // Standardzeiten — kullanıcı ayarlanabilir
   const [std, setStd] = useState<StandardTimes>(DEFAULT_STANDARD_TIMES);
@@ -59,12 +61,13 @@ export function AutoFillReports() {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
   const [weekOpen, setWeekOpen] = useState(false);
-  const [weekSaved, setWeekSaved] = useState(false); // Hinweis auf die Sollstunden
+  const [checkSoll, setCheckSoll] = useState(false); // Zeiten geändert → Hinweis auf die Sollstunden
   function updateStd<K extends keyof StandardTimes>(key: K, value: StandardTimes[K]) {
     applyStd({ ...std, [key]: value });
   }
   function applyStd(next: StandardTimes) {
     setStd(next);
+    setCheckSoll(true);
     // Gerät + Profil (geräteübergreifend, Migration 040)
     void saveStandardTimes(next).then(({ error: err }) => {
       setStdError(!!err);
@@ -96,30 +99,64 @@ export function AutoFillReports() {
     }
     void load();
     return () => { cancelled = true; };
-  }, [year, yearFillResult]); // refresh after auto-fill
+  }, [year, reload]); // refresh after auto-fill / löschen
 
-  // Boş çalışma günü sayısı (Feiertag + mevcut entry hariç)
-  function plan() {
-    const existingDates = new Set(yearEntries.map(e => e.date));
-    return planYearFill({
-      year, feiertage: getFeiertage(year, bundesland), week: weekFromStandard(std), skip: (d) => existingDates.has(d),
-    });
+  // Leere Tage + automatisch gefüllte Tage, die nicht mehr zu den Standardzeiten passen
+  function plan(entries: TimeEntry[]) {
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    return planOwnYearFill({ year, feiertage: getFeiertage(year, bundesland), week: weekFromStandard(std), entries, today });
   }
-  function computeRemainingWorkdays(): number {
-    return plan().length;
-  }
-
-  const remaining = loadingYear ? null : computeRemainingWorkdays();
+  const open = loadingYear ? null : plan(yearEntries);
+  const remaining = open && open.fresh.length;
+  const outdated = open ? open.changed.length + open.off.length : 0;
   const friFree = isFreeDay(std.friStart, std.friEnd);
   const week = WEEK_ORDER.map(({ dow, label }) => ({ label, t: getDefaultForDow(dow, std) }));
   const allFree = week.every((d) => !d.t);
-  const fullyFilled = remaining === 0 && !allFree;
+  const fullyFilled = remaining === 0 && outdated === 0 && !allFree;
   // Firmen-Mitarbeiter: keine Pauschal-Befüllung — die Firma braucht echte Zeiten
-  const isCompanyEmployee = !!useCompanyMembership().data?.isCompanyEmployee;
+  const membership = useCompanyMembership().data;
+  const isCompanyEmployee = !!membership?.isCompanyEmployee;
+  // Löschen nur ohne Firma (die Route sperrt es ebenfalls)
+  const autoFilled = membership?.hasCompany === false
+    ? yearEntries.filter((e) => (e.tags ?? []).includes(AUTOFILL_TAG)).length : 0;
+  const [removing, setRemoving] = useState(false);
+
+  /** Karte, Monats- und Jahresansichten (Dashboard, Berichte, Gehalt) neu laden — auch nach einem Teilfehler,
+   *  sonst zeigen sie bis zu 60 s / aus dem Offline-Cache den alten Stand. */
+  function refreshEntries() {
+    void qc.invalidateQueries({ queryKey: ["time_entries"] });
+    void qc.invalidateQueries({ queryKey: ["time_entries_range"] });
+    setReload((n) => n + 1);
+  }
+
+  /** Automatisch gefüllte Tage des Jahres löschen; selbst eingetragene oder geänderte bleiben. */
+  async function handleRemove() {
+    if (removing || !window.confirm(
+      `${autoFilled} automatisch gefüllte Tage in ${year} löschen?\n\n` +
+      (year <= now.getFullYear() ? "Auch vergangene Tage werden gelöscht. " : "") +
+      "Selbst eingetragene oder geänderte Tage bleiben erhalten. Das lässt sich nicht rückgängig machen."
+    )) return;
+    setRemoving(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/account/year-fill?year=${year}`, { method: "DELETE" });
+      const json = await res.json().catch(() => ({})) as { error?: string; removed?: number; kept?: number };
+      if (!res.ok) { setError(json.error ?? "Löschen fehlgeschlagen. Bitte erneut versuchen."); return; }
+      const removed = json.removed ?? 0;
+      const kept = json.kept ?? 0;
+      setYearFillResult(`${removed} Tage in ${year} gelöscht.${kept > 0 ? ` ${kept} Tage aus einer früheren Firma sind geschützt.` : ""}`);
+      setTimeout(() => setYearFillResult(null), 4000);
+    } catch {
+      setError("Netzwerkfehler — bitte erneut versuchen.");
+    } finally {
+      setRemoving(false);
+      refreshEntries();
+    }
+  }
 
   /** Tüm yılın boş çalışma günlerini standart saatlerle doldur. */
   async function handleYearFill() {
-    if (remaining === 0 || yearFilling) return;
+    if (allFree || (remaining === 0 && outdated === 0) || yearFilling) return;
     for (const { label, t } of week) {
       const invalid = t && validateWorkTimes(t.start, t.end, t.pause);
       if (invalid) { setError(`${label}: ${invalid}`); return; }
@@ -127,8 +164,10 @@ export function AutoFillReports() {
     const work = week.filter((d) => d.t).map(({ label, t }) => `${label} ${t!.start}–${t!.end} (${t!.pause} Min. Pause)`);
     const free = week.filter((d) => !d.t).map((d) => d.label);
     const confirmed = window.confirm(
-      `${year}: Alle leeren Arbeitstage ausfüllen?\n\n${work.join("\n")}${free.length ? `\nFrei: ${free.join(", ")}` : ""}\n\n` +
-      "Feiertage und bestehende Einträge bleiben unverändert."
+      `${year}: ${remaining ? "Alle leeren Arbeitstage ausfüllen" : "Gefüllte Tage anpassen"}?\n\n${work.join("\n")}${free.length ? `\nFrei: ${free.join(", ")}` : ""}\n\n` +
+      (open?.changed.length ? `${open.changed.length} automatisch gefüllte Tage bekommen die neuen Zeiten.\n` : "") +
+      (open?.off.length ? `${open.off.length} automatisch gefüllte Tage an freien Wochentagen werden gelöscht.\n` : "") +
+      "Feiertage und selbst eingetragene Tage bleiben unverändert."
     );
     if (!confirmed) return;
 
@@ -140,28 +179,36 @@ export function AutoFillReports() {
       if (!session?.user) { setError("Nicht angemeldet."); setYearFilling(false); return; }
       const userId = session.user.id;
       // Markierung "autofill": Firma sieht, dass diese Tage automatisch befüllt wurden (lib/utils/yearFill)
-      const toInsert = plan().map((r) => ({ ...r, user_id: userId }));
+      // Frisch lesen: inzwischen selbst geänderte Tage nicht überschreiben
+      const { data: current, error: readErr } = await supabase.from("time_entries").select("*")
+        .eq("user_id", userId).gte("date", `${year}-01-01`).lte("date", `${year}-12-31`);
+      if (readErr) throw new Error(dbErrorText(readErr, "Befüllen fehlgeschlagen — bitte erneut versuchen."));
+      const { fresh, changed, off } = plan((current ?? []) as TimeEntry[]);
 
-      // Batch insert (300'lük gruplar)
-      let inserted = 0;
-      for (let i = 0; i < toInsert.length; i += 300) {
-        const batch = toInsert.slice(i, i + 300);
+      // Neue Tage: ignoreDuplicates — ein gerade auf einem anderen Gerät eingetragener Tag gewinnt
+      for (const [rows, ignoreDuplicates] of [[fresh, true], [changed, false]] as const) {
+        if (!rows.length) continue;
         const { error: err } = await supabase
           .from("time_entries")
-          .upsert(batch, { onConflict: "user_id,date" });
+          .upsert(rows.map((r) => ({ ...r, user_id: userId })), { onConflict: "user_id,date", ignoreDuplicates });
         if (err) throw new Error(dbErrorText(err, "Befüllen fehlgeschlagen — bitte erneut versuchen."));
-        inserted += batch.length;
       }
-      // Monats- und Jahresansichten (Dashboard, Berichte, Gehalt) sonst bis zu 60 s / aus dem
-      // gespeicherten Offline-Cache noch ohne die neuen Tage
-      void qc.invalidateQueries({ queryKey: ["time_entries"] });
-      void qc.invalidateQueries({ queryKey: ["time_entries_range"] });
-      setYearFillResult(`${inserted} Tage in ${year} ausgefüllt.`);
+      if (off.length) {
+        const { error: err } = await supabase.from("time_entries").delete()
+          .eq("user_id", userId).in("date", off).contains("tags", [AUTOFILL_TAG]);
+        if (err) throw new Error(dbErrorText(err, "Befüllen fehlgeschlagen — bitte erneut versuchen."));
+      }
+      setYearFillResult([
+        fresh.length || !(changed.length + off.length) ? `${fresh.length} Tage in ${year} ausgefüllt.` : "",
+        changed.length ? `${changed.length} Tage angepasst.` : "",
+        off.length ? `${off.length} freie Tage gelöscht.` : "",
+      ].filter(Boolean).join(" "));
       setTimeout(() => setYearFillResult(null), 4000);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Fehler beim Befüllen");
     } finally {
       setYearFilling(false);
+      refreshEntries();
     }
   }
 
@@ -174,11 +221,12 @@ export function AutoFillReports() {
         <InfoTooltip title="Was macht dieser Knopf?">
           Trägt alle leeren Arbeitstage (ohne Feiertage) im
           ausgewählten Jahr mit deinen Standardzeiten ein.
-          Bestehende Einträge werden nicht überschrieben.
+          Selbst eingetragene Tage bleiben. Hast du die Zeiten geändert,
+          passt der Knopf automatisch gefüllte Tage ab heute an.
           {"\n\n"}
           Sobald alle Werktage befüllt sind, wird der Knopf grün
-          und deaktiviert. Nach „Daten zurücksetzen“ oder einer
-          Reset-Aktion wird er wieder aktiv.
+          und deaktiviert. Ohne Firma kannst du die automatisch
+          gefüllten Tage mit dem roten Knopf wieder löschen.
           {"\n\n"}
           PDF-Monatsberichte findest du in der App unter
           <strong> Berichte</strong> (Sidebar).
@@ -223,7 +271,7 @@ export function AutoFillReports() {
         {/* Mo-Do block */}
         <div style={{ marginBottom: 12 }}>
           <div style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 600, marginBottom: 6 }}>Montag – Donnerstag{isFreeDay(std.monThuStart, std.monThuEnd) ? " · frei" : ""}</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 8 }}>
             <div>
               <label className="label" htmlFor="af-monthu-start" style={{ fontSize: 12 }}>Beginn</label>
               <input id="af-monthu-start" className="input" style={{ minWidth: 0 }} type="time" value={std.monThuStart}
@@ -246,7 +294,7 @@ export function AutoFillReports() {
         {/* Fr block */}
         <div>
           <div style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 600, marginBottom: 6 }}>Freitag{friFree ? " · frei" : ""}</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 8 }}>
             <div>
               <label className="label" htmlFor="af-fri-start" style={{ fontSize: 12 }}>Beginn</label>
               <input id="af-fri-start" className="input" style={{ minWidth: 0 }} type="time" value={std.friStart}
@@ -276,17 +324,18 @@ export function AutoFillReports() {
             Die Zeiten sind nur auf diesem Gerät gespeichert. Bitte mit Internet noch einmal speichern.
           </p>
         )}
-        {weekSaved && !isCompanyEmployee && (
-          <p role="status" style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.5, marginTop: 10 }}>
-            Deine Woche hat jetzt {formatDur(weeklyNetMinutes(std))}, das sind {formatDur(monthlyTargetHoursFromStandard(std) * 60)} im Monat.
-            Prüfe deine Sollstunden unter{" "}
-            <Link href="/salary" style={{ color: "var(--accent2)", fontWeight: 600 }}>Gehalt</Link>, damit deine Überstunden stimmen.
+        {checkSoll && !isCompanyEmployee && (
+          <p role="status" style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.5, marginTop: 12 }}>
+            Deine Woche hat {formatDur(weeklyNetMinutes(std))}, das sind {formatDur(monthlyTargetHoursFromStandard(std) * 60)} im Monat.
+            Sind das deine Vertragsstunden, trage sie im{" "}
+            <Link href="/salary" style={{ color: "var(--accent2)", fontWeight: 600 }}>Gehalt</Link> als Sollstunden ein.
+            Nimmst du freie Tage über Überstunden oder Urlaub, lass die Sollstunden unverändert.
           </p>
         )}
       </div>
       {weekOpen && (
         <WeekTimesModal std={std} onClose={() => setWeekOpen(false)}
-          onSave={(next) => { applyStd(next); setWeekOpen(false); setWeekSaved(true); }} />
+          onSave={(next) => { applyStd(next); setWeekOpen(false); }} />
       )}
 
       {/* Jahr selector */}
@@ -310,7 +359,7 @@ export function AutoFillReports() {
       <button
         type="button"
         onClick={() => void handleYearFill()}
-        disabled={loadingYear || yearFilling || remaining === 0}
+        disabled={!membership || loadingYear || yearFilling || removing || allFree || fullyFilled}
         style={{
           width: "100%",
           padding: "13px",
@@ -323,7 +372,7 @@ export function AutoFillReports() {
           fontFamily: "var(--font-sans), sans-serif",
           fontSize: 14,
           fontWeight: 600,
-          cursor: (loadingYear || yearFilling || remaining === 0) ? "not-allowed" : "pointer",
+          cursor: (!membership || loadingYear || yearFilling || allFree || fullyFilled) ? "not-allowed" : "pointer",
           marginBottom: 10,
         }}
       >
@@ -335,8 +384,20 @@ export function AutoFillReports() {
               ? `✓ ${year} ist komplett befüllt`
               : allFree
               ? "Keine Arbeitszeiten eingetragen"
+              : remaining === 0
+              ? `${year} an neue Zeiten anpassen · ${outdated} Tage`
               : `${year} komplett befüllen${remaining !== null ? ` · ${remaining} Werktage offen` : ""}`}
       </button>
+      )}
+      {autoFilled > 0 && !loadingYear && (
+        <button type="button" onClick={() => void handleRemove()} disabled={removing || yearFilling}
+          style={{
+            width: "100%", padding: 12, marginBottom: 10, background: "transparent", borderRadius: 10, cursor: "pointer",
+            border: "1px solid color-mix(in srgb, var(--red) 40%, transparent)", color: "var(--red)",
+            fontFamily: "var(--font-sans), sans-serif", fontSize: 14, fontWeight: 600,
+          }}>
+          {removing ? "Wird gelöscht..." : `Automatisch gefüllte Tage in ${year} löschen`}
+        </button>
       )}
       {yearFillResult && (
         <div style={{

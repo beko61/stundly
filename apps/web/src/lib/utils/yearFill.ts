@@ -59,3 +59,28 @@ export function planYearFill(opts: {
   }
   return rows;
 }
+
+type FilledDay = { date: string; start_time?: string | null; end_time?: string | null; break_minutes?: number | null; tags?: string[] | null };
+
+/**
+ * Eigenes Jahr (erneut) füllen, gleiche Regel wie beim Chef: leere Tage kommen dazu; schon automatisch
+ * gefüllte Tage ab `today` bekommen die neuen Zeiten und verschwinden an jetzt freien Wochentagen.
+ * Eigene Einträge und vergangene Tage bleiben.
+ */
+export function planOwnYearFill(opts: {
+  year: number; feiertage: Record<string, string>; week: WeekPlan; entries: FilledDay[]; today: string;
+}): { fresh: YearFillRow[]; changed: YearFillRow[]; off: string[] } {
+  const { year, feiertage, week, entries, today } = opts;
+  const existing = new Set(entries.map((e) => e.date));
+  const auto = new Map(entries.filter((e) => e.date >= today && (e.tags ?? []).includes(AUTOFILL_TAG)).map((e) => [e.date, e]));
+  const rows = planYearFill({ year, feiertage, week, skip: (d) => existing.has(d) && !auto.has(d) });
+  const hm = (t?: string | null) => (t ?? "").slice(0, 5);
+  return {
+    fresh: rows.filter((r) => !auto.has(r.date)),
+    changed: rows.filter((r) => {
+      const e = auto.get(r.date);
+      return !!e && (hm(e.start_time) !== r.start_time || hm(e.end_time) !== r.end_time || Number(e.break_minutes ?? 0) !== r.break_minutes);
+    }),
+    off: [...auto.keys()].filter((d) => !week[new Date(`${d}T12:00:00`).getDay() as 0 | 1 | 2 | 3 | 4 | 5 | 6]),
+  };
+}

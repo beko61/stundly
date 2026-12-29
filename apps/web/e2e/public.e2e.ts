@@ -86,3 +86,25 @@ test("Startseite ohne Preis-Countdown und ohne Beta-Preis (Besucher schreckten B
   await expect(body).not.toContainText("Für Beta-Tester danach ab");
   await expect(body).not.toContainText("dauerhaft 50 %");
 });
+
+test("Startseite: Video lädt erst beim Abspielen und läuft dann mit Ton", async ({ page }) => {
+  const geladen: string[] = [];
+  page.on("request", (r) => { if (r.url().endsWith(".webm")) geladen.push(r.url()); });
+  await page.goto("/");
+  const video = page.locator("video");
+  await video.scrollIntoViewIfNeeded();
+  await page.waitForLoadState("networkidle");
+  expect(geladen).toEqual([]);
+  await page.getByRole("button", { name: "Video abspielen" }).tap();
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.5);
+  expect(await video.evaluate((v: HTMLVideoElement) => [Math.round(v.duration), v.muted])).toEqual([59, false]);
+  await expect(page.getByRole("button", { name: "Video abspielen" })).toHaveCount(0);
+});
+
+test("Startseite: nicht abspielbares Video zeigt einen Hinweis mit Demo-Link", async ({ page }) => {
+  await page.route("**/*.webm", (r) => r.fulfill({ status: 200, contentType: "video/webm", body: "kaputt" }));
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Video abspielen" }).tap();
+  await expect(page.getByText("Das Video lässt sich gerade nicht abspielen.")).toBeVisible();
+});

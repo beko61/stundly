@@ -10,6 +10,7 @@ import { PLAN_PRICES } from "@/lib/pricing";
 import { SiteNav } from "@/components/marketing/SiteNav";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { FotoTabelleMock } from "@/components/marketing/FotoTabelleMock";
+import { StartVideo } from "@/components/marketing/StartVideo";
 const APP_URL = process.env["NEXT_PUBLIC_APP_URL"] ?? "https://stundly.de";
 
 /** schema.org JSON-LD — Google'a "bu bir SaaS" der, fiyat + organisator info ile rich snippet üretir. */
@@ -139,7 +140,16 @@ export default async function LandingPage() {
         </p>
       </section>
 
-      <section className="mkt-section">
+      <section className="mkt-section mkt-split mkt-band">
+        <div>
+          <h2 className="mkt-h2">Stundly in einer Minute</h2>
+          <p>Betrieb registrieren, Mitarbeiter anlegen, Zeiten und Notdienst eintragen, Urlaub beantragen, Stunden ans Lohnbüro geben.</p>
+          <p className="mkt-note">Mit Ton. Alle Namen und Daten sind erfunden, die Stimme ist KI-generiert.</p>
+        </div>
+        <StartVideo />
+      </section>
+
+      <section className="mkt-section mkt-band">
         <h2 className="mkt-h2">Was du damit erledigst</h2>
         <dl className="mkt-list">
           {features.map((f) => (

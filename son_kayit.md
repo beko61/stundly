@@ -1,3 +1,11 @@
+## 2026-12-29 (275) – v0.128.0: Ana sayfada tanıtım videosu
+
+Kullanıcı: videoyu onayladı ("Güzel Yayinla"), yer: "siteye koyabilirsin ayriyetten linkedinde paylasalim".
+- Ana sayfada fotoğraf bölümünden sonra "Stundly in einer Minute" (58 sn, sesli, altyazılı). Video (7 MB) yalnız oynatınca iner.
+- WebM (VP9 + Opus): Windows'un H.264 kodlayıcısının lisansı reklam için belirsizdi. Oynatamayan tarayıcı (eski iPhone) uyarı + demo linki görür.
+- Denetim durdurdu, düzeltildi: kapanıştaki "30 Tage kostenlos testen" /pricing (31.03.2027'ye kadar gratis) ile çelişiyordu, süre çıkarıldı; görüntüye dokununca başlamıyordu, ortaya oynat düğmesi kondu; uyarı metni artık tarayıcıyı suçlamıyor.
+- 2 yeni E2E test (oynatınca iner ve sesli çalar; bozuk/desteklenmeyen dosyada uyarı).
+
 ## 2026-12-29 (274) – v0.127.2: Yavaş internette kendi saatlerin silinmez
 
 Denetim bulgusu (v0.127.1), kullanıcı: "Birsey bozmadan düzenle". Profil saatleri inmeden "Einstellen" açılırsa varsayılan 07:45–17:00 görünüyor, "Speichern" kendi saatlerini eziyordu; yıl doldurma da varsayılanla hesaplanabiliyordu.

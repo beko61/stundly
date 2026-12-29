@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
@@ -20,7 +20,7 @@ import {
   WEEK_ORDER,
   type StandardTimes,
 } from "@/lib/utils/standardTimes";
-import { saveStandardTimes } from "@/lib/utils/standardTimesSync";
+import { ensureStandardTimes, saveStandardTimes } from "@/lib/utils/standardTimesSync";
 import { validateWorkTimes } from "@/lib/validation/timeEntry";
 import { WeekTimesModal } from "./WeekTimesModal";
 
@@ -56,6 +56,15 @@ export function AutoFillReports() {
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
+  // null = Zeiten werden geladen, false = nicht ladbar: so lange weder bearbeiten noch füllen
+  const [stdReady, setStdReady] = useState<boolean | null>(null);
+  const loadStd = useCallback(async () => {
+    setStdReady(null);
+    const ok = await ensureStandardTimes();
+    setStd(getStandardTimes());
+    setStdReady(ok);
+  }, []);
+  useEffect(() => { void loadStd(); }, [loadStd]);
   const [weekOpen, setWeekOpen] = useState(false);
   const [checkSoll, setCheckSoll] = useState(false); // Zeiten geändert → Hinweis auf die Sollstunden
   function applyStd(next: StandardTimes) {
@@ -99,7 +108,7 @@ export function AutoFillReports() {
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     return planOwnYearFill({ year, feiertage: getFeiertage(year, bundesland), week: weekFromStandard(std), entries, today });
   }
-  const open = loadingYear ? null : plan(yearEntries);
+  const open = loadingYear || !stdReady ? null : plan(yearEntries);
   const remaining = open && open.fresh.length;
   const outdated = open ? open.changed.length + open.off.length : 0;
   const week = WEEK_ORDER.map(({ dow, label }) => ({ label, t: getDefaultForDow(dow, std) }));
@@ -239,10 +248,16 @@ export function AutoFillReports() {
           </span>
           {stdSaved && <span style={{ fontSize: 12, color: "var(--green)", fontWeight: 600 }}>✓ Gespeichert</span>}
         </div>
-        <button type="button" className="btn" onClick={() => setWeekOpen(true)}
+        <button type="button" className="btn" disabled={stdReady === null}
+          onClick={() => { if (stdReady) setWeekOpen(true); else void loadStd(); }}
           style={{ width: "100%", background: "var(--surface)", border: "1px solid var(--border)" }}>
-          Einstellen
+          {stdReady === null ? "Lädt…" : stdReady ? "Einstellen" : "Erneut laden"}
         </button>
+        {stdReady === false && (
+          <p role="alert" style={{ fontSize: 12, color: "var(--red)", lineHeight: 1.5, marginTop: 10 }}>
+            Deine Zeiten konnten nicht geladen werden. Bitte prüfe dein Internet und versuche es noch einmal.
+          </p>
+        )}
         {stdError && (
           <p role="alert" style={{ fontSize: 12, color: "var(--red)", lineHeight: 1.5, marginTop: 10 }}>
             Die Zeiten sind nur auf diesem Gerät gespeichert. Bitte mit Internet noch einmal speichern.
@@ -282,7 +297,7 @@ export function AutoFillReports() {
       <button
         type="button"
         onClick={() => void handleYearFill()}
-        disabled={!membership || loadingYear || yearFilling || removing || allFree || fullyFilled}
+        disabled={!membership || loadingYear || !stdReady || yearFilling || removing || allFree || fullyFilled}
         style={{
           width: "100%",
           padding: "13px",
@@ -295,11 +310,11 @@ export function AutoFillReports() {
           fontFamily: "var(--font-sans), sans-serif",
           fontSize: 14,
           fontWeight: 600,
-          cursor: (!membership || loadingYear || yearFilling || allFree || fullyFilled) ? "not-allowed" : "pointer",
+          cursor: (!membership || loadingYear || !stdReady || yearFilling || allFree || fullyFilled) ? "not-allowed" : "pointer",
           marginBottom: 10,
         }}
       >
-        {loadingYear
+        {loadingYear || stdReady === null
           ? "Prüfe Werktage..."
           : yearFilling
             ? "Wird ausgefüllt..."

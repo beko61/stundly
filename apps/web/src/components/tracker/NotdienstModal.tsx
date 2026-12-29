@@ -305,7 +305,7 @@ export function NotdienstModal({ date, entry, paidByCompany = false, onSave, onD
           <div>
             <label className="label">Kunde (Name, Stockwerk)</label>
             <input className="input" type="text" value={kunde} onChange={e => setKunde(e.target.value)}
-              placeholder="z.B. Frau Ermakov/Kraft, 2. OG rechts" />
+              placeholder="z.B. Frau Muster, 2. OG rechts" />
           </div>
 
           {/* Telefon des Kunden + Anrufen */}

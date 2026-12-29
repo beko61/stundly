@@ -79,7 +79,7 @@ describe("NotdienstModal", () => {
 
   it("neuer Eintrag: Speichern → insert, Modal bleibt offen, Button wird 'Aktualisieren'", async () => {
     const { onSave, onClose } = renderModal();
-    fireEvent.change(screen.getByPlaceholderText(/Ermakov/), { target: { value: "Frau Kraft" } });
+    fireEvent.change(screen.getByPlaceholderText(/Frau Muster, 2/), { target: { value: "Frau Kraft" } });
     fireEvent.click(screen.getByRole("button", { name: /Speichern/ }));
 
     await screen.findByText(/Gespeichert/);
@@ -109,7 +109,7 @@ describe("NotdienstModal", () => {
     fireEvent.click(screen.getByRole("button", { name: /Speichern/ }));
     const updateBtn = await screen.findByRole("button", { name: /Aktualisieren/ });
 
-    fireEvent.change(screen.getByPlaceholderText(/Ermakov/), { target: { value: "Herr Meier" } });
+    fireEvent.change(screen.getByPlaceholderText(/Frau Muster, 2/), { target: { value: "Herr Meier" } });
     fireEvent.click(updateBtn);
 
     await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(1));
@@ -317,7 +317,7 @@ describe("NotdienstModal — offline", () => {
   it("ohne Netz: Speichern landet in der Outbox mit fester UUID, kein Server-Aufruf", async () => {
     const { getOutbox } = await import("@/lib/offline/outbox");
     const { onSave } = renderModal();
-    fireEvent.change(screen.getByPlaceholderText(/Ermakov/), { target: { value: "Frau Kraft" } });
+    fireEvent.change(screen.getByPlaceholderText(/Frau Muster, 2/), { target: { value: "Frau Kraft" } });
     fireEvent.click(screen.getByRole("button", { name: /Speichern/ }));
 
     await screen.findByText(/Offline gespeichert/);
@@ -329,7 +329,7 @@ describe("NotdienstModal — offline", () => {
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ _pending: true, kunde: "Frau Kraft" }));
 
     // Zweites Speichern → gleiche ID, weiterhin ein Insert
-    fireEvent.change(screen.getByPlaceholderText(/Ermakov/), { target: { value: "Frau Kraft-Meyer" } });
+    fireEvent.change(screen.getByPlaceholderText(/Frau Muster, 2/), { target: { value: "Frau Kraft-Meyer" } });
     fireEvent.click(screen.getByRole("button", { name: /Aktualisieren/ }));
     await waitFor(() => expect(getOutbox()[0]).toMatchObject({ isNew: true, row: { kunde: "Frau Kraft-Meyer" } }));
     expect(getOutbox()).toHaveLength(1);

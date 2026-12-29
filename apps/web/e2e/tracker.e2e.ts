@@ -78,7 +78,7 @@ test("Notdienst mit Kunde und Adresse → beides steht in der Tagesliste", async
   const modal = page.locator('[aria-labelledby="notdienst-modal-title"]');
   // Dev-Server kompiliert das Modal beim ersten Öffnen (lazy) — in der Produktion vorgebaut
   await expect(modal).toBeVisible({ timeout: 30_000 });
-  await modal.getByPlaceholder(/Frau Ermakov/).fill("Frau Muster, 2. OG");
+  await modal.getByPlaceholder(/Frau Muster, 2/).fill("Frau Muster, 2. OG");
   await modal.getByLabel("PLZ").fill("30159");
   await modal.getByLabel("Ort").fill("Hannover");
   await modal.getByLabel("Straße und Hausnummer").fill("Musterstraße 1");
@@ -168,7 +168,7 @@ test("Notdienste in Eingabe-Reihenfolge; Installieren nur als Karte im Profil", 
     await row.getByRole("button", { name: /Notdienst hinzufügen/ }).click();
     await expect(modal).toBeVisible({ timeout: 30_000 });
     await expect(page.locator(".floating-scan")).toBeHidden(); // Fenster offen → schwebender Knopf weg
-    await modal.getByPlaceholder(/Frau Ermakov/).fill(kunde);
+    await modal.getByPlaceholder(/Frau Muster, 2/).fill(kunde);
     await modal.getByLabel("Start").fill(start);
     await modal.getByLabel("Ende").fill(end);
     await modal.getByRole("button", { name: /Speichern/ }).click();

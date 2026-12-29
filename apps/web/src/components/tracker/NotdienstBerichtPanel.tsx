@@ -307,7 +307,7 @@ export function NotdienstBerichtPanel({ notdienstId: id, bericht, offline = fals
         <div>
           <label className="label" htmlFor="nd-sig-name">Name des Kunden</label>
           <input id="nd-sig-name" className="input" value={sigName} onChange={e => setSigName(e.target.value)}
-            placeholder="z.B. Frau Kraft" style={{ marginBottom: 8 }} />
+            placeholder="z.B. Frau Muster" style={{ marginBottom: 8 }} />
           <div ref={sigWrap} style={{ background: "white", borderRadius: 10, border: "1px solid var(--border)", overflow: "hidden" }}>
             <SignatureCanvas ref={sigRef} penColor="#111"
               canvasProps={{ width: sigWidth, height: 160, "aria-label": "Unterschriftfeld", style: { display: "block", width: "100%", height: 160, touchAction: "none" } }} />

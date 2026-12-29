@@ -1,3 +1,12 @@
+## 2026-12-29 (274) – v0.127.2: Yavaş internette kendi saatlerin silinmez
+
+Denetim bulgusu (v0.127.1), kullanıcı: "Birsey bozmadan düzenle". Profil saatleri inmeden "Einstellen" açılırsa varsayılan 07:45–17:00 görünüyor, "Speichern" kendi saatlerini eziyordu; yıl doldurma da varsayılanla hesaplanabiliyordu.
+- `ensureStandardTimes`: kart profildeki saatleri bekler ("Lädt…"); alınamaz ve cihazda kopya da yoksa uyarı + "Erneut laden". O sırada yıl doldurma da kapalı.
+- Çevrimdışı düzenleme (cihazda kopya varsa) ve çevrimdışı kaydedilen saatler eskisi gibi (uygulama yeniden açılana kadar cihazda kalır, sonra profil kazanır).
+- Profil 10 sn cevap vermezse hata sayılır; başka hesap öncekinin asılı isteğini beklemez.
+- Denetçi durdurdu (eski hata): aynı cihazda ikinci hesap öncekinin saatlerini alıyor, boş profiline yazıyordu. Cihaz kopyasının sahibi artık kayıtlı; başka hesabınki atılır. Sahipsiz eski kopya kendi sayılır (08.11 kuralı korunur; ortak cihazda güncellemeden sonra ilk giren başka hesapsa bir kez onun sayılır).
+- Notdienst örnek metinleri "Frau Muster" (kullanıcı 29.12: "ismi de Frau Muster yap"); önce gerçek müşteri adı gibi duruyordu. 10 birim + 1 E2E test.
+
 ## 2026-12-29 (273) – v0.127.1: Standardzeiten kartı sade
 
 Kullanıcı (ekran görüntüsüyle): "neden uzun montag freitag yazicak sonra einstreln butonu bitti ... basit olsun".

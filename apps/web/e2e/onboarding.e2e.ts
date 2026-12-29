@@ -236,6 +236,46 @@ test("7 Tage einzeln: speichern, neu laden, Jahr füllen", async ({ page, browse
   expect(after!.filter((r) => new Date(`${r.date}T12:00:00`).getDay() === 4).map((r) => r.date)).toEqual([thursdays[0]]);
 });
 
+// 29.12.2026: langsames Internet → Fenster zeigte 07:45–17:00, "Speichern" überschrieb die eigenen Zeiten
+test("Langsames Internet: Fenster öffnet erst mit den eigenen Zeiten", async ({ browser }) => {
+  const mine = { monThuStart: "06:30", monThuEnd: "15:00", monThuPause: 30, friStart: "06:30", friEnd: "12:00", friPause: 0 };
+  expect((await admin.from("profiles").update({ standard_times: mine }).eq("user_id", userId)).error).toBeNull();
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await page.goto("/login");
+  await page.locator('input[type="email"]').fill(email);
+  await page.locator('input[type="password"]').fill(password);
+  let mode: "fail" | "slow" = "fail";
+  let release = () => {};
+  const gate = new Promise<void>((r) => { release = r; });
+  await page.route(/profiles\?select=standard_times/, async (route) => {
+    if (mode === "fail") return route.abort();
+    await gate;
+    return route.continue();
+  });
+  await page.locator('button[type="submit"]').click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"));
+  await page.goto("/settings");
+
+  // nicht ladbar: kein Fenster mit fremden Zeiten, Jahr füllen gesperrt
+  await expect(page.getByText(/Deine Zeiten konnten nicht geladen werden/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: /komplett befüllen/ })).toBeDisabled();
+  mode = "slow";
+  await page.getByRole("button", { name: "Erneut laden" }).click();
+  await expect(page.getByRole("button", { name: "Lädt…" })).toBeDisabled();
+  release();
+  await page.getByRole("button", { name: "Einstellen", exact: true }).click();
+  const modal = page.getByRole("dialog", { name: "Zeiten pro Wochentag" });
+  await expect(modal.getByLabel("Mo Beginn")).toHaveValue("06:30");
+  await modal.getByLabel("Mo Ende").fill("16:00");
+  await modal.getByRole("button", { name: "Speichern" }).click();
+  await expect.poll(async () => {
+    const { data } = await admin.from("profiles").select("standard_times").eq("user_id", userId).single();
+    return data?.standard_times;
+  }).toMatchObject({ days: expect.arrayContaining([{ start: "06:30", end: "16:00", pause: 30 }, { start: "06:30", end: "12:00", pause: 0 }]) });
+  await ctx.close();
+});
+
 test("Gefülltes Jahr löschen: eigene Tage bleiben; in einer Firma gesperrt", async ({ page }) => {
   const year = new Date().getFullYear() + 1;
   const rows = async () => (await admin.from("time_entries").select("date")

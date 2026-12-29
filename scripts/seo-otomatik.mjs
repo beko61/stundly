@@ -104,15 +104,20 @@ async function rapor() {
   const [buHafta, gecenHafta, sorgular, sayfalar, sm] = await Promise.all([
     sorgu({ ...aralik(0) }),
     sorgu({ ...aralik(7) }),
-    sorgu({ ...aralik(0), dimensions: ["query"], rowLimit: 15 }),
-    sorgu({ ...aralik(0), dimensions: ["page"], rowLimit: 15 }),
+    sorgu({ ...aralik(0), dimensions: ["query"], rowLimit: 1000 }),
+    sorgu({ ...aralik(0), dimensions: ["page"], rowLimit: 1000 }),
     gsc(token, `/sitemaps/${encodeURIComponent(SITEMAP)}`).catch(() => null),
   ]);
 
   const top = (r) => r.rows?.[0] ?? { clicks: 0, impressions: 0, ctr: 0, position: 0 };
   const a = top(buHafta), b = top(gecenHafta);
   const fark = (x, y) => (x - y >= 0 ? `+${x - y}` : `${x - y}`);
-  const satirlar = (r) => (r.rows ?? []).map((x) => [x.keys[0], x.clicks, x.impressions, x.position.toFixed(1)]);
+  // Google tıklamaya göre sıralar, 0 tıklılar alfabetik gelir → gösterime göre sırala, ilk 50
+  const satirlar = (r) =>
+    [...(r.rows ?? [])]
+      .sort((x, y) => y.impressions - x.impressions || y.clicks - x.clicks)
+      .slice(0, 50)
+      .map((x) => [x.keys[0], x.clicks, x.impressions, x.position.toFixed(1)]);
 
   const { startDate, endDate } = aralik(0);
   const md = [

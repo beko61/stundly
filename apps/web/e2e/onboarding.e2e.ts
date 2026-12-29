@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomBytes } from "crypto";
 import { loadE2eEnv } from "./env";
@@ -111,7 +111,11 @@ test("Anderes Gerät (leerer Speicher): Standardzeiten kommen aus dem Profil", a
   await ctx.close();
 });
 
-test("Freitag frei (00:00–00:00): Jahres-Befüllung füllt nur Mo–Do", async ({ page }) => {
+/** Profil-Abgleich fertig: Zeiten aus dem Profil liegen auf dem Gerät (die Karte zeigt sie nicht, nur das Fenster). */
+const synced = (p: Page, part: string) => expect.poll(() =>
+  p.evaluate(() => localStorage.getItem("workly_standard_times_v1") ?? "")).toContain(part);
+
+test("Freitag frei: Jahres-Befüllung füllt nur Mo–Do", async ({ page }) => {
   await page.goto("/login");
   await page.locator('input[type="email"]').fill(email);
   await page.locator('input[type="password"]').fill(password);
@@ -119,15 +123,22 @@ test("Freitag frei (00:00–00:00): Jahres-Befüllung füllt nur Mo–Do", async
   await page.waitForURL((u) => !u.pathname.startsWith("/login"));
 
   await page.goto("/settings");
-  await expect(page.locator("#af-fri-end")).toHaveValue("15:30"); // Profil-Abgleich fertig
-  await page.locator("#af-fri-start").fill("00:00");
-  await page.locator("#af-fri-end").fill("00:00");
+  await synced(page, '"friEnd":"15:30"');
+  // 29.12.2026: Karte zeigt nur "Einstellen"; Tage und Zeiten erst im Fenster
+  await expect(page.getByRole("button", { name: "Einstellen", exact: true })).toBeVisible();
+  await expect(page.getByText(/Min\. Pause/)).toHaveCount(0);
+  await expect(page.locator('input[type="time"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Einstellen", exact: true }).click();
+  await expect(page.getByLabel("Fr Ende")).toHaveValue("15:30");
+  await page.getByLabel("Fr arbeiten").uncheck();
+  await page.getByRole("dialog").getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("dialog", { name: "Zeiten pro Wochentag" })).toBeHidden();
   const year = new Date().getFullYear() + 1;
   await page.locator("#af-year").selectOption(String(year));
   page.on("dialog", (d) => void d.accept());
   await page.getByRole("button", { name: new RegExp(`${year} komplett befüllen · \\d+ Werktage offen`) }).click();
   await expect(page.getByText(`${year} ist komplett befüllt`)).toBeVisible({ timeout: 20_000 });
-  await page.locator("#af-fri-end").scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: "Einstellen", exact: true }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: test.info().outputPath("freitag-frei.png") });
 
   const { data } = await admin.from("time_entries").select("date")
@@ -149,8 +160,8 @@ test("7 Tage einzeln: speichern, neu laden, Jahr füllen", async ({ page, browse
   await admin.from("time_entries").delete().eq("user_id", userId);
   await login(page);
   await page.goto("/settings");
-  await expect(page.locator("#af-fri-end")).toHaveValue("00:00"); // Profil-Abgleich fertig
-  await page.getByRole("button", { name: "Jeden Tag einzeln einstellen" }).click();
+  await synced(page, '"friEnd":"00:00"');
+  await page.getByRole("button", { name: "Einstellen", exact: true }).click();
   const modal = page.getByRole("dialog", { name: "Zeiten pro Wochentag" });
   await expect(modal.getByText("frei", { exact: true })).toHaveCount(3); // Fr, Sa, So
 
@@ -171,9 +182,8 @@ test("7 Tage einzeln: speichern, neu laden, Jahr füllen", async ({ page, browse
   await page.screenshot({ path: test.info().outputPath("7-tage.png") });
   await modal.getByRole("button", { name: "Speichern" }).click();
   await expect(modal).toBeHidden();
-  await expect(page.getByText("07:45–12:00 · 0 Min. Pause")).toBeVisible();
-  await expect(page.getByText(/lass die Sollstunden unverändert/)).toBeVisible();
-  await page.getByRole("button", { name: "Zeiten ändern" }).scrollIntoViewIfNeeded();
+  await expect(page.getByText(/bleiben unverändert\. Ändere sie nur/)).toBeVisible();
+  await page.getByRole("button", { name: "Einstellen", exact: true }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: test.info().outputPath("7-tage-karte.png") });
 
   // anderes Gerät: kommt aus dem Profil
@@ -185,7 +195,10 @@ test("7 Tage einzeln: speichern, neu laden, Jahr füllen", async ({ page, browse
   const other = await ctx.newPage();
   await login(other);
   await other.goto("/settings");
-  await expect(other.getByText("10:00–14:00 · 0 Min. Pause")).toBeVisible();
+  await synced(other, "10:00");
+  await other.getByRole("button", { name: "Einstellen", exact: true }).click();
+  await expect(other.getByLabel("So Beginn")).toHaveValue("10:00");
+  await expect(other.getByLabel("Di Ende")).toHaveValue("12:00");
   await ctx.close();
 
   const year = new Date().getFullYear() + 1;
@@ -211,7 +224,7 @@ test("7 Tage einzeln: speichern, neu laden, Jahr füllen", async ({ page, browse
   // Zeiten ändern und erneut füllen: gefüllte Tage ziehen mit, freier Tag verschwindet, eigener Tag bleibt
   const thursdays = on(4).map((r) => r.date).sort();
   await admin.from("time_entries").update({ tags: [], end_time: "11:00" }).eq("user_id", userId).eq("date", thursdays[0]!);
-  await page.getByRole("button", { name: "Zeiten ändern" }).click();
+  await page.getByRole("button", { name: "Einstellen", exact: true }).click();
   await modal.getByRole("checkbox", { name: /Do/ }).uncheck();
   await modal.getByRole("button", { name: "Speichern" }).click();
   await page.reload();

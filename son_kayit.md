@@ -1,3 +1,10 @@
+## 2026-12-29 (273) – v0.127.1: Standardzeiten kartı sade
+
+Kullanıcı (ekran görüntüsüyle): "neden uzun montag freitag yazicak sonra einstreln butonu bitti ... basit olsun".
+- 29.12, ekran görüntüsünden sonra: "Soldaki resinde hafta gözükmesin einstellen girince gözüksün". Kartta yalnız "Einstellen" düğmesi; günler ve saatler yalnız pencerede.
+- Açıklama paragrafları kalktı (bilgi balonunda duruyor). Kaydettikten sonraki Soll notu kısaldı: Sollstunden değişmez, yalnız sözleşmeye uymuyorsa değiştir (20.12 kararı korunur).
+- Fazla mesai maaş hesabı (v0.128.0 adayı) denetimde durduruldu, yayınlanmadı; taslak `stundly-ekip/taslak-fazla-mesai-v0.128.patch`.
+
 ## 2026-12-28 (272) – v0.127.0: Doldurulan yıl silinebilir (firmada kapalı)
 
 Kullanıcı isteği: yılı doldurabilen kişi silebilsin, firmaya girerse silemesin.

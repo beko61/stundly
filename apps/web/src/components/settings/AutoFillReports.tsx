@@ -16,16 +16,12 @@ import {
   DEFAULT_STANDARD_TIMES,
   getDefaultForDow,
   getStandardTimes,
-  isFreeDay,
-  monthlyTargetHoursFromStandard,
   STANDARD_TIMES_LS_KEY,
   WEEK_ORDER,
-  weeklyNetMinutes,
   type StandardTimes,
 } from "@/lib/utils/standardTimes";
 import { saveStandardTimes } from "@/lib/utils/standardTimesSync";
 import { validateWorkTimes } from "@/lib/validation/timeEntry";
-import { formatDur } from "@/lib/utils/formatDur";
 import { WeekTimesModal } from "./WeekTimesModal";
 
 /**
@@ -62,9 +58,6 @@ export function AutoFillReports() {
   }, []);
   const [weekOpen, setWeekOpen] = useState(false);
   const [checkSoll, setCheckSoll] = useState(false); // Zeiten geändert → Hinweis auf die Sollstunden
-  function updateStd<K extends keyof StandardTimes>(key: K, value: StandardTimes[K]) {
-    applyStd({ ...std, [key]: value });
-  }
   function applyStd(next: StandardTimes) {
     setStd(next);
     setCheckSoll(true);
@@ -109,7 +102,6 @@ export function AutoFillReports() {
   const open = loadingYear ? null : plan(yearEntries);
   const remaining = open && open.fresh.length;
   const outdated = open ? open.changed.length + open.off.length : 0;
-  const friFree = isFreeDay(std.friStart, std.friEnd);
   const week = WEEK_ORDER.map(({ dow, label }) => ({ label, t: getDefaultForDow(dow, std) }));
   const allFree = week.every((d) => !d.t);
   const fullyFilled = remaining === 0 && outdated === 0 && !allFree;
@@ -216,11 +208,12 @@ export function AutoFillReports() {
 
   return (
     <div className="card">
-      <div className="label" style={{ marginBottom: 6, fontSize: 12, display: "inline-flex", alignItems: "center" }}>
+      <div className="label" style={{ marginBottom: 12, fontSize: 12, display: "inline-flex", alignItems: "center" }}>
         Jahres-Befüllung
         <InfoTooltip title="Was macht dieser Knopf?">
           Trägt alle leeren Arbeitstage (ohne Feiertage) im
           ausgewählten Jahr mit deinen Standardzeiten ein.
+          Für neue Einträge in der Zeiterfassung werden sie vorgeschlagen.
           Selbst eingetragene Tage bleiben. Hast du die Zeiten geändert,
           passt der Knopf automatisch gefüllte Tage ab heute an.
           {"\n\n"}
@@ -232,11 +225,6 @@ export function AutoFillReports() {
           <strong> Berichte</strong> (Sidebar).
         </InfoTooltip>
       </div>
-      <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6, marginBottom: 14 }}>
-        Fülle ein ganzes Jahr Werktage in einem Schritt mit deinen
-        Standardzeiten. PDF-Reports findest du unter{" "}
-        <Link href="/reports" style={{ color: "var(--accent2)", fontWeight: 600 }}>Berichte</Link>.
-      </p>
 
       {/* Standardzeiten config */}
       <div style={{
@@ -251,73 +239,9 @@ export function AutoFillReports() {
           </span>
           {stdSaved && <span style={{ fontSize: 12, color: "var(--green)", fontWeight: 600 }}>✓ Gespeichert</span>}
         </div>
-        <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.5, marginBottom: 12 }}>
-          Diese Zeiten werden beim <strong>Auto-Befüllen</strong> und für neue <strong>Arbeiten</strong>-Einträge im Tracker verwendet.
-          {!std.days && " Tag frei? Beginn und Ende auf 00:00 stellen."}
-        </p>
-
-        {std.days ? (
-          <div style={{ display: "grid", gridTemplateColumns: "32px 1fr", rowGap: 6, fontSize: 14 }}>
-            {week.map(({ label, t }) => (
-              <div key={label} style={{ display: "contents" }}>
-                <span style={{ fontWeight: 600 }}>{label}</span>
-                <span style={{ color: t ? "var(--text)" : "var(--muted)" }}>
-                  {t ? `${t.start}–${t.end} · ${t.pause} Min. Pause` : "frei"}
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : (<>
-        {/* Mo-Do block */}
-        <div style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 600, marginBottom: 6 }}>Montag – Donnerstag{isFreeDay(std.monThuStart, std.monThuEnd) ? " · frei" : ""}</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 8 }}>
-            <div>
-              <label className="label" htmlFor="af-monthu-start" style={{ fontSize: 12 }}>Beginn</label>
-              <input id="af-monthu-start" className="input" style={{ minWidth: 0 }} type="time" value={std.monThuStart}
-                onChange={e => updateStd("monThuStart", e.target.value)} />
-            </div>
-            <div>
-              <label className="label" htmlFor="af-monthu-end" style={{ fontSize: 12 }}>Ende</label>
-              <input id="af-monthu-end" className="input" style={{ minWidth: 0 }} type="time" value={std.monThuEnd}
-                onChange={e => updateStd("monThuEnd", e.target.value)} />
-            </div>
-            <div>
-              <label className="label" htmlFor="af-monthu-pause" style={{ fontSize: 12 }}>Pause (min)</label>
-              <input id="af-monthu-pause" className="input" style={{ minWidth: 0 }} type="number" min={0} max={240}
-                value={std.monThuPause}
-                onChange={e => updateStd("monThuPause", parseInt(e.target.value, 10) || 0)} />
-            </div>
-          </div>
-        </div>
-
-        {/* Fr block */}
-        <div>
-          <div style={{ fontSize: 12, color: "var(--accent2)", fontWeight: 600, marginBottom: 6 }}>Freitag{friFree ? " · frei" : ""}</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 8 }}>
-            <div>
-              <label className="label" htmlFor="af-fri-start" style={{ fontSize: 12 }}>Beginn</label>
-              <input id="af-fri-start" className="input" style={{ minWidth: 0 }} type="time" value={std.friStart}
-                onChange={e => updateStd("friStart", e.target.value)} />
-            </div>
-            <div>
-              <label className="label" htmlFor="af-fri-end" style={{ fontSize: 12 }}>Ende</label>
-              <input id="af-fri-end" className="input" style={{ minWidth: 0 }} type="time" value={std.friEnd}
-                onChange={e => updateStd("friEnd", e.target.value)} />
-            </div>
-            <div>
-              <label className="label" htmlFor="af-fri-pause" style={{ fontSize: 12 }}>Pause (min)</label>
-              <input id="af-fri-pause" className="input" style={{ minWidth: 0 }} type="number" min={0} max={240}
-                value={std.friPause}
-                onChange={e => updateStd("friPause", parseInt(e.target.value, 10) || 0)} />
-            </div>
-          </div>
-        </div>
-        </>)}
-
         <button type="button" className="btn" onClick={() => setWeekOpen(true)}
-          style={{ width: "100%", marginTop: 14, background: "var(--surface)", border: "1px solid var(--border)" }}>
-          {std.days ? "Zeiten ändern" : "Jeden Tag einzeln einstellen"}
+          style={{ width: "100%", background: "var(--surface)", border: "1px solid var(--border)" }}>
+          Einstellen
         </button>
         {stdError && (
           <p role="alert" style={{ fontSize: 12, color: "var(--red)", lineHeight: 1.5, marginTop: 10 }}>
@@ -326,10 +250,9 @@ export function AutoFillReports() {
         )}
         {checkSoll && !isCompanyEmployee && (
           <p role="status" style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.5, marginTop: 12 }}>
-            Deine Woche hat {formatDur(weeklyNetMinutes(std))}, das sind {formatDur(monthlyTargetHoursFromStandard(std) * 60)} im Monat.
-            Sind das deine Vertragsstunden, trage sie im{" "}
-            <Link href="/salary" style={{ color: "var(--accent2)", fontWeight: 600 }}>Gehalt</Link> als Sollstunden ein.
-            Nimmst du freie Tage über Überstunden oder Urlaub, lass die Sollstunden unverändert.
+            Deine Sollstunden im{" "}
+            <Link href="/salary" style={{ color: "var(--accent2)", fontWeight: 600 }}>Gehalt</Link> bleiben unverändert.
+            Ändere sie nur, wenn sie nicht zu deinem Vertrag passen.
           </p>
         )}
       </div>
